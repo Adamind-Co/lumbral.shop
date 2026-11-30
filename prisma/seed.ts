@@ -2,7 +2,7 @@
  * Prisma Seed — Restro Dev Data
  * Run: npx prisma db seed (or npm run db:seed)
  *
- * Seeds 4 Plans (STARTER, CARTA_DIGITAL, RESTRO_IA, BUSINESS)
+ * Seeds 4 Plans (EMPRENDEDOR, CRECIMIENTO, NEGOCIO_PRO, A_MEDIDA)
  * and 4 Demo Tenants (1 restaurant per plan) for testing.
  */
 
@@ -220,11 +220,9 @@ async function main() {
   if (demoTenantIds.length > 0) {
     await prisma.billingEvent.deleteMany({ where: { subscription: { tenantId: { in: demoTenantIds } } } });
     await prisma.tenantFeatureOverride.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
-    await prisma.orderTelemetry.deleteMany({ where: { order: { tenantId: { in: demoTenantIds } } } });
     await prisma.orderStatusHistory.deleteMany({ where: { order: { tenantId: { in: demoTenantIds } } } });
     await prisma.orderItem.deleteMany({ where: { order: { tenantId: { in: demoTenantIds } } } });
     await prisma.order.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
-    await prisma.analyticsEvent.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
     await prisma.staffMember.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
     await prisma.businessHour.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
     await prisma.menuItemModifierOption.deleteMany({ where: { group: { menuItem: { category: { menu: { tenantId: { in: demoTenantIds } } } } } } });
@@ -242,73 +240,81 @@ async function main() {
 
   // ─── 1. UPSERT PLANS ────────────────────────────────────────────────────────
   const starterPlan = await prisma.plan.upsert({
-    where: { key: "STARTER" },
+    where: { key: "EMPRENDEDOR" },
     update: {
-      label: "Starter",
-      tag: "GRATIS",
-      description: "Para restaurantes que inician su digitalización (hasta 5 mesas y 5 productos, solo carta digital)",
-      priceMonthly: 0,
+      label: "Emprendedor",
+      tag: "INICIAL",
+      description: "Para emprendimientos que inician su digitalización (desde $19.900/mes según el negocio)",
+      priceMonthly: 19900,
+      priceYearly: 199000,
       maxTables: 5,
-      maxMenuItems: 5,
+      maxMenuItems: 30,
       maxStaff: 1,
       maxMenus: 1,
       analyticsDays: 0,
+      hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 1,
     },
     create: {
-      key: "STARTER",
-      label: "Starter",
-      tag: "GRATIS",
-      description: "Para restaurantes que inician su digitalización (hasta 5 mesas y 5 productos, solo carta digital)",
-      priceMonthly: 0,
+      key: "EMPRENDEDOR",
+      label: "Emprendedor",
+      tag: "INICIAL",
+      description: "Para emprendimientos que inician su digitalización (desde $19.900/mes según el negocio)",
+      priceMonthly: 19900,
+      priceYearly: 199000,
       maxTables: 5,
-      maxMenuItems: 5,
+      maxMenuItems: 30,
       maxStaff: 1,
       maxMenus: 1,
       analyticsDays: 0,
+      hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 1,
     },
   });
 
   const cartaDigitalPlan = await prisma.plan.upsert({
-    where: { key: "CARTA_DIGITAL" },
+    where: { key: "CRECIMIENTO" },
     update: {
-      label: "Carta Digital",
+      label: "Crecimiento",
       tag: "ESENCIAL",
-      description: "Productos ilimitados y códigos QR por mesa para imprimir (solo carta digital, sin KDS ni analítica)",
-      priceMonthly: 9900,
-      priceYearly: 95000,
+      description: "Productos ilimitados, variantes y enlace propio para vender por WhatsApp",
+      priceMonthly: 29900,
+      priceYearly: 299000,
       maxTables: -1,
       maxMenuItems: -1,
-      maxStaff: 1,
-      maxMenus: 1,
-      analyticsDays: 0,
+      maxStaff: 2,
+      maxMenus: 2,
+      analyticsDays: 30,
       hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 2,
     },
     create: {
-      key: "CARTA_DIGITAL",
-      label: "Carta Digital",
+      key: "CRECIMIENTO",
+      label: "Crecimiento",
       tag: "ESENCIAL",
-      description: "Productos ilimitados y códigos QR por mesa para imprimir (solo carta digital, sin KDS ni analítica)",
-      priceMonthly: 9900,
-      priceYearly: 95000,
+      description: "Productos ilimitados, variantes y enlace propio para vender por WhatsApp",
+      priceMonthly: 29900,
+      priceYearly: 299000,
       maxTables: -1,
       maxMenuItems: -1,
-      maxStaff: 1,
-      maxMenus: 1,
-      analyticsDays: 0,
+      maxStaff: 2,
+      maxMenus: 2,
+      analyticsDays: 30,
       hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 2,
     },
   });
 
   const restroIaPlan = await prisma.plan.upsert({
-    where: { key: "RESTRO_IA" },
+    where: { key: "NEGOCIO_PRO" },
     update: {
-      label: "Restro IA",
+      label: "Negocio Pro",
       tag: "PRO",
-      description: "Operación con KDS en tiempo real, inventario y analítica impulsada por IA",
+      description: "Operación en tiempo real, inventario y analítica impulsada por IA",
       priceMonthly: 49900,
       priceYearly: 479000,
       maxTables: -1,
@@ -321,13 +327,14 @@ async function main() {
       hasMultiLanguage: true,
       hasExportPDF: true,
       hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 3,
     },
     create: {
-      key: "RESTRO_IA",
-      label: "Restro IA",
+      key: "NEGOCIO_PRO",
+      label: "Negocio Pro",
       tag: "PRO",
-      description: "Operación con KDS en tiempo real, inventario y analítica impulsada por IA",
+      description: "Operación en tiempo real, inventario y analítica impulsada por IA",
       priceMonthly: 49900,
       priceYearly: 479000,
       maxTables: -1,
@@ -340,16 +347,17 @@ async function main() {
       hasMultiLanguage: true,
       hasExportPDF: true,
       hasCustomBranding: true,
+      hasWhatsApp: true,
       sortOrder: 3,
     },
   });
 
   const businessPlan = await prisma.plan.upsert({
-    where: { key: "BUSINESS" },
+    where: { key: "A_MEDIDA" },
     update: {
-      label: "Business",
+      label: "A Medida",
       tag: "ENTERPRISE",
-      description: "Mesas y staff ilimitados, WhatsApp Business, reportes Excel/PDF y soporte prioritario",
+      description: "Multi-sede, staff ilimitado, WhatsApp Business, reportes Excel/PDF y soporte prioritario",
       priceMonthly: 99900,
       priceYearly: 959000,
       maxTables: -1,
@@ -368,10 +376,10 @@ async function main() {
       sortOrder: 4,
     },
     create: {
-      key: "BUSINESS",
-      label: "Business",
+      key: "A_MEDIDA",
+      label: "A Medida",
       tag: "ENTERPRISE",
-      description: "Mesas y staff ilimitados, WhatsApp Business, reportes Excel/PDF y soporte prioritario",
+      description: "Multi-sede, staff ilimitado, WhatsApp Business, reportes Excel/PDF y soporte prioritario",
       priceMonthly: 99900,
       priceYearly: 959000,
       maxTables: -1,

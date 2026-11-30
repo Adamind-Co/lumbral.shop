@@ -30,6 +30,7 @@ export type TenantMinAggregateOutputType = {
   updatedAt: Date | null
   name: string | null
   slug: string | null
+  businessCategory: string | null
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
@@ -67,6 +68,7 @@ export type TenantMaxAggregateOutputType = {
   updatedAt: Date | null
   name: string | null
   slug: string | null
+  businessCategory: string | null
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
@@ -104,6 +106,7 @@ export type TenantCountAggregateOutputType = {
   updatedAt: number
   name: number
   slug: number
+  businessCategory: number
   description: number
   logoUrl: number
   coverUrl: number
@@ -143,6 +146,7 @@ export type TenantMinAggregateInputType = {
   updatedAt?: true
   name?: true
   slug?: true
+  businessCategory?: true
   description?: true
   logoUrl?: true
   coverUrl?: true
@@ -180,6 +184,7 @@ export type TenantMaxAggregateInputType = {
   updatedAt?: true
   name?: true
   slug?: true
+  businessCategory?: true
   description?: true
   logoUrl?: true
   coverUrl?: true
@@ -217,6 +222,7 @@ export type TenantCountAggregateInputType = {
   updatedAt?: true
   name?: true
   slug?: true
+  businessCategory?: true
   description?: true
   logoUrl?: true
   coverUrl?: true
@@ -327,6 +333,7 @@ export type TenantGroupByOutputType = {
   updatedAt: Date
   name: string
   slug: string
+  businessCategory: string
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
@@ -385,6 +392,7 @@ export type TenantWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   name?: Prisma.StringFilter<"Tenant"> | string
   slug?: Prisma.StringFilter<"Tenant"> | string
+  businessCategory?: Prisma.StringFilter<"Tenant"> | string
   description?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -415,11 +423,10 @@ export type TenantWhereInput = {
   whatsappNumber?: Prisma.StringNullableFilter<"Tenant"> | string | null
   whatsappWaitlistEmail?: Prisma.StringNullableFilter<"Tenant"> | string | null
   menus?: Prisma.MenuListRelationFilter
+  landingConfig?: Prisma.XOR<Prisma.LandingConfigNullableScalarRelationFilter, Prisma.LandingConfigWhereInput> | null
   tables?: Prisma.TableListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   staff?: Prisma.StaffMemberListRelationFilter
-  analyticsEvents?: Prisma.AnalyticsEventListRelationFilter
-  orderTelemetry?: Prisma.OrderTelemetryListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   users?: Prisma.UserListRelationFilter
   featureOverrides?: Prisma.TenantFeatureOverrideListRelationFilter
@@ -433,6 +440,7 @@ export type TenantOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  businessCategory?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -463,11 +471,10 @@ export type TenantOrderByWithRelationInput = {
   whatsappNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsappWaitlistEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   menus?: Prisma.MenuOrderByRelationAggregateInput
+  landingConfig?: Prisma.LandingConfigOrderByWithRelationInput
   tables?: Prisma.TableOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   staff?: Prisma.StaffMemberOrderByRelationAggregateInput
-  analyticsEvents?: Prisma.AnalyticsEventOrderByRelationAggregateInput
-  orderTelemetry?: Prisma.OrderTelemetryOrderByRelationAggregateInput
   subscription?: Prisma.SubscriptionOrderByWithRelationInput
   users?: Prisma.UserOrderByRelationAggregateInput
   featureOverrides?: Prisma.TenantFeatureOverrideOrderByRelationAggregateInput
@@ -484,6 +491,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tenant"> | Date | string
   name?: Prisma.StringFilter<"Tenant"> | string
+  businessCategory?: Prisma.StringFilter<"Tenant"> | string
   description?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -514,11 +522,10 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   whatsappNumber?: Prisma.StringNullableFilter<"Tenant"> | string | null
   whatsappWaitlistEmail?: Prisma.StringNullableFilter<"Tenant"> | string | null
   menus?: Prisma.MenuListRelationFilter
+  landingConfig?: Prisma.XOR<Prisma.LandingConfigNullableScalarRelationFilter, Prisma.LandingConfigWhereInput> | null
   tables?: Prisma.TableListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   staff?: Prisma.StaffMemberListRelationFilter
-  analyticsEvents?: Prisma.AnalyticsEventListRelationFilter
-  orderTelemetry?: Prisma.OrderTelemetryListRelationFilter
   subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   users?: Prisma.UserListRelationFilter
   featureOverrides?: Prisma.TenantFeatureOverrideListRelationFilter
@@ -532,6 +539,7 @@ export type TenantOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  businessCategory?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -575,6 +583,7 @@ export type TenantScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Tenant"> | Date | string
   name?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
+  businessCategory?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
@@ -612,6 +621,7 @@ export type TenantCreateInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -642,11 +652,10 @@ export type TenantCreateInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -660,6 +669,7 @@ export type TenantUncheckedCreateInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -690,11 +700,10 @@ export type TenantUncheckedCreateInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -708,6 +717,7 @@ export type TenantUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -738,11 +748,10 @@ export type TenantUpdateInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -756,6 +765,7 @@ export type TenantUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -786,11 +796,10 @@ export type TenantUncheckedUpdateInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -804,6 +813,7 @@ export type TenantCreateManyInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -841,6 +851,7 @@ export type TenantUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -878,6 +889,7 @@ export type TenantUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -915,6 +927,7 @@ export type TenantCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  businessCategory?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
@@ -952,6 +965,7 @@ export type TenantMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  businessCategory?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
@@ -989,6 +1003,7 @@ export type TenantMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  businessCategory?: Prisma.SortOrder
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
@@ -1027,6 +1042,20 @@ export type TenantScalarRelationFilter = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type TenantCreateNestedOneWithoutLandingConfigInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutLandingConfigInput, Prisma.TenantUncheckedCreateWithoutLandingConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutLandingConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutLandingConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutLandingConfigInput, Prisma.TenantUncheckedCreateWithoutLandingConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutLandingConfigInput
+  upsert?: Prisma.TenantUpsertWithoutLandingConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutLandingConfigInput, Prisma.TenantUpdateWithoutLandingConfigInput>, Prisma.TenantUncheckedUpdateWithoutLandingConfigInput>
 }
 
 export type TenantCreateNestedOneWithoutUsersInput = {
@@ -1099,20 +1128,6 @@ export type TenantUpdateOneRequiredWithoutOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOrdersInput, Prisma.TenantUpdateWithoutOrdersInput>, Prisma.TenantUncheckedUpdateWithoutOrdersInput>
 }
 
-export type TenantCreateNestedOneWithoutOrderTelemetryInput = {
-  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderTelemetryInput, Prisma.TenantUncheckedCreateWithoutOrderTelemetryInput>
-  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderTelemetryInput
-  connect?: Prisma.TenantWhereUniqueInput
-}
-
-export type TenantUpdateOneRequiredWithoutOrderTelemetryNestedInput = {
-  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderTelemetryInput, Prisma.TenantUncheckedCreateWithoutOrderTelemetryInput>
-  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderTelemetryInput
-  upsert?: Prisma.TenantUpsertWithoutOrderTelemetryInput
-  connect?: Prisma.TenantWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOrderTelemetryInput, Prisma.TenantUpdateWithoutOrderTelemetryInput>, Prisma.TenantUncheckedUpdateWithoutOrderTelemetryInput>
-}
-
 export type TenantCreateNestedOneWithoutStaffInput = {
   create?: Prisma.XOR<Prisma.TenantCreateWithoutStaffInput, Prisma.TenantUncheckedCreateWithoutStaffInput>
   connectOrCreate?: Prisma.TenantCreateOrConnectWithoutStaffInput
@@ -1125,20 +1140,6 @@ export type TenantUpdateOneRequiredWithoutStaffNestedInput = {
   upsert?: Prisma.TenantUpsertWithoutStaffInput
   connect?: Prisma.TenantWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutStaffInput, Prisma.TenantUpdateWithoutStaffInput>, Prisma.TenantUncheckedUpdateWithoutStaffInput>
-}
-
-export type TenantCreateNestedOneWithoutAnalyticsEventsInput = {
-  create?: Prisma.XOR<Prisma.TenantCreateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedCreateWithoutAnalyticsEventsInput>
-  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAnalyticsEventsInput
-  connect?: Prisma.TenantWhereUniqueInput
-}
-
-export type TenantUpdateOneRequiredWithoutAnalyticsEventsNestedInput = {
-  create?: Prisma.XOR<Prisma.TenantCreateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedCreateWithoutAnalyticsEventsInput>
-  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAnalyticsEventsInput
-  upsert?: Prisma.TenantUpsertWithoutAnalyticsEventsInput
-  connect?: Prisma.TenantWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAnalyticsEventsInput, Prisma.TenantUpdateWithoutAnalyticsEventsInput>, Prisma.TenantUncheckedUpdateWithoutAnalyticsEventsInput>
 }
 
 export type TenantCreateNestedOneWithoutSubscriptionInput = {
@@ -1183,12 +1184,13 @@ export type TenantUpdateOneRequiredWithoutSupportTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.TenantUpdateWithoutSupportTicketsInput>, Prisma.TenantUncheckedUpdateWithoutSupportTicketsInput>
 }
 
-export type TenantCreateWithoutUsersInput = {
+export type TenantCreateWithoutLandingConfigInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1222,20 +1224,20 @@ export type TenantCreateWithoutUsersInput = {
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
 }
 
-export type TenantUncheckedCreateWithoutUsersInput = {
+export type TenantUncheckedCreateWithoutLandingConfigInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1269,8 +1271,211 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutLandingConfigInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutLandingConfigInput, Prisma.TenantUncheckedCreateWithoutLandingConfigInput>
+}
+
+export type TenantUpsertWithoutLandingConfigInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutLandingConfigInput, Prisma.TenantUncheckedUpdateWithoutLandingConfigInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutLandingConfigInput, Prisma.TenantUncheckedCreateWithoutLandingConfigInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutLandingConfigInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutLandingConfigInput, Prisma.TenantUncheckedUpdateWithoutLandingConfigInput>
+}
+
+export type TenantUpdateWithoutLandingConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutLandingConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutUsersInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  onboarding?: boolean
+  monthlyOrders?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  brandColor?: string
+  accentColor?: string
+  slugLockedAt?: Date | string | null
+  slugChangedAt?: Date | string | null
+  isActive?: boolean
+  timezone?: string
+  currency?: string
+  language?: string
+  allowDineIn?: boolean
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  isMenuOnly?: boolean
+  requireTableQrForDineIn?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  whatsappWaitlistEmail?: string | null
+  menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  tables?: Prisma.TableCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutUsersInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  onboarding?: boolean
+  monthlyOrders?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  brandColor?: string
+  accentColor?: string
+  slugLockedAt?: Date | string | null
+  slugChangedAt?: Date | string | null
+  isActive?: boolean
+  timezone?: string
+  currency?: string
+  language?: string
+  allowDineIn?: boolean
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  isMenuOnly?: boolean
+  requireTableQrForDineIn?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  whatsappWaitlistEmail?: string | null
+  menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
@@ -1299,6 +1504,7 @@ export type TenantUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1329,11 +1535,10 @@ export type TenantUpdateWithoutUsersInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
@@ -1346,6 +1551,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1376,11 +1582,10 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
@@ -1393,6 +1598,7 @@ export type TenantCreateWithoutBusinessHoursInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1423,11 +1629,10 @@ export type TenantCreateWithoutBusinessHoursInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -1440,6 +1645,7 @@ export type TenantUncheckedCreateWithoutBusinessHoursInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1470,11 +1676,10 @@ export type TenantUncheckedCreateWithoutBusinessHoursInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -1503,6 +1708,7 @@ export type TenantUpdateWithoutBusinessHoursInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1533,11 +1739,10 @@ export type TenantUpdateWithoutBusinessHoursInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -1550,6 +1755,7 @@ export type TenantUncheckedUpdateWithoutBusinessHoursInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1580,11 +1786,10 @@ export type TenantUncheckedUpdateWithoutBusinessHoursInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -1597,6 +1802,7 @@ export type TenantCreateWithoutMenusInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1626,11 +1832,10 @@ export type TenantCreateWithoutMenusInput = {
   allowWhatsAppOrdering?: boolean
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -1644,6 +1849,7 @@ export type TenantUncheckedCreateWithoutMenusInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1673,11 +1879,10 @@ export type TenantUncheckedCreateWithoutMenusInput = {
   allowWhatsAppOrdering?: boolean
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -1707,6 +1912,7 @@ export type TenantUpdateWithoutMenusInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1736,11 +1942,10 @@ export type TenantUpdateWithoutMenusInput = {
   allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -1754,6 +1959,7 @@ export type TenantUncheckedUpdateWithoutMenusInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1783,11 +1989,10 @@ export type TenantUncheckedUpdateWithoutMenusInput = {
   allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -1801,6 +2006,7 @@ export type TenantCreateWithoutTablesInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1831,10 +2037,9 @@ export type TenantCreateWithoutTablesInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -1848,6 +2053,7 @@ export type TenantUncheckedCreateWithoutTablesInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -1878,10 +2084,9 @@ export type TenantUncheckedCreateWithoutTablesInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -1911,6 +2116,7 @@ export type TenantUpdateWithoutTablesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1941,10 +2147,9 @@ export type TenantUpdateWithoutTablesInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -1958,6 +2163,7 @@ export type TenantUncheckedUpdateWithoutTablesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1988,10 +2194,9 @@ export type TenantUncheckedUpdateWithoutTablesInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -2005,6 +2210,7 @@ export type TenantCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2035,10 +2241,9 @@ export type TenantCreateWithoutOrdersInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -2052,6 +2257,7 @@ export type TenantUncheckedCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2082,10 +2288,9 @@ export type TenantUncheckedCreateWithoutOrdersInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -2115,6 +2320,7 @@ export type TenantUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2145,10 +2351,9 @@ export type TenantUpdateWithoutOrdersInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -2162,6 +2367,7 @@ export type TenantUncheckedUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2192,214 +2398,9 @@ export type TenantUncheckedUpdateWithoutOrdersInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
-  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
-  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
-  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
-}
-
-export type TenantCreateWithoutOrderTelemetryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  name: string
-  slug: string
-  description?: string | null
-  logoUrl?: string | null
-  coverUrl?: string | null
-  phone?: string | null
-  address?: string | null
-  city?: string | null
-  country?: string
-  onboarding?: boolean
-  monthlyOrders?: string | null
-  instagramUrl?: string | null
-  facebookUrl?: string | null
-  tiktokUrl?: string | null
-  websiteUrl?: string | null
-  brandColor?: string
-  accentColor?: string
-  slugLockedAt?: Date | string | null
-  slugChangedAt?: Date | string | null
-  isActive?: boolean
-  timezone?: string
-  currency?: string
-  language?: string
-  allowDineIn?: boolean
-  allowTakeout?: boolean
-  allowDelivery?: boolean
-  isMenuOnly?: boolean
-  requireTableQrForDineIn?: boolean
-  allowWhatsAppOrdering?: boolean
-  whatsappNumber?: string | null
-  whatsappWaitlistEmail?: string | null
-  menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
-  tables?: Prisma.TableCreateNestedManyWithoutTenantInput
-  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
-  staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
-  users?: Prisma.UserCreateNestedManyWithoutTenantInput
-  featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
-  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
-}
-
-export type TenantUncheckedCreateWithoutOrderTelemetryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  name: string
-  slug: string
-  description?: string | null
-  logoUrl?: string | null
-  coverUrl?: string | null
-  phone?: string | null
-  address?: string | null
-  city?: string | null
-  country?: string
-  onboarding?: boolean
-  monthlyOrders?: string | null
-  instagramUrl?: string | null
-  facebookUrl?: string | null
-  tiktokUrl?: string | null
-  websiteUrl?: string | null
-  brandColor?: string
-  accentColor?: string
-  slugLockedAt?: Date | string | null
-  slugChangedAt?: Date | string | null
-  isActive?: boolean
-  timezone?: string
-  currency?: string
-  language?: string
-  allowDineIn?: boolean
-  allowTakeout?: boolean
-  allowDelivery?: boolean
-  isMenuOnly?: boolean
-  requireTableQrForDineIn?: boolean
-  allowWhatsAppOrdering?: boolean
-  whatsappNumber?: string | null
-  whatsappWaitlistEmail?: string | null
-  menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
-  tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
-  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
-  staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
-  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
-}
-
-export type TenantCreateOrConnectWithoutOrderTelemetryInput = {
-  where: Prisma.TenantWhereUniqueInput
-  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderTelemetryInput, Prisma.TenantUncheckedCreateWithoutOrderTelemetryInput>
-}
-
-export type TenantUpsertWithoutOrderTelemetryInput = {
-  update: Prisma.XOR<Prisma.TenantUpdateWithoutOrderTelemetryInput, Prisma.TenantUncheckedUpdateWithoutOrderTelemetryInput>
-  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderTelemetryInput, Prisma.TenantUncheckedCreateWithoutOrderTelemetryInput>
-  where?: Prisma.TenantWhereInput
-}
-
-export type TenantUpdateToOneWithWhereWithoutOrderTelemetryInput = {
-  where?: Prisma.TenantWhereInput
-  data: Prisma.XOR<Prisma.TenantUpdateWithoutOrderTelemetryInput, Prisma.TenantUncheckedUpdateWithoutOrderTelemetryInput>
-}
-
-export type TenantUpdateWithoutOrderTelemetryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  country?: Prisma.StringFieldUpdateOperationsInput | string
-  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
-  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
-  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  timezone?: Prisma.StringFieldUpdateOperationsInput | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
-  tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
-  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
-  staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
-  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
-  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
-}
-
-export type TenantUncheckedUpdateWithoutOrderTelemetryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  country?: Prisma.StringFieldUpdateOperationsInput | string
-  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
-  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
-  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  timezone?: Prisma.StringFieldUpdateOperationsInput | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
-  tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
-  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
-  staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -2413,6 +2414,7 @@ export type TenantCreateWithoutStaffInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2443,10 +2445,9 @@ export type TenantCreateWithoutStaffInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -2460,6 +2461,7 @@ export type TenantUncheckedCreateWithoutStaffInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2490,10 +2492,9 @@ export type TenantUncheckedCreateWithoutStaffInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -2523,6 +2524,7 @@ export type TenantUpdateWithoutStaffInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2553,10 +2555,9 @@ export type TenantUpdateWithoutStaffInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -2570,6 +2571,7 @@ export type TenantUncheckedUpdateWithoutStaffInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2600,214 +2602,9 @@ export type TenantUncheckedUpdateWithoutStaffInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
-  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
-  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
-  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
-  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
-}
-
-export type TenantCreateWithoutAnalyticsEventsInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  name: string
-  slug: string
-  description?: string | null
-  logoUrl?: string | null
-  coverUrl?: string | null
-  phone?: string | null
-  address?: string | null
-  city?: string | null
-  country?: string
-  onboarding?: boolean
-  monthlyOrders?: string | null
-  instagramUrl?: string | null
-  facebookUrl?: string | null
-  tiktokUrl?: string | null
-  websiteUrl?: string | null
-  brandColor?: string
-  accentColor?: string
-  slugLockedAt?: Date | string | null
-  slugChangedAt?: Date | string | null
-  isActive?: boolean
-  timezone?: string
-  currency?: string
-  language?: string
-  allowDineIn?: boolean
-  allowTakeout?: boolean
-  allowDelivery?: boolean
-  isMenuOnly?: boolean
-  requireTableQrForDineIn?: boolean
-  allowWhatsAppOrdering?: boolean
-  whatsappNumber?: string | null
-  whatsappWaitlistEmail?: string | null
-  menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
-  tables?: Prisma.TableCreateNestedManyWithoutTenantInput
-  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
-  staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
-  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
-  users?: Prisma.UserCreateNestedManyWithoutTenantInput
-  featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
-  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
-  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
-}
-
-export type TenantUncheckedCreateWithoutAnalyticsEventsInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  name: string
-  slug: string
-  description?: string | null
-  logoUrl?: string | null
-  coverUrl?: string | null
-  phone?: string | null
-  address?: string | null
-  city?: string | null
-  country?: string
-  onboarding?: boolean
-  monthlyOrders?: string | null
-  instagramUrl?: string | null
-  facebookUrl?: string | null
-  tiktokUrl?: string | null
-  websiteUrl?: string | null
-  brandColor?: string
-  accentColor?: string
-  slugLockedAt?: Date | string | null
-  slugChangedAt?: Date | string | null
-  isActive?: boolean
-  timezone?: string
-  currency?: string
-  language?: string
-  allowDineIn?: boolean
-  allowTakeout?: boolean
-  allowDelivery?: boolean
-  isMenuOnly?: boolean
-  requireTableQrForDineIn?: boolean
-  allowWhatsAppOrdering?: boolean
-  whatsappNumber?: string | null
-  whatsappWaitlistEmail?: string | null
-  menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
-  tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
-  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
-  staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
-  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
-  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
-  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
-}
-
-export type TenantCreateOrConnectWithoutAnalyticsEventsInput = {
-  where: Prisma.TenantWhereUniqueInput
-  create: Prisma.XOR<Prisma.TenantCreateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedCreateWithoutAnalyticsEventsInput>
-}
-
-export type TenantUpsertWithoutAnalyticsEventsInput = {
-  update: Prisma.XOR<Prisma.TenantUpdateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedUpdateWithoutAnalyticsEventsInput>
-  create: Prisma.XOR<Prisma.TenantCreateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedCreateWithoutAnalyticsEventsInput>
-  where?: Prisma.TenantWhereInput
-}
-
-export type TenantUpdateToOneWithWhereWithoutAnalyticsEventsInput = {
-  where?: Prisma.TenantWhereInput
-  data: Prisma.XOR<Prisma.TenantUpdateWithoutAnalyticsEventsInput, Prisma.TenantUncheckedUpdateWithoutAnalyticsEventsInput>
-}
-
-export type TenantUpdateWithoutAnalyticsEventsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  country?: Prisma.StringFieldUpdateOperationsInput | string
-  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
-  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
-  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  timezone?: Prisma.StringFieldUpdateOperationsInput | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
-  tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
-  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
-  staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
-  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
-  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
-  featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
-  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
-  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
-}
-
-export type TenantUncheckedUpdateWithoutAnalyticsEventsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  country?: Prisma.StringFieldUpdateOperationsInput | string
-  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  monthlyOrders?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
-  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
-  slugLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  slugChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  timezone?: Prisma.StringFieldUpdateOperationsInput | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  language?: Prisma.StringFieldUpdateOperationsInput | string
-  allowDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isMenuOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  requireTableQrForDineIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
-  tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
-  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
-  staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -2821,6 +2618,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2851,11 +2649,10 @@ export type TenantCreateWithoutSubscriptionInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
@@ -2868,6 +2665,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -2898,11 +2696,10 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
@@ -2931,6 +2728,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2961,11 +2759,10 @@ export type TenantUpdateWithoutSubscriptionInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
@@ -2978,6 +2775,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3008,11 +2806,10 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
@@ -3025,6 +2822,7 @@ export type TenantCreateWithoutFeatureOverridesInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -3055,11 +2853,10 @@ export type TenantCreateWithoutFeatureOverridesInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
@@ -3072,6 +2869,7 @@ export type TenantUncheckedCreateWithoutFeatureOverridesInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -3102,11 +2900,10 @@ export type TenantUncheckedCreateWithoutFeatureOverridesInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
@@ -3135,6 +2932,7 @@ export type TenantUpdateWithoutFeatureOverridesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3165,11 +2963,10 @@ export type TenantUpdateWithoutFeatureOverridesInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
@@ -3182,6 +2979,7 @@ export type TenantUncheckedUpdateWithoutFeatureOverridesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3212,11 +3010,10 @@ export type TenantUncheckedUpdateWithoutFeatureOverridesInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
@@ -3229,6 +3026,7 @@ export type TenantCreateWithoutSupportTicketsInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -3259,11 +3057,10 @@ export type TenantCreateWithoutSupportTicketsInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
   users?: Prisma.UserCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideCreateNestedManyWithoutTenantInput
@@ -3276,6 +3073,7 @@ export type TenantUncheckedCreateWithoutSupportTicketsInput = {
   updatedAt?: Date | string
   name: string
   slug: string
+  businessCategory?: string
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
@@ -3306,11 +3104,10 @@ export type TenantUncheckedCreateWithoutSupportTicketsInput = {
   whatsappNumber?: string | null
   whatsappWaitlistEmail?: string | null
   menus?: Prisma.MenuUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
   tables?: Prisma.TableUncheckedCreateNestedManyWithoutTenantInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
   staff?: Prisma.StaffMemberUncheckedCreateNestedManyWithoutTenantInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedCreateNestedManyWithoutTenantInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedCreateNestedManyWithoutTenantInput
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedCreateNestedManyWithoutTenantInput
@@ -3339,6 +3136,7 @@ export type TenantUpdateWithoutSupportTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3369,11 +3167,10 @@ export type TenantUpdateWithoutSupportTicketsInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUpdateManyWithoutTenantNestedInput
@@ -3386,6 +3183,7 @@ export type TenantUncheckedUpdateWithoutSupportTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3416,11 +3214,10 @@ export type TenantUncheckedUpdateWithoutSupportTicketsInput = {
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappWaitlistEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menus?: Prisma.MenuUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
   tables?: Prisma.TableUncheckedUpdateManyWithoutTenantNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
   staff?: Prisma.StaffMemberUncheckedUpdateManyWithoutTenantNestedInput
-  analyticsEvents?: Prisma.AnalyticsEventUncheckedUpdateManyWithoutTenantNestedInput
-  orderTelemetry?: Prisma.OrderTelemetryUncheckedUpdateManyWithoutTenantNestedInput
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
   featureOverrides?: Prisma.TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput
@@ -3437,8 +3234,6 @@ export type TenantCountOutputType = {
   tables: number
   orders: number
   staff: number
-  analyticsEvents: number
-  orderTelemetry: number
   users: number
   featureOverrides: number
   businessHours: number
@@ -3450,8 +3245,6 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   tables?: boolean | TenantCountOutputTypeCountTablesArgs
   orders?: boolean | TenantCountOutputTypeCountOrdersArgs
   staff?: boolean | TenantCountOutputTypeCountStaffArgs
-  analyticsEvents?: boolean | TenantCountOutputTypeCountAnalyticsEventsArgs
-  orderTelemetry?: boolean | TenantCountOutputTypeCountOrderTelemetryArgs
   users?: boolean | TenantCountOutputTypeCountUsersArgs
   featureOverrides?: boolean | TenantCountOutputTypeCountFeatureOverridesArgs
   businessHours?: boolean | TenantCountOutputTypeCountBusinessHoursArgs
@@ -3499,20 +3292,6 @@ export type TenantCountOutputTypeCountStaffArgs<ExtArgs extends runtime.Types.Ex
 /**
  * TenantCountOutputType without action
  */
-export type TenantCountOutputTypeCountAnalyticsEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AnalyticsEventWhereInput
-}
-
-/**
- * TenantCountOutputType without action
- */
-export type TenantCountOutputTypeCountOrderTelemetryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OrderTelemetryWhereInput
-}
-
-/**
- * TenantCountOutputType without action
- */
 export type TenantCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserWhereInput
 }
@@ -3545,6 +3324,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   name?: boolean
   slug?: boolean
+  businessCategory?: boolean
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
@@ -3575,11 +3355,10 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   whatsappNumber?: boolean
   whatsappWaitlistEmail?: boolean
   menus?: boolean | Prisma.Tenant$menusArgs<ExtArgs>
+  landingConfig?: boolean | Prisma.Tenant$landingConfigArgs<ExtArgs>
   tables?: boolean | Prisma.Tenant$tablesArgs<ExtArgs>
   orders?: boolean | Prisma.Tenant$ordersArgs<ExtArgs>
   staff?: boolean | Prisma.Tenant$staffArgs<ExtArgs>
-  analyticsEvents?: boolean | Prisma.Tenant$analyticsEventsArgs<ExtArgs>
-  orderTelemetry?: boolean | Prisma.Tenant$orderTelemetryArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   featureOverrides?: boolean | Prisma.Tenant$featureOverridesArgs<ExtArgs>
@@ -3594,6 +3373,7 @@ export type TenantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   name?: boolean
   slug?: boolean
+  businessCategory?: boolean
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
@@ -3631,6 +3411,7 @@ export type TenantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   name?: boolean
   slug?: boolean
+  businessCategory?: boolean
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
@@ -3668,6 +3449,7 @@ export type TenantSelectScalar = {
   updatedAt?: boolean
   name?: boolean
   slug?: boolean
+  businessCategory?: boolean
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
@@ -3699,14 +3481,13 @@ export type TenantSelectScalar = {
   whatsappWaitlistEmail?: boolean
 }
 
-export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "slug" | "description" | "logoUrl" | "coverUrl" | "phone" | "address" | "city" | "country" | "onboarding" | "monthlyOrders" | "instagramUrl" | "facebookUrl" | "tiktokUrl" | "websiteUrl" | "brandColor" | "accentColor" | "slugLockedAt" | "slugChangedAt" | "isActive" | "timezone" | "currency" | "language" | "allowDineIn" | "allowTakeout" | "allowDelivery" | "isMenuOnly" | "requireTableQrForDineIn" | "allowWhatsAppOrdering" | "whatsappNumber" | "whatsappWaitlistEmail", ExtArgs["result"]["tenant"]>
+export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "slug" | "businessCategory" | "description" | "logoUrl" | "coverUrl" | "phone" | "address" | "city" | "country" | "onboarding" | "monthlyOrders" | "instagramUrl" | "facebookUrl" | "tiktokUrl" | "websiteUrl" | "brandColor" | "accentColor" | "slugLockedAt" | "slugChangedAt" | "isActive" | "timezone" | "currency" | "language" | "allowDineIn" | "allowTakeout" | "allowDelivery" | "isMenuOnly" | "requireTableQrForDineIn" | "allowWhatsAppOrdering" | "whatsappNumber" | "whatsappWaitlistEmail", ExtArgs["result"]["tenant"]>
 export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   menus?: boolean | Prisma.Tenant$menusArgs<ExtArgs>
+  landingConfig?: boolean | Prisma.Tenant$landingConfigArgs<ExtArgs>
   tables?: boolean | Prisma.Tenant$tablesArgs<ExtArgs>
   orders?: boolean | Prisma.Tenant$ordersArgs<ExtArgs>
   staff?: boolean | Prisma.Tenant$staffArgs<ExtArgs>
-  analyticsEvents?: boolean | Prisma.Tenant$analyticsEventsArgs<ExtArgs>
-  orderTelemetry?: boolean | Prisma.Tenant$orderTelemetryArgs<ExtArgs>
   subscription?: boolean | Prisma.Tenant$subscriptionArgs<ExtArgs>
   users?: boolean | Prisma.Tenant$usersArgs<ExtArgs>
   featureOverrides?: boolean | Prisma.Tenant$featureOverridesArgs<ExtArgs>
@@ -3721,11 +3502,10 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Tenant"
   objects: {
     menus: Prisma.$MenuPayload<ExtArgs>[]
+    landingConfig: Prisma.$LandingConfigPayload<ExtArgs> | null
     tables: Prisma.$TablePayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     staff: Prisma.$StaffMemberPayload<ExtArgs>[]
-    analyticsEvents: Prisma.$AnalyticsEventPayload<ExtArgs>[]
-    orderTelemetry: Prisma.$OrderTelemetryPayload<ExtArgs>[]
     subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
     users: Prisma.$UserPayload<ExtArgs>[]
     featureOverrides: Prisma.$TenantFeatureOverridePayload<ExtArgs>[]
@@ -3738,6 +3518,7 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     updatedAt: Date
     name: string
     slug: string
+    businessCategory: string
     description: string | null
     logoUrl: string | null
     coverUrl: string | null
@@ -4162,11 +3943,10 @@ readonly fields: TenantFieldRefs;
 export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   menus<T extends Prisma.Tenant$menusArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$menusArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  landingConfig<T extends Prisma.Tenant$landingConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$landingConfigArgs<ExtArgs>>): Prisma.Prisma__LandingConfigClient<runtime.Types.Result.GetResult<Prisma.$LandingConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tables<T extends Prisma.Tenant$tablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$tablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Tenant$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   staff<T extends Prisma.Tenant$staffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$staffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StaffMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  analyticsEvents<T extends Prisma.Tenant$analyticsEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$analyticsEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalyticsEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  orderTelemetry<T extends Prisma.Tenant$orderTelemetryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$orderTelemetryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderTelemetryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscription<T extends Prisma.Tenant$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$subscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   users<T extends Prisma.Tenant$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   featureOverrides<T extends Prisma.Tenant$featureOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$featureOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantFeatureOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4206,6 +3986,7 @@ export interface TenantFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Tenant", 'DateTime'>
   readonly name: Prisma.FieldRef<"Tenant", 'String'>
   readonly slug: Prisma.FieldRef<"Tenant", 'String'>
+  readonly businessCategory: Prisma.FieldRef<"Tenant", 'String'>
   readonly description: Prisma.FieldRef<"Tenant", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly coverUrl: Prisma.FieldRef<"Tenant", 'String'>
@@ -4652,6 +4433,25 @@ export type Tenant$menusArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 }
 
 /**
+ * Tenant.landingConfig
+ */
+export type Tenant$landingConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LandingConfig
+   */
+  select?: Prisma.LandingConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LandingConfig
+   */
+  omit?: Prisma.LandingConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LandingConfigInclude<ExtArgs> | null
+  where?: Prisma.LandingConfigWhereInput
+}
+
+/**
  * Tenant.tables
  */
 export type Tenant$tablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4721,54 +4521,6 @@ export type Tenant$staffArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.StaffMemberScalarFieldEnum | Prisma.StaffMemberScalarFieldEnum[]
-}
-
-/**
- * Tenant.analyticsEvents
- */
-export type Tenant$analyticsEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the AnalyticsEvent
-   */
-  select?: Prisma.AnalyticsEventSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the AnalyticsEvent
-   */
-  omit?: Prisma.AnalyticsEventOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.AnalyticsEventInclude<ExtArgs> | null
-  where?: Prisma.AnalyticsEventWhereInput
-  orderBy?: Prisma.AnalyticsEventOrderByWithRelationInput | Prisma.AnalyticsEventOrderByWithRelationInput[]
-  cursor?: Prisma.AnalyticsEventWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.AnalyticsEventScalarFieldEnum | Prisma.AnalyticsEventScalarFieldEnum[]
-}
-
-/**
- * Tenant.orderTelemetry
- */
-export type Tenant$orderTelemetryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the OrderTelemetry
-   */
-  select?: Prisma.OrderTelemetrySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the OrderTelemetry
-   */
-  omit?: Prisma.OrderTelemetryOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OrderTelemetryInclude<ExtArgs> | null
-  where?: Prisma.OrderTelemetryWhereInput
-  orderBy?: Prisma.OrderTelemetryOrderByWithRelationInput | Prisma.OrderTelemetryOrderByWithRelationInput[]
-  cursor?: Prisma.OrderTelemetryWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OrderTelemetryScalarFieldEnum | Prisma.OrderTelemetryScalarFieldEnum[]
 }
 
 /**

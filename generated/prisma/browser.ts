@@ -28,6 +28,11 @@ export type Plan = Prisma.PlanModel
  */
 export type Tenant = Prisma.TenantModel
 /**
+ * Model LandingConfig
+ * 
+ */
+export type LandingConfig = Prisma.LandingConfigModel
+/**
  * Model User
  * 
  */
@@ -93,20 +98,10 @@ export type OrderItem = Prisma.OrderItemModel
  */
 export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
 /**
- * Model OrderTelemetry
- * 
- */
-export type OrderTelemetry = Prisma.OrderTelemetryModel
-/**
  * Model StaffMember
  * 
  */
 export type StaffMember = Prisma.StaffMemberModel
-/**
- * Model AnalyticsEvent
- * 
- */
-export type AnalyticsEvent = Prisma.AnalyticsEventModel
 /**
  * Model Subscription
  * 
@@ -127,3 +122,8 @@ export type TenantFeatureOverride = Prisma.TenantFeatureOverrideModel
  * 
  */
 export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model TemplateAsset
+ * 
+ */
+export type TemplateAsset = Prisma.TemplateAssetModel

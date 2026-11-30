@@ -408,7 +408,6 @@ export type OrderWhereInput = {
   table?: Prisma.XOR<Prisma.TableNullableScalarRelationFilter, Prisma.TableWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
   statusHistory?: Prisma.OrderStatusHistoryListRelationFilter
-  telemetry?: Prisma.XOR<Prisma.OrderTelemetryNullableScalarRelationFilter, Prisma.OrderTelemetryWhereInput> | null
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -442,7 +441,6 @@ export type OrderOrderByWithRelationInput = {
   table?: Prisma.TableOrderByWithRelationInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
   statusHistory?: Prisma.OrderStatusHistoryOrderByRelationAggregateInput
-  telemetry?: Prisma.OrderTelemetryOrderByWithRelationInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -479,7 +477,6 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   table?: Prisma.XOR<Prisma.TableNullableScalarRelationFilter, Prisma.TableWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
   statusHistory?: Prisma.OrderStatusHistoryListRelationFilter
-  telemetry?: Prisma.XOR<Prisma.OrderTelemetryNullableScalarRelationFilter, Prisma.OrderTelemetryWhereInput> | null
 }, "id">
 
 export type OrderOrderByWithAggregationInput = {
@@ -577,7 +574,6 @@ export type OrderCreateInput = {
   table?: Prisma.TableCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -609,7 +605,6 @@ export type OrderUncheckedCreateInput = {
   orderNumber: number
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -641,7 +636,6 @@ export type OrderUpdateInput = {
   table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -673,7 +667,6 @@ export type OrderUncheckedUpdateInput = {
   orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -993,20 +986,6 @@ export type OrderUpdateOneRequiredWithoutStatusHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutStatusHistoryInput, Prisma.OrderUpdateWithoutStatusHistoryInput>, Prisma.OrderUncheckedUpdateWithoutStatusHistoryInput>
 }
 
-export type OrderCreateNestedOneWithoutTelemetryInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTelemetryInput, Prisma.OrderUncheckedCreateWithoutTelemetryInput>
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTelemetryInput
-  connect?: Prisma.OrderWhereUniqueInput
-}
-
-export type OrderUpdateOneRequiredWithoutTelemetryNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTelemetryInput, Prisma.OrderUncheckedCreateWithoutTelemetryInput>
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTelemetryInput
-  upsert?: Prisma.OrderUpsertWithoutTelemetryInput
-  connect?: Prisma.OrderWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutTelemetryInput, Prisma.OrderUpdateWithoutTelemetryInput>, Prisma.OrderUncheckedUpdateWithoutTelemetryInput>
-}
-
 export type OrderCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
@@ -1035,7 +1014,6 @@ export type OrderCreateWithoutTenantInput = {
   table?: Prisma.TableCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutTenantInput = {
@@ -1066,7 +1044,6 @@ export type OrderUncheckedCreateWithoutTenantInput = {
   orderNumber: number
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutTenantInput = {
@@ -1155,7 +1132,6 @@ export type OrderCreateWithoutTableInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutTableInput = {
@@ -1186,7 +1162,6 @@ export type OrderUncheckedCreateWithoutTableInput = {
   orderNumber: number
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutTableInput = {
@@ -1243,7 +1218,6 @@ export type OrderCreateWithoutItemsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
   table?: Prisma.TableCreateNestedOneWithoutOrdersInput
   statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutItemsInput = {
@@ -1274,7 +1248,6 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   cancellationReason?: string | null
   orderNumber: number
   statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutItemsInput = {
@@ -1321,7 +1294,6 @@ export type OrderUpdateWithoutItemsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
   table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutItemsInput = {
@@ -1352,7 +1324,6 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
   statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutStatusHistoryInput = {
@@ -1383,7 +1354,6 @@ export type OrderCreateWithoutStatusHistoryInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
   table?: Prisma.TableCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutStatusHistoryInput = {
@@ -1414,7 +1384,6 @@ export type OrderUncheckedCreateWithoutStatusHistoryInput = {
   cancellationReason?: string | null
   orderNumber: number
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-  telemetry?: Prisma.OrderTelemetryUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutStatusHistoryInput = {
@@ -1461,7 +1430,6 @@ export type OrderUpdateWithoutStatusHistoryInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
   table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutStatusHistoryInput = {
@@ -1492,147 +1460,6 @@ export type OrderUncheckedUpdateWithoutStatusHistoryInput = {
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUncheckedUpdateOneWithoutOrderNestedInput
-}
-
-export type OrderCreateWithoutTelemetryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  type?: string
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
-  table?: Prisma.TableCreateNestedOneWithoutOrdersInput
-  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-}
-
-export type OrderUncheckedCreateWithoutTelemetryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  tenantId: string
-  type?: string
-  tableId?: string | null
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-}
-
-export type OrderCreateOrConnectWithoutTelemetryInput = {
-  where: Prisma.OrderWhereUniqueInput
-  create: Prisma.XOR<Prisma.OrderCreateWithoutTelemetryInput, Prisma.OrderUncheckedCreateWithoutTelemetryInput>
-}
-
-export type OrderUpsertWithoutTelemetryInput = {
-  update: Prisma.XOR<Prisma.OrderUpdateWithoutTelemetryInput, Prisma.OrderUncheckedUpdateWithoutTelemetryInput>
-  create: Prisma.XOR<Prisma.OrderCreateWithoutTelemetryInput, Prisma.OrderUncheckedCreateWithoutTelemetryInput>
-  where?: Prisma.OrderWhereInput
-}
-
-export type OrderUpdateToOneWithWhereWithoutTelemetryInput = {
-  where?: Prisma.OrderWhereInput
-  data: Prisma.XOR<Prisma.OrderUpdateWithoutTelemetryInput, Prisma.OrderUncheckedUpdateWithoutTelemetryInput>
-}
-
-export type OrderUpdateWithoutTelemetryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
-  table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
-  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-}
-
-export type OrderUncheckedUpdateWithoutTelemetryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateManyTenantInput = {
@@ -1691,7 +1518,6 @@ export type OrderUpdateWithoutTenantInput = {
   table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutTenantInput = {
@@ -1722,7 +1548,6 @@ export type OrderUncheckedUpdateWithoutTenantInput = {
   orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutTenantInput = {
@@ -1809,7 +1634,6 @@ export type OrderUpdateWithoutTableInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutTableInput = {
@@ -1840,7 +1664,6 @@ export type OrderUncheckedUpdateWithoutTableInput = {
   orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-  telemetry?: Prisma.OrderTelemetryUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutTableInput = {
@@ -1942,7 +1765,6 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   table?: boolean | Prisma.Order$tableArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Order$statusHistoryArgs<ExtArgs>
-  telemetry?: boolean | Prisma.Order$telemetryArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -2043,7 +1865,6 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   table?: boolean | Prisma.Order$tableArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Order$statusHistoryArgs<ExtArgs>
-  telemetry?: boolean | Prisma.Order$telemetryArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2062,7 +1883,6 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     table: Prisma.$TablePayload<ExtArgs> | null
     items: Prisma.$OrderItemPayload<ExtArgs>[]
     statusHistory: Prisma.$OrderStatusHistoryPayload<ExtArgs>[]
-    telemetry: Prisma.$OrderTelemetryPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2489,7 +2309,6 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   table<T extends Prisma.Order$tableArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$tableArgs<ExtArgs>>): Prisma.Prisma__TableClient<runtime.Types.Result.GetResult<Prisma.$TablePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   statusHistory<T extends Prisma.Order$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  telemetry<T extends Prisma.Order$telemetryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$telemetryArgs<ExtArgs>>): Prisma.Prisma__OrderTelemetryClient<runtime.Types.Result.GetResult<Prisma.$OrderTelemetryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3010,25 +2829,6 @@ export type Order$statusHistoryArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.OrderStatusHistoryScalarFieldEnum | Prisma.OrderStatusHistoryScalarFieldEnum[]
-}
-
-/**
- * Order.telemetry
- */
-export type Order$telemetryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the OrderTelemetry
-   */
-  select?: Prisma.OrderTelemetrySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the OrderTelemetry
-   */
-  omit?: Prisma.OrderTelemetryOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OrderTelemetryInclude<ExtArgs> | null
-  where?: Prisma.OrderTelemetryWhereInput
 }
 
 /**

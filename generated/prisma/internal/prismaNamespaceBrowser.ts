@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Plan: 'Plan',
   Tenant: 'Tenant',
+  LandingConfig: 'LandingConfig',
   User: 'User',
   BusinessHour: 'BusinessHour',
   Menu: 'Menu',
@@ -66,13 +67,12 @@ export const ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory',
-  OrderTelemetry: 'OrderTelemetry',
   StaffMember: 'StaffMember',
-  AnalyticsEvent: 'AnalyticsEvent',
   Subscription: 'Subscription',
   BillingEvent: 'BillingEvent',
   TenantFeatureOverride: 'TenantFeatureOverride',
-  SupportTicket: 'SupportTicket'
+  SupportTicket: 'SupportTicket',
+  TemplateAsset: 'TemplateAsset'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -127,6 +127,7 @@ export const TenantScalarFieldEnum = {
   updatedAt: 'updatedAt',
   name: 'name',
   slug: 'slug',
+  businessCategory: 'businessCategory',
   description: 'description',
   logoUrl: 'logoUrl',
   coverUrl: 'coverUrl',
@@ -159,6 +160,26 @@ export const TenantScalarFieldEnum = {
 } as const
 
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const LandingConfigScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
+  heroConfig: 'heroConfig',
+  slidesConfig: 'slidesConfig',
+  themeConfig: 'themeConfig',
+  sectionsConfig: 'sectionsConfig',
+  settingsConfig: 'settingsConfig',
+  draftConfig: 'draftConfig',
+  isPublished: 'isPublished',
+  publishedAt: 'publishedAt'
+} as const
+
+export type LandingConfigScalarFieldEnum = (typeof LandingConfigScalarFieldEnum)[keyof typeof LandingConfigScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -207,6 +228,7 @@ export const CategoryScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   menuId: 'menuId',
+  parentId: 'parentId',
   name: 'name',
   description: 'description',
   imageUrl: 'imageUrl',
@@ -224,9 +246,18 @@ export const MenuItemScalarFieldEnum = {
   updatedAt: 'updatedAt',
   categoryId: 'categoryId',
   name: 'name',
+  slug: 'slug',
   description: 'description',
   price: 'price',
+  compareAtPrice: 'compareAtPrice',
+  sku: 'sku',
+  stock: 'stock',
+  trackStock: 'trackStock',
   imageUrl: 'imageUrl',
+  imagesJson: 'imagesJson',
+  variantsJson: 'variantsJson',
+  discountJson: 'discountJson',
+  detailsJson: 'detailsJson',
   isAvailable: 'isAvailable',
   isHighlighted: 'isHighlighted',
   sortOrder: 'sortOrder',
@@ -241,6 +272,7 @@ export const MenuItemModifierGroupScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   menuItemId: 'menuItemId',
+  reusableGroupId: 'reusableGroupId',
   name: 'name',
   isRequired: 'isRequired',
   minSelections: 'minSelections',
@@ -375,24 +407,6 @@ export const OrderStatusHistoryScalarFieldEnum = {
 export type OrderStatusHistoryScalarFieldEnum = (typeof OrderStatusHistoryScalarFieldEnum)[keyof typeof OrderStatusHistoryScalarFieldEnum]
 
 
-export const OrderTelemetryScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  orderId: 'orderId',
-  tenantId: 'tenantId',
-  hourOfDay: 'hourOfDay',
-  dayOfWeek: 'dayOfWeek',
-  activeOrdersCountAtCreation: 'activeOrdersCountAtCreation',
-  preparingOrdersCountAtCreation: 'preparingOrdersCountAtCreation',
-  totalItemQuantity: 'totalItemQuantity',
-  uniqueItemCount: 'uniqueItemCount',
-  hasModifiers: 'hasModifiers',
-  channelSource: 'channelSource'
-} as const
-
-export type OrderTelemetryScalarFieldEnum = (typeof OrderTelemetryScalarFieldEnum)[keyof typeof OrderTelemetryScalarFieldEnum]
-
-
 export const StaffMemberScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -405,19 +419,6 @@ export const StaffMemberScalarFieldEnum = {
 } as const
 
 export type StaffMemberScalarFieldEnum = (typeof StaffMemberScalarFieldEnum)[keyof typeof StaffMemberScalarFieldEnum]
-
-
-export const AnalyticsEventScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  tenantId: 'tenantId',
-  event: 'event',
-  data: 'data',
-  sessionId: 'sessionId',
-  userAgent: 'userAgent'
-} as const
-
-export type AnalyticsEventScalarFieldEnum = (typeof AnalyticsEventScalarFieldEnum)[keyof typeof AnalyticsEventScalarFieldEnum]
 
 
 export const SubscriptionScalarFieldEnum = {
@@ -487,12 +488,36 @@ export const SupportTicketScalarFieldEnum = {
 export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
 
 
+export const TemplateAssetScalarFieldEnum = {
+  templateId: 'templateId',
+  previewImageUrl: 'previewImageUrl',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemplateAssetScalarFieldEnum = (typeof TemplateAssetScalarFieldEnum)[keyof typeof TemplateAssetScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -509,4 +534,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

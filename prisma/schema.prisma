@@ -26,9 +26,9 @@ model Plan {
   updatedAt DateTime @updatedAt
 
   // Identity
-  key         String  @unique // "STARTER" | "CARTA_DIGITAL" | "RESTRO_IA" | "BUSINESS"
-  label       String // "Starter", "Carta Digital", "Restro IA", "Business"
-  tag         String // "GRATIS", "ESENCIAL", "PRO", "ENTERPRISE"
+  key         String  @unique // "EMPRENDEDOR" | "CRECIMIENTO" | "NEGOCIO_PRO" | "A_MEDIDA"
+  label       String // "Emprendedor", "Crecimiento", "Negocio Pro", "A Medida"
+  tag         String // "INICIAL", "ESENCIAL", "PRO", "A MEDIDA"
   description String?
 
   // Pricing (COP — integer, e.g. 49900 = $49.900)
@@ -67,10 +67,11 @@ model Tenant {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Restaurant info
-  name        String
-  slug        String  @unique
-  description String?
+  // Business info
+  name             String
+  slug             String  @unique
+  businessCategory String  @default("GENERAL") // PETS | COSMETICS | FASHION | FOOTWEAR | FOOD | GENERAL
+  description      String?
   logoUrl     String?
   coverUrl    String?
   phone       String?
@@ -114,16 +115,45 @@ model Tenant {
 
   // Relations
   menus            Menu[]
+  landingConfig    LandingConfig?
   tables           Table[]
   orders           Order[]
   staff            StaffMember[]
-  analyticsEvents  AnalyticsEvent[]
-  orderTelemetry   OrderTelemetry[]
   subscription     Subscription?
   users            User[]
   featureOverrides TenantFeatureOverride[]
   businessHours    BusinessHour[]
   supportTickets   SupportTicket[]
+}
+
+// ─── LANDING & TEMPLATES (LUMA) ───────────────────────────────────────────────
+
+model LandingConfig {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Selected template ("editorial-clean" | "boutique-minimal" | "local-warm" | "catalog-express" | future templates)
+  templateId      String @default("editorial-clean")
+  templateVersion Int    @default(1)
+
+  // Typed JSONB blocks for single-query storefront rendering & atomic mobile edits
+  heroConfig     Json // { layout, headline, subheadline, imageUrl, overlayOpacity, ctaLabel, ctaType, ctaUrl }
+  slidesConfig   Json // Array<{ id, imageUrl, title, subtitle, ctaLabel, ctaUrl, sortOrder, isActive }>
+  themeConfig    Json // { primaryColor, accentColor, surfaceTone, borderRadius }
+  sectionsConfig Json // Array<{ key, label, isVisible, sortOrder }>
+  settingsConfig Json? // Extensible per-page settings (SEO, OG, pixels, template overrides)
+
+  // Mobile-first draft buffer (allows previewing changes before publishing)
+  draftConfig Json?
+
+  isPublished Boolean   @default(true)
+  publishedAt DateTime?
+
+  @@index([tenantId, isPublished])
 }
 
 // ─── USER ─────────────────────────────────────────────────────────────────────
@@ -143,6 +173,8 @@ model User {
   role String @default("OWNER") // OWNER | MANAGER | WAITER | KITCHEN
 
   lastLoginAt DateTime?
+
+  @@index([tenantId])
 }
 
 // ─── BUSINESS HOURS ───────────────────────────────────────────────────────────
@@ -178,6 +210,8 @@ model Menu {
 
   categories             Category[]
   reusableModifierGroups ReusableModifierGroup[]
+
+  @@index([tenantId, isActive, sortOrder])
 }
 
 model Category {
@@ -188,6 +222,10 @@ model Category {
   menuId String
   menu   Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
 
+  parentId      String?
+  parent        Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  subcategories Category[] @relation("CategoryHierarchy")
+
   name        String
   description String?
   imageUrl    String?
@@ -196,6 +234,9 @@ model Category {
   sortOrder   Int     @default(0)
 
   items MenuItem[]
+
+  @@index([menuId, isActive, sortOrder])
+  @@index([menuId, parentId, isActive, sortOrder])
 }
 
 model MenuItem {
@@ -206,19 +247,32 @@ model MenuItem {
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  name          String
-  description   String?
-  price         Float // In COP (e.g., 15000.0)
-  imageUrl      String? // Available on all plans
-  isAvailable   Boolean @default(true)
-  isHighlighted Boolean @default(false)
-  sortOrder     Int     @default(0)
+  name           String
+  slug           String?
+  description    String?
+  price          Float // In COP (e.g., 15000.0)
+  compareAtPrice Float? // Original price for discounts/promos
+  sku            String?
+  stock          Int?
+  trackStock     Boolean @default(false)
+  imageUrl       String? // Primary image (available on all plans)
+  imagesJson     Json? // Multi-image gallery for retail products
+  variantsJson   Json? // Quick variants (e.g. sizes, colors, presentations)
+  discountJson   Json? // Discount engine rule: { isActive, mode, value, label, endsAt }
+  detailsJson    Json? // Recommendations, care instructions, size guide, materials
+  isAvailable    Boolean @default(true)
+  isHighlighted  Boolean @default(false)
+  sortOrder      Int     @default(0)
 
-  // Nutritional / tags (future)
-  tags String? // JSON array stored as string for SQLite compat
+  // Tags (future)
+  tags String? // JSON array stored as string for compat
 
   orderItems     OrderItem[]
   modifierGroups MenuItemModifierGroup[]
+
+  @@index([categoryId, isAvailable, sortOrder])
+  @@index([categoryId, isHighlighted])
+  @@index([categoryId, slug])
 }
 
 model MenuItemModifierGroup {
@@ -229,6 +283,9 @@ model MenuItemModifierGroup {
   menuItemId String
   menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
 
+  reusableGroupId String?
+  reusableGroup   ReusableModifierGroup? @relation(fields: [reusableGroupId], references: [id], onDelete: SetNull)
+
   name          String // e.g. "Elige 1 Acompañamiento"
   isRequired    Boolean @default(false)
   minSelections Int     @default(0)
@@ -236,6 +293,9 @@ model MenuItemModifierGroup {
   sortOrder     Int     @default(0)
 
   options MenuItemModifierOption[]
+
+  @@index([menuItemId, sortOrder])
+  @@index([reusableGroupId])
 }
 
 model MenuItemModifierOption {
@@ -250,6 +310,8 @@ model MenuItemModifierOption {
   priceExtra  Float   @default(0) // Extra cost (COP)
   isAvailable Boolean @default(true)
   sortOrder   Int     @default(0)
+
+  @@index([groupId, isAvailable, sortOrder])
 }
 
 model ReusableModifierGroup {
@@ -266,7 +328,8 @@ model ReusableModifierGroup {
   maxSelections Int     @default(1)
   sortOrder     Int     @default(0)
 
-  options ReusableModifierOption[]
+  options          ReusableModifierOption[]
+  linkedItemGroups MenuItemModifierGroup[]
 }
 
 model ReusableModifierOption {
@@ -300,6 +363,8 @@ model Table {
   sortOrder Int     @default(0)
 
   orders Order[]
+
+  @@index([tenantId, isActive, sortOrder])
 }
 
 // ─── ORDER ────────────────────────────────────────────────────────────────────
@@ -358,7 +423,9 @@ model Order {
   // Items & Relations
   items         OrderItem[]
   statusHistory OrderStatusHistory[]
-  telemetry     OrderTelemetry?
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, orderNumber])
 }
 
 model OrderItem {
@@ -388,6 +455,9 @@ model OrderItem {
   modifiersJson String?
 
   subtotal Float // (price + sum(priceExtra)) * quantity
+
+  @@index([orderId])
+  @@index([menuItemId])
 }
 
 model OrderStatusHistory {
@@ -401,36 +471,8 @@ model OrderStatusHistory {
   toStatus    String
   changedById String? // Staff user ID who changed the status
   note        String?
-}
 
-// ─── TELEMETRY & AI ANALYTICS ──────────────────────────────────────────────────
-
-model OrderTelemetry {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-
-  orderId String @unique
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  // Temporal AI Features
-  hourOfDay Int // 0 - 23
-  dayOfWeek Int // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-
-  // Kitchen Load Metrics at Creation Time
-  activeOrdersCountAtCreation    Int @default(0)
-  preparingOrdersCountAtCreation Int @default(0)
-
-  // Order Metrics
-  totalItemQuantity Int     @default(1)
-  uniqueItemCount   Int     @default(1)
-  hasModifiers      Boolean @default(false)
-  channelSource     String  @default("QR_DINE_IN") // QR_DINE_IN | WAITER | WHATSAPP | TAKEOUT | DELIVERY
-
-  @@index([tenantId])
-  @@index([createdAt])
+  @@index([orderId, createdAt])
 }
 
 // ─── STAFF ────────────────────────────────────────────────────────────────────
@@ -449,26 +491,6 @@ model StaffMember {
   isActive Boolean @default(true)
 
   @@unique([tenantId, email])
-}
-
-// ─── ANALYTICS ────────────────────────────────────────────────────────────────
-
-model AnalyticsEvent {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  event     String // "menu_view" | "item_view" | "item_dwell" | "item_share" | "scroll_depth" | "product_impression" | "category_click" | "search_query" | "cart_add" | "order_completed" | etc.
-  data      String? // JSON payload (structured telemetry metadata)
-  sessionId String? // Anonymous session identifier
-  userAgent String?
-
-  @@index([tenantId, createdAt])
-  @@index([tenantId, event])
-  @@index([sessionId])
-  @@index([createdAt])
 }
 
 // ─── SUBSCRIPTION ─────────────────────────────────────────────────────────────
@@ -533,6 +555,8 @@ model BillingEvent {
   // Metadata
   metadata String? // JSON for extra data
   note     String?
+
+  @@index([subscriptionId, createdAt])
 }
 
 // ─── TENANT FEATURE OVERRIDE ──────────────────────────────────────────────────
@@ -576,4 +600,13 @@ model SupportTicket {
   @@index([priority])
   @@index([createdAt])
 }
+
+// ─── TEMPLATE PREVIEW ASSETS (ADMIN) ─────────────────────────────────────────
+
+model TemplateAsset {
+  templateId      String   @id
+  previewImageUrl String?
+  updatedAt       DateTime @updatedAt
+}
+
 

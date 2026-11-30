@@ -28,11 +28,15 @@ export type AggregateMenuItem = {
 
 export type MenuItemAvgAggregateOutputType = {
   price: number | null
+  compareAtPrice: number | null
+  stock: number | null
   sortOrder: number | null
 }
 
 export type MenuItemSumAggregateOutputType = {
   price: number | null
+  compareAtPrice: number | null
+  stock: number | null
   sortOrder: number | null
 }
 
@@ -42,8 +46,13 @@ export type MenuItemMinAggregateOutputType = {
   updatedAt: Date | null
   categoryId: string | null
   name: string | null
+  slug: string | null
   description: string | null
   price: number | null
+  compareAtPrice: number | null
+  sku: string | null
+  stock: number | null
+  trackStock: boolean | null
   imageUrl: string | null
   isAvailable: boolean | null
   isHighlighted: boolean | null
@@ -57,8 +66,13 @@ export type MenuItemMaxAggregateOutputType = {
   updatedAt: Date | null
   categoryId: string | null
   name: string | null
+  slug: string | null
   description: string | null
   price: number | null
+  compareAtPrice: number | null
+  sku: string | null
+  stock: number | null
+  trackStock: boolean | null
   imageUrl: string | null
   isAvailable: boolean | null
   isHighlighted: boolean | null
@@ -72,9 +86,18 @@ export type MenuItemCountAggregateOutputType = {
   updatedAt: number
   categoryId: number
   name: number
+  slug: number
   description: number
   price: number
+  compareAtPrice: number
+  sku: number
+  stock: number
+  trackStock: number
   imageUrl: number
+  imagesJson: number
+  variantsJson: number
+  discountJson: number
+  detailsJson: number
   isAvailable: number
   isHighlighted: number
   sortOrder: number
@@ -85,11 +108,15 @@ export type MenuItemCountAggregateOutputType = {
 
 export type MenuItemAvgAggregateInputType = {
   price?: true
+  compareAtPrice?: true
+  stock?: true
   sortOrder?: true
 }
 
 export type MenuItemSumAggregateInputType = {
   price?: true
+  compareAtPrice?: true
+  stock?: true
   sortOrder?: true
 }
 
@@ -99,8 +126,13 @@ export type MenuItemMinAggregateInputType = {
   updatedAt?: true
   categoryId?: true
   name?: true
+  slug?: true
   description?: true
   price?: true
+  compareAtPrice?: true
+  sku?: true
+  stock?: true
+  trackStock?: true
   imageUrl?: true
   isAvailable?: true
   isHighlighted?: true
@@ -114,8 +146,13 @@ export type MenuItemMaxAggregateInputType = {
   updatedAt?: true
   categoryId?: true
   name?: true
+  slug?: true
   description?: true
   price?: true
+  compareAtPrice?: true
+  sku?: true
+  stock?: true
+  trackStock?: true
   imageUrl?: true
   isAvailable?: true
   isHighlighted?: true
@@ -129,9 +166,18 @@ export type MenuItemCountAggregateInputType = {
   updatedAt?: true
   categoryId?: true
   name?: true
+  slug?: true
   description?: true
   price?: true
+  compareAtPrice?: true
+  sku?: true
+  stock?: true
+  trackStock?: true
   imageUrl?: true
+  imagesJson?: true
+  variantsJson?: true
+  discountJson?: true
+  detailsJson?: true
   isAvailable?: true
   isHighlighted?: true
   sortOrder?: true
@@ -231,9 +277,18 @@ export type MenuItemGroupByOutputType = {
   updatedAt: Date
   categoryId: string
   name: string
+  slug: string | null
   description: string | null
   price: number
+  compareAtPrice: number | null
+  sku: string | null
+  stock: number | null
+  trackStock: boolean
   imageUrl: string | null
+  imagesJson: runtime.JsonValue | null
+  variantsJson: runtime.JsonValue | null
+  discountJson: runtime.JsonValue | null
+  detailsJson: runtime.JsonValue | null
   isAvailable: boolean
   isHighlighted: boolean
   sortOrder: number
@@ -269,9 +324,18 @@ export type MenuItemWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"MenuItem"> | Date | string
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
   name?: Prisma.StringFilter<"MenuItem"> | string
+  slug?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   price?: Prisma.FloatFilter<"MenuItem"> | number
+  compareAtPrice?: Prisma.FloatNullableFilter<"MenuItem"> | number | null
+  sku?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  stock?: Prisma.IntNullableFilter<"MenuItem"> | number | null
+  trackStock?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  imagesJson?: Prisma.JsonNullableFilter<"MenuItem">
+  variantsJson?: Prisma.JsonNullableFilter<"MenuItem">
+  discountJson?: Prisma.JsonNullableFilter<"MenuItem">
+  detailsJson?: Prisma.JsonNullableFilter<"MenuItem">
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
   isHighlighted?: Prisma.BoolFilter<"MenuItem"> | boolean
   sortOrder?: Prisma.IntFilter<"MenuItem"> | number
@@ -287,9 +351,18 @@ export type MenuItemOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  stock?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackStock?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagesJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  variantsJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailsJson?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -308,9 +381,18 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"MenuItem"> | Date | string
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
   name?: Prisma.StringFilter<"MenuItem"> | string
+  slug?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   price?: Prisma.FloatFilter<"MenuItem"> | number
+  compareAtPrice?: Prisma.FloatNullableFilter<"MenuItem"> | number | null
+  sku?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  stock?: Prisma.IntNullableFilter<"MenuItem"> | number | null
+  trackStock?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  imagesJson?: Prisma.JsonNullableFilter<"MenuItem">
+  variantsJson?: Prisma.JsonNullableFilter<"MenuItem">
+  discountJson?: Prisma.JsonNullableFilter<"MenuItem">
+  detailsJson?: Prisma.JsonNullableFilter<"MenuItem">
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
   isHighlighted?: Prisma.BoolFilter<"MenuItem"> | boolean
   sortOrder?: Prisma.IntFilter<"MenuItem"> | number
@@ -326,9 +408,18 @@ export type MenuItemOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrderInput | Prisma.SortOrder
+  sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  stock?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackStock?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagesJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  variantsJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  detailsJson?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -349,9 +440,18 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MenuItem"> | Date | string
   categoryId?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   name?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
+  slug?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
   price?: Prisma.FloatWithAggregatesFilter<"MenuItem"> | number
+  compareAtPrice?: Prisma.FloatNullableWithAggregatesFilter<"MenuItem"> | number | null
+  sku?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
+  stock?: Prisma.IntNullableWithAggregatesFilter<"MenuItem"> | number | null
+  trackStock?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
+  imagesJson?: Prisma.JsonNullableWithAggregatesFilter<"MenuItem">
+  variantsJson?: Prisma.JsonNullableWithAggregatesFilter<"MenuItem">
+  discountJson?: Prisma.JsonNullableWithAggregatesFilter<"MenuItem">
+  detailsJson?: Prisma.JsonNullableWithAggregatesFilter<"MenuItem">
   isAvailable?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   isHighlighted?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
@@ -363,9 +463,18 @@ export type MenuItemCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -381,9 +490,18 @@ export type MenuItemUncheckedCreateInput = {
   updatedAt?: Date | string
   categoryId: string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -397,9 +515,18 @@ export type MenuItemUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -415,9 +542,18 @@ export type MenuItemUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -432,9 +568,18 @@ export type MenuItemCreateManyInput = {
   updatedAt?: Date | string
   categoryId: string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -446,9 +591,18 @@ export type MenuItemUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -461,9 +615,18 @@ export type MenuItemUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -486,9 +649,18 @@ export type MenuItemCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stock?: Prisma.SortOrder
+  trackStock?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  imagesJson?: Prisma.SortOrder
+  variantsJson?: Prisma.SortOrder
+  discountJson?: Prisma.SortOrder
+  detailsJson?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -497,6 +669,8 @@ export type MenuItemCountOrderByAggregateInput = {
 
 export type MenuItemAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrder
+  stock?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -506,8 +680,13 @@ export type MenuItemMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stock?: Prisma.SortOrder
+  trackStock?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
@@ -521,8 +700,13 @@ export type MenuItemMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrder
+  sku?: Prisma.SortOrder
+  stock?: Prisma.SortOrder
+  trackStock?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
@@ -532,6 +716,8 @@ export type MenuItemMinOrderByAggregateInput = {
 
 export type MenuItemSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  compareAtPrice?: Prisma.SortOrder
+  stock?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -590,6 +776,14 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type MenuItemCreateNestedOneWithoutModifierGroupsInput = {
   create?: Prisma.XOR<Prisma.MenuItemCreateWithoutModifierGroupsInput, Prisma.MenuItemUncheckedCreateWithoutModifierGroupsInput>
   connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutModifierGroupsInput
@@ -623,9 +817,18 @@ export type MenuItemCreateWithoutCategoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -639,9 +842,18 @@ export type MenuItemUncheckedCreateWithoutCategoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -685,9 +897,18 @@ export type MenuItemScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"MenuItem"> | Date | string
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
   name?: Prisma.StringFilter<"MenuItem"> | string
+  slug?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   price?: Prisma.FloatFilter<"MenuItem"> | number
+  compareAtPrice?: Prisma.FloatNullableFilter<"MenuItem"> | number | null
+  sku?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  stock?: Prisma.IntNullableFilter<"MenuItem"> | number | null
+  trackStock?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  imagesJson?: Prisma.JsonNullableFilter<"MenuItem">
+  variantsJson?: Prisma.JsonNullableFilter<"MenuItem">
+  discountJson?: Prisma.JsonNullableFilter<"MenuItem">
+  detailsJson?: Prisma.JsonNullableFilter<"MenuItem">
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
   isHighlighted?: Prisma.BoolFilter<"MenuItem"> | boolean
   sortOrder?: Prisma.IntFilter<"MenuItem"> | number
@@ -699,9 +920,18 @@ export type MenuItemCreateWithoutModifierGroupsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -716,9 +946,18 @@ export type MenuItemUncheckedCreateWithoutModifierGroupsInput = {
   updatedAt?: Date | string
   categoryId: string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -747,9 +986,18 @@ export type MenuItemUpdateWithoutModifierGroupsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -764,9 +1012,18 @@ export type MenuItemUncheckedUpdateWithoutModifierGroupsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -779,9 +1036,18 @@ export type MenuItemCreateWithoutOrderItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -796,9 +1062,18 @@ export type MenuItemUncheckedCreateWithoutOrderItemsInput = {
   updatedAt?: Date | string
   categoryId: string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -827,9 +1102,18 @@ export type MenuItemUpdateWithoutOrderItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -844,9 +1128,18 @@ export type MenuItemUncheckedUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -859,9 +1152,18 @@ export type MenuItemCreateManyCategoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   name: string
+  slug?: string | null
   description?: string | null
   price: number
+  compareAtPrice?: number | null
+  sku?: string | null
+  stock?: number | null
+  trackStock?: boolean
   imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
@@ -873,9 +1175,18 @@ export type MenuItemUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -889,9 +1200,18 @@ export type MenuItemUncheckedUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -905,9 +1225,18 @@ export type MenuItemUncheckedUpdateManyWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variantsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -960,9 +1289,18 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   categoryId?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   price?: boolean
+  compareAtPrice?: boolean
+  sku?: boolean
+  stock?: boolean
+  trackStock?: boolean
   imageUrl?: boolean
+  imagesJson?: boolean
+  variantsJson?: boolean
+  discountJson?: boolean
+  detailsJson?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
@@ -979,9 +1317,18 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   categoryId?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   price?: boolean
+  compareAtPrice?: boolean
+  sku?: boolean
+  stock?: boolean
+  trackStock?: boolean
   imageUrl?: boolean
+  imagesJson?: boolean
+  variantsJson?: boolean
+  discountJson?: boolean
+  detailsJson?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
@@ -995,9 +1342,18 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedAt?: boolean
   categoryId?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   price?: boolean
+  compareAtPrice?: boolean
+  sku?: boolean
+  stock?: boolean
+  trackStock?: boolean
   imageUrl?: boolean
+  imagesJson?: boolean
+  variantsJson?: boolean
+  discountJson?: boolean
+  detailsJson?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
@@ -1011,16 +1367,25 @@ export type MenuItemSelectScalar = {
   updatedAt?: boolean
   categoryId?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   price?: boolean
+  compareAtPrice?: boolean
+  sku?: boolean
+  stock?: boolean
+  trackStock?: boolean
   imageUrl?: boolean
+  imagesJson?: boolean
+  variantsJson?: boolean
+  discountJson?: boolean
+  detailsJson?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
   tags?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "categoryId" | "name" | "description" | "price" | "imageUrl" | "isAvailable" | "isHighlighted" | "sortOrder" | "tags", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "categoryId" | "name" | "slug" | "description" | "price" | "compareAtPrice" | "sku" | "stock" | "trackStock" | "imageUrl" | "imagesJson" | "variantsJson" | "discountJson" | "detailsJson" | "isAvailable" | "isHighlighted" | "sortOrder" | "tags", ExtArgs["result"]["menuItem"]>
 export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MenuItem$orderItemsArgs<ExtArgs>
@@ -1047,9 +1412,18 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     updatedAt: Date
     categoryId: string
     name: string
+    slug: string | null
     description: string | null
     price: number
+    compareAtPrice: number | null
+    sku: string | null
+    stock: number | null
+    trackStock: boolean
     imageUrl: string | null
+    imagesJson: runtime.JsonValue | null
+    variantsJson: runtime.JsonValue | null
+    discountJson: runtime.JsonValue | null
+    detailsJson: runtime.JsonValue | null
     isAvailable: boolean
     isHighlighted: boolean
     sortOrder: number
@@ -1485,9 +1859,18 @@ export interface MenuItemFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"MenuItem", 'DateTime'>
   readonly categoryId: Prisma.FieldRef<"MenuItem", 'String'>
   readonly name: Prisma.FieldRef<"MenuItem", 'String'>
+  readonly slug: Prisma.FieldRef<"MenuItem", 'String'>
   readonly description: Prisma.FieldRef<"MenuItem", 'String'>
   readonly price: Prisma.FieldRef<"MenuItem", 'Float'>
+  readonly compareAtPrice: Prisma.FieldRef<"MenuItem", 'Float'>
+  readonly sku: Prisma.FieldRef<"MenuItem", 'String'>
+  readonly stock: Prisma.FieldRef<"MenuItem", 'Int'>
+  readonly trackStock: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly imageUrl: Prisma.FieldRef<"MenuItem", 'String'>
+  readonly imagesJson: Prisma.FieldRef<"MenuItem", 'Json'>
+  readonly variantsJson: Prisma.FieldRef<"MenuItem", 'Json'>
+  readonly discountJson: Prisma.FieldRef<"MenuItem", 'Json'>
+  readonly detailsJson: Prisma.FieldRef<"MenuItem", 'Json'>
   readonly isAvailable: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly isHighlighted: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"MenuItem", 'Int'>

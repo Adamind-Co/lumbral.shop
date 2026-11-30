@@ -258,6 +258,7 @@ export type ReusableModifierGroupWhereInput = {
   sortOrder?: Prisma.IntFilter<"ReusableModifierGroup"> | number
   menu?: Prisma.XOR<Prisma.MenuScalarRelationFilter, Prisma.MenuWhereInput>
   options?: Prisma.ReusableModifierOptionListRelationFilter
+  linkedItemGroups?: Prisma.MenuItemModifierGroupListRelationFilter
 }
 
 export type ReusableModifierGroupOrderByWithRelationInput = {
@@ -272,6 +273,7 @@ export type ReusableModifierGroupOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   menu?: Prisma.MenuOrderByWithRelationInput
   options?: Prisma.ReusableModifierOptionOrderByRelationAggregateInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupOrderByRelationAggregateInput
 }
 
 export type ReusableModifierGroupWhereUniqueInput = Prisma.AtLeast<{
@@ -289,6 +291,7 @@ export type ReusableModifierGroupWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"ReusableModifierGroup"> | number
   menu?: Prisma.XOR<Prisma.MenuScalarRelationFilter, Prisma.MenuWhereInput>
   options?: Prisma.ReusableModifierOptionListRelationFilter
+  linkedItemGroups?: Prisma.MenuItemModifierGroupListRelationFilter
 }, "id">
 
 export type ReusableModifierGroupOrderByWithAggregationInput = {
@@ -334,6 +337,7 @@ export type ReusableModifierGroupCreateInput = {
   sortOrder?: number
   menu: Prisma.MenuCreateNestedOneWithoutReusableModifierGroupsInput
   options?: Prisma.ReusableModifierOptionCreateNestedManyWithoutGroupInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupUncheckedCreateInput = {
@@ -347,6 +351,7 @@ export type ReusableModifierGroupUncheckedCreateInput = {
   maxSelections?: number
   sortOrder?: number
   options?: Prisma.ReusableModifierOptionUncheckedCreateNestedManyWithoutGroupInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupUpdateInput = {
@@ -360,6 +365,7 @@ export type ReusableModifierGroupUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   menu?: Prisma.MenuUpdateOneRequiredWithoutReusableModifierGroupsNestedInput
   options?: Prisma.ReusableModifierOptionUpdateManyWithoutGroupNestedInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupUncheckedUpdateInput = {
@@ -373,6 +379,7 @@ export type ReusableModifierGroupUncheckedUpdateInput = {
   maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   options?: Prisma.ReusableModifierOptionUncheckedUpdateManyWithoutGroupNestedInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupCreateManyInput = {
@@ -418,6 +425,11 @@ export type ReusableModifierGroupListRelationFilter = {
 
 export type ReusableModifierGroupOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ReusableModifierGroupNullableScalarRelationFilter = {
+  is?: Prisma.ReusableModifierGroupWhereInput | null
+  isNot?: Prisma.ReusableModifierGroupWhereInput | null
 }
 
 export type ReusableModifierGroupCountOrderByAggregateInput = {
@@ -515,6 +527,22 @@ export type ReusableModifierGroupUncheckedUpdateManyWithoutMenuNestedInput = {
   deleteMany?: Prisma.ReusableModifierGroupScalarWhereInput | Prisma.ReusableModifierGroupScalarWhereInput[]
 }
 
+export type ReusableModifierGroupCreateNestedOneWithoutLinkedItemGroupsInput = {
+  create?: Prisma.XOR<Prisma.ReusableModifierGroupCreateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedCreateWithoutLinkedItemGroupsInput>
+  connectOrCreate?: Prisma.ReusableModifierGroupCreateOrConnectWithoutLinkedItemGroupsInput
+  connect?: Prisma.ReusableModifierGroupWhereUniqueInput
+}
+
+export type ReusableModifierGroupUpdateOneWithoutLinkedItemGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.ReusableModifierGroupCreateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedCreateWithoutLinkedItemGroupsInput>
+  connectOrCreate?: Prisma.ReusableModifierGroupCreateOrConnectWithoutLinkedItemGroupsInput
+  upsert?: Prisma.ReusableModifierGroupUpsertWithoutLinkedItemGroupsInput
+  disconnect?: Prisma.ReusableModifierGroupWhereInput | boolean
+  delete?: Prisma.ReusableModifierGroupWhereInput | boolean
+  connect?: Prisma.ReusableModifierGroupWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReusableModifierGroupUpdateToOneWithWhereWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUpdateWithoutLinkedItemGroupsInput>, Prisma.ReusableModifierGroupUncheckedUpdateWithoutLinkedItemGroupsInput>
+}
+
 export type ReusableModifierGroupCreateNestedOneWithoutOptionsInput = {
   create?: Prisma.XOR<Prisma.ReusableModifierGroupCreateWithoutOptionsInput, Prisma.ReusableModifierGroupUncheckedCreateWithoutOptionsInput>
   connectOrCreate?: Prisma.ReusableModifierGroupCreateOrConnectWithoutOptionsInput
@@ -539,6 +567,7 @@ export type ReusableModifierGroupCreateWithoutMenuInput = {
   maxSelections?: number
   sortOrder?: number
   options?: Prisma.ReusableModifierOptionCreateNestedManyWithoutGroupInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupUncheckedCreateWithoutMenuInput = {
@@ -551,6 +580,7 @@ export type ReusableModifierGroupUncheckedCreateWithoutMenuInput = {
   maxSelections?: number
   sortOrder?: number
   options?: Prisma.ReusableModifierOptionUncheckedCreateNestedManyWithoutGroupInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupCreateOrConnectWithoutMenuInput = {
@@ -594,6 +624,74 @@ export type ReusableModifierGroupScalarWhereInput = {
   sortOrder?: Prisma.IntFilter<"ReusableModifierGroup"> | number
 }
 
+export type ReusableModifierGroupCreateWithoutLinkedItemGroupsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  isRequired?: boolean
+  minSelections?: number
+  maxSelections?: number
+  sortOrder?: number
+  menu: Prisma.MenuCreateNestedOneWithoutReusableModifierGroupsInput
+  options?: Prisma.ReusableModifierOptionCreateNestedManyWithoutGroupInput
+}
+
+export type ReusableModifierGroupUncheckedCreateWithoutLinkedItemGroupsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  menuId: string
+  name: string
+  isRequired?: boolean
+  minSelections?: number
+  maxSelections?: number
+  sortOrder?: number
+  options?: Prisma.ReusableModifierOptionUncheckedCreateNestedManyWithoutGroupInput
+}
+
+export type ReusableModifierGroupCreateOrConnectWithoutLinkedItemGroupsInput = {
+  where: Prisma.ReusableModifierGroupWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReusableModifierGroupCreateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedCreateWithoutLinkedItemGroupsInput>
+}
+
+export type ReusableModifierGroupUpsertWithoutLinkedItemGroupsInput = {
+  update: Prisma.XOR<Prisma.ReusableModifierGroupUpdateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedUpdateWithoutLinkedItemGroupsInput>
+  create: Prisma.XOR<Prisma.ReusableModifierGroupCreateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedCreateWithoutLinkedItemGroupsInput>
+  where?: Prisma.ReusableModifierGroupWhereInput
+}
+
+export type ReusableModifierGroupUpdateToOneWithWhereWithoutLinkedItemGroupsInput = {
+  where?: Prisma.ReusableModifierGroupWhereInput
+  data: Prisma.XOR<Prisma.ReusableModifierGroupUpdateWithoutLinkedItemGroupsInput, Prisma.ReusableModifierGroupUncheckedUpdateWithoutLinkedItemGroupsInput>
+}
+
+export type ReusableModifierGroupUpdateWithoutLinkedItemGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minSelections?: Prisma.IntFieldUpdateOperationsInput | number
+  maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  menu?: Prisma.MenuUpdateOneRequiredWithoutReusableModifierGroupsNestedInput
+  options?: Prisma.ReusableModifierOptionUpdateManyWithoutGroupNestedInput
+}
+
+export type ReusableModifierGroupUncheckedUpdateWithoutLinkedItemGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  menuId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minSelections?: Prisma.IntFieldUpdateOperationsInput | number
+  maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  options?: Prisma.ReusableModifierOptionUncheckedUpdateManyWithoutGroupNestedInput
+}
+
 export type ReusableModifierGroupCreateWithoutOptionsInput = {
   id?: string
   createdAt?: Date | string
@@ -604,6 +702,7 @@ export type ReusableModifierGroupCreateWithoutOptionsInput = {
   maxSelections?: number
   sortOrder?: number
   menu: Prisma.MenuCreateNestedOneWithoutReusableModifierGroupsInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupUncheckedCreateWithoutOptionsInput = {
@@ -616,6 +715,7 @@ export type ReusableModifierGroupUncheckedCreateWithoutOptionsInput = {
   minSelections?: number
   maxSelections?: number
   sortOrder?: number
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedCreateNestedManyWithoutReusableGroupInput
 }
 
 export type ReusableModifierGroupCreateOrConnectWithoutOptionsInput = {
@@ -644,6 +744,7 @@ export type ReusableModifierGroupUpdateWithoutOptionsInput = {
   maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   menu?: Prisma.MenuUpdateOneRequiredWithoutReusableModifierGroupsNestedInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupUncheckedUpdateWithoutOptionsInput = {
@@ -656,6 +757,7 @@ export type ReusableModifierGroupUncheckedUpdateWithoutOptionsInput = {
   minSelections?: Prisma.IntFieldUpdateOperationsInput | number
   maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupCreateManyMenuInput = {
@@ -679,6 +781,7 @@ export type ReusableModifierGroupUpdateWithoutMenuInput = {
   maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   options?: Prisma.ReusableModifierOptionUpdateManyWithoutGroupNestedInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupUncheckedUpdateWithoutMenuInput = {
@@ -691,6 +794,7 @@ export type ReusableModifierGroupUncheckedUpdateWithoutMenuInput = {
   maxSelections?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   options?: Prisma.ReusableModifierOptionUncheckedUpdateManyWithoutGroupNestedInput
+  linkedItemGroups?: Prisma.MenuItemModifierGroupUncheckedUpdateManyWithoutReusableGroupNestedInput
 }
 
 export type ReusableModifierGroupUncheckedUpdateManyWithoutMenuInput = {
@@ -711,10 +815,12 @@ export type ReusableModifierGroupUncheckedUpdateManyWithoutMenuInput = {
 
 export type ReusableModifierGroupCountOutputType = {
   options: number
+  linkedItemGroups: number
 }
 
 export type ReusableModifierGroupCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   options?: boolean | ReusableModifierGroupCountOutputTypeCountOptionsArgs
+  linkedItemGroups?: boolean | ReusableModifierGroupCountOutputTypeCountLinkedItemGroupsArgs
 }
 
 /**
@@ -734,6 +840,13 @@ export type ReusableModifierGroupCountOutputTypeCountOptionsArgs<ExtArgs extends
   where?: Prisma.ReusableModifierOptionWhereInput
 }
 
+/**
+ * ReusableModifierGroupCountOutputType without action
+ */
+export type ReusableModifierGroupCountOutputTypeCountLinkedItemGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MenuItemModifierGroupWhereInput
+}
+
 
 export type ReusableModifierGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -747,6 +860,7 @@ export type ReusableModifierGroupSelect<ExtArgs extends runtime.Types.Extensions
   sortOrder?: boolean
   menu?: boolean | Prisma.MenuDefaultArgs<ExtArgs>
   options?: boolean | Prisma.ReusableModifierGroup$optionsArgs<ExtArgs>
+  linkedItemGroups?: boolean | Prisma.ReusableModifierGroup$linkedItemGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.ReusableModifierGroupCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reusableModifierGroup"]>
 
@@ -792,6 +906,7 @@ export type ReusableModifierGroupOmit<ExtArgs extends runtime.Types.Extensions.I
 export type ReusableModifierGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   menu?: boolean | Prisma.MenuDefaultArgs<ExtArgs>
   options?: boolean | Prisma.ReusableModifierGroup$optionsArgs<ExtArgs>
+  linkedItemGroups?: boolean | Prisma.ReusableModifierGroup$linkedItemGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.ReusableModifierGroupCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReusableModifierGroupIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -806,6 +921,7 @@ export type $ReusableModifierGroupPayload<ExtArgs extends runtime.Types.Extensio
   objects: {
     menu: Prisma.$MenuPayload<ExtArgs>
     options: Prisma.$ReusableModifierOptionPayload<ExtArgs>[]
+    linkedItemGroups: Prisma.$MenuItemModifierGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1213,6 +1329,7 @@ export interface Prisma__ReusableModifierGroupClient<T, Null = never, ExtArgs ex
   readonly [Symbol.toStringTag]: "PrismaPromise"
   menu<T extends Prisma.MenuDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuDefaultArgs<ExtArgs>>): Prisma.Prisma__MenuClient<runtime.Types.Result.GetResult<Prisma.$MenuPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   options<T extends Prisma.ReusableModifierGroup$optionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReusableModifierGroup$optionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReusableModifierOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  linkedItemGroups<T extends Prisma.ReusableModifierGroup$linkedItemGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReusableModifierGroup$linkedItemGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuItemModifierGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1673,6 +1790,30 @@ export type ReusableModifierGroup$optionsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.ReusableModifierOptionScalarFieldEnum | Prisma.ReusableModifierOptionScalarFieldEnum[]
+}
+
+/**
+ * ReusableModifierGroup.linkedItemGroups
+ */
+export type ReusableModifierGroup$linkedItemGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MenuItemModifierGroup
+   */
+  select?: Prisma.MenuItemModifierGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MenuItemModifierGroup
+   */
+  omit?: Prisma.MenuItemModifierGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MenuItemModifierGroupInclude<ExtArgs> | null
+  where?: Prisma.MenuItemModifierGroupWhereInput
+  orderBy?: Prisma.MenuItemModifierGroupOrderByWithRelationInput | Prisma.MenuItemModifierGroupOrderByWithRelationInput[]
+  cursor?: Prisma.MenuItemModifierGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MenuItemModifierGroupScalarFieldEnum | Prisma.MenuItemModifierGroupScalarFieldEnum[]
 }
 
 /**
