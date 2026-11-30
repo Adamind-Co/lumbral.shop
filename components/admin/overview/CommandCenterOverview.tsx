@@ -249,20 +249,20 @@ export function CommandCenterOverview({
 
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.8125rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Starter (Gratuito):</span>
-              <strong>{metrics.planDistribution?.STARTER ?? 0} restaurantes</strong>
+              <span>Emprendedor ($19.900+):</span>
+              <strong>{metrics.planDistribution?.EMPRENDEDOR ?? 0} negocios</strong>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Carta Digital ($9.900/m):</span>
-              <strong>{metrics.planDistribution?.CARTA_DIGITAL ?? 0} restaurantes</strong>
+              <span>Crecimiento ($29.900+):</span>
+              <strong>{metrics.planDistribution?.CRECIMIENTO ?? 0} negocios</strong>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Restro IA ($49.900/m):</span>
-              <strong>{metrics.planDistribution?.RESTRO_IA ?? 0} restaurantes</strong>
+              <span>Negocio Pro ($49.900+):</span>
+              <strong>{metrics.planDistribution?.NEGOCIO_PRO ?? 0} negocios</strong>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Business ($99.900/m):</span>
-              <strong>{metrics.planDistribution?.BUSINESS ?? 0} restaurantes</strong>
+              <span>A Medida (Personalizado):</span>
+              <strong>{metrics.planDistribution?.A_MEDIDA ?? 0} negocios</strong>
             </div>
           </div>
         </div>

@@ -5,6 +5,28 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { v4 as uuidv4 } from "uuid";
 
+const STORAGE_BUCKET =
+  process.env.SUPABASE_BUCKET_NAME ||
+  process.env.SUPABASE_STORAGE_BUCKET ||
+  process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET ||
+  "luma-storage";
+
+function extractBucketAndPath(publicUrl: string): { bucket: string; filePath: string } {
+  const publicPrefix = "/storage/v1/object/public/";
+  const idx = publicUrl.indexOf(publicPrefix);
+  if (idx !== -1) {
+    const rest = publicUrl.substring(idx + publicPrefix.length);
+    const slashIdx = rest.indexOf("/");
+    if (slashIdx !== -1) {
+      return {
+        bucket: rest.substring(0, slashIdx),
+        filePath: rest.substring(slashIdx + 1),
+      };
+    }
+  }
+  return { bucket: STORAGE_BUCKET, filePath: publicUrl };
+}
+
 const ALLOWED_MIME_TYPES = [
   "image/jpeg",
   "image/jpg",
@@ -43,7 +65,22 @@ export async function uploadImageAction(formData: FormData, folder: string) {
     const session = await getSession();
     const tenantPrefix = session?.tenantId ? `${session.tenantId}/` : "";
     const fileName = `${uuidv4()}.${fileExt || "png"}`;
+    const bucketName = STORAGE_BUCKET;
     const filePath = `${tenantPrefix}${folder}/${fileName}`;
+    const uploadOptions = {
+      contentType: mimeType || "image/jpeg",
+      cacheControl: "3600",
+      upsert: true,
+    };
+
+    // Ensure bucket exists and is public when admin client is available
+    const adminClient = createAdminClient();
+    const { data: existingBucket } = await adminClient.storage.getBucket(bucketName);
+    if (!existingBucket) {
+      await adminClient.storage.createBucket(bucketName, { public: true });
+    } else if (!existingBucket.public) {
+      await adminClient.storage.updateBucket(bucketName, { public: true });
+    }
 
     // Try standard authenticated server client first
     const supabase = await createClient();
@@ -54,17 +91,16 @@ export async function uploadImageAction(formData: FormData, folder: string) {
 
     if (user) {
       uploadRes = await supabase.storage
-        .from("restro-storage")
-        .upload(filePath, file, { cacheControl: "3600", upsert: true });
+        .from(bucketName)
+        .upload(filePath, file, uploadOptions);
     }
 
     // Fallback to admin client if user is null or if RLS policy on authenticated user failed
     if (!user || uploadRes?.error) {
-      const adminClient = createAdminClient();
       clientUsed = adminClient as any;
       uploadRes = await adminClient.storage
-        .from("restro-storage")
-        .upload(filePath, file, { cacheControl: "3600", upsert: true });
+        .from(bucketName)
+        .upload(filePath, file, uploadOptions);
     }
 
     if (!uploadRes || uploadRes.error) {
@@ -73,7 +109,7 @@ export async function uploadImageAction(formData: FormData, folder: string) {
     }
 
     const { data: publicUrlData } = clientUsed.storage
-      .from("restro-storage")
+      .from(bucketName)
       .getPublicUrl(filePath);
 
     return { publicUrl: publicUrlData.publicUrl };
@@ -91,21 +127,15 @@ export async function deleteImageAction(publicUrl: string) {
   try {
     if (!publicUrl) return { success: false, message: "URL no proporcionada" };
 
-    // Extract relative storage path from public URL
-    // e.g. ".../restro-storage/{tenantId}/menu-items/abc.png" -> "{tenantId}/menu-items/abc.png"
-    const marker = "/restro-storage/";
-    const index = publicUrl.indexOf(marker);
-    let filePath = publicUrl;
-    if (index !== -1) {
-      filePath = publicUrl.substring(index + marker.length);
-    }
+    // Extract bucket and relative storage path dynamically from public URL
+    const { bucket, filePath } = extractBucketAndPath(publicUrl);
 
     const supabase = await createClient();
-    let deleteRes = await supabase.storage.from("restro-storage").remove([filePath]);
+    let deleteRes = await supabase.storage.from(bucket).remove([filePath]);
 
     if (deleteRes?.error) {
       const adminClient = createAdminClient();
-      deleteRes = await adminClient.storage.from("restro-storage").remove([filePath]);
+      deleteRes = await adminClient.storage.from(bucket).remove([filePath]);
     }
 
     return { success: !deleteRes?.error };

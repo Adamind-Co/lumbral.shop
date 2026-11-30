@@ -4,6 +4,7 @@ import { isSuperAdmin } from "@/lib/admin-auth";
 import { subscriptionAdminRepository } from "@/lib/repositories/subscription-admin.repository";
 import { platformAdminRepository } from "@/lib/repositories/platform-admin.repository";
 import { marketResearchRepository } from "@/lib/repositories/market-research.repository";
+import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 import { MasterControlHub } from "@/components/admin/MasterControlHub";
 import type { Metadata } from "next";
 
@@ -24,11 +25,12 @@ export default async function ObfuscatedAdminDashboardPage() {
   }
 
   // Fetch all tenant data, accounts, global platform metrics, and market research report concurrently
-  const [tenants, accounts, metrics, marketReport] = await Promise.all([
+  const [tenants, accounts, metrics, marketReport, templatePreviewImages] = await Promise.all([
     subscriptionAdminRepository.listAllTenants(),
     platformAdminRepository.getAllAccounts(),
     platformAdminRepository.getGlobalMetrics(),
     marketResearchRepository.getMarketResearchReport(),
+    templateAssetRepository.getAllMap(),
   ]);
 
   return (
@@ -38,6 +40,7 @@ export default async function ObfuscatedAdminDashboardPage() {
       metrics={metrics}
       marketReport={marketReport}
       adminEmail={session.email}
+      templatePreviewImages={templatePreviewImages}
     />
   );
 }

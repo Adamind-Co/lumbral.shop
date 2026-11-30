@@ -3,44 +3,26 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Store, ShoppingBag, Clock, Bell, CreditCard, LifeBuoy } from "lucide-react";
+import { Store, Clock, CreditCard } from "lucide-react";
 import styles from "./SettingsNav.module.css";
 
 export const SETTINGS_TABS = [
   {
-    href: "/settings",
-    label: "Mi Restaurante",
+    href: "/configuraciones",
+    label: "Mi Negocio",
     icon: Store,
     exact: true,
   },
   {
-    href: "/settings/orders",
-    label: "Formas de Pedir",
-    icon: ShoppingBag,
-    exact: false,
-  },
-  {
-    href: "/settings/hours",
+    href: "/configuraciones/hours",
     label: "Horarios de Atención",
     icon: Clock,
     exact: false,
   },
   {
-    href: "/settings/notifications",
-    label: "Alertas y Sonidos",
-    icon: Bell,
-    exact: false,
-  },
-  {
-    href: "/settings/plan",
-    label: "Mi Plan y Pagos",
+    href: "/configuraciones/plan",
+    label: "Mi Plan",
     icon: CreditCard,
-    exact: false,
-  },
-  {
-    href: "/settings/support",
-    label: "Soporte & Novedades",
-    icon: LifeBuoy,
     exact: false,
   },
 ];
@@ -61,9 +43,10 @@ export function SettingsNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={isActive ? "page" : undefined}
               className={`${styles.tabLink} ${isActive ? styles.tabLinkActive : ""}`}
             >
-              <IconComponent size={20} className={styles.icon} />
+              <IconComponent size={19} className={styles.icon} />
               <span>{tab.label}</span>
             </Link>
           );

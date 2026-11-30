@@ -284,7 +284,7 @@ export function RestaurantDetailDrawer({
                   <span className={styles.statBoxLabel}>Vigencia de Cuenta</span>
                   <span className={styles.statBoxValue}>{subTime?.statusLabel || "Sin suscripción"}</span>
                   <span style={{ fontSize: "0.75rem", color: "#64748B" }}>
-                    Fin: {formatDateShort(sub?.currentPeriodEnd) || (plan?.key === "STARTER" ? "Ilimitado" : "Sin configurar")}
+                    Fin: {formatDateShort(sub?.currentPeriodEnd) || (plan?.key === "EMPRENDEDOR" ? "Ilimitado" : "Sin configurar")}
                   </span>
                 </div>
 
@@ -350,7 +350,7 @@ export function RestaurantDetailDrawer({
                   </div>
                   <div className={styles.statBox}>
                     <span className={styles.statBoxLabel}>Fecha Vencimiento</span>
-                    <span className={styles.statBoxValue}>{formatDateShort(sub?.currentPeriodEnd) || (plan?.key === "STARTER" ? "Ilimitado" : "Sin fecha")}</span>
+                    <span className={styles.statBoxValue}>{formatDateShort(sub?.currentPeriodEnd) || (plan?.key === "EMPRENDEDOR" ? "Ilimitado" : "Sin fecha")}</span>
                   </div>
                 </div>
 

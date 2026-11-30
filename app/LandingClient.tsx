@@ -1,873 +1,787 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
-  Check,
   ArrowRight,
-  Sparkles,
-  QrCode,
-  MonitorCheck,
-  BrainCircuit,
-  MessageSquare,
+  ArrowUpRight,
+  Check,
+  Clock,
+  ImagePlus,
+  Layers,
+  Menu,
+  MessageCircle,
+  Pencil,
+  Plus,
+  Share2,
+  SlidersHorizontal,
+  Smartphone,
+  Store,
   TrendingUp,
-  ChevronLeft,
-  ChevronRight,
-  ShieldCheck,
-  AlertTriangle,
+  X,
 } from "lucide-react";
 import styles from "./page.module.css";
-import Image from "next/image";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-const faqs = [
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573000000000";
+const CATALOG_BASE_DOMAIN = (
+  process.env.NEXT_PUBLIC_CATALOG_BASE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "luma.adamind.cloud"
+)
+  .replace(/^https?:\/\//, "")
+  .replace(/\/+$/, "");
+const CATALOG_PATH_PREFIX = (
+  process.env.NEXT_PUBLIC_CATALOG_PATH_PREFIX ?? "/restaurant"
+).replace(/\/+$/, "");
+
+function buildCatalogPreviewUrl(slug: string) {
+  return `${CATALOG_BASE_DOMAIN}${CATALOG_PATH_PREFIX}/${slug}`;
+}
+
+function buildWhatsAppUrl(message: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+function slugifyBusinessName(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 32);
+}
+
+const CTA_MESSAGES = {
+  hero: "Hola Luma! Quiero crear mi catálogo en un solo enlace para recibir pedidos por WhatsApp.",
+  productChip: "Hola Luma! Vi la demo de Luma y quiero un catálogo así para mis productos.",
+  showcase: "Hola Luma! Quiero ahorrar tiempo enviando catálogos largos y tener un catálogo flexible.",
+  final: "Hola Luma! Quiero activar mi catálogo online por WhatsApp.",
+};
+
+type DemoCategory = "Todos" | "Más vendidos" | "Nuevos" | "Ofertas";
+
+interface DemoProduct {
+  id: string;
+  name: string;
+  category: Exclude<DemoCategory, "Todos">;
+  price: string;
+  tag: string;
+  available: boolean;
+  accent: string;
+}
+
+const INITIAL_DEMO_PRODUCTS: DemoProduct[] = [
   {
-    q: "¿Cuánto tiempo tarda en activarse mi carta digital?",
-    a: "En menos de 10 minutos. Solo regístrate, crea tu carta con categorías y platos, y obtén tu código QR listo para imprimir o compartir.",
+    id: "p1",
+    name: "Taza Naranja Artesanal",
+    category: "Más vendidos",
+    price: "$38.000",
+    tag: "Top ventas",
+    available: true,
+    accent: "#F25C19",
   },
   {
-    q: "¿Necesito instalar alguna aplicación?",
-    a: "No. Restro funciona 100% desde el navegador. Tus clientes escanean el QR y ven la carta directamente en su teléfono sin descargar nada.",
+    id: "p2",
+    name: "Bolso Minimalista Lino",
+    category: "Nuevos",
+    price: "$125.000",
+    tag: "Nueva colección",
+    available: true,
+    accent: "#0F3D24",
   },
   {
-    q: "¿Puedo gestionar múltiples sucursales?",
-    a: "Sí. Con el plan Business puedes gestionar múltiples sedes desde un único panel, con cartas y configuraciones independientes por sucursal.",
+    id: "p3",
+    name: "Termo Térmico 750ml",
+    category: "Ofertas",
+    price: "$54.000",
+    tag: "-20% hoy",
+    available: true,
+    accent: "#D97706",
   },
   {
-    q: "¿Qué es el plan Restro IA?",
-    a: "Restro IA incluye análisis inteligente de tu negocio: predicción de horas pico, identificación de platos más rentables, sugerencias de combos y reportes automatizados con IA.",
-  },
-  {
-    q: "¿Puedo cambiar de plan en cualquier momento?",
-    a: "Sí. Puedes hacer upgrade o downgrade de tu plan en cualquier momento desde la configuración de tu cuenta, sin permanencia mínima.",
-  },
-  {
-    q: "¿El plan Starter realmente es gratis?",
-    a: "Sí, el plan Starter es completamente gratis e incluye carta digital QR, hasta 5 mesas y soporte básico. No requiere tarjeta de crédito.",
+    id: "p4",
+    name: "Vela Cerámica Vainilla",
+    category: "Más vendidos",
+    price: "$42.000",
+    tag: "Edición limitada",
+    available: false,
+    accent: "#111512",
   },
 ];
 
+const faqs = [
+  {
+    q: "¿Cuánto cuesta usar Luma o cobran comisión por cada venta?",
+    a: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $19.900/mes.",
+  },
+  {
+    q: "¿Sirve si apenas estoy empezando mi emprendimiento?",
+    a: "Sí. Luma está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
+  },
+  {
+    q: "¿Cómo me ayuda Luma a ahorrar tiempo frente a los catálogos en PDF?",
+    a: "En lugar de enviar decenas de fotos sueltas o PDFs pesados a cada cliente, compartes un único enlace ligero. Tu cliente explora por categorías, ve precios actualizados y arma su pedido en segundos.",
+  },
+  {
+    q: "¿Qué tan flexible es el catálogo si cambian mis precios o inventario?",
+    a: "Totalmente flexible. Puedes cambiar precios, pausar productos agotados, crear colecciones por temporada o agregar nuevos artículos desde tu celular. El mismo enlace que ya compartiste se actualiza al instante.",
+  },
+  {
+    q: "¿Mis clientes necesitan descargar alguna aplicación?",
+    a: "No. Luma funciona 100% en el navegador de cualquier celular, diseñado mobile-first para cargar rápido incluso con datos móviles.",
+  },
+  {
+    q: "¿Cómo recibo los pedidos de mis clientes?",
+    a: "Tu cliente selecciona los productos que quiere y Luma envía el resumen ordenado directamente a tu chat de WhatsApp, listo para confirmar y despachar.",
+  },
+];
+
+function LumaLogoMark({ size = 32 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect width="36" height="36" rx="9" fill="#111512" />
+      <path
+        d="M11 10.5C11 9.67157 11.6716 9 12.5 9H15.5C16.3284 9 17 9.67157 17 10.5V21H24.5C25.3284 21 26 21.6716 26 22.5V25.5C26 26.3284 25.3284 27 24.5 27H12.5C11.6716 27 11 26.3284 11 25.5V10.5Z"
+        fill="#FAF6F0"
+      />
+      <circle cx="23.5" cy="12.5" r="4" fill="#F25C19" />
+    </svg>
+  );
+}
+
 export default function LandingClient() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const pricingScrollRef = useRef<HTMLDivElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroImgMissing, setHeroImgMissing] = useState(false);
+  const [businessName, setBusinessName] = useState("");
+  const [activeCategory, setActiveCategory] = useState<DemoCategory>("Todos");
+  const [quickEditMode, setQuickEditMode] = useState(false);
+  const [demoProducts, setDemoProducts] = useState<DemoProduct[]>(INITIAL_DEMO_PRODUCTS);
 
-  const scrollPricing = (direction: "left" | "right") => {
-    if (pricingScrollRef.current) {
-      const scrollAmount = 320;
-      pricingScrollRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-  
-  useGSAP(() => {
-    // 1. Hero Animations
-    const tl = gsap.timeline();
-    
-    tl.fromTo(".hero-title-line", 
-      { y: 80, opacity: 0 }, 
-      { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power4.out" }
-    )
-    .fromTo(`.${styles.heroSub}`, 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 
-      "-=0.6"
-    )
-    .fromTo(`.${styles.heroCTA}`, 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 
-      "-=0.6"
+  const toggleProductAvailability = (id: string) => {
+    setDemoProducts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, available: !p.available } : p))
     );
+  };
 
-    // 2. Navbar blur on scroll
-    ScrollTrigger.create({
-      start: "top -80",
-      end: 99999,
-      toggleClass: { className: styles.navScrolled, targets: `.${styles.nav}` }
-    });
+  const businessSlug = slugifyBusinessName(businessName);
+  const previewSlug = businessSlug || "tu-negocio";
+  const previewCatalogUrl = buildCatalogPreviewUrl(previewSlug);
+  const heroWhatsAppMessage = businessName.trim()
+    ? `Hola Luma! Quiero crear el catálogo online para "${businessName.trim()}" con el enlace ${previewCatalogUrl}`
+    : CTA_MESSAGES.hero;
 
-    // 3. Scroll Reveal for Sections
-    const revealElements = gsap.utils.toArray(".reveal-up");
-    revealElements.forEach((el: any) => {
-      gsap.fromTo(el, 
-        { y: 60, opacity: 0 },
-        { 
-          y: 0, opacity: 1, 
-          duration: 0.8, 
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-          }
-        }
+  const handleHeroBuilderSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    window.open(buildWhatsAppUrl(heroWhatsAppMessage), "_blank", "noopener,noreferrer");
+  };
+
+  const visibleDemoProducts =
+    activeCategory === "Todos"
+      ? demoProducts
+      : demoProducts.filter((p) => p.category === activeCategory);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      gsap.fromTo(
+        ".hero-stagger",
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, stagger: 0.07, ease: "power3.out" }
       );
-    });
 
-    // 4. Staggered Grid reveals
-    const grids = gsap.utils.toArray(".stagger-grid");
-    grids.forEach((grid: any) => {
-      const children = grid.children;
-      gsap.fromTo(children, 
-        { y: 50, opacity: 0 },
-        {
-          y: 0, opacity: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 85%"
-          }
-        }
-      );
-    });
-
-    // 5. Lulo Bank Style 3D Floating Scroll Showcase Animation (Section 2)
-    const mm = gsap.matchMedia();
-
-    mm.add("(min-width: 993px)", () => {
-      const luloTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#hero-mockup-section",
-          start: "top 80%",
-          end: "top 30%", // Concluye temprano en el scroll para que el texto y las tarjetas queden 100% fijas y legibles!
-          scrub: 0.8,
-        }
+      ScrollTrigger.create({
+        start: "top -50",
+        end: 99999,
+        toggleClass: { className: styles.navScrolled, targets: `.${styles.nav}` },
       });
 
-      luloTl
-        // Text enters from left to right and locks in place
-        .fromTo("#hero-mockup-text",
-          { x: -120, opacity: 0 },
-          { x: 0, opacity: 1, ease: "power2.out" }
-        )
-        // Move container with subtle front-facing 3D perspective
-        .fromTo("#lulo-stack-container",
-          { 
-            rotateY: 0, 
-            rotateX: 0, 
-            rotateZ: 0, 
-            scale: 1,
-          },
-          { 
-            rotateY: -5,  // Casi de frente para máxima legibilidad y presencia
-            rotateX: 5,   // Elevación 3D muy suave
-            rotateZ: -1.5,
-            scale: 0.92,
-            ease: "power1.out" 
-          },
-          "<"
-        )
-        // Fan out cards 1, 2, 3 facing forward towards the user
-        .fromTo("#lulo-card-1",
-          { y: 0, z: 0, rotateZ: 0 },
-          { y: -75, z: 40, rotateZ: -1, ease: "power1.out" },
-          "<"
-        )
-        .fromTo("#lulo-card-2",
-          { y: 0, z: 0, rotateZ: 0, opacity: 0.9 },
-          { y: 30, z: 0, x: 15, rotateZ: 1, opacity: 1, ease: "power1.out" },
-          "<"
-        )
-        .fromTo("#lulo-card-3",
-          { y: 0, z: 0, rotateZ: 0, opacity: 0.8 },
-          { y: 135, z: -40, x: 30, rotateZ: 2, opacity: 1, ease: "power1.out" },
-          "<"
+      const revealElements = gsap.utils.toArray<HTMLElement>(".reveal-up");
+      revealElements.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 32, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          }
         );
-
-      // 2. Product deep dive traveling cards (Cards travel down from the top stack into their respective section slots!)
-      const card1 = document.getElementById("lulo-card-1");
-      const slotMenu = document.getElementById("mockup-slot-menu");
-
-      const card2 = document.getElementById("lulo-card-2");
-      const slotKds = document.getElementById("mockup-slot-kds");
-
-      const card3 = document.getElementById("lulo-card-3");
-      const slotIa = document.getElementById("mockup-slot-ia");
-
-      // Card 1 (Carta Digital QR) travels down to "Tu menú siempre actualizado"
-      if (card1 && slotMenu) {
-        gsap.to(card1, {
-          y: () => {
-            const cardRect = card1.getBoundingClientRect();
-            const slotRect = slotMenu.getBoundingClientRect();
-            const currentY = parseFloat(gsap.getProperty(card1, "y") as string || "0");
-            const cardDocTop = cardRect.top + window.scrollY - currentY;
-            const slotDocTop = slotRect.top + window.scrollY;
-            return slotDocTop - cardDocTop;
-          },
-          x: () => {
-            const cardRect = card1.getBoundingClientRect();
-            const slotRect = slotMenu.getBoundingClientRect();
-            const currentX = parseFloat(gsap.getProperty(card1, "x") as string || "0");
-            const cardDocLeft = cardRect.left + window.scrollX - currentX;
-            const slotDocLeft = slotRect.left + window.scrollX;
-            return slotDocLeft - cardDocLeft;
-          },
-          rotateY: 0,
-          rotateX: 0,
-          rotateZ: 0,
-          scale: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: "#product-menu-section",
-            start: "top 85%",
-            end: "top 30%",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          }
-        });
-      }
-
-      // Card 2 (KDS Cocina) travels down to "Comandas directo a cocina"
-      if (card2 && slotKds) {
-        gsap.to(card2, {
-          y: () => {
-            const cardRect = card2.getBoundingClientRect();
-            const slotRect = slotKds.getBoundingClientRect();
-            const currentY = parseFloat(gsap.getProperty(card2, "y") as string || "0");
-            const cardDocTop = cardRect.top + window.scrollY - currentY;
-            const slotDocTop = slotRect.top + window.scrollY;
-            return slotDocTop - cardDocTop;
-          },
-          x: () => {
-            const cardRect = card2.getBoundingClientRect();
-            const slotRect = slotKds.getBoundingClientRect();
-            const currentX = parseFloat(gsap.getProperty(card2, "x") as string || "0");
-            const cardDocLeft = cardRect.left + window.scrollX - currentX;
-            const slotDocLeft = slotRect.left + window.scrollX;
-            return slotDocLeft - cardDocLeft;
-          },
-          rotateY: 0,
-          rotateX: 0,
-          rotateZ: 0,
-          scale: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: "#product-kds-section",
-            start: "top 85%",
-            end: "top 30%",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          }
-        });
-      }
-
-      // Card 3 (Restro IA) travels down to "Crece con Inteligencia"
-      if (card3 && slotIa) {
-        gsap.to(card3, {
-          y: () => {
-            const cardRect = card3.getBoundingClientRect();
-            const slotRect = slotIa.getBoundingClientRect();
-            const currentY = parseFloat(gsap.getProperty(card3, "y") as string || "0");
-            const cardDocTop = cardRect.top + window.scrollY - currentY;
-            const slotDocTop = slotRect.top + window.scrollY;
-            return slotDocTop - cardDocTop;
-          },
-          x: () => {
-            const cardRect = card3.getBoundingClientRect();
-            const slotRect = slotIa.getBoundingClientRect();
-            const currentX = parseFloat(gsap.getProperty(card3, "x") as string || "0");
-            const cardDocLeft = cardRect.left + window.scrollX - currentX;
-            const slotDocLeft = slotRect.left + window.scrollX;
-            return slotDocLeft - cardDocLeft;
-          },
-          rotateY: 0,
-          rotateX: 0,
-          rotateZ: 0,
-          scale: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: "#product-ia-section",
-            start: "top 85%",
-            end: "top 30%",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          }
-        });
-      }
-      // 3. Dynamic text animations coming from center/sides as traveling cards arrive
-      gsap.fromTo("#text-menu",
-        { x: -80, opacity: 0, scale: 0.96 },
-        {
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "#product-menu-section",
-            start: "top 85%",
-            end: "top 35%",
-            scrub: 1,
-          }
-        }
-      );
-
-      gsap.fromTo("#text-kds",
-        { x: 80, opacity: 0, scale: 0.96 },
-        {
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "#product-kds-section",
-            start: "top 85%",
-            end: "top 35%",
-            scrub: 1,
-          }
-        }
-      );
-
-      gsap.fromTo("#text-ia",
-        { x: -80, opacity: 0, scale: 0.96 },
-        {
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "#product-ia-section",
-            start: "top 85%",
-            end: "top 35%",
-            scrub: 1,
-          }
-        }
-      );
-    });
-
-    mm.add("(max-width: 992px)", () => {
-      const luloTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#hero-mockup-section",
-          start: "top 85%",
-          end: "top 40%",
-          scrub: 0.8,
-        }
       });
-
-      luloTl
-        .fromTo("#hero-mockup-text",
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, ease: "none" }
-        )
-        .fromTo("#lulo-card-1",
-          { y: 30, opacity: 0.8 },
-          { y: 0, opacity: 1, ease: "none" },
-          "<"
-        );
-    });
-
-    const refreshTimer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 200);
-
-    return () => clearTimeout(refreshTimer);
-  }, { scope: containerRef });
+    },
+    { scope: containerRef }
+  );
 
   return (
     <div className={styles.page} ref={containerRef}>
-      
       {/* ── NAVBAR ── */}
       <nav className={styles.nav}>
         <div className={styles.navInner}>
-          <Link href="/" className={styles.navLogo}>
-            <Image width={32} height={32} src="/images/logo/logo.png" alt="Restro logo" className={styles.navLogoIcon} />
-            <span className={styles.navLogoText}>Restro</span>
+          <Link href="/" className={styles.navLogo} aria-label="Luma Inicio">
+            <LumaLogoMark size={32} />
+            <span className={styles.navLogoText}>Luma</span>
           </Link>
+
           <ul className={styles.navLinks}>
-            <li><a href="#caracteristicas" className={styles.navLink}>Características</a></li>
-            <li><a href="#precios" className={styles.navLink}>Precios</a></li>
-            <li><a href="#faq" className={styles.navLink}>FAQ</a></li>
-            <li><Link href="/restaurant/don-carlos" target="_blank" className={styles.navLink}>Demo</Link></li>
+            <li>
+              <a href="#como-funciona" className={styles.navLink}>
+                Cómo funciona
+              </a>
+            </li>
+            <li>
+              <a href="#ver-demo" className={styles.navLink}>
+                Ver demo
+              </a>
+            </li>
           </ul>
+
           <div className={styles.navActions}>
-            <Link href="/login" className={styles.btnGhost}>Iniciar sesión</Link>
-            <Link href="/register" className={styles.btnPrimary}>Empezar gratis</Link>
+            <Link href="/login" className={styles.navLoginLink}>
+              <span>Iniciar sesión</span>
+              <ArrowUpRight size={16} />
+            </Link>
           </div>
+
+          <button
+            type="button"
+            className={styles.mobileMenuBtn}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className={styles.mobileDrawer}>
+            <a
+              href="#como-funciona"
+              className={styles.mobileNavLink}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Cómo funciona
+            </a>
+            <a
+              href="#ver-demo"
+              className={styles.mobileNavLink}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Ver demo
+            </a>
+            <a
+              href="#beneficios"
+              className={styles.mobileNavLink}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Beneficios
+            </a>
+            <a
+              href="#faq"
+              className={styles.mobileNavLink}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Preguntas frecuentes
+            </a>
+            <div className={styles.mobileDrawerDivider} />
+            <Link
+              href="/login"
+              className={styles.mobileLoginBtn}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <span>Iniciar sesión</span>
+              <ArrowUpRight size={16} />
+            </Link>
+            <a
+              href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnForestFull}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <MessageCircle size={18} />
+              <span>Crear mi catálogo</span>
+            </a>
+          </div>
+        )}
       </nav>
 
-      {/* ── HERO ── */}
+      {/* ── HERO (REFERENCE LAYOUT) ── */}
       <header className={styles.hero}>
-        <div className={styles.heroContent}>
-          <div className={styles.heroBadge}>
-            <ShieldCheck size={14} color="#2563EB" />
-            Carta Digital QR y Pedidos para Colombia
-          </div>
-          
-          <h1 className={styles.heroTitle}>
-            <span className="hero-title-line">Tu Menú Digital QR</span>
-            <span className="hero-title-line"><span className={styles.heroTitleAccent}>Sin comisiones por venta</span></span>
-          </h1>
-          
-          <p className={styles.heroSub}>
-            Digitaliza tu carta en minutos. Tus clientes escanean el código QR en la mesa, ven fotos de cada plato y ordenan al instante sin descargar aplicaciones.
-          </p>
-          
-          <div className={styles.heroCTA}>
-            <Link href="/register" className={styles.btnPrimaryLg}>
-              Crear mi carta gratis <ArrowRight size={18} />
-            </Link>
-            <Link href="/restaurant/don-carlos" target="_blank" className={styles.btnOutlineLg}>
-              Ver demo en vivo
-            </Link>
+        <div className={styles.heroInner}>
+          <div className={styles.heroTextCol}>
+            <p className={`${styles.heroEyebrow} hero-stagger`}>
+              Pensado para emprendimientos · Desde $19.900/mes
+            </p>
+
+            <h1 className={`${styles.heroTitle} hero-stagger`}>
+              Tu catálogo en{" "}
+              <span className={styles.heroTitleAccent}>
+                un solo enlace.
+              </span>
+            </h1>
+
+            <p className={`${styles.heroSub} hero-stagger`}>
+              Digitaliza tu negocio con calidad profesional sin pagar costos de
+              agencia. Comparte tus productos, actualiza precios desde el celular
+              y recibe pedidos por WhatsApp sin comisiones por venta.
+            </p>
+
+            {/* Interactive Link Preview + WhatsApp Trigger */}
+            <form
+              onSubmit={handleHeroBuilderSubmit}
+              className={`${styles.heroBuilderForm} hero-stagger`}
+            >
+              <label htmlFor="hero-business-name" className={styles.heroBuilderLabel}>
+                ¿Cómo se llama tu negocio? Mira cómo quedaría tu enlace:
+              </label>
+              <div className={styles.heroBuilderRow}>
+                <input
+                  id="hero-business-name"
+                  type="text"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Ej: Cerámica Sol"
+                  className={styles.heroBuilderInput}
+                  maxLength={48}
+                />
+                <button type="submit" className={styles.btnForestLg}>
+                  <MessageCircle size={19} />
+                  <span>Crear mi catálogo</span>
+                </button>
+              </div>
+              <div className={styles.heroLinkPreview}>
+                <span className={styles.heroLinkDot} aria-hidden="true" />
+                <span>Tu catálogo:</span>
+                <strong className={styles.heroLinkSlug}>
+                  {previewCatalogUrl}
+                </strong>
+              </div>
+            </form>
+
+            <div className={`${styles.heroSecondaryRow} hero-stagger`}>
+              <a href="#ver-demo" className={styles.heroDemoLink}>
+                <span>Ver catálogo demo</span>
+                <ArrowUpRight size={16} />
+              </a>
+              <span className={styles.heroLinkSlug} style={{ opacity: 0.75, fontSize: "0.875rem" }}>
+                · Sin comisiones por venta · Planes ajustados a tu negocio
+              </span>
+            </div>
           </div>
 
-          <div className={styles.heroTrustStrip}>
-            <div className={styles.heroTrustItem}>
-              <Check size={14} className={styles.heroTrustIcon} />
-              <span>Plan gratis para siempre</span>
-            </div>
-            <span className={styles.heroTrustDot}>•</span>
-            <div className={styles.heroTrustItem}>
-              <Check size={14} className={styles.heroTrustIcon} />
-              <span>0% comisiones por pedido</span>
-            </div>
-            <span className={styles.heroTrustDot}>•</span>
-            <div className={styles.heroTrustItem}>
-              <Check size={14} className={styles.heroTrustIcon} />
-              <span>Sin tarjeta ni contratos</span>
-            </div>
-            <span className={styles.heroTrustDot}>•</span>
-            <div className={styles.heroTrustItem}>
-              <Check size={14} className={styles.heroTrustIcon} />
-              <span>Listo en 10 minutos</span>
+          {/* Right Column: Manual Photo Slot + Floating Product & WhatsApp Chips */}
+          <div className={`${styles.heroMediaCol} hero-stagger`}>
+            <div className={styles.heroPhotoCard}>
+              {/*
+                Para colocar tu foto manualmente:
+                Guarda la imagen en public/images/luma/hero-product.jpg
+                (o cambia la ruta src abajo).
+              */}
+              {!heroImgMissing ? (
+                <img
+                  src="/images/luma/hero-product.jpg"
+                  alt="Producto destacado en catálogo Luma"
+                  className={styles.heroPhotoImg}
+                  onError={() => setHeroImgMissing(true)}
+                />
+              ) : (
+                <div className={styles.heroPhotoPlaceholder}>
+                  <div className={styles.heroPlaceholderBadge}>
+                    <ImagePlus size={28} strokeWidth={1.75} />
+                    <span>Espacio para tu foto</span>
+                    <small>public/images/luma/hero-product.jpg</small>
+                  </div>
+                </div>
+              )}
+
+              {/* Floating Product Price Chip (Bottom Left) */}
+              <div className={styles.floatingProductCard}>
+                <div className={styles.floatingProductMeta}>
+                  <div className={styles.floatingProductTitleRow}>
+                    <span className={styles.floatingProductDot} aria-hidden="true" />
+                    <span className={styles.floatingProductName}>Taza Naranja</span>
+                  </div>
+                  <span className={styles.floatingProductPrice}>$38.000</span>
+                </div>
+                <a
+                  href={buildWhatsAppUrl(CTA_MESSAGES.productChip)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.floatingAddBtn}
+                  aria-label="Pedir producto por WhatsApp"
+                >
+                  <Plus size={18} strokeWidth={2.5} />
+                </a>
+              </div>
+
+              {/* Floating WhatsApp Speech Bubble (Bottom Right) */}
+              <a
+                href={buildWhatsAppUrl(CTA_MESSAGES.productChip)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.floatingWaBubble}
+              >
+                <MessageCircle size={17} />
+                <span>¡Quiero esta taza!</span>
+              </a>
             </div>
           </div>
         </div>
       </header>
 
-      {/* ── MOCKUP HERO SHOWCASE (LULO BANK STYLE 3D FLOATING SCROLL SECTION) ── */}
-      <section className={styles.heroMockupSection} id="hero-mockup-section">
-        <div className={styles.heroMockupContainer}>
-          
-          {/* Left Text Content (slides in from left to right) */}
-          <div className={styles.heroMockupTextSide} id="hero-mockup-text">
-            <div className={styles.showcaseTag}>
-              <Sparkles size={14} /> La Revolución de tu Restaurante
-            </div>
-            <h2 className={styles.showcaseTitle}>
-              Una plataforma integral que hace crecer tu negocio
-            </h2>
-            <p className={styles.showcaseDesc}>
-              Olvídate del desorden y las comandas en papel. Centraliza tu carta digital, la cocina y tus métricas con inteligencia artificial en un ecosistema flotante en tiempo real.
-            </p>
-
-            <ul className={styles.luloFeatureList}>
-              <li>
-                <span className={styles.luloCheckIcon}><Check size={14} strokeWidth={3.5} /></span>
-                <div><strong>Carta Digital QR mobile-first</strong> que tus clientes escanean al instante sin descargar nada.</div>
-              </li>
-              <li>
-                <span className={styles.luloCheckIcon}><Check size={14} strokeWidth={3.5} /></span>
-                <div><strong>Pantalla KDS en cocina</strong> para despacho sin errores ni demoras.</div>
-              </li>
-              <li>
-                <span className={styles.luloCheckIcon}><Check size={14} strokeWidth={3.5} /></span>
-                <div><strong>Restro IA analítico</strong> que predice tus horas pico y platos más rentables.</div>
-              </li>
-              <li>
-                <span className={styles.luloCheckIcon}><Check size={14} strokeWidth={3.5} /></span>
-                <div><strong>Cero comisiones abusivas</strong> por pedido en mesa o para llevar.</div>
-              </li>
-            </ul>
-
-            <div className={styles.showcaseCTA}>
-              <Link href="/register" className={styles.btnPrimaryLg}>
-                Probar Restro gratis <ArrowRight size={18} />
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Side 3D Floating Card Stack (Lulo Bank style) */}
-          <div className={styles.luloStackWrapper}>
-            <div className={styles.luloStackContainer} id="lulo-stack-container">
-              
-              {/* Card 1 (Top/Front): Menu Digital QR -> Lands on #product-menu-section */}
-              <div className={`${styles.luloCard} ${styles.luloCard1}`} id="lulo-card-1">
-                <Image src="/images/backgrounds/landing/mockup-menu-dark.png" alt="Carta Digital QR" width={800} height={500} className={styles.luloCardImg} priority />
-                <div className={`${styles.floatingBadge} ${styles.badgeTopLeft}`}>
-                  <span className={styles.badgeIcon}><QrCode size={18} color="#2563EB" /></span>
-                  <div>
-                    <strong>Carta Digital QR</strong>
-                    <small>Menú interactivo en mesa</small>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2 (Middle): KDS Kitchen Screen -> Lands on #product-kds-section */}
-              <div className={`${styles.luloCard} ${styles.luloCard2}`} id="lulo-card-2">
-                <Image src="/images/backgrounds/landing/mockup-kds.png" alt="KDS Cocina" width={800} height={500} className={styles.luloCardImg} priority />
-                <div className={`${styles.floatingBadge} ${styles.badgeBottomRight}`}>
-                  <span className={styles.badgeIcon}><MonitorCheck size={18} color="#0D9488" /></span>
-                  <div>
-                    <strong>KDS Cocina</strong>
-                    <small>0 demoras en comandas</small>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3 (Back/Bottom): Main Analytics Dashboard -> Lands on #product-ia-section */}
-              <div className={`${styles.luloCard} ${styles.luloCard3}`} id="lulo-card-3">
-                <Image src="/images/backgrounds/landing/mockup-analytics-dark.png" alt="Dashboard Restro IA" width={800} height={500} className={styles.luloCardImg} priority />
-                <div className={`${styles.floatingBadge} ${styles.badgeTopRight}`}>
-                  <span className={styles.badgeIcon}><Sparkles size={18} color="#7C3AED" /></span>
-                  <div>
-                    <strong>Restro IA Activo</strong>
-                    <small>Patrones y ventas en tiempo real</small>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── LOGO BAR ── */}
-      <section className={styles.logoBar}>
-        <div className={styles.logoBarInner}>
-          <p className={styles.logoBarLabel}>Diseñado para todo tipo de negocio gastronómico en Colombia</p>
-          <div className={styles.logoBarItems}>
-            {["Restaurantes & Cafés", "Gastrobares & Pubs", "Pizzerías & Hamburguesas", "Panaderías & Pastelerías", "Comidas Rápidas", "Food Trucks"].map((name) => (
-              <span key={name} className={styles.logoBarItem}>{name}</span>
+      {/* ── AUDIENCE STRIP ── */}
+      <section className={styles.audienceBar}>
+        <div className={styles.audienceInner}>
+          <p className={styles.audienceLabel}>
+            Creado para emprendimientos y negocios que venden por chat
+          </p>
+          <div className={styles.audiencePills}>
+            {[
+              "Emprendimientos Locales",
+              "Moda & Calzado",
+              "Belleza & Cosmética",
+              "Alimentos & Repostería",
+              "Cerámica & Hogar",
+              "Tiendas & Accesorios",
+            ].map((item) => (
+              <span key={item} className={styles.audiencePill}>
+                {item}
+              </span>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── PRODUCT DEEP DIVE 1: MENU ── */}
-      <section className={styles.productSection} id="product-menu-section">
-        <div className={`${styles.productRow} reveal-up`}>
-          <div className={styles.productText} id="text-menu">
-            <span className={styles.sectionLabel}>Carta Digital QR</span>
-            <h2 className={styles.sectionTitle}>Tu menú siempre actualizado</h2>
-            <p className={styles.sectionSub}>Olvídate de las cartas de papel. Gestiona categorías, platos, precios e imágenes en tiempo real desde tu panel.</p>
-            <ul className={styles.productFeatureList}>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Carga imágenes para aumentar ventas hasta un 30%</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Actualiza precios y disponibilidad en segundos</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Personaliza con el logo y colores de tu marca</li>
+      {/* ── PROBLEM VS SOLUTION (AHORRA TIEMPO) ── */}
+      <section className={styles.comparisonSection} id="beneficios">
+        <div className={`${styles.sectionHeader} reveal-up`}>
+          <span className={styles.sectionLabel}>Ahorra tiempo cada día</span>
+          <h2 className={styles.sectionTitle}>
+            Deja atrás los catálogos largos en PDF
+          </h2>
+          <p className={styles.sectionSub}>
+            Tus clientes deciden rápido desde el celular. Evita reenviar
+            archivos cada semana cuando cambian tus precios o inventario.
+          </p>
+        </div>
+
+        <div className={`${styles.comparisonGrid} reveal-up`}>
+          <article className={styles.cardBefore}>
+            <div className={styles.cardHeaderRow}>
+              <span className={styles.badgeBefore}>Antes</span>
+              <h3>Catálogos largos y rígidos</h3>
+            </div>
+            <ul className={styles.compareList}>
+              <li>
+                <span className={styles.crossMark}>✕</span>
+                <span>
+                  Enviar 25 fotos o un PDF pesado que tus clientes no descargan.
+                </span>
+              </li>
+              <li>
+                <span className={styles.crossMark}>✕</span>
+                <span>
+                  Rehacer y reenviar todo el documento cada vez que cambia un
+                  precio o se agota un producto.
+                </span>
+              </li>
+              <li>
+                <span className={styles.crossMark}>✕</span>
+                <span>
+                  Perder horas respondiendo{" "}
+                  <em>&ldquo;¿qué precio tiene?&rdquo;</em> y{" "}
+                  <em>&ldquo;¿tienes disponible?&rdquo;</em>.
+                </span>
+              </li>
             </ul>
-            <div><Link href="/register" className={styles.btnPrimaryLg}>Crear mi carta gratis</Link></div>
+          </article>
+
+          <article className={styles.cardAfter}>
+            <div className={styles.cardHeaderRow}>
+              <span className={styles.badgeAfter}>Con Luma</span>
+              <h3>Un catálogo vivo y flexible</h3>
+            </div>
+            <ul className={styles.compareList}>
+              <li>
+                <span className={styles.checkMark}>
+                  <Check size={15} strokeWidth={3} />
+                </span>
+                <span>
+                  Un único enlace ligero que abre al instante en cualquier
+                  celular sin descargar apps.
+                </span>
+              </li>
+              <li>
+                <span className={styles.checkMark}>
+                  <Check size={15} strokeWidth={3} />
+                </span>
+                <span>
+                  Actualiza precios, variantes o pausa productos agotados en
+                  segundos sin reenviar links.
+                </span>
+              </li>
+              <li>
+                <span className={styles.checkMark}>
+                  <Check size={15} strokeWidth={3} />
+                </span>
+                <span>
+                  Recibe pedidos organizados directo en tu WhatsApp listos para
+                  cerrar la venta.
+                </span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      {/* ── INTERACTIVE FLEXIBILITY DEMO ── */}
+      <section className={styles.demoSection} id="ver-demo">
+        <div className={`${styles.demoInner} reveal-up`}>
+          <div className={styles.demoTextCol}>
+            <span className={styles.sectionLabel}>Flexibilidad en vivo</span>
+            <h2 className={styles.sectionTitleLeft}>
+              Prueba lo fácil que es adaptar tu catálogo
+            </h2>
+            <p className={styles.demoSub}>
+              Filtra por categoría o activa el <strong>Modo flexible</strong>{" "}
+              para pausar y reactivar productos al instante. Así de rápido
+              actualizas tu tienda desde el celular.
+            </p>
+
+            <div className={styles.demoFeatureList}>
+              <div className={styles.demoFeatureItem}>
+                <Clock size={18} className={styles.demoFeatureIcon} />
+                <span>Ahorra horas enviando un solo link por chat o bio</span>
+              </div>
+              <div className={styles.demoFeatureItem}>
+                <SlidersHorizontal size={18} className={styles.demoFeatureIcon} />
+                <span>Edita precios y stock sin perder el mismo enlace</span>
+              </div>
+              <div className={styles.demoFeatureItem}>
+                <Smartphone size={18} className={styles.demoFeatureIcon} />
+                <span>Diseñado para navegar con el pulgar en móvil</span>
+              </div>
+            </div>
+
+            <a
+              href={buildWhatsAppUrl(CTA_MESSAGES.showcase)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnForestLg}
+            >
+              <MessageCircle size={19} />
+              <span>Quiero mi catálogo así</span>
+            </a>
           </div>
-          <div className={styles.productMockupWrap} id="mockup-slot-menu">
-            <Image src="/images/backgrounds/landing/mockup-menu-dark.png" alt="Carta Digital" width={800} height={500} className={styles.productMockupMobileOnly} />
+
+          <div className={styles.demoPhoneCol}>
+            <div className={styles.phoneFrame}>
+              <div className={styles.phoneNotch} aria-hidden="true" />
+              <div className={styles.phoneHeader}>
+                <div>
+                  <span className={styles.phoneBrandTag}>
+                    {buildCatalogPreviewUrl("tu-negocio")}
+                  </span>
+                  <h3 className={styles.phoneStoreName}>Catálogo Flexible</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQuickEditMode((prev) => !prev)}
+                  className={`${styles.quickEditPill} ${
+                    quickEditMode ? styles.quickEditPillActive : ""
+                  }`}
+                >
+                  <Pencil size={12} />
+                  <span>{quickEditMode ? "Editando" : "Modo flexible"}</span>
+                </button>
+              </div>
+
+              {quickEditMode && (
+                <div className={styles.quickEditHint}>
+                  Toca cualquier producto para pausarlo o activarlo al instante
+                </div>
+              )}
+
+              <div
+                className={styles.phoneCategories}
+                role="tablist"
+                aria-label="Categorías de demo"
+              >
+                {(["Todos", "Más vendidos", "Nuevos", "Ofertas"] as DemoCategory[]).map(
+                  (cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeCategory === cat}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`${styles.phoneCatBtn} ${
+                        activeCategory === cat ? styles.phoneCatBtnActive : ""
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  )
+                )}
+              </div>
+
+              <div className={styles.phoneProductList}>
+                {visibleDemoProducts.map((product) => (
+                  <div
+                    key={product.id}
+                    onClick={() => {
+                      if (quickEditMode) toggleProductAvailability(product.id);
+                    }}
+                    className={`${styles.phoneProductCard} ${
+                      !product.available ? styles.phoneProductUnavailable : ""
+                    } ${quickEditMode ? styles.phoneProductEditable : ""}`}
+                  >
+                    <div
+                      className={styles.phoneProductThumb}
+                      style={{
+                        backgroundColor: `${product.accent}18`,
+                        color: product.accent,
+                      }}
+                    >
+                      <Store size={20} />
+                    </div>
+                    <div className={styles.phoneProductInfo}>
+                      <div className={styles.phoneProductTop}>
+                        <span className={styles.phoneProductTag}>{product.tag}</span>
+                        {!product.available && (
+                          <span className={styles.phoneOutOfStock}>Pausado</span>
+                        )}
+                      </div>
+                      <p className={styles.phoneProductName}>{product.name}</p>
+                      <p className={styles.phoneProductPrice}>{product.price}</p>
+                    </div>
+                    {quickEditMode ? (
+                      <span className={styles.phoneToggleBadge}>
+                        {product.available ? "Activo" : "Oculto"}
+                      </span>
+                    ) : (
+                      <span className={styles.phoneAddChip}>+</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <a
+                href={buildWhatsAppUrl(CTA_MESSAGES.showcase)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.phoneBottomCta}
+              >
+                <MessageCircle size={16} />
+                <span>Pedir o crear el mío por WhatsApp</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── PRODUCT DEEP DIVE 2: KDS ── */}
-      <section className={`${styles.productSection} ${styles.productSectionAlt}`} id="product-kds-section">
-        <div className={`${styles.productRow} ${styles.productRowReverse} reveal-up`}>
-          <div className={styles.productText} id="text-kds">
-            <span className={styles.sectionLabel}>KDS — Cocina Digital</span>
-            <h2 className={styles.sectionTitle}>Comandas directo a cocina</h2>
-            <p className={styles.sectionSub}>Elimina errores y demoras. Cada comanda llega instantáneamente con detalles a tu equipo de cocina.</p>
-            <ul className={styles.productFeatureList}>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Vista en tiempo real de todos los pedidos activos</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Estados: Nuevo → En preparación → Listo</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Soporte para domicilio, llevar y en mesa</li>
-            </ul>
-            <div><Link href="/register" className={styles.btnPrimaryLg}>Probar KDS gratis</Link></div>
-          </div>
-          <div className={styles.productMockupWrap} id="mockup-slot-kds">
-            <Image src="/images/backgrounds/landing/mockup-kds.png" alt="KDS" width={800} height={500} className={styles.productMockupMobileOnly} />
-          </div>
+      {/* ── HOW IT WORKS ── */}
+      <section className={styles.stepsSection} id="como-funciona">
+        <div className={`${styles.sectionHeader} reveal-up`}>
+          <span className={styles.sectionLabel}>Cómo funciona</span>
+          <h2 className={styles.sectionTitle}>Tu catálogo listo en 3 pasos</h2>
         </div>
-      </section>
 
-      {/* ── PRODUCT DEEP DIVE 3: IA ── */}
-      <section className={styles.productSection} id="product-ia-section">
-        <div className={`${styles.productRow} reveal-up`}>
-          <div className={styles.productText} id="text-ia">
-            <span className={styles.sectionLabel}>Restro IA</span>
-            <h2 className={styles.sectionTitle}>Crece con Inteligencia</h2>
-            <p className={styles.sectionSub}>Deja que los datos trabajen por ti. Restro IA analiza tus ventas y operaciones para entregarte insights accionables.</p>
-            <ul className={styles.productFeatureList}>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Predicción de horas pico para optimizar tu staff</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Identificación automática de platos más rentables</li>
-              <li className={styles.productFeatureItem}><span className={styles.productFeatureCheck}><Check size={14} strokeWidth={3}/></span> Sugerencias de combos para aumentar el ticket</li>
-            </ul>
-            <div><Link href="/register" className={styles.btnPrimaryLg}>Activar Restro IA</Link></div>
+        <div className={`${styles.stepsGrid} reveal-up`}>
+          <div className={styles.stepCard}>
+            <span className={styles.stepNumber}>01</span>
+            <div className={styles.stepIconWrap}>
+              <MessageCircle size={20} />
+            </div>
+            <h3>Cuéntanos de tu negocio</h3>
+            <p>
+              Escríbenos por WhatsApp y activamos tu catálogo con un plan acorde
+              al tamaño de tu emprendimiento, desde $19.900/mes.
+            </p>
           </div>
-          <div className={styles.productMockupWrap} id="mockup-slot-ia">
-            <Image src="/images/backgrounds/landing/mockup-analytics-dark.png" alt="IA Analytics" width={800} height={500} className={styles.productMockupMobileOnly} />
-          </div>
-        </div>
-      </section>
 
-      {/* ── PROBLEM VS SOLUTION COMPARISON ── */}
-      <section className={styles.comparisonSection}>
-        <div className="reveal-up">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>El Reto de tu Restaurante</span>
-            <h2 className={styles.sectionTitle}>¿Por qué los restaurantes cambian a Restro?</h2>
-            <p className={styles.sectionSub}>
-              Compara la fricción del modelo tradicional frente a la agilidad de operar con una carta digital y cocina conectadas.
+          <div className={styles.stepCard}>
+            <span className={styles.stepNumber}>02</span>
+            <div className={styles.stepIconWrap}>
+              <Layers size={20} />
+            </div>
+            <h3>Carga y organiza a tu ritmo</h3>
+            <p>
+              Sube tus productos, crea categorías y cambia precios o stock cada
+              vez que lo necesites.
+            </p>
+          </div>
+
+          <div className={styles.stepCard}>
+            <span className={styles.stepNumber}>03</span>
+            <div className={styles.stepIconWrap}>
+              <Share2 size={20} />
+            </div>
+            <h3>Comparte tu enlace y vende</h3>
+            <p>
+              Ponlo en tu bio de Instagram, estados y chats. Recibe pedidos
+              claros directo en tu WhatsApp.
             </p>
           </div>
         </div>
 
-        <div className={`${styles.comparisonGrid} stagger-grid`}>
-          {/* Tarjeta Tradicional */}
-          <div className={styles.comparisonCardOld}>
-            <div className={styles.comparisonHeaderOld}>
-              <div className={styles.comparisonIconOld}><AlertTriangle size={20} /></div>
-              <h3>El modelo tradicional en papel</h3>
-            </div>
-            <ul className={styles.comparisonList}>
-              <li>
-                <span className={styles.comparisonCross}>✕</span>
-                <div><strong>Cartas de papel rotas o sucias:</strong> Costosas de reimprimir cada vez que cambias un precio o agregas un plato.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCross}>✕</span>
-                <div><strong>Meseros saturados y demoras:</strong> Clientes esperando minutos solo para recibir la carta física y hacer su pedido.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCross}>✕</span>
-                <div><strong>Comandas ilegibles en cocina:</strong> Papeles perdidos, errores de preparación y platos devueltos.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCross}>✕</span>
-                <div><strong>Comisiones abusivas del 20% al 30%:</strong> Plataformas de delivery que se quedan con tu margen de ganancia.</div>
-              </li>
-            </ul>
-          </div>
-
-          {/* Tarjeta Con Restro */}
-          <div className={styles.comparisonCardNew}>
-            <div className={styles.comparisonHeaderNew}>
-              <div className={styles.comparisonIconNew}><Sparkles size={20} /></div>
-              <h3>Con Restro en tu restaurante</h3>
-            </div>
-            <ul className={styles.comparisonList}>
-              <li>
-                <span className={styles.comparisonCheck}><Check size={16} strokeWidth={3} /></span>
-                <div><strong>Menú QR interactivo mobile-first:</strong> Actualiza precios, fotos y productos al instante desde cualquier dispositivo.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCheck}><Check size={16} strokeWidth={3} /></span>
-                <div><strong>Toma de pedidos ágil:</strong> El cliente escanea su mesa, arma su pedido y lo envía al mesero o directo a WhatsApp.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCheck}><Check size={16} strokeWidth={3} /></span>
-                <div><strong>Cocina Digital (KDS) en tiempo real:</strong> Comandas claras en pantalla con alerta sonora y control de tiempos.</div>
-              </li>
-              <li>
-                <span className={styles.comparisonCheck}><Check size={16} strokeWidth={3} /></span>
-                <div><strong>100% de tus ventas para ti:</strong> Sin comisiones por pedido ni intermediarios. Tu negocio, tus ganancias.</div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURES GRID (CARACTERÍSTICAS AL FINAL DE LOS PRODUCTOS) ── */}
-      <section className={styles.featuresSection} id="caracteristicas">
-        <div className="reveal-up">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Características</span>
-            <h2 className={styles.sectionTitle}>Todo lo que necesitas</h2>
-            <p className={styles.sectionSub}>Desde la carta digital hasta la analítica con IA, Restro cubre cada aspecto operativo de tu negocio de manera simple y potente.</p>
-          </div>
-        </div>
-
-        <div className={`${styles.featuresGridInline} stagger-grid`}>
-          <article className={styles.featureCardPro}>
-            <div className={`${styles.featureIconWrapPro} ${styles['featureIconWrap--blue']}`}>
-              <QrCode size={32} strokeWidth={2.2} />
-            </div>
-            <h3 className={styles.featureTitlePro}>Carta Digital QR</h3>
-            <p className={styles.featureDescPro}>Mobile-first, sin apps, personalizada. Tus clientes escanean y navegan tu carta en segundos.</p>
-          </article>
-
-          <article className={styles.featureCardPro}>
-            <div className={`${styles.featureIconWrapPro} ${styles['featureIconWrap--teal']}`}>
-              <MonitorCheck size={32} strokeWidth={2.2} />
-            </div>
-            <h3 className={styles.featureTitlePro}>KDS — Cocina</h3>
-            <p className={styles.featureDescPro}>Comandas en tiempo real a la pantalla de cocina. Cero errores, cero papel, cero demoras.</p>
-          </article>
-
-          <article className={styles.featureCardPro}>
-            <div className={`${styles.featureIconWrapPro} ${styles['featureIconWrap--violet']}`}>
-              <BrainCircuit size={32} strokeWidth={2.2} />
-            </div>
-            <h3 className={styles.featureTitlePro}>Analítica con IA</h3>
-            <p className={styles.featureDescPro}>Identifica platos estrella, predice horas pico y toma decisiones basadas en datos reales.</p>
-          </article>
-
-          <article className={styles.featureCardPro}>
-            <div className={`${styles.featureIconWrapPro} ${styles['featureIconWrap--amber']}`}>
-              <MessageSquare size={32} strokeWidth={2.2} />
-            </div>
-            <h3 className={styles.featureTitlePro}>Canal WhatsApp</h3>
-            <p className={styles.featureDescPro}>Recibe pedidos directamente por WhatsApp sin intermediarios ni comisiones abusivas.</p>
-          </article>
-        </div>
-      </section>
-
-      {/* ── STATS BAR ── */}
-      <section className={styles.statsSection}>
-        <div className={`${styles.statsInner} stagger-grid`}>
-          <div className={styles.statItem}><span className={styles.statNumber}>0%</span><span className={styles.statLabel}>Comisiones por pedido</span></div>
-          <div className={styles.statItem}><span className={`${styles.statNumber} ${styles.statAccent}`}>10 min</span><span className={styles.statLabel}>Para activar tu carta</span></div>
-          <div className={styles.statItem}><span className={styles.statNumber}>&lt; 1s</span><span className={styles.statLabel}>Carga rápida en celular</span></div>
-          <div className={styles.statItem}><span className={styles.statNumber}>100%</span><span className={styles.statLabel}>Control de tu negocio</span></div>
-        </div>
-      </section>
-
-      {/* ── PRICING ── */}
-      <section className={styles.pricingSection} id="precios">
-        <div className="reveal-up">
-          <div className={styles.pricingHeaderRow}>
-            <div className={styles.sectionHeader} style={{ marginBottom: 0, textAlign: "left" }}>
-              <span className={styles.sectionLabel}>Precios Transparentes</span>
-              <h2 className={styles.sectionTitle} style={{ marginBottom: 8 }}>Planes hechos a la medida de tu restaurante</h2>
-              <p className={styles.sectionSub} style={{ margin: 0, maxWidth: "600px" }}>
-                Sin contratos de permanencia, sin comisiones por pedido y sin cargos ocultos. Empieza gratis hoy.
-              </p>
-            </div>
-
-            {/* Slider Navigation Buttons */}
-            <div className={styles.pricingControls}>
-              <button
-                type="button"
-                onClick={() => scrollPricing("left")}
-                className={styles.pricingNavBtn}
-                aria-label="Ver plan anterior"
-                title="Ver plan anterior"
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollPricing("right")}
-                className={styles.pricingNavBtn}
-                aria-label="Ver siguiente plan"
-                title="Ver siguiente plan"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </div>
-          </div>
-        </div>
-        
-        {/* Horizontal Single-Row Scroll Wrapper */}
-        <div className={styles.pricingScrollWrapper} ref={pricingScrollRef}>
-          <div className={`${styles.pricingGrid} stagger-grid`}>
-            
-            {/* PLAN 1: Starter */}
-            <article className={styles.planCard}>
-              <div className={styles.planBadgeSubtle}>Estoy comenzando</div>
-              <h3 className={styles.planName}>Starter</h3>
-              <p className={styles.planDesc}>Ideal si recién abres o quieres dejar el menú en papel sin invertir aún.</p>
-              <div className={styles.planPriceWrap}>
-                <span className={styles.planPrice}>$0</span><br/>
-                <span className={styles.planPricePeriod}>Gratis para siempre</span>
-              </div>
-              <hr className={styles.planDivider}/>
-              <ul className={styles.planFeatureList}>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Tu carta digital QR lista en minutos</li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Hasta 5 productos y 5 mesas con QR</li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Pedidos simples por WhatsApp (opcional)</li>
-              </ul>
-              <Link href="/register" className={`${styles.planCTA} ${styles.planCTASecondary}`}>Empezar gratis</Link>
-            </article>
-
-            {/* PLAN 2: Carta Digital */}
-            <article className={styles.planCard}>
-              <div className={styles.planBadgeSubtle} style={{ background: "#DCFCE7", color: "#15803D" }}>Ya tengo clientes</div>
-              <h3 className={styles.planName}>Carta Digital</h3>
-              <p className={styles.planDesc}>Para negocios con carta amplia que quieren verse profesionales sin límites.</p>
-              <div className={styles.planPriceWrap}>
-                <span className={styles.planPrice}>$9.900</span><br/>
-                <span className={styles.planPricePeriod}>COP / mes</span>
-              </div>
-              <hr className={styles.planDivider}/>
-              <ul className={styles.planFeatureList}>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> <strong>Productos, categorías y mesas QR ilimitadas</strong></li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Tu marca propia (logo, portada y enlace)</li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Pedido en mesa para el mesero o a tu WhatsApp</li>
-              </ul>
-              <Link href="/register" className={`${styles.planCTA} ${styles.planCTASecondary}`}>Elegir Carta Digital</Link>
-            </article>
-
-            {/* PLAN 3: Restro IA (Featured) */}
-            <article className={`${styles.planCard} ${styles.planCardFeatured}`}>
-              <span className={styles.planBadge}>NEGOCIO MEDIANO · RECOMENDADO</span>
-              <h3 className={styles.planName} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                Restro IA <Sparkles size={18} color="#2563EB"/>
-              </h3>
-              <p className={styles.planDesc}>Para negocios en crecimiento que quieren agilizar cocina y aprender más sobre sus ventas.</p>
-              <div className={styles.planPriceWrap}>
-                <span className={`${styles.planPrice} ${styles.planPriceFeatured}`}>$49.900</span><br/>
-                <span className={styles.planPricePeriod}>COP / mes</span>
-              </div>
-              <hr className={styles.planDivider}/>
-              <ul className={styles.planFeatureList}>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> <strong>Todo lo de Carta Digital sin límites</strong></li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> <strong>Pantalla de cocina en vivo (KDS) y alertas</strong></li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> <strong>Analítica real: platos más vistos, búsquedas y conversión</strong></li>
-              </ul>
-              <Link href="/register" className={`${styles.planCTA} ${styles.planCTAPrimary}`}>Comenzar con Restro IA</Link>
-            </article>
-
-            {/* PLAN 4: Business (Coming Soon) */}
-            <article className={styles.planCard} style={{ opacity: 0.88, background: "#F8FAFC" }}>
-              <div className={styles.planBadgeSubtle} style={{ background: "#0F172A", color: "#FFFFFF" }}>Próximamente</div>
-              <h3 className={styles.planName}>Business</h3>
-              <p className={styles.planDesc}>Para operaciones grandes o multi-sede que buscan inventario, reservas y automatización.</p>
-              <div className={styles.planPriceWrap}>
-                <span className={styles.planPrice} style={{ fontSize: "24px", color: "#475569" }}>Coming Soon</span><br/>
-                <span className={styles.planPricePeriod}>En desarrollo</span>
-              </div>
-              <hr className={styles.planDivider}/>
-              <ul className={styles.planFeatureList}>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Control de inventario y recetas</li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> Gestión integral de reservas</li>
-                <li className={styles.planFeatureItem}><span className={styles.planCheck}><Check size={16} strokeWidth={3}/></span> WhatsApp Business automático y reportes Excel/PDF</li>
-              </ul>
-              <span className={`${styles.planCTA} ${styles.planCTASecondary}`} style={{ opacity: 0.65, cursor: "not-allowed" }}>
-                Próximamente
-              </span>
-            </article>
-
-          </div>
-        </div>
-
-        {/* Scroll hint on mobile */}
-        <div className={styles.pricingScrollHint}>
-          <span>Desliza horizontalmente para comparar todos los planes</span>
+        <div className={`${styles.stepsCtaWrap} reveal-up`}>
+          <a
+            href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.btnForestLg}
+          >
+            <TrendingUp size={18} />
+            <span>Crear mi catálogo por WhatsApp</span>
+            <ArrowRight size={18} />
+          </a>
         </div>
       </section>
 
       {/* ── FAQ ── */}
       <section className={styles.faqSection} id="faq">
-        <div className="reveal-up">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>FAQ</span>
-            <h2 className={styles.sectionTitle}>Preguntas frecuentes</h2>
-          </div>
+        <div className={`${styles.sectionHeader} reveal-up`}>
+          <span className={styles.sectionLabel}>Dudas frecuentes</span>
+          <h2 className={styles.sectionTitle}>Todo lo que necesitas saber</h2>
         </div>
-        <div className={`${styles.faqList} stagger-grid`}>
+
+        <div className={`${styles.faqList} reveal-up`}>
           {faqs.map((faq, i) => (
             <details key={i} className={styles.faqItem}>
               <summary className={styles.faqQuestion}>
-                {faq.q}
-                <svg className={styles.faqChevron} viewBox="0 0 20 20" fill="none" width="20" height="20">
-                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <span>{faq.q}</span>
+                <span className={styles.faqPlus} aria-hidden="true">
+                  +
+                </span>
               </summary>
               <p className={styles.faqAnswer}>{faq.a}</p>
             </details>
@@ -877,66 +791,121 @@ export default function LandingClient() {
 
       {/* ── FINAL CTA ── */}
       <section className={styles.ctaSection}>
-        <div className={`${styles.ctaInner} reveal-up`}>
-          <h2 className={styles.ctaTitle}>Digitaliza tu restaurante hoy mismo</h2>
-          <p className={styles.ctaSub}>Publica tu menú interactivo, imprime tus códigos QR y recibe pedidos directos hoy mismo. Empieza gratis, sin tarjeta de crédito.</p>
-          <div className={styles.heroCTA}>
-            <Link href="/register" className={styles.btnPrimaryLgWhite}>Crear cuenta gratis <ArrowRight size={18}/></Link>
-            <Link href="/restaurant/don-carlos" target="_blank" className={styles.btnOutlineLgWhite}>Ver demo en vivo</Link>
+        <div className={`${styles.ctaCard} reveal-up`}>
+          <p className={styles.ctaEyebrow}>
+            Digitaliza tu negocio desde $19.900/mes · Sin comisiones por venta
+          </p>
+          <h2 className={styles.ctaTitle}>
+            Haz crecer tu emprendimiento con un catálogo de calidad
+          </h2>
+          <p className={styles.ctaSub}>
+            Escríbenos por WhatsApp sin compromiso. Te ayudamos a activar tu
+            catálogo con un plan justo para la etapa de tu negocio.
+          </p>
+          <div className={styles.ctaActions}>
+            <a
+              href={buildWhatsAppUrl(CTA_MESSAGES.final)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnWaLightLg}
+            >
+              <MessageCircle size={20} />
+              <span>Hablar por WhatsApp ahora</span>
+              <ArrowRight size={18} />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER FULL ── */}
+      {/* ── FOOTER ── */}
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
             <div className={styles.footerLogo}>
-              <Image src="/images/logo/logo.png" alt="Restro logo" width={32} height={32} style={{ borderRadius: 8 }} />
-              <span className={styles.footerLogoText}>Restro</span>
+              <LumaLogoMark size={28} />
+              <span className={styles.footerLogoText}>Luma</span>
             </div>
             <p className={styles.footerTagline}>
-              La plataforma SaaS de carta digital, gestión de pedidos e inteligencia artificial para restaurantes colombianos.
+              Un producto de Adamind Labs. Catálogos online flexibles para
+              negocios que venden por WhatsApp.
             </p>
           </div>
-          
+
           <div className={styles.footerCol}>
-            <span className={styles.footerColTitle}>Producto</span>
+            <span className={styles.footerColTitle}>Explorar</span>
             <ul className={styles.footerLinks}>
-              <li><a href="#caracteristicas" className={styles.footerLink}>Características</a></li>
-              <li><a href="#precios" className={styles.footerLink}>Precios</a></li>
-              <li><Link href="/restaurant/don-carlos" target="_blank" className={styles.footerLink}>Demo</Link></li>
-              <li><a href="#faq" className={styles.footerLink}>FAQ</a></li>
-            </ul>
-          </div>
-          
-          <div className={styles.footerCol}>
-            <span className={styles.footerColTitle}>Cuenta</span>
-            <ul className={styles.footerLinks}>
-              <li><Link href="/register" className={styles.footerLink}>Crear cuenta gratis</Link></li>
-              <li><Link href="/login" className={styles.footerLink}>Iniciar sesión</Link></li>
+              <li>
+                <a href="#como-funciona" className={styles.footerLink}>
+                  Cómo funciona
+                </a>
+              </li>
+              <li>
+                <a href="#ver-demo" className={styles.footerLink}>
+                  Ver demo
+                </a>
+              </li>
+              <li>
+                <a href="#beneficios" className={styles.footerLink}>
+                  Beneficios
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className={styles.footerLink}>
+                  FAQ
+                </a>
+              </li>
             </ul>
           </div>
 
           <div className={styles.footerCol}>
-            <span className={styles.footerColTitle}>Empresa</span>
+            <span className={styles.footerColTitle}>Acceso</span>
             <ul className={styles.footerLinks}>
-              <li><a href="https://adamind.co" target="_blank" className={styles.footerLink}>Adamind</a></li>
+              <li>
+                <a
+                  href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.footerLink}
+                >
+                  Crear mi catálogo
+                </a>
+              </li>
+              <li>
+                <Link href="/login" className={styles.footerLink}>
+                  Iniciar sesión
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className={styles.footerBottom}>
           <p className={styles.footerCopy}>
-            © {new Date().getFullYear()} Restro · Un producto de <a href="https://adamind.co" style={{color:'#94A3B8'}}>Adamind</a> · Colombia
+            © {new Date().getFullYear()} Luma · Un producto de Adamind Labs
           </p>
-          <ul className={styles.footerCopyLinks}>
-            <li><a href="/privacy" className={styles.footerCopyLink}>Privacidad</a></li>
-            <li><a href="/terms" className={styles.footerCopyLink}>Términos</a></li>
-          </ul>
+          <div className={styles.footerLegal}>
+            <Link href="/privacy" className={styles.footerCopyLink}>
+              Privacidad
+            </Link>
+            <Link href="/terms" className={styles.footerCopyLink}>
+              Términos
+            </Link>
+          </div>
         </div>
       </footer>
 
+      {/* ── STICKY MOBILE WHATSAPP BAR ── */}
+      <div className={styles.stickyMobileBar}>
+        <a
+          href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.stickyMobileBtn}
+        >
+          <MessageCircle size={19} />
+          <span>Crear mi catálogo</span>
+        </a>
+      </div>
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { CalendarPlus, ShoppingBag, BellRing, Calculator } from "lucide-react";
+import { LayoutTemplate, Palette, BookOpen, Settings } from "lucide-react";
 import styles from "./QuickActionsBar.module.css";
 
 const actions = [
-  { href: "/reservations/new", label: "Nueva Reserva", icon: <CalendarPlus size={20} strokeWidth={1.5} />, color: "var(--brand)" },
-  { href: "/orders", label: "Nuevo Pedido", icon: <ShoppingBag size={20} strokeWidth={1.5} />, color: "#0F766E" },
-  { href: "#", label: "Llamar Mesero", icon: <BellRing size={20} strokeWidth={1.5} />, color: "#D97706" },
-  { href: "#", label: "Cierre de Caja", icon: <Calculator size={20} strokeWidth={1.5} />, color: "#475569" },
+  { href: "/landing", label: "Editar Página", icon: <LayoutTemplate size={18} strokeWidth={1.75} />, color: "#4F46E5" },
+  { href: "/landing?tab=theme", label: "Cambiar Tema", icon: <Palette size={18} strokeWidth={1.75} />, color: "#7C3AED" },
+  { href: "/catalogo", label: "Catálogo", icon: <BookOpen size={18} strokeWidth={1.75} />, color: "#0D9488" },
+  { href: "/configuraciones", label: "Configuraciones", icon: <Settings size={18} strokeWidth={1.75} />, color: "#475569" },
 ];
 
 export function QuickActionsBar() {
@@ -15,7 +15,7 @@ export function QuickActionsBar() {
     <div className={styles.container}>
       {actions.map((action, i) => (
         <Link href={action.href} key={i} className={styles.actionCard}>
-          <div className={styles.iconBox} style={{ color: action.color, background: `${action.color}15` }}>
+          <div className={styles.iconBox} style={{ color: action.color, background: `${action.color}14` }}>
             {action.icon}
           </div>
           <span className={styles.label}>{action.label}</span>

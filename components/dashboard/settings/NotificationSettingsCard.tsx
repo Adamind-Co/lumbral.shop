@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Bell, Volume2, VolumeX, CheckCircle, Sparkles } from "lucide-react";
-import styles from "@/app/(dashboard)/settings/page.module.css";
+import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import { toast } from "sonner";
 
 export function NotificationSettingsCard() {

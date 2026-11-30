@@ -7,6 +7,7 @@ import { planRepository } from "@/lib/repositories/plan.repository";
 import { PLAN_LIMITS } from "@/lib/types";
 import { revalidateMenuCache } from "@/lib/cache";
 import { revalidatePath } from "next/cache";
+import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 
 export type MenuActionResult = {
   success: boolean;
@@ -26,6 +27,18 @@ async function triggerMenuRevalidation(tenantId: string) {
   }
 }
 
+export async function createDefaultMenuAction(): Promise<MenuActionResult> {
+  const session = await getSession();
+  if (!session?.tenantId) {
+    return { success: false, message: "Sesión no válida" };
+  }
+
+  await menuRepository.createDefaultMenu(session.tenantId);
+  await triggerMenuRevalidation(session.tenantId);
+  revalidatePath("/catalogo");
+  return { success: true, message: "Catálogo creado" };
+}
+
 export async function toggleAvailabilityAction(
   itemId: string
 ): Promise<MenuActionResult> {
@@ -35,38 +48,60 @@ export async function toggleAvailabilityAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: "Disponibilidad actualizada" };
 }
 
 export async function addCategoryAction(
-  name: string
+  name: string,
+  parentId?: string | null,
+  description?: string
 ): Promise<MenuActionResult> {
   const session = await getSession();
   if (!session) return { success: false, message: "Sesión expirada" };
   if (!name?.trim()) return { success: false, message: "Nombre de categoría requerido" };
 
   const menu = await menuRepository.getFullMenu(session.tenantId);
-  if (!menu) return { success: false, message: "Menú no encontrado" };
+  if (!menu) return { success: false, message: "Catálogo no encontrado" };
 
-  await menuRepository.createCategory(session.tenantId, menu.id, { name: name.trim() });
-  await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
-  return { success: true, message: `Categoría "${name}" creada` };
+  try {
+    await menuRepository.createCategory(session.tenantId, menu.id, {
+      name: name.trim(),
+      parentId: parentId || null,
+      description: description?.trim() || undefined,
+    });
+    await triggerMenuRevalidation(session.tenantId);
+    revalidatePath("/catalogo");
+    return {
+      success: true,
+      message: parentId
+        ? `Subcategoría "${name.trim()}" creada`
+        : `Categoría "${name.trim()}" creada`,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "No se pudo crear la categoría",
+    };
+  }
 }
 
 export async function updateCategoryAction(
   categoryId: string,
-  name: string
+  name: string,
+  description?: string | null
 ): Promise<MenuActionResult> {
   const session = await getSession();
   if (!session) return { success: false, message: "Sesión expirada" };
   if (!categoryId || !name?.trim()) return { success: false, message: "Datos de categoría inválidos" };
 
-  await menuRepository.updateCategory(categoryId, { name: name.trim() });
+  await menuRepository.updateCategory(categoryId, {
+    name: name.trim(),
+    ...(description !== undefined ? { description: description?.trim() || null } : {}),
+  });
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
-  return { success: true, message: `Categoría actualizada a "${name}"` };
+  revalidatePath("/catalogo");
+  return { success: true, message: `Categoría actualizada a "${name.trim()}"` };
 }
 
 export async function deleteCategoryAction(
@@ -78,16 +113,21 @@ export async function deleteCategoryAction(
 
   await menuRepository.deleteCategory(categoryId);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: "Categoría eliminada correctamente" };
 }
 
 export async function addItemAction(data: {
   categoryId: string;
   name: string;
+  slug?: string | null;
   price: number;
+  compareAtPrice?: number | null;
   description?: string;
   imageUrl?: string;
+  images?: string[];
+  discount?: ProductDiscountConfig | null;
+  details?: ProductDetailsConfig | null;
   modifierGroups?: RepoModifierGroup[];
 }): Promise<MenuActionResult> {
   const session = await getSession();
@@ -98,38 +138,35 @@ export async function addItemAction(data: {
     return { success: false, message: "Categoría, nombre y precio son obligatorios" };
   }
 
-  const planInfo = await planRepository.getPlanForTenant(session.tenantId);
-  const limits = planInfo?.limits ?? PLAN_LIMITS[session.plan ?? "STARTER"];
-
-  if (Number.isFinite(limits.maxMenuItems)) {
-    const currentItemsCount = await menuRepository.countMenuItemsByTenant(session.tenantId);
-    if (currentItemsCount >= limits.maxMenuItems) {
-      return {
-        success: false,
-        message: `Has alcanzado el límite de ${limits.maxMenuItems} productos de tu plan ${limits.label}. Mejora tu plan a Carta Digital ($9.900/mes) o superior para crear productos ilimitados.`,
-      };
-    }
-  }
-
   await menuRepository.createMenuItem(data.categoryId, {
     name: data.name.trim(),
+    slug: data.slug?.trim() || null,
     price: data.price,
+    compareAtPrice: data.compareAtPrice ?? null,
     description: data.description?.trim() || "",
     imageUrl: data.imageUrl?.trim() || "",
+    imagesJson: data.images,
+    discountJson: data.discount ?? null,
+    detailsJson: data.details ?? null,
     modifierGroups: data.modifierGroups,
   });
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
-  return { success: true, message: `Plato "${data.name}" creado` };
+  revalidatePath("/catalogo");
+  return { success: true, message: `Artículo "${data.name}" creado` };
 }
 
 export async function updateItemAction(data: {
   itemId: string;
   categoryId?: string;
   name: string;
+  slug?: string | null;
   price: number;
+  compareAtPrice?: number | null;
   description?: string;
   imageUrl?: string;
+  images?: string[];
+  discount?: ProductDiscountConfig | null;
+  details?: ProductDetailsConfig | null;
   isAvailable?: boolean;
   modifierGroups?: RepoModifierGroup[];
 }): Promise<MenuActionResult> {
@@ -140,30 +177,35 @@ export async function updateItemAction(data: {
   await menuRepository.updateMenuItem(data.itemId, {
     categoryId: data.categoryId,
     name: data.name.trim(),
+    ...(data.slug !== undefined ? { slug: data.slug } : {}),
     price: data.price,
+    compareAtPrice: data.compareAtPrice ?? null,
     description: data.description?.trim() || "",
     imageUrl: data.imageUrl?.trim() || "",
+    imagesJson: data.images,
+    discountJson: data.discount ?? null,
+    detailsJson: data.details ?? null,
     modifierGroups: data.modifierGroups,
     ...(typeof data.isAvailable === "boolean" ? { isAvailable: data.isAvailable } : {}),
   });
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
-  return { success: true, message: `Plato "${data.name}" actualizado` };
+  revalidatePath("/catalogo");
+  return { success: true, message: `Artículo "${data.name}" actualizado` };
 }
 
 export async function deleteItemAction(
   itemId: string
 ): Promise<MenuActionResult> {
-  if (!itemId) return { success: false, message: "Plato inválido" };
+  if (!itemId) return { success: false, message: "Artículo inválido" };
   const session = await getSession();
   await menuRepository.deleteMenuItem(itemId);
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
-  return { success: true, message: "Plato eliminado correctamente" };
+  revalidatePath("/catalogo");
+  return { success: true, message: "Artículo eliminado correctamente" };
 }
 
 // --- MODIFIERS ACTIONS ---
@@ -186,7 +228,7 @@ export async function createModifierGroupAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: `Grupo "${data.name}" agregado` };
 }
 
@@ -208,7 +250,7 @@ export async function updateModifierGroupAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: `Grupo actualizado` };
 }
 
@@ -221,7 +263,7 @@ export async function deleteModifierGroupAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: "Grupo eliminado" };
 }
 
@@ -239,7 +281,7 @@ export async function createModifierOptionAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: `Opción "${data.name}" agregada` };
 }
 
@@ -259,7 +301,7 @@ export async function updateModifierOptionAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: `Opción actualizada` };
 }
 
@@ -272,7 +314,7 @@ export async function deleteModifierOptionAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: "Opción eliminada" };
 }
 
@@ -290,7 +332,7 @@ export async function saveReusableModifierGroupAction(
 
   await menuRepository.upsertReusableModifierGroup(menu.id, group);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return {
     success: true,
     message: `Grupo "${group.name.trim()}" guardado y actualizado en todos los platos`,
@@ -306,7 +348,7 @@ export async function deleteReusableModifierGroupAction(
 
   await menuRepository.deleteReusableModifierGroup(groupId);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/menu");
+  revalidatePath("/catalogo");
   return { success: true, message: "Grupo reutilizable eliminado" };
 }
 

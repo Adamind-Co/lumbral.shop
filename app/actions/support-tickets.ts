@@ -154,7 +154,7 @@ export async function updateSupportTicketNoteAction(params: {
     });
 
     revalidatePath("/a/g/s");
-    revalidatePath("/settings/support");
+    revalidatePath("/configuraciones/support");
 
     return {
       success: true,
@@ -201,7 +201,7 @@ export async function createTenantSupportTicketAction(params: {
       authorName: session.email || "Restaurante",
     });
 
-    revalidatePath("/settings/support");
+    revalidatePath("/configuraciones/support");
     revalidatePath("/a/g/s");
 
     return {

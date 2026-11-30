@@ -1,97 +1,48 @@
-/* ─── OVERVIEW PAGE — Restro Design System (Sections 18, 24) ───────────────── */
-
 .page {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
 }
 
-/* ── 18. Page Header & Greeting Hero Banner ───────────────────── */
-.headerTopBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.dateBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #334155;
-  text-transform: capitalize;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  padding: 6px 12px;
-  border-radius: 6px;
-}
-
-.viewMenuBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 6px;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 150ms ease, color 150ms ease;
-}
-
-.viewMenuBtn:hover {
-  background: #F8FAFC;
-  color: #0F172A;
-}
-
+/* ── Hero Banner ──────────────────────────────────────────────── */
 .heroBanner {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  padding: 32px 36px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  gap: 20px;
+  padding: 24px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+  border: 1px solid #E0E7FF;
+  border-radius: 16px;
+  flex-wrap: wrap;
 }
 
 .heroContent {
-  max-width: 520px;
+  flex: 1;
+  min-width: 240px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: 6px;
 }
 
 .heroTitle {
-  font-family: 'Inter', sans-serif;
-  font-size: 28px;
+  font-family: var(--font-family);
+  font-size: 1.5rem;
   font-weight: 700;
   color: #0F172A;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.heroEmoji {
-  font-size: 24px;
-  line-height: 1;
+  margin: 0;
 }
 
 .heroSubtitle {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #64748B;
-  margin-bottom: 20px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #475569;
+  margin: 0;
 }
 
 .heroBtn {
@@ -99,226 +50,276 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 18px;
-  background: #0F172A;
-  border: 1px solid #0F172A;
-  border-radius: 8px;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  min-height: 44px;
+  padding: 0 20px;
+  background: #4F46E5;
+  border: 1px solid #4F46E5;
+  border-radius: 10px;
+  font-family: var(--font-family);
+  font-size: 0.925rem;
   font-weight: 600;
   color: #FFFFFF;
   text-decoration: none;
-  transition: all 150ms ease;
+  transition: background 150ms ease;
+  white-space: nowrap;
 }
 
 .heroBtn:hover {
-  background: #1E293B;
-  border-color: #1E293B;
+  background: #4338CA;
 }
 
-.heroIllustrationBox {
-  flex-shrink: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+.heroBtn:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
 }
 
-.heroIllustrationImg {
-  width: auto;
-  height: 160px;
-  max-width: 220px;
-  object-fit: contain;
-}
-
-/* ── Stats Grid ───────────────────────────────────────────────── */
-.statsGrid {
+/* ── Summary Grid (2 cards) ───────────────────────────────────── */
+.summaryGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 24px;
 }
 
-.statLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.summaryCard {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summaryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 4px;
 }
 
-.statValue {
-  font-size: 24px;
+.summaryIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summaryIconTeal {
+  background: #F0FDFA;
+  color: #0F766E;
+}
+
+.summaryIconIndigo {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+
+.cardActionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4338CA;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 150ms ease;
+}
+
+.cardActionLink:hover {
+  background: #EEF2FF;
+}
+
+.summaryLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.summaryValue {
+  font-size: 1.5rem;
   font-weight: 700;
   color: #0F172A;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
-.statSub {
-  font-size: 12px;
-  color: #64748B;
-  margin-top: 4px;
+.summaryHint {
+  font-size: 0.875rem;
+  color: #475569;
 }
 
-/* ── Responsiveness ───────────────────────────────────────────── */
+.summaryStatusRow {
+  margin-top: 2px;
+}
+
+.badgeSuccess,
+.badgeWarning {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.badgeSuccess {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.badgeWarning {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+/* ── Two Column Layout ────────────────────────────────────────── */
 .twoColumnLayout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-top: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
 }
 
-@media (max-width: 1024px) {
-  .heroBanner {
-    flex-direction: column;
-    padding: 32px 24px;
-  }
-  
-  .heroContent {
-    max-width: 100%;
-  }
-
-  .heroIllustrationBox {
-    margin-top: 24px;
-    height: 180px;
-  }
-
-  .twoColumnLayout {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ── Sections ───────────────────────────────────────────────── */
 .section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .sectionHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0F172A;
-}
-
-.sectionLink {
-  font-size: 14px;
-  color: #2563EB;
-  font-weight: 500;
-  transition: color 150ms ease;
-}
-
-.sectionLink:hover {
-  color: #1D4ED8;
-}
-
-/* ── Orders Grid ────────────────────────────────────────────── */
-.ordersList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.orderCard {
-  padding: 20px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: border-color 150ms ease;
-}
-
-.orderCard:hover {
-  border-color: #CBD5E1;
-}
-
-.orderHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.orderNumber {
-  font-weight: 700;
-  font-size: 16px;
-  color: #0F172A;
-}
-
-.orderStatus {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.orderType {
-  font-size: 12px;
-  color: #64748B;
-}
-
-.orderItems {
-  font-size: 14px;
-  color: #334155;
-}
-
-.orderTotal {
-  font-weight: 600;
-  color: #2563EB;
-  font-size: 16px;
-}
-
-/* ── Tables Grid ────────────────────────────────────────────── */
-.tablesGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 12px;
 }
 
-.tableCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 12px;
+.sectionTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+}
+
+.progressCount {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  background: #F1F5F9;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+/* ── Checklist Card ───────────────────────────────────────────── */
+.checklistCard {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checklistItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 12px;
   border-radius: 10px;
   text-decoration: none;
-  text-align: center;
-  transition: border-color 150ms ease;
-  cursor: pointer;
+  color: #0F172A;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 150ms ease;
 }
 
-.tableCard:hover {
-  border-color: #2563EB;
+.checklistItem:hover {
+  background: #F8FAFC;
 }
 
-.tableDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
+.checklistItem:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
+}
+
+.checklistItemDone {
+  color: #64748B;
+}
+
+.checklistItemDone .checklistLabel {
+  text-decoration: line-through;
+}
+
+.checkIconDone {
+  color: #16A34A;
   flex-shrink: 0;
 }
 
-.tableName {
-  font-weight: 600;
-  font-size: 14px;
-  color: #0F172A;
+.checkIconPending {
+  color: #94A3B8;
+  flex-shrink: 0;
 }
 
-.tableOrders {
-  font-size: 12px;
-  color: #D97706;
-  font-weight: 500;
+.checklistLabel {
+  flex: 1;
+}
+
+.checklistArrow {
+  color: #4F46E5;
+  flex-shrink: 0;
+}
+
+.allDoneBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+}
+
+.allDoneIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #DCFCE7;
+  color: #15803D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.allDoneTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 4px;
+}
+
+.allDoneDesc {
+  font-size: 0.875rem;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .summaryGrid,
+  .twoColumnLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .heroBanner {
+    padding: 20px 18px;
+  }
 }

@@ -5,25 +5,24 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  LayoutTemplate,
   BookOpen,
-  ClipboardList,
-  LayoutGrid,
   Settings,
-  Lock,
 } from "lucide-react";
-import { isDashboardModuleLocked, type PlanKey, type PlanLimits } from "@/lib/types";
+import type { PlanLimits } from "@/lib/types";
 import styles from "@/app/(dashboard)/layout.module.css";
 
 const navItems = [
-  { href: "/overview",  label: "Resumen",  icon: LayoutDashboard },
-  { href: "/menu",      label: "Carta",    icon: BookOpen },
-  { href: "/orders",    label: "Pedidos",  icon: ClipboardList },
-  { href: "/tables",    label: "Mesas",    icon: LayoutGrid },
-  { href: "/settings",  label: "Config",   icon: Settings },
+  { href: "/overview",        label: "Inicio",    icon: LayoutDashboard },
+  { href: "/landing",         label: "Mi Página", icon: LayoutTemplate },
+  { href: "/catalogo",        label: "Catálogo",  icon: BookOpen },
+  { href: "/configuraciones", label: "Ajustes",   icon: Settings },
 ];
 
 export function MobileDashboardNav({
-  plan = "STARTER",
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  plan,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   limits,
 }: {
   plan?: string;
@@ -38,9 +37,15 @@ export function MobileDashboardNav({
   }, [pathname]);
 
   useEffect(() => {
-    // Eagerly prefetch the most critical dashboard routes (Resumen & Carta) on mobile
+    if (!pendingPath) return;
+    const timer = setTimeout(() => setPendingPath(null), 4000);
+    return () => clearTimeout(timer);
+  }, [pendingPath]);
+
+  useEffect(() => {
     router.prefetch("/overview");
-    router.prefetch("/menu");
+    router.prefetch("/landing");
+    router.prefetch("/catalogo");
   }, [router]);
 
   return (
@@ -56,13 +61,13 @@ export function MobileDashboardNav({
             (href !== "/overview" && pendingPath.startsWith(href)));
 
         const isActive = isPending || (pendingPath === null && isCurrentRoute);
-        const isLocked = isDashboardModuleLocked(plan as PlanKey, href, limits);
 
         return (
           <Link
             key={href}
             href={href}
             prefetch={true}
+            aria-current={isActive ? "page" : undefined}
             onMouseEnter={() => router.prefetch(href)}
             onTouchStart={() => router.prefetch(href)}
             onFocus={() => router.prefetch(href)}
@@ -72,20 +77,13 @@ export function MobileDashboardNav({
               }
             }}
             className={`${styles.mobileNavItem} ${isActive ? styles["mobileNavItem--active"] : ""}`}
-            style={{ touchAction: "manipulation", opacity: isLocked && !isActive ? 0.65 : 1 }}
+            style={{ touchAction: "manipulation" }}
           >
-            <span className={styles.mobileNavIcon} style={{ position: "relative" }}>
+            <span className={styles.mobileNavIcon}>
               <Icon
                 size={22}
                 strokeWidth={isActive ? 2.5 : 1.75}
               />
-              {isLocked && (
-                <Lock
-                  size={10}
-                  strokeWidth={2.5}
-                  style={{ position: "absolute", top: -2, right: -6 }}
-                />
-              )}
             </span>
             {label}
           </Link>

@@ -164,14 +164,14 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
           <div className={styles.planBars}>
             <div className={styles.planBarRow}>
               <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Starter (Gratis)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.STARTER} tenants</span>
+                <span className={styles.planBarName}>Emprendedor ($19.900+)</span>
+                <span className={styles.planBarCount}>{metrics.planDistribution.EMPRENDEDOR} negocios</span>
               </div>
               <div className={styles.barTrack}>
                 <div
                   className={styles.barFill}
                   style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.STARTER / metrics.totalTenants) * 100 : 0}%`,
+                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.EMPRENDEDOR / metrics.totalTenants) * 100 : 0}%`,
                     backgroundColor: "#64748B",
                   }}
                 />
@@ -180,14 +180,14 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
 
             <div className={styles.planBarRow}>
               <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Carta Digital ($9.900)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.CARTA_DIGITAL} tenants</span>
+                <span className={styles.planBarName}>Crecimiento ($29.900+)</span>
+                <span className={styles.planBarCount}>{metrics.planDistribution.CRECIMIENTO} negocios</span>
               </div>
               <div className={styles.barTrack}>
                 <div
                   className={styles.barFill}
                   style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.CARTA_DIGITAL / metrics.totalTenants) * 100 : 0}%`,
+                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.CRECIMIENTO / metrics.totalTenants) * 100 : 0}%`,
                     backgroundColor: "#16A34A",
                   }}
                 />
@@ -196,14 +196,14 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
 
             <div className={styles.planBarRow}>
               <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Restro IA ($49.900)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.RESTRO_IA} tenants</span>
+                <span className={styles.planBarName}>Negocio Pro ($49.900+)</span>
+                <span className={styles.planBarCount}>{metrics.planDistribution.NEGOCIO_PRO} negocios</span>
               </div>
               <div className={styles.barTrack}>
                 <div
                   className={styles.barFill}
                   style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.RESTRO_IA / metrics.totalTenants) * 100 : 0}%`,
+                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.NEGOCIO_PRO / metrics.totalTenants) * 100 : 0}%`,
                     backgroundColor: "#7C3AED",
                   }}
                 />
@@ -212,14 +212,14 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
 
             <div className={styles.planBarRow}>
               <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Business ($99.900)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.BUSINESS} tenants</span>
+                <span className={styles.planBarName}>A Medida ($99.900+)</span>
+                <span className={styles.planBarCount}>{metrics.planDistribution.A_MEDIDA} negocios</span>
               </div>
               <div className={styles.barTrack}>
                 <div
                   className={styles.barFill}
                   style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.BUSINESS / metrics.totalTenants) * 100 : 0}%`,
+                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.A_MEDIDA / metrics.totalTenants) * 100 : 0}%`,
                     backgroundColor: "#EA580C",
                   }}
                 />

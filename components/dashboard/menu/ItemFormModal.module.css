@@ -978,6 +978,150 @@
   font-weight: 500;
 }
 
+.discountBox {
+  grid-column: 1 / -1;
+  background: #faf6f0;
+  border: 1px solid #e5ddd0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.discountHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discountToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111512;
+  cursor: pointer;
+}
+
+.discountSummaryPill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: #dcf7c8;
+  color: #0f3d24;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.discountGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.galleryCard {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.galleryThumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.galleryCardActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  gap: 4px;
+  background: #f8fafc;
+}
+
+.galleryPrimaryBtn {
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f3d24;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.recPresetsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.recPresetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: 1px solid #e5ddd0;
+  background: #faf6f0;
+  color: #111512;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recPresetBtn:hover {
+  border-color: #0f3d24;
+  background: #dcf7c8;
+}
+
+.recEditorCard {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recEditorTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.sizeTableEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.sizeTableRow {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

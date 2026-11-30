@@ -37,9 +37,11 @@ export async function updateLocalDataAction(
   const phone = formData.get("phone") as string;
   const address = formData.get("address") as string;
   const city = formData.get("city") as string;
+  const hasWhatsapp = formData.has("whatsappNumber");
+  const whatsappNumber = formData.get("whatsappNumber") as string | null;
 
   if (!name?.trim()) {
-    return { success: false, message: "El nombre del restaurante es requerido" };
+    return { success: false, message: "El nombre del negocio es requerido" };
   }
 
   await tenantRepository.updateSettings(session.tenantId, {
@@ -48,6 +50,7 @@ export async function updateLocalDataAction(
     phone: phone?.trim() || null,
     address: address?.trim() || null,
     city: city?.trim() || null,
+    ...(hasWhatsapp ? { whatsappNumber: whatsappNumber?.trim() || null } : {}),
   });
 
   const tenant = await tenantRepository.findById(session.tenantId);
@@ -56,10 +59,10 @@ export async function updateLocalDataAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/settings");
+  revalidatePath("/configuraciones");
   revalidatePath("/overview");
 
-  return { success: true, message: "¡Datos del local actualizados correctamente!" };
+  return { success: true, message: "¡Datos del negocio actualizados correctamente!" };
 }
 
 export async function updateCommercialProfileAction(
@@ -92,7 +95,7 @@ export async function updateCommercialProfileAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/settings");
+  revalidatePath("/configuraciones");
   revalidatePath("/overview");
 
   return { success: true, message: "¡Perfil comercial actualizado correctamente!" };
@@ -131,7 +134,7 @@ export async function updateOrderSettingsAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/settings");
+  revalidatePath("/configuraciones");
   revalidatePath("/overview");
 
   return { success: true, message: "Ajustes de pedidos actualizados correctamente" };
@@ -152,7 +155,7 @@ export async function updateBusinessHoursAction(
       revalidateMenuCache(session.tenantId, tenant.slug);
     }
 
-    revalidatePath("/settings");
+    revalidatePath("/configuraciones");
     revalidatePath("/overview");
     return { success: true, message: "Horarios de atención actualizados" };
   } catch (error) {

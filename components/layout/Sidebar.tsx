@@ -5,24 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  LayoutTemplate,
   BookOpen,
-  ClipboardList,
-  LayoutGrid,
-  BarChart3,
-  MessageCircle,
   Settings,
   ChevronLeft,
   ExternalLink,
-  Wrench,
-  Zap,
-  CalendarDays,
-  Package,
-  Lock,
-  Store,
-  ShoppingBag,
-  Clock,
-  Bell,
-  CreditCard,
   LifeBuoy,
 } from "lucide-react";
 import {
@@ -31,96 +18,31 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/shadcn/tooltip";
-import { isDashboardModuleLocked, type PlanKey, type PlanLimits } from "@/lib/types";
 import styles from "./Sidebar.module.css";
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ReactNode;
-  badge?: React.ReactNode;
 }
 
-const LockedModuleBadge = () => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <span className={styles.lockedBadge} aria-label="Módulo bloqueado">
-        <Lock size={12} strokeWidth={2.3} />
-      </span>
-    </TooltipTrigger>
-    <TooltipContent side="top">Mejora tu plan para activar este módulo</TooltipContent>
-  </Tooltip>
-);
-
-const BuildingBadge = () => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <span className={styles.buildingBadge}>
-        <Wrench size={10} strokeWidth={2.5} />
-        DEV
-      </span>
-    </TooltipTrigger>
-    <TooltipContent side="top">Módulo en desarrollo</TooltipContent>
-  </Tooltip>
-);
-
-const NewBadge = () => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <span className={styles.newBadge}>NUEVO!</span>
-    </TooltipTrigger>
-    <TooltipContent side="top">Módulo recién integrado</TooltipContent>
-  </Tooltip>
-);
-
 const navItems: NavItem[] = [
-  { href: "/overview",  label: "Resumen",      icon: <LayoutDashboard size={18} strokeWidth={1.8} /> },
-  { href: "/menu",      label: "Carta Digital", icon: <BookOpen        size={18} strokeWidth={1.8} /> },
-  { href: "/orders",    label: "Pedidos",      icon: <ClipboardList   size={18} strokeWidth={1.8} /> },
-  { href: "/tables",    label: "Mesas & QRs",  icon: <LayoutGrid      size={18} strokeWidth={1.8} /> },
-  {
-    href: "/reservations",
-    label: "Reservas",
-    icon: <CalendarDays size={18} strokeWidth={1.8} />,
-    badge: <NewBadge />,
-  },
-  {
-    href: "/inventory",
-    label: "Inventario",
-    icon: <Package size={18} strokeWidth={1.8} />,
-    badge: <NewBadge />,
-  },
-  { href: "/analytics", label: "Analítica IA", icon: <BarChart3       size={18} strokeWidth={1.8} /> },
-  {
-    href: "/whatsapp",
-    label: "WhatsApp",
-    icon: <MessageCircle size={18} strokeWidth={1.8} />,
-    badge: <BuildingBadge />,
-  },
-  { href: "/settings",  label: "Configuración", icon: <Settings       size={18} strokeWidth={1.8} /> },
-];
-
-const settingsSubItems = [
-  { href: "/settings", label: "Mi Restaurante", icon: <Store size={14} strokeWidth={1.8} />, exact: true },
-  { href: "/settings/orders", label: "Formas de Pedir", icon: <ShoppingBag size={14} strokeWidth={1.8} />, exact: false },
-  { href: "/settings/hours", label: "Horarios", icon: <Clock size={14} strokeWidth={1.8} />, exact: false },
-  { href: "/settings/notifications", label: "Alertas y Sonidos", icon: <Bell size={14} strokeWidth={1.8} />, exact: false },
-  { href: "/settings/plan", label: "Mi Plan", icon: <CreditCard size={14} strokeWidth={1.8} />, exact: false },
-  { href: "/settings/support", label: "Soporte & Novedades", icon: <LifeBuoy size={14} strokeWidth={1.8} />, exact: false },
+  { href: "/overview",        label: "Inicio",        icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
+  { href: "/landing",         label: "Mi Página",     icon: <LayoutTemplate  size={19} strokeWidth={1.8} /> },
+  { href: "/catalogo",        label: "Catálogo",      icon: <BookOpen        size={19} strokeWidth={1.8} /> },
+  { href: "/configuraciones", label: "Configuración", icon: <Settings        size={19} strokeWidth={1.8} /> },
 ];
 
 interface SidebarProps {
   restaurantName?: string;
   restaurantSlug?: string;
-  plan?: string;
-  limits?: Partial<PlanLimits>;
+  logoUrl?: string | null;
 }
 
 export function Sidebar({
-  restaurantName = "Mi Restaurante",
-  restaurantSlug = "mi-restaurante",
-  plan = "STARTER",
-  limits,
+  restaurantName = "Mi Negocio",
+  restaurantSlug = "mi-negocio",
+  logoUrl = null,
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -131,28 +53,18 @@ export function Sidebar({
     setPendingPath(null);
   }, [pathname]);
 
+  // Evita spinners de navegación eternos si una transición falla o se demora
   useEffect(() => {
-    // Eagerly prefetch the most critical dashboard routes (Resumen & Carta Digital)
-    router.prefetch("/overview");
-    router.prefetch("/menu");
-  }, [router]);
+    if (!pendingPath) return;
+    const timer = setTimeout(() => setPendingPath(null), 4000);
+    return () => clearTimeout(timer);
+  }, [pendingPath]);
 
-  const planLabel =
-    plan === "RESTRO_IA"
-      ? "Restro IA"
-      : plan === "BUSINESS"
-      ? "Business"
-      : plan === "CARTA_DIGITAL"
-      ? "Carta Digital"
-      : "Starter";
-  const planClass =
-    plan === "RESTRO_IA"
-      ? styles["plan--ia"]
-      : plan === "BUSINESS"
-      ? styles["plan--business"]
-      : plan === "CARTA_DIGITAL"
-      ? styles["plan--carta"]
-      : styles["plan--starter"];
+  useEffect(() => {
+    router.prefetch("/overview");
+    router.prefetch("/landing");
+    router.prefetch("/catalogo");
+  }, [router]);
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -161,26 +73,39 @@ export function Sidebar({
         {/* ── Logo ─────────────────────────────────────────── */}
         <div className={styles.logo}>
           <div className={styles.logoIcon}>
-            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-              <rect width="40" height="40" rx="8" fill="#2563EB" />
-              <path d="M10 28L20 12L30 28" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M15 22H25" stroke="white" strokeWidth="3" strokeLinecap="round" />
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="lumaLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#4F46E5" />
+                  <stop offset="1" stopColor="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="10" fill="url(#lumaLogoGrad)" />
+              <path d="M13 12V27H27" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          {!collapsed && <span className={styles.logoText}>Restro</span>}
+          {!collapsed && <span className={styles.logoText}>Luma</span>}
         </div>
 
-        {/* ── Restaurant info ──────────────────────────────── */}
+        {/* ── Business chip ────────────────────────────────── */}
         {!collapsed && (
           <div className={styles.restaurant}>
-            <div className={styles.restaurantAvatar}>
-              {restaurantName.charAt(0).toUpperCase()}
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={restaurantName}
+                className={styles.restaurantAvatarImg}
+              />
+            ) : (
+              <div className={styles.restaurantAvatar}>
+                {restaurantName.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className={styles.restaurantInfo}>
               <div className={styles.restaurantName}>{restaurantName}</div>
-              <span className={`${styles.planBadge} ${planClass}`}>
-                {plan === "RESTRO_IA" && <Zap size={10} strokeWidth={2.5} />}
-                {planLabel}
+              <span className={styles.statusPill}>
+                <span className={styles.statusDot} aria-hidden="true" />
+                Tienda en línea
               </span>
             </div>
           </div>
@@ -190,7 +115,7 @@ export function Sidebar({
         <div className={styles.divider} />
 
         {/* ── Navigation ──────────────────────────────────── */}
-        <nav className={styles.nav}>
+        <nav className={styles.nav} aria-label="Menú principal">
           {navItems.map((item) => {
             const isCurrentRoute =
               pathname === item.href ||
@@ -202,12 +127,13 @@ export function Sidebar({
                 (item.href !== "/overview" && pendingPath.startsWith(item.href)));
 
             const isActive = isPending || (pendingPath === null && isCurrentRoute);
-            const isLocked = isDashboardModuleLocked(plan as PlanKey, item.href, limits);
 
             const link = (
               <Link
+                key={item.href}
                 href={item.href}
                 prefetch={true}
+                aria-current={isActive ? "page" : undefined}
                 onMouseEnter={() => router.prefetch(item.href)}
                 onTouchStart={() => router.prefetch(item.href)}
                 onFocus={() => router.prefetch(item.href)}
@@ -221,8 +147,6 @@ export function Sidebar({
                     ? styles["navItem--pending"]
                     : isActive
                     ? styles["navItem--active"]
-                    : isLocked
-                    ? styles["navItem--locked"]
                     : ""
                 }`}
               >
@@ -230,15 +154,7 @@ export function Sidebar({
                 {!collapsed && (
                   <>
                     <span className={styles.navLabel}>{item.label}</span>
-                    {isPending ? (
-                      <span className={styles.pendingSpinner} />
-                    ) : isLocked ? (
-                      <span className={styles.navBadge}>
-                        <LockedModuleBadge />
-                      </span>
-                    ) : (
-                      item.badge && <span className={styles.navBadge}>{item.badge}</span>
-                    )}
+                    {isPending && <span className={styles.pendingSpinner} />}
                   </>
                 )}
                 {isActive && !isPending && !collapsed && (
@@ -252,38 +168,13 @@ export function Sidebar({
                 <Tooltip key={item.href}>
                   <TooltipTrigger asChild>{link}</TooltipTrigger>
                   <TooltipContent side="right" sideOffset={12}>
-                    {item.label} {isLocked ? " (Bloqueado)" : ""}
+                    {item.label}
                   </TooltipContent>
                 </Tooltip>
               );
             }
 
-            return (
-              <React.Fragment key={item.href}>
-                {link}
-                {!collapsed && isCurrentRoute && item.href === "/settings" && (
-                  <div className={styles.subNavList}>
-                    {settingsSubItems.map((sub) => {
-                      const isSubActive = sub.exact
-                        ? pathname === sub.href
-                        : pathname === sub.href || pathname.startsWith(`${sub.href}/`);
-
-                      return (
-                        <Link
-                          key={sub.href}
-                          href={sub.href}
-                          prefetch={true}
-                          className={`${styles.subNavItem} ${isSubActive ? styles["subNavItem--active"] : ""}`}
-                        >
-                          <span className={styles.subNavIcon}>{sub.icon}</span>
-                          <span className={styles.subNavLabel}>{sub.label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </React.Fragment>
-            );
+            return link;
           })}
         </nav>
 
@@ -292,19 +183,22 @@ export function Sidebar({
           {!collapsed ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
               <Link
-                href="/settings/support"
-                className={styles.viewMenu}
+                href="/configuraciones/support"
+                className={`${styles.viewMenu} ${
+                  pathname.startsWith("/configuraciones/support") ? styles["viewMenu--active"] : ""
+                }`}
               >
-                <LifeBuoy size={14} strokeWidth={1.8} />
-                Soporte & Ayuda
+                <LifeBuoy size={16} strokeWidth={1.8} />
+                Soporte y Ayuda
               </Link>
               <Link
-                href={`/restaurant/${restaurantSlug}`}
+                href={`/${restaurantSlug}`}
                 target="_blank"
-                className={styles.viewMenu}
+                rel="noopener noreferrer"
+                className={styles.viewMenuPrimary}
               >
-                <ExternalLink size={14} strokeWidth={1.8} />
-                Ver carta pública
+                <ExternalLink size={16} strokeWidth={1.8} />
+                Ver mi página
               </Link>
             </div>
           ) : (
@@ -312,31 +206,34 @@ export function Sidebar({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
-                    href="/settings/support"
+                    href="/configuraciones/support"
+                    aria-label="Soporte y Ayuda"
                     className={styles.viewMenu}
                     style={{ justifyContent: "center" }}
                   >
-                    <LifeBuoy size={14} strokeWidth={1.8} />
+                    <LifeBuoy size={16} strokeWidth={1.8} />
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={12}>
-                  Soporte & Ayuda
+                  Soporte y Ayuda
                 </TooltipContent>
               </Tooltip>
 
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
-                    href={`/restaurant/${restaurantSlug}`}
+                    href={`/${restaurantSlug}`}
                     target="_blank"
-                    className={styles.viewMenu}
+                    rel="noopener noreferrer"
+                    aria-label="Ver mi página"
+                    className={styles.viewMenuPrimary}
                     style={{ justifyContent: "center" }}
                   >
-                    <ExternalLink size={14} strokeWidth={1.8} />
+                    <ExternalLink size={16} strokeWidth={1.8} />
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={12}>
-                  Ver carta pública
+                  Ver mi página
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -345,9 +242,10 @@ export function Sidebar({
           <Tooltip>
             <TooltipTrigger asChild>
               <button
+                type="button"
                 className={styles.collapseBtn}
                 onClick={() => setCollapsed(!collapsed)}
-                aria-label={collapsed ? "Expandir sidebar" : "Colapsar sidebar"}
+                aria-label={collapsed ? "Expandir menú lateral" : "Contraer menú lateral"}
               >
                 <span className={collapsed ? styles.rotated : ""}>
                   <ChevronLeft size={16} strokeWidth={2} />
@@ -355,7 +253,7 @@ export function Sidebar({
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={12}>
-              {collapsed ? "Expandir menú" : "Colapsar menú"}
+              {collapsed ? "Expandir menú" : "Contraer menú"}
             </TooltipContent>
           </Tooltip>
         </div>

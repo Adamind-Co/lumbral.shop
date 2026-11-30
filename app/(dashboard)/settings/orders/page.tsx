@@ -18,7 +18,7 @@ export default async function SettingsOrdersPage() {
   if (!tenant) redirect("/login");
 
   const planRecord = tenant.subscription?.plan as PlanRecord | undefined;
-  const currentPlan = (planRecord?.key ?? "STARTER") as PlanKey;
+  const currentPlan = (planRecord?.key ?? "EMPRENDEDOR") as PlanKey;
 
   return (
     <div className={styles.subpageContent}>
@@ -27,11 +27,11 @@ export default async function SettingsOrdersPage() {
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         isMenuOnly={tenant.isMenuOnly}
-        isPlanMenuOnly={currentPlan === "CARTA_DIGITAL" || currentPlan === "STARTER"}
+        isPlanMenuOnly={currentPlan === "CRECIMIENTO" || currentPlan === "EMPRENDEDOR"}
         requireTableQrForDineIn={tenant.requireTableQrForDineIn}
         allowWhatsAppOrdering={tenant.allowWhatsAppOrdering}
         whatsappNumber={tenant.whatsappNumber}
-        isCartaDigitalPlan={currentPlan === "CARTA_DIGITAL"}
+        isCartaDigitalPlan={currentPlan === "CRECIMIENTO"}
       />
     </div>
   );

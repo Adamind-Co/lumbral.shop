@@ -27,38 +27,38 @@ const AVAILABLE_PLANS: Array<{
   highlight?: boolean;
 }> = [
   {
-    key: "STARTER",
-    label: "Starter",
-    tag: "GRATIS",
-    price: "Gratis",
-    desc: "Hasta 5 mesas y 5 productos en carta. Carta digital informativa.",
+    key: "EMPRENDEDOR",
+    label: "Emprendedor",
+    tag: "INICIAL",
+    price: "Desde $19.900/mes",
+    desc: "Hasta 30 productos y enlace único para pedidos por WhatsApp.",
   },
   {
-    key: "CARTA_DIGITAL",
-    label: "Carta Digital",
+    key: "CRECIMIENTO",
+    label: "Crecimiento",
     tag: "ESENCIAL",
-    price: "$9.900/mes",
-    desc: "Productos y códigos QR ilimitados. Impresión por mesa.",
+    price: "$29.900/mes (base)",
+    desc: "Productos y categorías ilimitadas con marca propia.",
   },
   {
-    key: "RESTRO_IA",
-    label: "Restro IA",
+    key: "NEGOCIO_PRO",
+    label: "Negocio Pro",
     tag: "PRO",
-    price: "$49.900/mes",
-    desc: "KDS en tiempo real, inventario, analítica y sugerencias con IA.",
+    price: "$49.900/mes (base)",
+    desc: "Gestión en tiempo real, inventario, analítica e IA.",
     highlight: true,
   },
   {
-    key: "BUSINESS",
-    label: "Business",
+    key: "A_MEDIDA",
+    label: "A Medida",
     tag: "ENTERPRISE",
-    price: "$99.900/mes",
-    desc: "Todo ilimitado, canal WhatsApp integrado, reportes Excel y soporte VIP.",
+    price: "Personalizado",
+    desc: "Multi-sede, equipo ilimitado, canal WhatsApp y soporte VIP.",
   },
 ];
 
 export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
-  const currentPlanKey = tenant?.subscription?.plan.key || "STARTER";
+  const currentPlanKey = tenant?.subscription?.plan.key || "EMPRENDEDOR";
   const [selectedPlan, setSelectedPlan] = useState<PlanKey>(currentPlanKey);
   const [resetCycle, setResetCycle] = useState<boolean>(true);
   const [note, setNote] = useState<string>("Actualización de plan administrativa");

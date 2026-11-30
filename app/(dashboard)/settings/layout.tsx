@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Configuración | Restro",
+  title: "Configuración | Luma",
 };
 
 export default async function SettingsLayout({
@@ -31,18 +31,18 @@ export default async function SettingsLayout({
           <div>
             <h1 className={styles.title}>Configuración</h1>
             <p className={styles.subtitle}>
-              Administra los datos de tu restaurante, opciones de pedido, horarios, alertas y tu plan de suscripción.
+              Administra los datos de tu negocio, pedidos por WhatsApp, horarios, alertas y tu plan.
             </p>
           </div>
 
           <Link
-            href={`/restaurant/${tenant.slug}`}
+            href={`/${tenant.slug}`}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.publicMenuButton}
           >
             <ExternalLink size={16} />
-            <span>Ver carta pública</span>
+            <span>Ver mi página</span>
           </Link>
         </div>
       </div>

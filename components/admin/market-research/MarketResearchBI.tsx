@@ -135,20 +135,20 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
       }
 
       // Alert: Paid plan with zero activity
-      if (t.planKey !== "STARTER" && t.totalOrders === 0) {
+      if (t.planKey !== "EMPRENDEDOR" && t.totalOrders === 0) {
         alerts.push({
           tenantId: t.tenantId,
           tenantName: t.name,
-          text: `${t.name}: Suscripción paga (${t.planLabel}) sin pedidos registrados. Requiere onboarding o seguimiento.`,
+          text: `${t.name}: Suscripción activa (${t.planLabel}) sin pedidos registrados. Requiere onboarding o seguimiento.`,
         });
       }
 
-      // Opportunity: High volume on Starter plan
-      if (t.planKey === "STARTER" && t.totalSalesCop >= 80000) {
+      // Opportunity: High volume on Emprendedor plan
+      if (t.planKey === "EMPRENDEDOR" && t.totalSalesCop >= 80000) {
         opportunities.push({
           tenantId: t.tenantId,
           tenantName: t.name,
-          text: `${t.name}: Facturó ${formatCurrencyCOP(t.totalSalesCop)} en Plan Starter gratuito. Candidato ideal para upgrade a Carta Digital o Restro IA.`,
+          text: `${t.name}: Facturó ${formatCurrencyCOP(t.totalSalesCop)} en Plan Emprendedor. Candidato ideal para upgrade a Crecimiento o Negocio Pro.`,
         });
       }
 
@@ -573,10 +573,10 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 onChange={(e) => setPlanFilter(e.target.value)}
               >
                 <option value="ALL">Todos los Planes</option>
-                <option value="STARTER">Starter</option>
-                <option value="CARTA_DIGITAL">Carta Digital</option>
-                <option value="RESTRO_IA">Restro IA</option>
-                <option value="BUSINESS">Business</option>
+                <option value="EMPRENDEDOR">Emprendedor</option>
+                <option value="CRECIMIENTO">Crecimiento</option>
+                <option value="NEGOCIO_PRO">Negocio Pro</option>
+                <option value="A_MEDIDA">A Medida</option>
               </select>
 
               <select

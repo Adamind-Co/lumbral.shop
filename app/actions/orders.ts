@@ -35,8 +35,8 @@ export async function createPublicOrderAction(
       },
     });
 
-    const planKey = tenant?.subscription?.plan?.key ?? "STARTER";
-    if (tenant?.isMenuOnly || planKey === "CARTA_DIGITAL" || planKey === "STARTER") {
+    const planKey = tenant?.subscription?.plan?.key ?? "EMPRENDEDOR";
+    if (tenant?.isMenuOnly || planKey === "CRECIMIENTO" || planKey === "EMPRENDEDOR") {
       return {
         success: false,
         message: "Este restaurante opera en modo Carta Digital informativa (sin pedidos en línea).",

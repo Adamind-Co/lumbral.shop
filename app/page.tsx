@@ -1,40 +1,28 @@
-import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  QrCode,
-  MonitorCheck,
-  BrainCircuit,
-  MessageSquare,
-  Check,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
 import LandingClient from "./LandingClient";
 
 /* ─── SEO METADATA ──────────────────────────────────────────────────────────
-   Motor SEO completo: title, description, og, twitter, canonical, keywords
+   Luma — Catálogos Online Flexibles para Negocios que Venden por WhatsApp
 ───────────────────────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: "Restro — Carta Digital QR + IA para Restaurantes en Colombia",
+  title: "Luma — Catálogos Online Flexibles para Vender por WhatsApp",
   description:
-    "Digitaliza tu carta en 10 minutos, recibe comandas en cocina en tiempo real y crece con inteligencia artificial. El SaaS #1 para restaurantes colombianos.",
+    "Publica tus productos online, ahorra tiempo dejando de enviar catálogos largos en PDF y actualiza precios o stock en segundos. Comparte un solo enlace y recibe pedidos en tu WhatsApp.",
   keywords: [
-    "carta digital QR restaurante",
-    "software para restaurantes Colombia",
-    "sistema pedidos restaurante",
-    "KDS cocina restaurante",
-    "carta digital sin papel",
-    "gestión restaurante SaaS",
-    "IA para restaurantes",
-    "carta digital Bogotá",
-    "pedidos en línea restaurante",
-    "administración restaurante digital",
+    "catálogo online WhatsApp",
+    "catálogo digital para negocios",
+    "catálogo virtual sin PDF",
+    "vender por WhatsApp Colombia",
+    "catálogo de productos online",
+    "link de productos para negocios",
+    "catálogo flexible ecommerce",
+    "Luma catálogos",
   ],
-  authors: [{ name: "Adamind", url: "https://adamind.co" }],
-  creator: "Adamind",
-  publisher: "Adamind",
+  authors: [{ name: "Luma", url: "https://adamind.co" }],
+  creator: "Luma",
+  publisher: "Luma",
   robots: {
     index: true,
     follow: true,
@@ -50,26 +38,25 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_CO",
     url: process.env.NEXT_PUBLIC_APP_URL,
-    siteName: "Restro by Adamind",
-    title: "Restro — Carta Digital QR + IA para Restaurantes",
+    siteName: "Luma",
+    title: "Luma — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
-      "Digitaliza tu carta en 10 minutos, recibe comandas en cocina en tiempo real y crece con inteligencia artificial. El SaaS #1 para restaurantes colombianos.",
+      "Deja de enviar catálogos largos. Publica tus productos online, actualízalos al instante y recibe pedidos directo en tu WhatsApp.",
     images: [
       {
         url: "/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Restro — Carta Digital QR para Restaurantes en Colombia",
+        alt: "Luma — Catálogos Online Flexibles para Negocios",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Restro — Carta Digital QR + IA para Restaurantes",
+    title: "Luma — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
-      "Digitaliza tu carta en 10 minutos y crece con inteligencia artificial. El SaaS para restaurantes colombianos.",
+      "Ahorra tiempo enviando catálogos largos. Publica tus productos online y vende directo por WhatsApp.",
     images: ["/images/og-image.png"],
-    creator: "@adamind_co",
   },
   alternates: {
     canonical: process.env.NEXT_PUBLIC_APP_URL,
@@ -81,65 +68,28 @@ export const metadata: Metadata = {
   category: "technology",
 };
 
-/* ─── JSON-LD STRUCTURED DATA ───────────────────────────────────────────────
-   Organization + SoftwareApplication + FAQPage para Rich Snippets en Google
-───────────────────────────────────────────────────────────────────────────── */
+/* ─── JSON-LD STRUCTURED DATA ─────────────────────────────────────────────── */
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Adamind",
-  url: "https://adamind.co",
-  logo: `${process.env.NEXT_PUBLIC_APP_URL}/favicon.ico`,
+  name: "Luma",
+  url: process.env.NEXT_PUBLIC_APP_URL ?? "https://luma.adamind.cloud",
+  logo: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://luma.adamind.cloud"}/favicon.ico`,
   contactPoint: {
     "@type": "ContactPoint",
-    contactType: "customer support",
+    contactType: "sales",
     availableLanguage: "Spanish",
   },
-  sameAs: [],
 };
 
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Restro",
+  name: "Luma",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web, iOS, Android",
   description:
-    "Plataforma SaaS para restaurantes colombianos. Carta digital QR, gestión de pedidos en tiempo real, KDS de cocina e inteligencia artificial analítica.",
-  offers: [
-    {
-      "@type": "Offer",
-      name: "Starter",
-      price: "0",
-      priceCurrency: "COP",
-      description: "Carta digital QR gratuita para restaurantes pequeños",
-    },
-    {
-      "@type": "Offer",
-      name: "Carta Digital",
-      price: "9900",
-      priceCurrency: "COP",
-      description: "Productos ilimitados y códigos QR por mesa para imprimir",
-    },
-    {
-      "@type": "Offer",
-      name: "Restro IA",
-      price: "49900",
-      priceCurrency: "COP",
-      description: "Gestión completa de mesas, pedidos, KDS de cocina e IA",
-    },
-    {
-      "@type": "Offer",
-      name: "Business",
-      price: "99900",
-      priceCurrency: "COP",
-      description: "Mesas ilimitadas, WhatsApp Business y reportes avanzados",
-    },
-  ],
-  creator: {
-    "@type": "Organization",
-    name: "Adamind",
-  },
+    "Plataforma para que negocios publiquen sus productos online con catálogos flexibles, ahorren tiempo frente a catálogos largos y reciban pedidos por WhatsApp.",
 };
 
 const faqSchema = {
@@ -148,82 +98,54 @@ const faqSchema = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "¿Cuánto tiempo tarda en activarse mi carta digital?",
+      name: "¿Cuánto cuesta usar Luma o cobran comisión por cada venta?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "En menos de 10 minutos. Solo regístrate, crea tu carta con categorías y platos, y obtén tu código QR listo para imprimir o compartir.",
+        text: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $19.900/mes.",
       },
     },
     {
       "@type": "Question",
-      name: "¿Necesito instalar alguna aplicación?",
+      name: "¿Sirve si apenas estoy empezando mi emprendimiento?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. Restro funciona 100% desde el navegador. Tus clientes escanean el QR y ven la carta directamente en su teléfono sin descargar nada.",
+        text: "Sí. Luma está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
       },
     },
     {
       "@type": "Question",
-      name: "¿Puedo gestionar múltiples sucursales?",
+      name: "¿Cómo me ayuda Luma a ahorrar tiempo frente a los catálogos en PDF?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sí. Con el plan Business puedes gestionar múltiples sedes desde un único panel, con cartas y configuraciones independientes por sucursal.",
+        text: "En lugar de enviar decenas de fotos o archivos PDF pesados a cada cliente, compartes un único enlace ligero. Tu cliente navega por categorías, filtra productos y arma su pedido en segundos.",
       },
     },
     {
       "@type": "Question",
-      name: "¿Qué es el plan Restro IA?",
+      name: "¿Qué tan flexible es el catálogo si cambian mis precios o el inventario?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Restro IA incluye análisis inteligente de tu negocio: predicción de horas pico, identificación de platos más rentables, sugerencias de combos y reportes automatizados con IA.",
+        text: "Totalmente flexible. Puedes cambiar precios, ocultar productos agotados, crear colecciones temporales o agregar nuevos artículos en segundos, y el enlace que ya compartiste se actualiza automáticamente.",
       },
     },
     {
       "@type": "Question",
-      name: "¿Puedo cambiar de plan en cualquier momento?",
+      name: "¿Mis clientes necesitan descargar alguna aplicación?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sí. Puedes hacer upgrade o downgrade de tu plan en cualquier momento desde la configuración de tu cuenta, sin permanencia mínima.",
+        text: "No. Luma funciona 100% en el navegador del celular, optimizado para cargar rápido incluso con datos móviles.",
       },
     },
     {
       "@type": "Question",
-      name: "¿El plan Starter realmente es gratis?",
+      name: "¿Cómo recibo los pedidos de mis clientes?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sí, el plan Starter es completamente gratis e incluye carta digital QR, hasta 5 mesas y soporte básico. No requiere tarjeta de crédito.",
+        text: "Cuando tu cliente selecciona sus productos, Luma genera un resumen claro y ordenado que llega directamente a tu WhatsApp para que cierres la venta sin enredos.",
       },
     },
   ],
 };
-
-/* ─── FAQ ITEMS ─────────────────────────────────────────────────────────── */
-const faqs = [
-  {
-    q: "¿Cuánto tiempo tarda en activarse mi carta digital?",
-    a: "En menos de 10 minutos. Solo regístrate, crea tu carta con categorías y platos, y obtén tu código QR listo para imprimir o compartir.",
-  },
-  {
-    q: "¿Necesito instalar alguna aplicación?",
-    a: "No. Restro funciona 100% desde el navegador. Tus clientes escanean el QR y ven la carta directamente en su teléfono sin descargar nada.",
-  },
-  {
-    q: "¿Puedo gestionar múltiples sucursales?",
-    a: "Sí. Con el plan Business puedes gestionar múltiples sedes desde un único panel, con cartas y configuraciones independientes por sucursal.",
-  },
-  {
-    q: "¿Qué es el plan Restro IA?",
-    a: "Restro IA incluye análisis inteligente de tu negocio: predicción de horas pico, identificación de platos más rentables, sugerencias de combos y reportes automatizados con IA.",
-  },
-  {
-    q: "¿Puedo cambiar de plan en cualquier momento?",
-    a: "Sí. Puedes hacer upgrade o downgrade de tu plan en cualquier momento desde la configuración de tu cuenta, sin permanencia mínima.",
-  },
-  {
-    q: "¿El plan Starter realmente es gratis?",
-    a: "Sí, el plan Starter es completamente gratis e incluye carta digital QR, hasta 5 mesas y soporte básico. No requiere tarjeta de crédito.",
-  },
-];
 
 /* ─── PAGE ──────────────────────────────────────────────────────────────── */
 export default async function HomePage() {
@@ -232,7 +154,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -249,4 +170,3 @@ export default async function HomePage() {
     </>
   );
 }
-

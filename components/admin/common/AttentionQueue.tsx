@@ -86,7 +86,7 @@ export function AttentionQueue({
         });
       }
       // Priority 3: Paid plan with no dates configured
-      else if (calc.urgencyStatus === "NOT_CONFIGURED" && sub.plan.key !== "STARTER") {
+      else if (calc.urgencyStatus === "NOT_CONFIGURED" && sub.plan.key !== "EMPRENDEDOR") {
         items.push({
           tenant: t,
           priority: 3,

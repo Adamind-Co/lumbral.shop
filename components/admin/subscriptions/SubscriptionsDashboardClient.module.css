@@ -252,22 +252,22 @@
   width: fit-content;
 }
 
-.plan--STARTER {
+.plan--EMPRENDEDOR {
   background: #F1F5F9;
   color: #475569;
 }
 
-.plan--CARTA_DIGITAL {
+.plan--CRECIMIENTO {
   background: #DCFCE7;
   color: #15803D;
 }
 
-.plan--RESTRO_IA {
+.plan--NEGOCIO_PRO {
   background: #EDE9FE;
   color: #6D28D9;
 }
 
-.plan--BUSINESS {
+.plan--A_MEDIDA {
   background: #FFEDD5;
   color: #C2410C;
 }

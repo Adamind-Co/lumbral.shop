@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { QrCode, Copy, Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import styles from "@/app/(dashboard)/settings/page.module.css";
+import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 
 interface SlugCardProps {
   slug: string;
@@ -11,7 +11,10 @@ interface SlugCardProps {
 
 export function SlugCard({ slug }: SlugCardProps) {
   const [copied, setCopied] = useState(false);
-  const fullUrl = `https://restro.adamind.cloud/restaurant/${slug}`;
+  const fullUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/${slug}`
+      : `https://luma.co/${slug}`;
 
   const handleCopy = async () => {
     try {
@@ -29,12 +32,12 @@ export function SlugCard({ slug }: SlugCardProps) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
         <QrCode size={22} color="#2563EB" />
         <h2 className={styles.cardTitle} style={{ margin: 0 }}>
-          Enlace Web de tu Carta Digital
+          Enlace Web de tu Página
         </h2>
       </div>
 
       <p className={styles.cardSub} style={{ marginBottom: 16 }}>
-        Esta es la dirección pública que se abre cuando un comensal escanea los códigos QR de tus mesas o entra desde tus redes sociales.
+        Esta es la dirección pública de tu página Luma para compartir en tus redes sociales o por WhatsApp.
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -60,7 +63,7 @@ export function SlugCard({ slug }: SlugCardProps) {
               wordBreak: "break-all",
             }}
           >
-            restro.adamind.cloud/restaurant/<strong>{slug}</strong>
+            luma.co/<strong>{slug}</strong>
           </code>
 
           <div style={{ display: "flex", gap: 8 }}>
@@ -86,7 +89,7 @@ export function SlugCard({ slug }: SlugCardProps) {
             </button>
 
             <a
-              href={`/restaurant/${slug}`}
+              href={`/${slug}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{

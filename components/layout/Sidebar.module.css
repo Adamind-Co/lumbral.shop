@@ -54,17 +54,27 @@
 }
 
 .restaurantAvatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background: #2563EB;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 15px;
   color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.restaurantAvatarImg {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
   flex-shrink: 0;
 }
 
@@ -81,18 +91,25 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
-.planBadge {
+.statusPill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 11.5px;
   font-weight: 500;
+  color: #15803D;
   font-family: 'Inter', sans-serif;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #16A34A;
+  flex-shrink: 0;
 }
 
 .plan--starter {
@@ -138,17 +155,22 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
+  gap: 11px;
+  min-height: 44px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: 10px;
   color: #475569;
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   text-decoration: none;
   transition: background 150ms ease, color 150ms ease;
   background: transparent;
+}
+
+.navItem:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
 }
 
 .navItem:hover {
@@ -166,27 +188,27 @@
 }
 
 .navItem--active {
-  background: #EFF6FF;
-  color: #1D4ED8;
+  background: #EEF2FF;
+  color: #4338CA;
   font-weight: 600;
 }
 
 .navItem--active:hover {
-  background: #EFF6FF;
-  color: #1D4ED8;
+  background: #EEF2FF;
+  color: #4338CA;
 }
 
 .navItem--pending {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: #EEF2FF;
+  color: #4F46E5;
   font-weight: 600;
 }
 
 .pendingSpinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(37, 99, 235, 0.2);
-  border-top-color: #2563EB;
+  border: 2px solid rgba(79, 70, 229, 0.2);
+  border-top-color: #4F46E5;
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
   margin-left: auto;
@@ -207,7 +229,7 @@
   width: 4px;
   height: 16px;
   border-radius: 9999px;
-  background: #2563EB;
+  background: #4F46E5;
 }
 
 .navIcon {
@@ -300,18 +322,55 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  color: #64748B;
+  min-height: 40px;
+  font-size: 13px;
+  color: #475569;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
+  text-decoration: none;
   transition: all 150ms ease;
   font-family: 'Inter', sans-serif;
   font-weight: 500;
 }
 
 .viewMenu:hover {
-  color: #1D4ED8;
-  background: #EFF6FF;
+  color: #0F172A;
+  background: #F8FAFC;
+}
+
+.viewMenu--active {
+  color: #4338CA;
+  background: #EEF2FF;
+  font-weight: 600;
+}
+
+.viewMenuPrimary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  font-size: 13.5px;
+  color: #4338CA;
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 150ms ease;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+}
+
+.viewMenuPrimary:hover {
+  background: #E0E7FF;
+  color: #3730A3;
+}
+
+.viewMenu:focus-visible,
+.viewMenuPrimary:focus-visible,
+.collapseBtn:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
 }
 
 .collapseBtn {
@@ -319,8 +378,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 36px;
-  border-radius: 6px;
+  min-height: 40px;
+  border-radius: 8px;
   color: #64748B;
   cursor: pointer;
   background: none;

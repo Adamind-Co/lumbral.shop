@@ -1,0 +1,233 @@
+/* ─── SETTINGS PAGE — Restro Design System (Sections 18, 12, 13) ──────────── */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ── Page Header ────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.publicMenuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1.5px solid #BFDBFE;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+  transition: all 150ms ease;
+}
+
+.publicMenuButton:hover {
+  background: #DBEAFE;
+  color: #1E40AF;
+  border-color: #93C5FD;
+}
+
+.title {
+  font-family: 'Inter', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: #64748B;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 560px;
+}
+
+.subpageContent {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ── Card ─────────────────────────────────────────────────── */
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  color: #0F172A;
+  margin-bottom: 16px;
+}
+
+.cardSub {
+  font-size: 14px;
+  color: #64748B;
+  margin-top: -12px;
+  margin-bottom: 20px;
+}
+
+/* ── Form ──────────────────────────────────────────────────── */
+.form { display: flex; flex-direction: column; gap: 16px; }
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) { .formRow { grid-template-columns: 1fr; } }
+
+/* ── Slug Box ─────────────────────────────────────────────── */
+.slugBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slugUrl {
+  padding: 12px 16px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.slugUrl code { color: #1D4ED8; }
+.slugUrl strong { color: #172554; }
+
+.slugHint {
+  font-size: 13px;
+  color: #64748B;
+  line-height: 1.5;
+  padding: 12px;
+  background: #FFFBEB;
+  border: 1px solid #FEF3C7;
+  border-radius: 6px;
+}
+.slugHint strong { color: #B45309; }
+
+/* ── Plans Grid ────────────────────────────────────────────── */
+.plansGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) { .plansGrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .plansGrid { grid-template-columns: 1fr; } }
+
+.planCard {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  transition: border-color 150ms ease;
+}
+
+.planCard:hover {
+  border-color: #CBD5E1;
+}
+
+.planCard--featured {
+  border-color: #2563EB;
+}
+
+.planCard--active {
+  border-color: #2563EB;
+  background: #EFF6FF;
+}
+
+.activeBadge {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #2563EB;
+  color: #FFFFFF;
+  text-transform: uppercase;
+}
+
+.popularTag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #0F766E;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.planName {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.planPrice {
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+.planPrice small {
+  font-size: 14px;
+  font-weight: 400;
+  color: #64748B;
+}
+
+.planFeatures {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.planFeatures li {
+  font-size: 13px;
+  color: #334155;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.planFeatures li::before {
+  content: '✓';
+  color: #2563EB;
+  font-weight: 600;
+  flex-shrink: 0;
+}

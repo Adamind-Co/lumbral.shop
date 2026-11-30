@@ -196,10 +196,10 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
             onChange={(e) => setPlanFilter(e.target.value)}
           >
             <option value="ALL">Todos los Planes</option>
-            <option value="STARTER">Starter (Gratis)</option>
-            <option value="CARTA_DIGITAL">Carta Digital ($9.900)</option>
-            <option value="RESTRO_IA">Restro IA ($49.900)</option>
-            <option value="BUSINESS">Business ($99.900)</option>
+            <option value="EMPRENDEDOR">Emprendedor (Desde $19.900)</option>
+            <option value="CRECIMIENTO">Crecimiento ($29.900+)</option>
+            <option value="NEGOCIO_PRO">Negocio Pro ($49.900+)</option>
+            <option value="A_MEDIDA">A Medida (Personalizado)</option>
           </select>
 
           {/* Sort Selector */}
@@ -362,7 +362,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
                             <span className={styles.dateLabel}>Fin:</span>
                             <span className={`${styles.dateValue} ${styles["dateValue--end"]}`}>
                               {formatDateShort(sub?.currentPeriodEnd) ||
-                                (plan?.key === "STARTER" ? "Ilimitado" : "Sin configurar")}
+                                (plan?.key === "EMPRENDEDOR" ? "Ilimitado" : "Sin configurar")}
                             </span>
                           </div>
                         </div>

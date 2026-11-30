@@ -109,7 +109,7 @@ export function ManageReusableGroupsModal({
     if (res.success) {
       toast.success(
         res.message ||
-          `Grupo "${cleanName}" guardado y actualizado en todos los platos`
+          `Grupo "${cleanName}" guardado y actualizado en todos los artículos`
       );
       setEditingGroup(null);
     } else {
@@ -120,7 +120,7 @@ export function ManageReusableGroupsModal({
   const handleDelete = async (tpl: ModifierGroupData) => {
     if (tpl.id.startsWith("derived-")) {
       toast.info(
-        "Este grupo proviene de un plato existente. Edítalo y guárdalo para administrarlo en tu biblioteca."
+        "Este grupo proviene de un artículo existente. Edítalo y guárdalo para administrarlo en tu biblioteca."
       );
       return;
     }
@@ -167,7 +167,7 @@ export function ManageReusableGroupsModal({
                 <div className={styles.modToolbarLeft}>
                   <p className={styles.modSubtitle}>
                     Administra tus grupos de acompañantes guardados. Al
-                    actualizar un grupo aquí, todos los platos que lo usen se
+                    actualizar un grupo aquí, todos los artículos que lo usen se
                     actualizarán automáticamente.
                   </p>
                 </div>
@@ -207,8 +207,8 @@ export function ManageReusableGroupsModal({
                               <span className={styles.reusableBadge}>
                                 <Bookmark size={11} />{" "}
                                 {usageCount === 1
-                                  ? "En 1 plato"
-                                  : `En ${usageCount} platos`}
+                                  ? "En 1 artículo"
+                                  : `En ${usageCount} artículos`}
                               </span>
                             </div>
                             <span className={styles.reusableCardMeta}>
@@ -274,7 +274,7 @@ export function ManageReusableGroupsModal({
                 <Bookmark size={15} />
                 <span>
                   Los cambios realizados en este grupo se reflejarán
-                  automáticamente en todos los platos que lo tengan asignado.
+                  automáticamente en todos los artículos que lo tengan asignado.
                 </span>
               </div>
 
@@ -290,7 +290,7 @@ export function ManageReusableGroupsModal({
                           name: e.target.value,
                         })
                       }
-                      placeholder="Ej. Bebidas, Salsas, Elige tu acompañamiento"
+                      placeholder="Ej. Tallas, Colores, Presentación, Adicionales"
                       disabled={isSaving}
                     />
                   </div>
@@ -464,7 +464,7 @@ export function ManageReusableGroupsModal({
                 ) : (
                   <Check size={16} />
                 )}{" "}
-                Guardar y Actualizar Platos
+                Guardar y Actualizar Artículos
               </Button>
             </>
           ) : (

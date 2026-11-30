@@ -13,7 +13,8 @@ export default function Error({
   reset?: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    if (!error) return;
+    console.error("[app/error]", error.message || "Unexpected error", error.digest ?? "");
   }, [error]);
 
   return (

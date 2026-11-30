@@ -13,12 +13,14 @@ import {
   LogOut,
   Menu,
   X,
+  LayoutTemplate,
 } from "lucide-react";
 import { CommandCenterOverview } from "./overview/CommandCenterOverview";
 import { SubscriptionsDashboardClient } from "./subscriptions/SubscriptionsDashboardClient";
 import { ClientsCRM } from "./clients/ClientsCRM";
 import { TicketsManager } from "./tickets/TicketsManager";
 import { MarketResearchBI } from "./market-research/MarketResearchBI";
+import { TemplatePreviewsManager } from "./templates/TemplatePreviewsManager";
 import { RestaurantDetailDrawer } from "./clients/RestaurantDetailDrawer";
 import { ExtendSubscriptionModal } from "./subscriptions/ExtendSubscriptionModal";
 import { EditDatesModal } from "./subscriptions/EditDatesModal";
@@ -42,6 +44,7 @@ interface Props {
   metrics: GlobalMetricsType;
   marketReport: PlatformMarketReport;
   adminEmail?: string;
+  templatePreviewImages?: Record<string, string>;
 }
 
 export function MasterControlHub({
@@ -50,11 +53,12 @@ export function MasterControlHub({
   metrics,
   marketReport,
   adminEmail = "admin@restro.internal",
+  templatePreviewImages = {},
 }: Props) {
   const router = useRouter();
 
   const [activeSection, setActiveSection] = useState<
-    "overview" | "subscriptions" | "clients" | "tickets" | "bi"
+    "overview" | "subscriptions" | "clients" | "tickets" | "bi" | "templates"
   >("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -267,6 +271,20 @@ export function MasterControlHub({
               <span className={styles.navItemText}>Analítica & BI</span>
             </div>
           </button>
+
+          {/* 6. Plantillas & Muestras */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${
+              activeSection === "templates" ? styles["navItem--active"] : ""
+            }`}
+            onClick={() => handleSwitch("templates")}
+          >
+            <div className={styles.navItemInner}>
+              <LayoutTemplate size={18} />
+              <span className={styles.navItemText}>Plantillas</span>
+            </div>
+          </button>
         </nav>
 
         {/* Sidebar Footer */}
@@ -375,6 +393,10 @@ export function MasterControlHub({
               report={marketReport}
               onOpenDetail={handleOpenDetailById}
             />
+          )}
+
+          {activeSection === "templates" && (
+            <TemplatePreviewsManager initialPreviewImages={templatePreviewImages} />
           )}
         </div>
       </main>

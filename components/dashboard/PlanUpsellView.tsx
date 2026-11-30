@@ -71,12 +71,12 @@ export function PlanUpsellView({
         </div>
 
         <div className={styles.actions}>
-          <Link href="/settings#planes" className={styles.primaryLink}>
+          <Link href="/configuraciones/plan" className={styles.primaryLink}>
             <Button type="button" variant="primary" size="lg" fullWidth>
               Mejorar mi plan <ArrowRight size={16} />
             </Button>
           </Link>
-          <Link href="/menu" className={styles.secondaryLink}>
+          <Link href="/catalogo" className={styles.secondaryLink}>
             <BookOpen size={16} />
             Ir a mi Carta Digital
           </Link>

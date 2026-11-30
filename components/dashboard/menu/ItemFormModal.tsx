@@ -20,8 +20,22 @@ import {
   ZoomOut,
   RotateCcw,
   Crop,
+  Sparkles,
+  Ruler,
+  ShieldCheck,
+  Tag,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
+import { applyDiscountDraft } from "@/lib/pricing/discount-engine";
+import { buildProductSlug } from "@/lib/slug";
+import {
+  MAX_PRODUCT_IMAGES,
+  type ProductDetailsConfig,
+  type ProductDiscountConfig,
+  type ProductRecommendationBlock,
+  type ProductRecommendationType,
+} from "@/lib/types/product";
 import styles from "./ItemFormModal.module.css";
 import { ModifierGroupData } from "./MenuPageClient";
 
@@ -88,15 +102,21 @@ export function computeCropGeometry(
 interface Category {
   id: string;
   name: string;
+  parentId?: string | null;
 }
 
 export interface ItemFormData {
   id?: string;
   categoryId: string;
+  slug?: string | null;
   name: string;
   description: string;
   price: number;
+  compareAtPrice?: number | null;
   imageUrl: string;
+  images?: string[];
+  discount?: ProductDiscountConfig | null;
+  details?: ProductDetailsConfig | null;
   modifierGroups: ModifierGroupData[];
 }
 
@@ -154,25 +174,81 @@ export function ItemFormModal({
   onUploadImage,
   quotaNotice,
 }: Props) {
-  const [activeTab, setActiveTab] = useState<"basic" | "modifiers">("basic");
+  const [activeTab, setActiveTab] = useState<"basic" | "gallery" | "details" | "modifiers">("basic");
   const [isPending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const galleryFileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingExtra, setIsUploadingExtra] = useState(false);
 
-  // Main Dish Form State
-  const [categoryId, setCategoryId] = useState(
-    initialData?.categoryId || categories[0]?.id || ""
+  const rootCategories = categories.filter((c) => !c.parentId);
+  const initialCatObj = categories.find((c) => c.id === initialData?.categoryId);
+  const initialRootId =
+    initialCatObj?.parentId || initialCatObj?.id || rootCategories[0]?.id || categories[0]?.id || "";
+  const initialSubId = initialCatObj?.parentId ? initialCatObj.id : "";
+
+  // Main Product Form State
+  const [selectedRootCategoryId, setSelectedRootCategoryId] = useState(initialRootId);
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState(initialSubId);
+  const categoryId = selectedSubcategoryId || selectedRootCategoryId;
+  const availableSubcategories = categories.filter(
+    (c) => c.parentId && c.parentId === selectedRootCategoryId
   );
+
   const [name, setName] = useState(initialData?.name || "");
+  const [customSlug, setCustomSlug] = useState(initialData?.slug || "");
   const [description, setDescription] = useState(
     initialData?.description || ""
   );
-  const [priceValue, setPriceValue] = useState<number>(
-    initialData?.price && initialData.price > 0
+
+  const initialRegularPrice =
+    initialData?.compareAtPrice && initialData.compareAtPrice > (initialData?.price || 0)
+      ? Math.round(initialData.compareAtPrice)
+      : initialData?.price && initialData.price > 0
       ? Math.round(initialData.price)
-      : 0
-  );
+      : 0;
+
+  const [regularPrice, setRegularPrice] = useState<number>(initialRegularPrice);
+
+  const initialDiscount: ProductDiscountConfig = initialData?.discount
+    ? initialData.discount
+    : initialData?.compareAtPrice &&
+      initialData?.price &&
+      initialData.compareAtPrice > initialData.price
+    ? {
+        isActive: true,
+        mode: "fixed",
+        value: Math.round(initialData.price),
+        label: null,
+        endsAt: null,
+      }
+    : {
+        isActive: false,
+        mode: "percentage",
+        value: 15,
+        label: null,
+        endsAt: null,
+      };
+
+  const [discountConfig, setDiscountConfig] =
+    useState<ProductDiscountConfig>(initialDiscount);
+
+  const computedDiscount = applyDiscountDraft(regularPrice, discountConfig);
+  const priceValue = computedDiscount.price;
+
   const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || "");
+  const [galleryImages, setGalleryImages] = useState<string[]>(() => {
+    const list = initialData?.images ? [...initialData.images] : [];
+    if (initialData?.imageUrl && !list.includes(initialData.imageUrl)) {
+      list.unshift(initialData.imageUrl);
+    }
+    return list.slice(0, MAX_PRODUCT_IMAGES);
+  });
+
+  const [recommendations, setRecommendations] = useState<ProductRecommendationBlock[]>(
+    () => initialData?.details?.recommendations ?? []
+  );
+  const [uploadingGuideRecId, setUploadingGuideRecId] = useState<string | null>(null);
   const [modifierGroups, setModifierGroups] = useState<ModifierGroupData[]>(
     () =>
       (initialData?.modifierGroups || []).map((g) => {
@@ -448,7 +524,12 @@ export function ItemFormModal({
       setIsUploading(false);
 
       if (res.success && res.url) {
-        setImageUrl(res.url);
+        const uploadedUrl = res.url;
+        setImageUrl(uploadedUrl);
+        setGalleryImages((prev) => {
+          const filtered = prev.filter((u) => u !== uploadedUrl);
+          return [uploadedUrl, ...filtered].slice(0, MAX_PRODUCT_IMAGES);
+        });
         setCropDraft(null);
         toast.success("Imagen encuadrada y subida correctamente");
       } else {
@@ -461,27 +542,169 @@ export function ItemFormModal({
     }
   };
 
+  const handleExtraGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (galleryImages.length >= MAX_PRODUCT_IMAGES) {
+      toast.error(`Máximo ${MAX_PRODUCT_IMAGES} fotos por producto`);
+      return;
+    }
+    setIsUploadingExtra(true);
+    try {
+      const res = await onUploadImage(file);
+      if (res.success && res.url) {
+        const newUrl = res.url;
+        setGalleryImages((prev) => {
+          if (prev.includes(newUrl)) return prev;
+          const next = [...prev, newUrl].slice(0, MAX_PRODUCT_IMAGES);
+          if (!imageUrl) setImageUrl(newUrl);
+          return next;
+        });
+        toast.success("Foto agregada a la galería");
+      } else {
+        toast.error(res.message || "No se pudo subir la foto");
+      }
+    } finally {
+      setIsUploadingExtra(false);
+    }
+  };
+
+  const handleSetPrimaryPhoto = (url: string) => {
+    setImageUrl(url);
+    setGalleryImages((prev) => [url, ...prev.filter((u) => u !== url)].slice(0, MAX_PRODUCT_IMAGES));
+  };
+
+  const handleRemoveGalleryPhoto = (url: string) => {
+    const next = galleryImages.filter((u) => u !== url);
+    setGalleryImages(next);
+    if (imageUrl === url) {
+      setImageUrl(next[0] ?? "");
+    }
+  };
+
+  const addRecommendationPreset = (type: ProductRecommendationType) => {
+    const defaults: Record<
+      ProductRecommendationType,
+      { title: string; content: string; columns?: string[]; rows?: { label: string; values: string[] }[] }
+    > = {
+      care: {
+        title: "Cuidados y lavado",
+        content: "Lavar a mano o en ciclo suave con agua fría.\nNo usar blanqueador.\nSecar a la sombra.",
+      },
+      size_guide: {
+        title: "Guía de medidas",
+        content: "Medidas aproximadas de la prenda extendida en centímetros.",
+        columns: ["S", "M", "L"],
+        rows: [
+          { label: "Pecho (cm)", values: ["92", "98", "104"] },
+          { label: "Largo (cm)", values: ["66", "68", "70"] },
+        ],
+      },
+      materials: {
+        title: "Materiales y composición",
+        content: "100% algodón peinado de alta durabilidad.",
+      },
+      usage: {
+        title: "Recomendaciones de uso",
+        content: "Ideal para uso diario o clima templado.",
+      },
+      shipping: {
+        title: "Envío y tiempos",
+        content: "Despacho en 24 a 48 horas hábiles.",
+      },
+      custom: {
+        title: "Información adicional",
+        content: "",
+      },
+    };
+
+    const preset = defaults[type];
+    setRecommendations((prev) => [
+      ...prev,
+      {
+        id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        type,
+        title: preset.title,
+        content: preset.content,
+        imageUrl: null,
+        columns: preset.columns,
+        rows: preset.rows,
+      },
+    ]);
+  };
+
+  const updateRecommendation = (
+    recId: string,
+    patch: Partial<ProductRecommendationBlock>
+  ) => {
+    setRecommendations((prev) =>
+      prev.map((r) => (r.id === recId ? { ...r, ...patch } : r))
+    );
+  };
+
+  const removeRecommendation = (recId: string) => {
+    setRecommendations((prev) => prev.filter((r) => r.id !== recId));
+  };
+
+  const handleGuideImageUpload = async (
+    recId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingGuideRecId(recId);
+    try {
+      const res = await onUploadImage(file);
+      if (res.success && res.url) {
+        updateRecommendation(recId, { imageUrl: res.url });
+        toast.success("Imagen de guía subida");
+      } else {
+        toast.error(res.message || "Error al subir imagen");
+      }
+    } finally {
+      setUploadingGuideRecId(null);
+    }
+  };
+
   const handleSave = () => {
     if (cropDraft) {
       toast.info(
-        "Haz clic en 'Aplicar encuadre y subir' para confirmar cómo se verá tu foto antes de guardar el plato."
+        "Haz clic en 'Aplicar encuadre y subir' para confirmar cómo se verá tu foto antes de guardar el artículo."
       );
       return;
     }
 
-    if (!name.trim() || priceValue <= 0 || !categoryId) {
+    if (!name.trim() || regularPrice <= 0 || !categoryId) {
       toast.error("Nombre, precio mayor a $ 0 y categoría son obligatorios");
       return;
     }
+
+    if (discountConfig.isActive && priceValue <= 0) {
+      toast.error("El descuento no puede dejar el precio final en $ 0");
+      return;
+    }
+
+    const finalGallery = [...galleryImages];
+    if (imageUrl && !finalGallery.includes(imageUrl)) {
+      finalGallery.unshift(imageUrl);
+    }
+    const primaryUrl = finalGallery[0] ?? imageUrl ?? "";
 
     startTransition(async () => {
       const res = await onSave({
         id: initialData?.id,
         categoryId,
+        slug: customSlug.trim() || null,
         name: name.trim(),
         description: description.trim(),
         price: priceValue,
-        imageUrl,
+        compareAtPrice: computedDiscount.compareAtPrice,
+        imageUrl: primaryUrl,
+        images: finalGallery.slice(0, MAX_PRODUCT_IMAGES),
+        discount: discountConfig.isActive ? discountConfig : null,
+        details: { recommendations },
         modifierGroups,
       });
 
@@ -565,7 +788,7 @@ export function ItemFormModal({
 
     if (alreadyExists) {
       syncGroupIntoDishState(template);
-      toast.success(`"${template.name.trim()}" actualizado en este plato`);
+      toast.success(`"${template.name.trim()}" actualizado en este artículo`);
       return;
     }
 
@@ -586,7 +809,7 @@ export function ItemFormModal({
     };
 
     setModifierGroups((prev) => [...prev, clonedGroup]);
-    toast.success(`"${template.name.trim()}" agregado al plato`);
+    toast.success(`"${template.name.trim()}" agregado al artículo`);
   };
 
   const handleBookmarkGroup = async (group: ModifierGroupData) => {
@@ -629,7 +852,7 @@ export function ItemFormModal({
         )
       );
       toast.success(
-        res.message || `"${cleanName}" guardado y actualizado en todos los platos`
+        res.message || `"${cleanName}" guardado y actualizado en todos los artículos`
       );
     } else {
       toast.error(res.message || "Error al guardar grupo reutilizable");
@@ -699,13 +922,13 @@ export function ItemFormModal({
       if (existsInCurrentDish) {
         syncGroupIntoDishState(cleanGroup);
         toast.success(
-          res.message || `"${cleanName}" actualizado en todos los platos`
+          res.message || `"${cleanName}" actualizado en todos los artículos`
         );
       } else if (alsoAddToDish) {
         applyReusableGroup(cleanGroup);
       } else {
         toast.success(
-          res.message || `"${cleanName}" actualizado en todos los platos`
+          res.message || `"${cleanName}" actualizado en todos los artículos`
         );
       }
       setEditingReusable(null);
@@ -717,7 +940,7 @@ export function ItemFormModal({
   const handleDeleteReusableTemplate = async (template: ModifierGroupData) => {
     if (!onDeleteReusableGroup) return;
     if (template.id.startsWith("derived-")) {
-      toast.info("Este grupo proviene de otro plato existente en tu carta.");
+      toast.info("Este grupo proviene de otro artículo existente en tu catálogo.");
       return;
     }
     const res = await onDeleteReusableGroup(template.id);
@@ -845,7 +1068,7 @@ export function ItemFormModal({
       <Modal
         isOpen={isOpen}
         onClose={onClose}
-        title={initialData ? "Editar Plato" : "Nuevo Plato"}
+        title={initialData ? "Editar Artículo" : "Nuevo Artículo"}
         size="lg"
       >
         <div className={styles.container}>
@@ -874,7 +1097,25 @@ export function ItemFormModal({
               onClick={() => setActiveTab("basic")}
               type="button"
             >
-              Información Básica
+              Básico y Precio
+            </button>
+            <button
+              className={`${styles.tab} ${
+                activeTab === "gallery" ? styles.activeTab : ""
+              }`}
+              onClick={() => setActiveTab("gallery")}
+              type="button"
+            >
+              Galería ({galleryImages.length})
+            </button>
+            <button
+              className={`${styles.tab} ${
+                activeTab === "details" ? styles.activeTab : ""
+              }`}
+              onClick={() => setActiveTab("details")}
+              type="button"
+            >
+              Detalles y Guías ({recommendations.length})
             </button>
             <button
               className={`${styles.tab} ${
@@ -883,7 +1124,7 @@ export function ItemFormModal({
               onClick={() => setActiveTab("modifiers")}
               type="button"
             >
-              Acompañantes
+              Opciones / Variantes
               {modifierGroups.length > 0 ? ` (${modifierGroups.length})` : ""}
             </button>
           </div>
@@ -892,45 +1133,186 @@ export function ItemFormModal({
             {activeTab === "basic" && (
               <div className={styles.formGrid}>
                 <div className={styles.field}>
-                  <label>Nombre del Plato *</label>
+                  <label>Nombre del Artículo *</label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     disabled={isPending}
-                    placeholder="Ej. Hamburguesa Artesanal"
+                    placeholder="Ej. Camiseta Oversize Algodón"
                   />
+                  {name.trim() && (
+                    <span style={{ fontSize: 11.5, color: "#64748B" }}>
+                      URL corta: <strong>/a/{customSlug.trim() || buildProductSlug(name)}</strong>
+                    </span>
+                  )}
                 </div>
                 <div className={styles.field}>
-                  <label>Precio (COP) *</label>
+                  <label>Precio Regular (COP) *</label>
                   <Input
                     type="text"
                     inputMode="numeric"
-                    value={formatCOPInput(priceValue, "$ ")}
+                    value={formatCOPInput(regularPrice, "$ ")}
                     onChange={(e) =>
-                      setPriceValue(parseCOPInput(e.target.value))
+                      setRegularPrice(parseCOPInput(e.target.value))
                     }
                     disabled={isPending}
-                    placeholder="$ 25.000"
+                    placeholder="$ 85.000"
                   />
                 </div>
                 <div className={styles.field}>
                   <label>Categoría *</label>
                   <select
                     className={styles.select}
-                    value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
+                    value={selectedRootCategoryId}
+                    onChange={(e) => {
+                      setSelectedRootCategoryId(e.target.value);
+                      setSelectedSubcategoryId("");
+                    }}
                     disabled={isPending}
                   >
                     <option value="" disabled>
                       Selecciona una categoría
                     </option>
-                    {categories.map((c) => (
+                    {rootCategories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
                     ))}
                   </select>
                 </div>
+                <div className={styles.field}>
+                  <label>Subcategoría (opcional)</label>
+                  <select
+                    className={styles.select}
+                    value={selectedSubcategoryId}
+                    onChange={(e) => setSelectedSubcategoryId(e.target.value)}
+                    disabled={isPending || availableSubcategories.length === 0}
+                  >
+                    <option value="">
+                      {availableSubcategories.length === 0
+                        ? "Sin subcategorías en esta categoría"
+                        : "Ninguna (directo en categoría principal)"}
+                    </option>
+                    {availableSubcategories.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Motor de Descuentos */}
+                <div className={styles.discountBox}>
+                  <div className={styles.discountHeader}>
+                    <label className={styles.discountToggle}>
+                      <input
+                        type="checkbox"
+                        checked={discountConfig.isActive}
+                        onChange={(e) =>
+                          setDiscountConfig((prev) => ({
+                            ...prev,
+                            isActive: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>Aplicar descuento promocional</span>
+                    </label>
+                    {discountConfig.isActive && computedDiscount.savingsAmount > 0 && (
+                      <span className={styles.discountSummaryPill}>
+                        Precio final: {formatCOPInput(priceValue, "$ ")} (-
+                        {computedDiscount.discountPercent}%)
+                      </span>
+                    )}
+                  </div>
+
+                  {discountConfig.isActive && (
+                    <div className={styles.discountGrid}>
+                      <div className={styles.field}>
+                        <label>Tipo de descuento</label>
+                        <select
+                          className={styles.select}
+                          value={discountConfig.mode}
+                          onChange={(e) =>
+                            setDiscountConfig((prev) => ({
+                              ...prev,
+                              mode: e.target.value === "fixed" ? "fixed" : "percentage",
+                              value: e.target.value === "fixed" ? Math.max(0, Math.round(regularPrice * 0.85)) : 15,
+                            }))
+                          }
+                        >
+                          <option value="percentage">% Porcentaje de descuento</option>
+                          <option value="fixed">$ Precio final promocional</option>
+                        </select>
+                      </div>
+
+                      <div className={styles.field}>
+                        <label>
+                          {discountConfig.mode === "percentage"
+                            ? "Porcentaje (%)"
+                            : "Precio promocional (COP)"}
+                        </label>
+                        {discountConfig.mode === "percentage" ? (
+                          <Input
+                            type="number"
+                            min={1}
+                            max={99}
+                            value={discountConfig.value || ""}
+                            onChange={(e) =>
+                              setDiscountConfig((prev) => ({
+                                ...prev,
+                                value: Math.min(99, Math.max(0, Number(e.target.value) || 0)),
+                              }))
+                            }
+                            placeholder="Ej. 20"
+                          />
+                        ) : (
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            value={formatCOPInput(discountConfig.value, "$ ")}
+                            onChange={(e) =>
+                              setDiscountConfig((prev) => ({
+                                ...prev,
+                                value: parseCOPInput(e.target.value),
+                              }))
+                            }
+                            placeholder="$ 65.000"
+                          />
+                        )}
+                      </div>
+
+                      <div className={styles.field}>
+                        <label>Etiqueta (opcional)</label>
+                        <Input
+                          value={discountConfig.label ?? ""}
+                          onChange={(e) =>
+                            setDiscountConfig((prev) => ({
+                              ...prev,
+                              label: e.target.value || null,
+                            }))
+                          }
+                          placeholder="Ej. Oferta, Hot Sale"
+                          maxLength={24}
+                        />
+                      </div>
+
+                      <div className={styles.field}>
+                        <label>Válido hasta (opcional)</label>
+                        <Input
+                          type="date"
+                          value={discountConfig.endsAt ? discountConfig.endsAt.slice(0, 10) : ""}
+                          onChange={(e) =>
+                            setDiscountConfig((prev) => ({
+                              ...prev,
+                              endsAt: e.target.value ? `${e.target.value}T23:59:59` : null,
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className={styles.field} style={{ gridColumn: "1 / -1" }}>
                   <label>Descripción</label>
                   <textarea
@@ -938,14 +1320,30 @@ export function ItemFormModal({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     disabled={isPending}
-                    placeholder="Ingredientes o preparación..."
+                    placeholder="Material, corte, beneficios o detalles clave del producto..."
                     rows={3}
                   />
                 </div>
                 <div className={styles.field} style={{ gridColumn: "1 / -1" }}>
+                  <label>URL personalizada corta (opcional)</label>
+                  <Input
+                    value={customSlug}
+                    onChange={(e) => setCustomSlug(e.target.value)}
+                    disabled={isPending}
+                    placeholder={buildProductSlug(name || "camiseta-oversize")}
+                  />
+                </div>
+              </div>
+            )}
+
+            {activeTab === "gallery" && (
+              <div className={styles.formGrid}>
+                <div className={styles.field} style={{ gridColumn: "1 / -1" }}>
                   <div className={styles.imageFieldHeader}>
-                    <label>Imagen del Plato (Formato 4:3 de Carta Digital)</label>
-                    <span className={styles.imageFieldBadge}>Proporción 4:3</span>
+                    <label>Foto Principal (Encuadre 4:3)</label>
+                    <span className={styles.imageFieldBadge}>
+                      {galleryImages.length} / {MAX_PRODUCT_IMAGES} fotos
+                    </span>
                   </div>
 
                   {cropDraft && activeCropGeometry ? (
@@ -955,7 +1353,7 @@ export function ItemFormModal({
                         <div className={styles.cropperStageCol}>
                           <div className={styles.cropperStageLabelRow}>
                             <span className={styles.cropperStageTitle}>
-                              <Move size={14} /> Arrastra la foto para encuadrar el plato
+                              <Move size={14} /> Arrastra la foto para encuadrar el artículo
                             </span>
                             <span className={styles.cropperZoomBadge}>
                               {Math.round(cropZoom * 100)}%
@@ -989,7 +1387,7 @@ export function ItemFormModal({
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={cropDraft.srcUrl}
-                              alt="Encuadre del plato"
+                              alt="Encuadre del artículo"
                               className={styles.cropStageImg}
                               draggable={false}
                               style={{
@@ -1091,7 +1489,7 @@ export function ItemFormModal({
                         {/* Right Column: Live Card Preview as seen on Public Menu */}
                         <div className={styles.cropperPreviewCol}>
                           <span className={styles.cropperStageTitle}>
-                            Vista previa en la Carta Digital
+                            Vista previa en el Catálogo
                           </span>
                           <div className={styles.liveCardPreview}>
                             <div className={styles.liveCardImageBox}>
@@ -1122,11 +1520,11 @@ export function ItemFormModal({
                             </div>
                             <div className={styles.liveCardBody}>
                               <span className={styles.liveCardTitle}>
-                                {name.trim() || "Nombre del plato"}
+                                {name.trim() || "Nombre del artículo"}
                               </span>
                               <span className={styles.liveCardDesc}>
                                 {description.trim() ||
-                                  "Así verán tus clientes el plato y su encuadre en la carta."}
+                                  "Así verán tus clientes el artículo y su encuadre en el catálogo."}
                               </span>
                               <span className={styles.liveCardPrice}>
                                 {formatCOPInput(priceValue, "$ ") || "$ 25.000"}
@@ -1180,7 +1578,7 @@ export function ItemFormModal({
                       </div>
                       <div className={styles.uploadedCardActions}>
                         <span className={styles.uploadedHintText}>
-                          La imagen está ajustada a la proporción <strong>4:3</strong> que ven los usuarios en las tarjetas y el detalle de tu carta digital.
+                          La imagen está ajustada a la proporción <strong>4:3</strong> que ven los usuarios en las tarjetas y el detalle de tu catálogo.
                         </span>
                         <div className={styles.uploadedButtonsRow}>
                           <Button
@@ -1240,6 +1638,275 @@ export function ItemFormModal({
                     onChange={handleImageUpload}
                   />
                 </div>
+
+                {/* Additional Multi-Image Gallery */}
+                <div className={styles.field} style={{ gridColumn: "1 / -1" }}>
+                  <div className={styles.imageFieldHeader}>
+                    <label>Galería adicional (máximo {MAX_PRODUCT_IMAGES} fotos en total)</label>
+                    <Button
+                      variant="outline"
+                      type="button"
+                      size="sm"
+                      disabled={isUploadingExtra || galleryImages.length >= MAX_PRODUCT_IMAGES}
+                      onClick={() => galleryFileInputRef.current?.click()}
+                    >
+                      {isUploadingExtra ? (
+                        <Loader2 size={14} className={styles.spin} />
+                      ) : (
+                        <Plus size={14} />
+                      )}{" "}
+                      Agregar foto
+                    </Button>
+                    <input
+                      type="file"
+                      ref={galleryFileInputRef}
+                      hidden
+                      accept="image/*"
+                      onChange={handleExtraGalleryUpload}
+                    />
+                  </div>
+
+                  {galleryImages.length > 0 && (
+                    <div className={styles.galleryGrid}>
+                      {galleryImages.map((url, idx) => {
+                        const isPrimary = url === imageUrl || (idx === 0 && !imageUrl);
+                        return (
+                          <div key={`${url}-${idx}`} className={styles.galleryCard}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={url} alt={`Foto ${idx + 1}`} className={styles.galleryThumb} />
+                            <div className={styles.galleryCardActions}>
+                              <button
+                                type="button"
+                                className={styles.galleryPrimaryBtn}
+                                onClick={() => handleSetPrimaryPhoto(url)}
+                                title="Marcar como foto principal"
+                              >
+                                <Star
+                                  size={12}
+                                  fill={isPrimary ? "#0F3D24" : "none"}
+                                  style={{ display: "inline", marginRight: 3 }}
+                                />
+                                {isPrimary ? "Principal" : "Usar"}
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.iconBtnDanger}
+                                onClick={() => handleRemoveGalleryPhoto(url)}
+                                title="Quitar foto"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "details" && (
+              <div className={styles.modifiersSection}>
+                <p className={styles.modSubtitle} style={{ marginBottom: 10 }}>
+                  Agrega bloques de recomendaciones para la página E-Commerce del producto (cuidados, lavado, guía de medidas, materiales).
+                </p>
+
+                <div className={styles.recPresetsRow}>
+                  <button
+                    type="button"
+                    className={styles.recPresetBtn}
+                    onClick={() => addRecommendationPreset("care")}
+                  >
+                    <Sparkles size={14} /> + Cuidados / Lavado
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.recPresetBtn}
+                    onClick={() => addRecommendationPreset("size_guide")}
+                  >
+                    <Ruler size={14} /> + Guía de medidas
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.recPresetBtn}
+                    onClick={() => addRecommendationPreset("materials")}
+                  >
+                    <ShieldCheck size={14} /> + Materiales
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.recPresetBtn}
+                    onClick={() => addRecommendationPreset("custom")}
+                  >
+                    <Tag size={14} /> + Bloque personalizado
+                  </button>
+                </div>
+
+                {recommendations.length === 0 ? (
+                  <div className={styles.emptyModifiers}>
+                    <p>Aún no has agregado recomendaciones ni guía de medidas a este producto.</p>
+                  </div>
+                ) : (
+                  <div className={styles.groupsList}>
+                    {recommendations.map((rec) => (
+                      <div key={rec.id} className={styles.recEditorCard}>
+                        <div className={styles.recEditorTop}>
+                          <Input
+                            value={rec.title}
+                            onChange={(e) =>
+                              updateRecommendation(rec.id, { title: e.target.value })
+                            }
+                            placeholder="Título del bloque"
+                            style={{ flex: 1 }}
+                          />
+                          <button
+                            type="button"
+                            className={styles.iconBtnDanger}
+                            onClick={() => removeRecommendation(rec.id)}
+                            title="Eliminar bloque"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+
+                        <textarea
+                          className={styles.textarea}
+                          rows={3}
+                          value={rec.content}
+                          onChange={(e) =>
+                            updateRecommendation(rec.id, { content: e.target.value })
+                          }
+                          placeholder="Escribe las instrucciones o recomendaciones..."
+                        />
+
+                        {rec.type === "size_guide" && (
+                          <div className={styles.sizeTableEditor}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                              <strong style={{ fontSize: 12.5 }}>Tabla de tallas / medidas</strong>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  const cols = rec.columns ?? ["S", "M", "L"];
+                                  const nextRows = [
+                                    ...(rec.rows ?? []),
+                                    { label: "Nueva medida", values: cols.map(() => "") },
+                                  ];
+                                  updateRecommendation(rec.id, { columns: cols, rows: nextRows });
+                                }}
+                              >
+                                <Plus size={13} /> Fila
+                              </Button>
+                            </div>
+                            {(rec.columns ?? []).length > 0 && (
+                              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                                <span style={{ fontSize: 11.5, color: "#64748B", alignSelf: "center" }}>
+                                  Tallas/Columnas:
+                                </span>
+                                {(rec.columns ?? []).map((col, cIdx) => (
+                                  <Input
+                                    key={cIdx}
+                                    value={col}
+                                    onChange={(e) => {
+                                      const nextCols = [...(rec.columns ?? [])];
+                                      nextCols[cIdx] = e.target.value;
+                                      updateRecommendation(rec.id, { columns: nextCols });
+                                    }}
+                                    style={{ width: 64 }}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {(rec.rows ?? []).map((row, rIdx) => (
+                              <div
+                                key={rIdx}
+                                className={styles.sizeTableRow}
+                                style={{
+                                  gridTemplateColumns: `1.2fr repeat(${(rec.columns ?? []).length}, 1fr) auto`,
+                                }}
+                              >
+                                <Input
+                                  value={row.label}
+                                  placeholder="Medida"
+                                  onChange={(e) => {
+                                    const nextRows = [...(rec.rows ?? [])];
+                                    nextRows[rIdx] = { ...row, label: e.target.value };
+                                    updateRecommendation(rec.id, { rows: nextRows });
+                                  }}
+                                />
+                                {(rec.columns ?? []).map((_, cIdx) => (
+                                  <Input
+                                    key={cIdx}
+                                    value={row.values[cIdx] ?? ""}
+                                    placeholder="-"
+                                    onChange={(e) => {
+                                      const nextRows = [...(rec.rows ?? [])];
+                                      const nextVals = [...row.values];
+                                      nextVals[cIdx] = e.target.value;
+                                      nextRows[rIdx] = { ...row, values: nextVals };
+                                      updateRecommendation(rec.id, { rows: nextRows });
+                                    }}
+                                  />
+                                ))}
+                                <button
+                                  type="button"
+                                  className={styles.iconBtnDanger}
+                                  onClick={() => {
+                                    const nextRows = (rec.rows ?? []).filter((_, idx) => idx !== rIdx);
+                                    updateRecommendation(rec.id, { rows: nextRows });
+                                  }}
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                          <label
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                              padding: "6px 12px",
+                              borderRadius: 8,
+                              border: "1px dashed #CBD5E1",
+                              background: "#F8FAFC",
+                              fontSize: 12.5,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {uploadingGuideRecId === rec.id ? (
+                              <Loader2 size={14} className={styles.spin} />
+                            ) : (
+                              <Upload size={14} />
+                            )}
+                            <span>{rec.imageUrl ? "Cambiar imagen de guía" : "Subir imagen (opcional)"}</span>
+                            <input
+                              type="file"
+                              hidden
+                              accept="image/*"
+                              onChange={(e) => handleGuideImageUpload(rec.id, e)}
+                            />
+                          </label>
+                          {rec.imageUrl && (
+                            <button
+                              type="button"
+                              className={styles.iconBtnDanger}
+                              onClick={() => updateRecommendation(rec.id, { imageUrl: null })}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1249,7 +1916,7 @@ export function ItemFormModal({
                 <div className={styles.modToolbar}>
                   <div className={styles.modToolbarLeft}>
                     <p className={styles.modSubtitle}>
-                      Agrega grupos de opciones para este plato.
+                      Agrega grupos de opciones para este artículo.
                     </p>
                   </div>
                   <div className={styles.modToolbarActions}>
@@ -1280,7 +1947,7 @@ export function ItemFormModal({
 
                 {modifierGroups.length === 0 ? (
                   <div className={styles.emptyModifiers}>
-                    <p>Sin acompañantes en este plato.</p>
+                    <p>Sin opciones adicionales en este artículo.</p>
                     <div className={styles.addGroupButtonsRow}>
                       <Button
                         onClick={() => {
@@ -1360,7 +2027,7 @@ export function ItemFormModal({
                                 <button
                                   className={styles.iconBtnDanger}
                                   onClick={() => deleteGroup(group.id)}
-                                  title="Quitar acompañante de este plato"
+                                  title="Quitar opción de este artículo"
                                   type="button"
                                 >
                                   <Trash2 size={16} />
@@ -1393,7 +2060,7 @@ export function ItemFormModal({
                             <p className={styles.reusableLockedNotice}>
                               Los grupos reutilizables solo se modifican desde el
                               apartado de Acompañantes para actualizar todos los
-                              platos por igual.
+                              artículos por igual.
                             </p>
                           </div>
                         );
@@ -1427,7 +2094,7 @@ export function ItemFormModal({
                               <button
                                 className={styles.iconBtnDanger}
                                 onClick={() => deleteGroup(group.id)}
-                                title="Quitar grupo del plato"
+                                title="Quitar grupo del artículo"
                                 type="button"
                               >
                                 <Trash2 size={16} />
@@ -1585,7 +2252,7 @@ export function ItemFormModal({
             </Button>
             <Button onClick={handleSave} disabled={isPending} type="button">
               {isPending && <Loader2 size={16} className={styles.spin} />}{" "}
-              Guardar Plato
+              Guardar Artículo
             </Button>
           </div>
         </div>
@@ -1697,7 +2364,7 @@ export function ItemFormModal({
                             >
                               {isAdded ? (
                                 <>
-                                  <Check size={12} /> En plato
+                                  <Check size={12} /> En artículo
                                 </>
                               ) : (
                                 <>
@@ -1927,7 +2594,7 @@ export function ItemFormModal({
                       {isSavingWindowGroup && (
                         <Loader2 size={14} className={styles.spin} />
                       )}{" "}
-                      Guardar y usar en plato
+                      Guardar y usar en artículo
                     </Button>
                   </>
                 )}

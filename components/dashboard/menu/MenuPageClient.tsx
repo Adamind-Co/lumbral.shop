@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   Plus,
@@ -14,23 +15,22 @@ import {
   Bookmark,
 } from "lucide-react";
 import {
+  createDefaultMenuAction,
   toggleAvailabilityAction,
   addCategoryAction,
   updateCategoryAction,
   deleteCategoryAction,
-  addItemAction,
-  updateItemAction,
   deleteItemAction,
   saveReusableModifierGroupAction,
   deleteReusableModifierGroupAction,
 } from "@/app/actions/menu";
-import { uploadImageAction } from "@/app/actions/storage";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { PlanKey } from "@/lib/types";
-import styles from "@/app/(dashboard)/menu/page.module.css";
+import { computeProductPricing } from "@/lib/pricing/discount-engine";
+import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
+import styles from "@/app/(dashboard)/catalogo/page.module.css";
 
-import { ItemFormModal, ItemFormData } from "./ItemFormModal";
 import { ManageCategoriesModal } from "./ManageCategoriesModal";
 import { ManageReusableGroupsModal } from "./ManageReusableGroupsModal";
 
@@ -54,10 +54,15 @@ export interface ModifierGroupData {
 
 interface MenuItemData {
   id: string;
+  slug?: string | null;
   name: string;
   description: string | null;
   price: number;
+  compareAtPrice?: number | null;
   imageUrl: string | null;
+  images?: string[];
+  discount?: ProductDiscountConfig | null;
+  details?: ProductDetailsConfig | null;
   isAvailable: boolean;
   modifierGroups?: ModifierGroupData[];
 }
@@ -65,6 +70,8 @@ interface MenuItemData {
 interface CategoryData {
   id: string;
   name: string;
+  description?: string | null;
+  parentId?: string | null;
   items: MenuItemData[];
 }
 
@@ -82,31 +89,60 @@ interface Props {
 
 export function MenuPageClient({
   initialMenu,
-  plan = "STARTER",
-  planLabel = "Starter",
+  plan = "EMPRENDEDOR",
+  planLabel = "Emprendedor",
   maxMenuItems = null,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("All");
+  const [selectedSubcategoryFilter, setSelectedSubcategoryFilter] = useState<string>("All");
   
   // Modals state
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isReusableModalOpen, setIsReusableModalOpen] = useState(false);
-  const [itemFormState, setItemFormState] = useState<{ isOpen: boolean; data?: ItemFormData }>({ isOpen: false });
   
   const [isPending, startTransition] = useTransition();
 
-  // Extract a flat list of all items, attaching category details to each
+  const categories = initialMenu?.categories || [];
+  const rootCategories = useMemo(
+    () => categories.filter((c) => !c.parentId),
+    [categories]
+  );
+  const categoryNameById = useMemo(
+    () => new Map(categories.map((c) => [c.id, c])),
+    [categories]
+  );
+  const activeSubcategories = useMemo(
+    () =>
+      selectedCategoryFilter === "All"
+        ? []
+        : categories.filter((c) => c.parentId === selectedCategoryFilter),
+    [categories, selectedCategoryFilter]
+  );
+
+  // Extract a flat list of all items, attaching root category & subcategory details to each
   const allItems = useMemo(() => {
     if (!initialMenu) return [];
-    const flatItems: (MenuItemData & { categoryId: string; categoryName: string })[] = [];
-    initialMenu.categories.forEach(cat => {
-      cat.items.forEach(item => {
-        flatItems.push({ ...item, categoryId: cat.id, categoryName: cat.name });
+    const flatItems: (MenuItemData & {
+      categoryId: string;
+      rootCategoryId: string;
+      categoryName: string;
+      subcategoryName: string | null;
+    })[] = [];
+    initialMenu.categories.forEach((cat) => {
+      const parent = cat.parentId ? categoryNameById.get(cat.parentId) : null;
+      cat.items.forEach((item) => {
+        flatItems.push({
+          ...item,
+          categoryId: cat.id,
+          rootCategoryId: parent ? parent.id : cat.id,
+          categoryName: parent ? parent.name : cat.name,
+          subcategoryName: parent ? cat.name : null,
+        });
       });
     });
     return flatItems;
-  }, [initialMenu]);
+  }, [initialMenu, categoryNameById]);
 
   // Combine saved reusable modifier groups with any unique modifier groups already created on dishes
   const reusableGroups = useMemo(() => {
@@ -142,8 +178,6 @@ export function MenuPageClient({
     return counts;
   }, [allItems]);
 
-  const categories = initialMenu?.categories || [];
-
   const hasItemLimit = typeof maxMenuItems === "number" && maxMenuItems > 0;
   const currentItemsCount = allItems.length;
   const isAtItemLimit = hasItemLimit && currentItemsCount >= maxMenuItems;
@@ -153,12 +187,15 @@ export function MenuPageClient({
 
   // Filter items
   const filteredItems = useMemo(() => {
-    return allItems.filter(item => {
+    return allItems.filter((item) => {
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = selectedCategoryFilter === "All" || item.categoryId === selectedCategoryFilter;
-      return matchesSearch && matchesCategory;
+      const matchesRoot =
+        selectedCategoryFilter === "All" || item.rootCategoryId === selectedCategoryFilter;
+      const matchesSub =
+        selectedSubcategoryFilter === "All" || item.categoryId === selectedSubcategoryFilter;
+      return matchesSearch && matchesRoot && matchesSub;
     });
-  }, [allItems, searchQuery, selectedCategoryFilter]);
+  }, [allItems, searchQuery, selectedCategoryFilter, selectedSubcategoryFilter]);
 
   const formatCOP = (price: number) =>
     new Intl.NumberFormat("es-CO", {
@@ -181,7 +218,7 @@ export function MenuPageClient({
   };
 
   const handleDeleteItem = (itemId: string) => {
-    if (!confirm("¿Seguro que deseas eliminar este plato?")) return;
+    if (!confirm("¿Seguro que deseas eliminar este producto?")) return;
     startTransition(async () => {
       const res = await deleteItemAction(itemId);
       if (res.success) {
@@ -192,38 +229,9 @@ export function MenuPageClient({
     });
   };
 
-  const handleSaveItem = async (data: ItemFormData) => {
-    if (!initialMenu) return { success: false, message: "No hay menú activo" };
-
-    if (data.id) {
-      // Update
-      const res = await updateItemAction({
-        itemId: data.id,
-        categoryId: data.categoryId,
-        name: data.name,
-        price: data.price,
-        description: data.description,
-        imageUrl: data.imageUrl,
-        modifierGroups: data.modifierGroups,
-      });
-      return res;
-    } else {
-      // Create
-      const res = await addItemAction({
-        categoryId: data.categoryId,
-        name: data.name,
-        price: data.price,
-        description: data.description,
-        imageUrl: data.imageUrl,
-        modifierGroups: data.modifierGroups,
-      });
-      return res;
-    }
-  };
-
-  const handleAddCategory = async (name: string) => {
-    if (!initialMenu) return { success: false, message: "Menú no encontrado" };
-    return addCategoryAction(name);
+  const handleAddCategory = async (name: string, parentId?: string | null) => {
+    if (!initialMenu) return { success: false, message: "Catálogo no encontrado" };
+    return addCategoryAction(name, parentId);
   };
 
   const handleUpdateCategory = async (id: string, name: string) => {
@@ -234,19 +242,35 @@ export function MenuPageClient({
     return deleteCategoryAction(id);
   };
 
-  const handleUploadImage = async (file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    const res = await uploadImageAction(formData, "menu-items");
-    if (res.error) return { success: false, message: res.error };
-    return { success: true, url: res.publicUrl };
+  const router = useRouter();
+  const [isCreatingCatalog, setIsCreatingCatalog] = useState(false);
+
+  const handleCreateDefaultCatalog = async () => {
+    setIsCreatingCatalog(true);
+    try {
+      const res = await createDefaultMenuAction();
+      if (res.success) {
+        toast.success("Catálogo listo para agregar productos");
+        router.refresh();
+      } else {
+        toast.error(res.message);
+      }
+    } finally {
+      setIsCreatingCatalog(false);
+    }
   };
 
   if (!initialMenu) {
     return (
       <div className={styles.emptyState}>
-        <p>Aún no has creado un menú para este restaurante.</p>
-        <Button>Crear Primer Menú</Button>
+        <p>Aún no has activado el catálogo para tu página Luma.</p>
+        <Button
+          onClick={handleCreateDefaultCatalog}
+          disabled={isCreatingCatalog}
+          style={{ backgroundColor: "#4F46E5", borderColor: "#4F46E5" }}
+        >
+          {isCreatingCatalog ? "Activando..." : "Crear mi Catálogo"}
+        </Button>
       </div>
     );
   }
@@ -255,75 +279,16 @@ export function MenuPageClient({
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Gestión de Carta Digital</h1>
-          <p className={styles.subtitle}>Administra las categorías, platos, fotos y precios de tu carta pública.</p>
+          <h1 className={styles.title}>Catálogo de Productos</h1>
+          <p className={styles.subtitle}>Administra las categorías, productos, fotos y precios de tu tienda.</p>
         </div>
       </div>
-
-      {/* Quota Banner — ONLY rendered when the current plan has a finite product limit (e.g. Starter = 5) */}
-      {hasItemLimit && (
-        <div
-          className={`${styles.quotaBanner} ${
-            isAtItemLimit
-              ? styles.quotaBannerFull
-              : isNearItemLimit
-              ? styles.quotaBannerWarning
-              : ""
-          }`}
-        >
-          <div className={styles.quotaContent}>
-            <div className={styles.quotaTopRow}>
-              <span className={styles.quotaTitle}>
-                Límite de productos del Plan {planLabel}
-              </span>
-              <span
-                className={`${styles.quotaPill} ${
-                  isAtItemLimit ? styles.quotaPillFull : ""
-                }`}
-              >
-                {currentItemsCount} / {maxMenuItems} productos
-              </span>
-            </div>
-
-            <div className={styles.quotaBarTrack}>
-              <div
-                className={`${styles.quotaBarFill} ${
-                  isAtItemLimit
-                    ? styles.quotaBarFillFull
-                    : isNearItemLimit
-                    ? styles.quotaBarFillWarning
-                    : ""
-                }`}
-                style={{ width: `${quotaPercentage}%` }}
-              />
-            </div>
-
-            <p className={styles.quotaSubtext}>
-              {isAtItemLimit ? (
-                <>
-                  Has alcanzado el máximo de <strong>{maxMenuItems} productos</strong> permitidos en el plan{" "}
-                  <strong>{planLabel}</strong>. Mejora al plan <strong>Carta Digital ($9.900/mes)</strong> para agregar productos ilimitados.
-                </>
-              ) : (
-                <>
-                  Tu plan <strong>{planLabel}</strong> permite hasta <strong>{maxMenuItems} productos</strong> en tu carta digital (te{" "}
-                  {remainingItems === 1 ? "queda 1 cupo disponible" : `quedan ${remainingItems} cupos disponibles`}).
-                </>
-              )}
-            </p>
-          </div>
-
-          <Link href="/settings#planes" className={styles.quotaUpgradeLink}>
-            Desbloquear ilimitados ($9.900/mes) <ArrowUpRight size={15} />
-          </Link>
-        </div>
-      )}
 
       <div className={styles.filtersBar}>
         <div className={styles.searchWrapper}>
           <Search size={18} color="#94a3b8" />
           <Input 
-            placeholder="Buscar platos..." 
+            placeholder="Buscar productos..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className={styles.searchInput}
@@ -333,70 +298,81 @@ export function MenuPageClient({
         <div className={styles.categoryChips}>
           <button 
             className={`${styles.chip} ${selectedCategoryFilter === "All" ? styles.chipActive : ""}`}
-            onClick={() => setSelectedCategoryFilter("All")}
+            onClick={() => {
+              setSelectedCategoryFilter("All");
+              setSelectedSubcategoryFilter("All");
+            }}
           >
             Todos
           </button>
-          {categories.map(cat => (
+          {rootCategories.map(cat => (
             <button
               key={cat.id}
               className={`${styles.chip} ${selectedCategoryFilter === cat.id ? styles.chipActive : ""}`}
-              onClick={() => setSelectedCategoryFilter(cat.id)}
+              onClick={() => {
+                setSelectedCategoryFilter(cat.id);
+                setSelectedSubcategoryFilter("All");
+              }}
             >
               {cat.name}
+            </button>
+          ))}
+          {activeSubcategories.map((sub) => (
+            <button
+              key={sub.id}
+              className={`${styles.chip} ${selectedSubcategoryFilter === sub.id ? styles.chipActive : ""}`}
+              onClick={() =>
+                setSelectedSubcategoryFilter((prev) => (prev === sub.id ? "All" : sub.id))
+              }
+              style={{ fontSize: 12.5, opacity: 0.92 }}
+            >
+              ↳ {sub.name}
             </button>
           ))}
           <button 
             className={styles.manageCatsBtn} 
             onClick={() => setIsCategoryModalOpen(true)}
-            title="Gestionar Categorías"
+            title="Gestionar Categorías y Subcategorías"
           >
-            <Settings size={14} /> Categorías
+            <Settings size={14} /> Categorías y Subcategorías
           </button>
           <button 
             className={styles.manageCatsBtn} 
             onClick={() => setIsReusableModalOpen(true)}
-            title="Gestionar Acompañantes Reutilizables"
+            title="Gestionar Opciones Reutilizables"
           >
-            <Bookmark size={14} /> Acompañantes ({reusableGroups.length})
+            <Bookmark size={14} /> Opciones ({reusableGroups.length})
           </button>
         </div>
 
-        <Button
-          onClick={() => {
-            if (isAtItemLimit) {
-              toast.error(
-                `Has alcanzado el límite de ${maxMenuItems} productos del plan ${planLabel}. Mejora a Carta Digital ($9.900/mes) para productos ilimitados.`
-              );
-              return;
-            }
-            setItemFormState({ isOpen: true });
+        <Link
+          href="/catalogo/nuevo"
+          title="Agrega un nuevo producto a tu catálogo"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "6px",
+            minHeight: "44px",
+            padding: "0 18px",
+            borderRadius: "10px",
+            backgroundColor: "#4F46E5",
+            color: "#FFFFFF",
+            fontWeight: 600,
+            fontSize: "0.9rem",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
           }}
-          disabled={isAtItemLimit}
-          title={
-            isAtItemLimit
-              ? `Límite de ${maxMenuItems} productos alcanzado en el plan ${planLabel}`
-              : "Agregar un nuevo plato a la carta"
-          }
         >
-          {isAtItemLimit ? (
-            <>
-              <Lock size={16} /> Límite alcanzado ({currentItemsCount}/{maxMenuItems})
-            </>
-          ) : (
-            <>
-              <Plus size={16} /> Agregar Plato
-              {hasItemLimit ? ` (${currentItemsCount}/${maxMenuItems})` : ""}
-            </>
-          )}
-        </Button>
+          <Plus size={16} /> Nuevo producto
+        </Link>
       </div>
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Plato</th>
+              <th>Producto</th>
               <th>Categoría</th>
               <th>Precio</th>
               <th>Estado</th>
@@ -406,7 +382,7 @@ export function MenuPageClient({
           <tbody>
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={5} className={styles.emptyTable}>No se encontraron platos.</td>
+                <td colSpan={5} className={styles.emptyTable}>No se encontraron productos.</td>
               </tr>
             ) : (
               filteredItems.map(item => (
@@ -419,20 +395,54 @@ export function MenuPageClient({
                           <img src={item.imageUrl} alt={item.name} className={styles.itemImage} />
                         </>
                       ) : (
-                        <div className={styles.itemImagePlaceholder}>Plato</div>
+                        <div className={styles.itemImagePlaceholder}>Producto</div>
                       )}
                       <div className={styles.itemTexts}>
                         <span className={styles.itemName}>{item.name}</span>
-                        {item.modifierGroups && item.modifierGroups.length > 0 && (
-                          <span className={styles.itemModsCount}>{item.modifierGroups.length} acompañantes config.</span>
-                        )}
+                        <span className={styles.itemModsCount}>
+                          {[
+                            (item.images?.length ?? (item.imageUrl ? 1 : 0)) > 1
+                              ? `${item.images?.length} fotos`
+                              : null,
+                            item.details?.recommendations?.length
+                              ? `${item.details.recommendations.length} guías`
+                              : null,
+                            item.modifierGroups && item.modifierGroups.length > 0
+                              ? `${item.modifierGroups.length} opciones`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span className={styles.catBadge}>{item.categoryName}</span>
+                    <span className={styles.catBadge}>
+                      {item.subcategoryName
+                        ? `${item.categoryName} › ${item.subcategoryName}`
+                        : item.categoryName}
+                    </span>
                   </td>
-                  <td className={styles.itemPrice}>{formatCOP(item.price)}</td>
+                  <td className={styles.itemPrice}>
+                    {(() => {
+                      const pricing = computeProductPricing({
+                        price: item.price,
+                        compareAtPrice: item.compareAtPrice,
+                        discount: item.discount,
+                      });
+                      return (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                          <span>{formatCOP(pricing.effectivePrice)}</span>
+                          {pricing.hasDiscount && pricing.originalPrice && (
+                            <span style={{ fontSize: 12, color: "#94A3B8", textDecoration: "line-through" }}>
+                              {formatCOP(pricing.originalPrice)} ({pricing.badgeText})
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </td>
                   <td>
                     <label className={styles.toggleSwitch}>
                       <input 
@@ -447,38 +457,16 @@ export function MenuPageClient({
                   </td>
                   <td>
                     <div className={styles.actionsBox}>
-                      <button 
-                        className={styles.actionBtn} 
-                        onClick={() =>
-                          setItemFormState({
-                            isOpen: true,
-                            data: {
-                              ...item,
-                              description: item.description || "",
-                              imageUrl: item.imageUrl || "",
-                              modifierGroups: (item.modifierGroups || []).map((g) => {
-                                const isReusable = reusableGroups.some(
-                                  (r) =>
-                                    !r.id.startsWith("derived-") &&
-                                    r.name.trim().toLowerCase() ===
-                                      g.name.trim().toLowerCase()
-                                );
-                                return {
-                                  ...g,
-                                  previousName: g.name,
-                                  saveAsReusable:
-                                    isReusable || Boolean(g.saveAsReusable),
-                                };
-                              }),
-                            },
-                          })
-                        }
-                        title="Editar"
+                      <Link
+                        href={`/catalogo/${item.id}`}
+                        className={styles.actionBtn}
+                        title="Editar producto"
+                        style={{ textDecoration: "none" }}
                       >
                         <Pencil size={16} /> Editar
-                      </button>
-                      <button 
-                        className={styles.actionBtnDanger} 
+                      </Link>
+                      <button
+                        className={styles.actionBtnDanger}
                         onClick={() => handleDeleteItem(item.id)}
                         title="Eliminar"
                       >
@@ -492,25 +480,6 @@ export function MenuPageClient({
           </tbody>
         </table>
       </div>
-
-      {itemFormState.isOpen && (
-        <ItemFormModal
-          isOpen={true}
-          onClose={() => setItemFormState({ isOpen: false })}
-          categories={categories}
-          reusableGroups={reusableGroups}
-          initialData={itemFormState.data}
-          onSave={handleSaveItem}
-          onSaveReusableGroup={(group) => saveReusableModifierGroupAction(group)}
-          onDeleteReusableGroup={(groupId) => deleteReusableModifierGroupAction(groupId)}
-          onUploadImage={handleUploadImage}
-          quotaNotice={
-            hasItemLimit
-              ? `Cupo del Plan ${planLabel}: Estás creando el producto #${currentItemsCount + 1} de ${maxMenuItems} permitidos.`
-              : null
-          }
-        />
-      )}
 
       {isCategoryModalOpen && (
         <ManageCategoriesModal

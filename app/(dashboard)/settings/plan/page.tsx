@@ -18,7 +18,7 @@ export default async function SettingsPlanPage() {
   if (!tenant) redirect("/login");
 
   const planRecord = tenant.subscription?.plan as PlanRecord | undefined;
-  const currentPlan = (planRecord?.key ?? "STARTER") as PlanKey;
+  const currentPlan = (planRecord?.key ?? "EMPRENDEDOR") as PlanKey;
 
   return (
     <div className={styles.subpageContent}>

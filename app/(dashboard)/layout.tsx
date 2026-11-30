@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
@@ -5,7 +7,6 @@ import { planRepository } from "@/lib/repositories/plan.repository";
 import { getPlanLimits, PLAN_LIMITS, type PlanKey, type PlanRecord } from "@/lib/types";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileDashboardNav } from "@/components/layout/MobileDashboardNav";
-import { OrderNotificationListener } from "@/components/notifications/OrderNotificationListener";
 import { SubscriptionGraceBanner } from "@/components/dashboard/SubscriptionGraceBanner";
 import { Toaster } from "sonner";
 import styles from "./layout.module.css";
@@ -24,7 +25,7 @@ export default async function DashboardLayout({
   ]);
   if (!tenant) redirect("/login");
 
-  const planKey = (planInfo?.plan?.key ?? tenant.subscription?.plan?.key ?? session.plan ?? "STARTER") as PlanKey;
+  const planKey = (planInfo?.plan?.key ?? tenant.subscription?.plan?.key ?? session.plan ?? "EMPRENDEDOR") as PlanKey;
   const limits = planInfo?.limits ?? (tenant.subscription?.plan ? getPlanLimits(tenant.subscription.plan as unknown as PlanRecord) : PLAN_LIMITS[planKey]);
 
   return (
@@ -34,8 +35,7 @@ export default async function DashboardLayout({
         <Sidebar
           restaurantName={tenant.name}
           restaurantSlug={tenant.slug}
-          plan={planKey}
-          limits={limits}
+          logoUrl={tenant.logoUrl ?? null}
         />
       </div>
 
@@ -44,17 +44,31 @@ export default async function DashboardLayout({
         {/* Mobile top header */}
         <div className={styles.mobileHeader}>
           <div className={styles.mobileHeaderLogo}>
-            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-              <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.15)" />
-              <rect width="40" height="40" rx="10" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-              <path d="M10 28L20 12L30 28" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M15 22H25" stroke="white" strokeWidth="3" strokeLinecap="round" />
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="lumaMobileLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#4F46E5" />
+                  <stop offset="1" stopColor="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="10" fill="url(#lumaMobileLogoGrad)" />
+              <path d="M13 12V27H27" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className={styles.mobileHeaderTitle}>Restro</span>
+            <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
+              <span className={styles.mobileHeaderTitle}>Luma</span>
+              <span style={{ fontSize: "0.75rem", color: "#64748B", fontWeight: 500, maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {tenant.name}
+              </span>
+            </div>
           </div>
-          <span style={{ fontSize: "0.75rem", color: "rgba(191,219,254,0.7)", fontFamily: "var(--font-display)", fontWeight: 600 }}>
-            {tenant.name}
-          </span>
+          <Link
+            href={`/${tenant.slug}`}
+            target="_blank"
+            className={styles.mobileViewPageBtn}
+          >
+            <ExternalLink size={14} strokeWidth={2} />
+            <span>Ver página</span>
+          </Link>
         </div>
 
         <div className={styles.content}>
@@ -67,9 +81,6 @@ export default async function DashboardLayout({
       <div className={styles.mobileNav}>
         <MobileDashboardNav plan={planKey} limits={limits} />
       </div>
-
-      {/* Realtime Order Notification Slide-in Toasts */}
-      <OrderNotificationListener tenantId={session.tenantId} />
 
       {/* Sonner toast notifications */}
       <Toaster
