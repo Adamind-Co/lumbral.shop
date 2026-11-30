@@ -1,0 +1,115 @@
+import type { LandingPayload, TemplateId } from "@/lib/types/landing";
+import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
+
+export interface LumaBusinessHour {
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isClosed?: boolean;
+}
+
+export interface LumaCatalogModifierOption {
+  id: string;
+  name: string;
+  priceExtra: number;
+  isAvailable: boolean;
+}
+
+export interface LumaCatalogModifierGroup {
+  id: string;
+  name: string;
+  isRequired: boolean;
+  minSelections: number;
+  maxSelections: number;
+  options: LumaCatalogModifierOption[];
+}
+
+export interface LumaCatalogItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  price: number;
+  compareAtPrice?: number | null;
+  imageUrl: string | null;
+  images?: string[];
+  photoCount?: number;
+  discount?: ProductDiscountConfig | null;
+  details?: ProductDetailsConfig | null;
+  categoryId?: string;
+  categoryName?: string;
+  subcategoryId?: string | null;
+  subcategoryName?: string | null;
+  isAvailable: boolean;
+  isHighlighted: boolean;
+  requiresOptionSelection?: boolean;
+  modifierGroups?: LumaCatalogModifierGroup[];
+}
+
+export interface LumaCatalogCategory {
+  id: string;
+  name: string;
+  description: string | null;
+  imageUrl?: string | null;
+  parentId?: string | null;
+  subcategories?: LumaCatalogCategory[];
+  items: LumaCatalogItem[];
+}
+
+export interface LumaTenantContext {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  brandColor: string;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  tiktokUrl: string | null;
+  websiteUrl: string | null;
+  planKey: string;
+  isMenuOnly: boolean;
+  isPlanMenuOnly: boolean;
+  allowTakeout: boolean;
+  allowDelivery: boolean;
+  allowWhatsAppOrdering: boolean;
+  whatsappNumber: string | null;
+  whatsappUrl?: string;
+  isStoreOpen: boolean;
+  businessHours: LumaBusinessHour[];
+}
+
+/**
+ * Contrato único que TODA plantilla de Luma debe implementar.
+ * Garantiza que cualquier plantilla nueva sea intercambiable sin perder datos ni romper el flujo de WhatsApp.
+ */
+export interface LumaTemplateProps {
+  tenant: LumaTenantContext;
+  landing: LandingPayload;
+  categories: LumaCatalogCategory[];
+  /** Cuando es true (ej. en MobileLandingEditor), muestra solo la vista previa sin carrito interactivo completo */
+  isPreview?: boolean;
+}
+
+export type LumaTemplateComponent = React.ComponentType<LumaTemplateProps>;
+
+export type LumaTemplateComponentMap = Record<TemplateId, LumaTemplateComponent>;
+
+/**
+ * Contrato único que TODA plantilla de Luma debe implementar para la vista de detalle de producto (/a/[productSlug]).
+ * Obliga en tiempo de compilación a que cada TemplateId tenga su propia vista de producto acorde a su diseño.
+ */
+export interface LumaProductDetailProps {
+  tenant: LumaTenantContext;
+  landing: LandingPayload;
+  item: LumaCatalogItem;
+  relatedItems: LumaCatalogItem[];
+}
+
+export type LumaProductDetailComponent = React.ComponentType<LumaProductDetailProps>;
+
+export type LumaProductDetailComponentMap = Record<TemplateId, LumaProductDetailComponent>;

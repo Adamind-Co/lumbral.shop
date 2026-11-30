@@ -1,0 +1,90 @@
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brandCenter {
+  justify-content: center;
+}
+
+.logoBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 3px 6px;
+}
+
+.logoBoxSm {
+  height: 32px;
+  max-width: 96px;
+}
+
+.logoBoxMd {
+  height: 38px;
+  max-width: 120px;
+}
+
+.logoImg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.monogramSm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.85rem;
+}
+
+.monogramMd {
+  width: 36px;
+  height: 36px;
+  font-size: 0.95rem;
+}
+
+.name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.nameSm {
+  font-size: 0.92rem;
+}
+
+.nameMd {
+  font-size: 1rem;
+}
+
+.nameEditorial {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

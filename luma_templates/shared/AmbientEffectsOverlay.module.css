@@ -1,0 +1,97 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.overlayFixed {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.particle {
+  position: absolute;
+  top: -12px;
+  will-change: transform, opacity;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* ── Snow (Christmas / Winter) ─────────────────────────────── */
+.snow {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 9999px;
+  box-shadow: 0 0 6px rgba(148, 163, 184, 0.45);
+  animation-name: lumaFall;
+}
+
+/* ── Sparkles (Soft floating glints) ───────────────────────── */
+.sparkles {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, var(--luma-primary, #4f46e5) 75%);
+  animation-name: lumaFloat;
+  animation-timing-function: ease-in-out;
+}
+
+/* ── Confetti (Celebration / Launch) ───────────────────────── */
+.confetti {
+  border-radius: 2px;
+  animation-name: lumaConfettiFall;
+}
+
+@keyframes lumaFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(18px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes lumaConfettiFall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-24px, 105vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lumaFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(8px, -18px, 0) scale(1.25);
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlayFixed {
+    display: none !important;
+  }
+}

@@ -1,0 +1,266 @@
+@layer template {
+.root {
+  contain: style;
+  position: relative;
+  min-height: 100vh;
+  background: #faf8f5;
+  color: #1c1917;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 84px;
+}
+
+.rootPreview {
+  min-height: auto;
+  padding-bottom: 24px;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(250, 248, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #ede7de;
+}
+
+.topCartBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: none;
+  background: var(--lw-primary, #0d9488);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profileCard {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid #ede7de;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(28, 25, 23, 0.04);
+}
+
+.profileTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--lw-primary, #0d9488);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.bizName {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1c1917;
+}
+
+.statusLine {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lw-primary, #0d9488);
+  margin-top: 2px;
+}
+
+.headline {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #57534e;
+  line-height: 1.45;
+}
+
+.waBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--lw-primary, #0d9488);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+}
+
+.heroImg {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.catTitle {
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1c1917;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rowCard {
+  background: #ffffff;
+  border: 1px solid #ede7de;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rowThumbWrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+}
+
+.rowThumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f5f0e8;
+  flex-shrink: 0;
+}
+
+.rowDiscountBadge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: #f25c19;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.rowPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rowOldPrice {
+  font-size: 0.78rem;
+  color: #a8a29e;
+  text-decoration: line-through;
+}
+
+.rowInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowName {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.rowDesc {
+  margin: 2px 0 4px;
+  font-size: 0.78rem;
+  color: #78716c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowPrice {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--lw-primary, #0d9488);
+}
+
+.rowAdd {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--lw-primary, #0d9488);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stickyCart {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 13px 18px;
+  border-radius: 9999px;
+  border: none;
+  background: var(--lw-primary, #0d9488);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  z-index: 35;
+}
+}
