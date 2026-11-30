@@ -39,7 +39,6 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "6mb",
       allowedOrigins: [
-        "b1c7-190-158-28-68.ngrok-free.app",
         "192.168.80.10"
       ],
     },
@@ -49,7 +48,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "*.adamind.cloud",
     "*.vercel.app",
-    "localhost:3000"
+    "localhost:3000",
+    '192.168.80.10'
   ],
 };
 

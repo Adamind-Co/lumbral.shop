@@ -2,6 +2,42 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+const TEMPLATE_IDS = [
+  "editorial-clean",
+  "boutique-minimal",
+  "local-warm",
+  "catalog-express",
+];
+
+const templateIsolationConfigs = TEMPLATE_IDS.map((id) => {
+  const otherTemplates = TEMPLATE_IDS.filter((other) => other !== id);
+  return {
+    files: [`luma_templates/${id}/**/*.ts`, `luma_templates/${id}/**/*.tsx`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...otherTemplates.map((other) => ({
+              group: [`**/${other}/**`, `../${other}/**`, `@/luma_templates/${other}/**`],
+              message: `Las plantillas deben estar aisladas: "${id}" no puede importar de "${other}".`,
+            })),
+            {
+              group: [
+                "@/components/dashboard/**",
+                "@/components/admin/**",
+                "**/PublicMenuClient*",
+              ],
+              message:
+                "Las plantillas solo pueden importar de shared/, contracts y @/lib/storefront/core.",
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -14,6 +50,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": "warn",
     },
   },
+  ...templateIsolationConfigs,
   globalIgnores([
     ".next/**",
     "out/**",

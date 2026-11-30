@@ -1,115 +1,97 @@
-# RESTRO — DESIGN SYSTEM
+# LUMA — DESIGN SYSTEM
 
 ## 0. Contexto
 
-Restro es un SaaS de Adamind Tech orientado a restaurantes.
+**Luma** es una plataforma SaaS de Adamind Tech diseñada para **emprendedores y negocios** que necesitan un panel ágil de gestión de **catálogos, productos y página pública** para mostrar su oferta por internet en un solo enlace y recibir pedidos directos por **WhatsApp**.
 
-El producto debe sentirse como un **SaaS empresarial moderno**, pero con una personalidad amigable y relacionada con restaurantes.
+El producto debe sentirse **cálido, editorial, moderno y confiable**: cercano para un emprendedor que administra su catálogo desde el celular o el computador, y lo suficientemente limpio y estructurado para operar todos los días sin fricción.
 
 Referencias de calidad visual:
 
-- Google / Google Cloud
-- DigitalOcean
-- Docker
-- Atlassian
+- Editorial Commerce / Lookbooks modernos (calidez, jerarquía, espacio en blanco)
+- Stripe / Linear / Notion (claridad operativa en el panel de gestión)
 
-No copiar sus interfaces.
-
-Tomar únicamente como referencia:
+No copiar interfaces ajenas. Tomar únicamente como referencia:
 
 - simplicidad
 - consistencia
 - claridad
 - jerarquía visual
-- diseño de componentes
-- profesionalismo
+- calidez editorial + precisión operativa
 
 ### Personalidad
 
-Restro =
+Luma =
 
-**Enterprise SaaS + Hospitality**
+**Warm Editorial Commerce + Practical SaaS**
 
 Debe sentirse:
 
-- profesional
-- confiable
-- tecnológico
-- limpio
+- cercano
+- editorial
+- claro
 - moderno
-- amigable
-- sencillo
+- ágil
+- confiable
+- enfocado en producto y venta por WhatsApp
 
 No debe sentirse:
 
+- genérico o frío (azul corporativo estándar)
+- recargado ni visualmente ruidoso
 - infantil
-- excesivamente corporativo
-- genérico
-- recargado
-- futurista
-- excesivamente colorido
+- complejo o excesivamente técnico
 
 ---
 
 # 1. DESIGN TOKENS
 
-Todos los componentes DEBEN utilizar estos tokens.
+Todos los componentes y pantallas de Luma DEBEN utilizar estos tokens, alineados con la página principal (`app/page.module.css`).
 
-No crear colores, tamaños o radios arbitrarios.
-
----
-
-## 1.1 Colores
-
-### Brand
-
-```text
-primary-900: #172554
-primary-800: #1E3A8A
-primary-700: #1D4ED8
-primary-600: #2563EB
-primary-500: #3B82F6
-primary-400: #60A5FA
-primary-100: #DBEAFE
-primary-50:  #EFF6FF
-```
-
-### Accent
-
-```text
-accent-700: #0F766E
-accent-600: #0D9488
-accent-500: #14B8A6
-accent-100: #CCFBF1
-accent-50:  #F0FDFA
-```
-
-El accent teal debe utilizarse con moderación.
-
-Su propósito es aportar personalidad a Restro.
+No inventar colores, tamaños o radios arbitrarios.
 
 ---
 
-## 1.2 Neutrales
+## 1.1 Colores de Marca (Luma Main Page)
+
+### Primary (Verde Bosque Profundo — CTA Principal & Confianza)
 
 ```text
-neutral-950: #020617
-neutral-900: #0F172A
-neutral-800: #1E293B
-neutral-700: #334155
-neutral-600: #475569
-neutral-500: #64748B
-neutral-400: #94A3B8
-neutral-300: #CBD5E1
-neutral-200: #E2E8F0
-neutral-100: #F1F5F9
-neutral-50:  #F8FAFC
-white:       #FFFFFF
+forest-hover:  #0A2C19
+forest-600:    #0F3D24   (CTA principal, acciones clave, marca)
+forest-100:    #DCF7C8   (WhatsApp Mint suave, confirmaciones y burbujas de pedido)
+```
+
+### Accent (Naranja Terracota — Acento Editorial Luma)
+
+```text
+orange-hover:  #D94B0C
+orange-500:    #F25C19   (Acento Luma, focus rings, highlights, badges destacados)
+orange-soft:   rgba(242, 92, 25, 0.14)
+```
+
+El naranja terracota (`#F25C19`) debe utilizarse con moderación para dirigir la atención hacia elementos clave de marca, estados activos y puntos focales.
+
+---
+
+## 1.2 Neutrales Cálidos & Superficies
+
+La base de Luma es **crema editorial cálida** y **tinta carbón bosque**, evitando grises azulados fríos en la experiencia principal.
+
+```text
+ink-900:       #111512   (Carbón Bosque — títulos, texto principal)
+ink-700:       #4B524D   (Texto secundario)
+ink-muted:     #707772   (Labels, placeholders, metadata)
+
+border-warm:   #E5DDD0   (Bordes estándar de cards, inputs y divisores)
+surface-alt:   #F2ECE2   (Arena Suave — superficies secundarias, pills inactivas)
+bg-cream:      #FAF6F0   (Crema Cálido Editorial — fondo base de la aplicación)
+white:         #FFFFFF   (Superficie de cards, modales y controles elevados)
 ```
 
 ---
 
-## 1.3 Semantic colors
+## 1.3 Semantic Colors
 
 ```text
 success-700: #15803D
@@ -122,67 +104,37 @@ warning-600: #D97706
 warning-100: #FEF3C7
 warning-50:  #FFFBEB
 
-error-700: #B91C1C
-error-600: #DC2626
-error-100: #FEE2E2
-error-50:  #FEF2F2
+error-700:   #B91C1C
+error-600:   #DC2626
+error-100:   #FEE2E2
+error-50:    #FEF2F2
 
-info-700: #0369A1
-info-600: #0284C7
-info-100: #E0F2FE
-info-50:  #F0F9FF
+info-700:    #0369A1
+info-600:    #0284C7
+info-100:    #E0F2FE
+info-50:     #F0F9FF
 ```
 
 ---
 
 # 2. COLOR USAGE
 
-La interfaz debe ser predominantemente neutra.
+La interfaz debe mantener una base limpia, cálida y de alto contraste.
 
 Distribución aproximada:
 
 ```text
-Neutrales: 75%
-Primary:   15%
-Accent:     5%
-Semantic:   5%
+Neutrales cálidos (#FAF6F0, #FFFFFF, #F2ECE2, #111512): 78%
+Primary (#0F3D24 / #DCF7C8):                             12%
+Accent (#F25C19):                                          5%
+Semantic:                                                  5%
 ```
 
 ### Regla
 
-El color debe comunicar jerarquía.
-
-No utilizar colores únicamente para decorar.
-
-### Primary
-
-Utilizar para:
-
-- CTA principal
-- links
-- elementos activos
-- selección
-- focus
-- acciones importantes
-
-### Accent
-
-Utilizar para:
-
-- métricas positivas
-- elementos relacionados con hospitality
-- highlights
-- determinados estados de disponibilidad
-- branding secundario
-
-### Semantic
-
-Utilizar únicamente para comunicar:
-
-- éxito
-- advertencia
-- error
-- información
+- **Verde Bosque (`#0F3D24`)** = acción principal, publicar, guardar, enviar por WhatsApp.
+- **Naranja Terracota (`#F25C19`)** = acento editorial, foco activo, etiquetas destacadas.
+- **Crema (`#FAF6F0`) y Blanco (`#FFFFFF`)** = lienzo y tarjetas limpias para que las fotos de los productos sean las protagonistas.
 
 ---
 
@@ -190,43 +142,43 @@ Utilizar únicamente para comunicar:
 
 ## Font family
 
-Utilizar:
+Utilizar exclusivamente:
 
-**Inter**
+**Inter** (`'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`)
 
-No utilizar múltiples familias tipográficas.
+No utilizar múltiples familias tipográficas en la interfaz base de Luma (las plantillas públicas de `luma_templates/` pueden adaptar estilos según su contrato, manteniendo legibilidad).
 
 ---
 
 ## Type Scale
 
 ```text
-display:
-48px / 56px / 700
+hero-display:
+clamp(2.55rem, 6.2vw, 4.35rem) / 1.05 / 800 / letter-spacing: -0.04em
 
 h1:
-36px / 44px / 700
+32px–36px / 1.15 / 800 / letter-spacing: -0.03em
 
 h2:
-30px / 38px / 700
+26px–30px / 1.2 / 700 / letter-spacing: -0.02em
 
 h3:
-24px / 32px / 600
+20px–24px / 1.25 / 700 / letter-spacing: -0.015em
 
 h4:
-20px / 28px / 600
+18px / 1.3 / 600
 
 body-lg:
-18px / 28px / 400
+17px–18px / 1.55 / 400
 
 body:
-16px / 24px / 400
+15px–16px / 1.5 / 400
 
 body-sm:
-14px / 20px / 400
+14px / 1.45 / 500
 
 caption:
-12px / 16px / 500
+12px–13px / 1.4 / 500
 ```
 
 ### Font weights
@@ -236,15 +188,14 @@ caption:
 500 = Medium
 600 = Semibold
 700 = Bold
+800 = Extrabold (titulares editoriales, logo y hero)
 ```
-
-No utilizar 800–900 salvo casos excepcionales de branding.
 
 ---
 
 # 4. SPACING SYSTEM
 
-Utilizar exclusivamente una escala basada en 4px.
+Escala basada en 4px:
 
 ```text
 space-1:  4px
@@ -266,40 +217,25 @@ space-20: 80px
 Icon → text:       8px
 Label → input:    6–8px
 Input → input:    16px
-Card padding:     24px
+Card padding:     20–24px
 Section spacing:  32–48px
-Page padding:     32px
+Page padding:     20–32px
 ```
 
 ---
 
 # 5. BORDER RADIUS
 
-Restro utiliza radios moderados.
+Luma combina **pills (`999px`)** para botones principales, chips y barras de acción con **radios generosos y limpios** para tarjetas e inputs.
 
 ```text
-radius-sm:   4px
-radius-md:   6px
-radius-lg:   8px
-radius-xl:  10px
-radius-2xl: 12px
-radius-full: 9999px
+radius-sm:   6px
+radius-md:   10px   (controles compactos, botones de menú móvil)
+radius-lg:   14px   (inputs, items internos)
+radius-xl:   20px   (tarjetas de producto y bloques)
+radius-2xl:  28px   (contenedores destacados / mockups)
+radius-full: 999px  (botones CTA, badges/pills, avatares)
 ```
-
-### Uso
-
-```text
-Input:       6–8px
-Button:      6–8px
-Card:        10px
-Modal:       12px
-Badge:       6px
-Avatar:      9999px
-```
-
-No utilizar grandes radios en todos los componentes.
-
-Evitar interfaces donde absolutamente todo parezca una cápsula.
 
 ---
 
@@ -308,59 +244,47 @@ Evitar interfaces donde absolutamente todo parezca una cápsula.
 Color estándar:
 
 ```text
-#E2E8F0
+#E5DDD0
 ```
 
-Border secundario:
+Border sutil / secundario:
 
 ```text
-#F1F5F9
+#F2ECE2
 ```
 
 Utilizar:
 
 ```text
-border: 1px solid #E2E8F0
+border: 1px solid #E5DDD0
 ```
 
-No utilizar bordes negros.
-
-No utilizar bordes gruesos.
+No utilizar bordes negros duros ni bordes gruesos innecesarios.
 
 ---
 
 # 7. SHADOWS
 
-Restro debe depender más del contraste y los borders que de las sombras.
+Luma prioriza contraste limpio y bordes cálidos `#E5DDD0`, usando sombras suaves para elevación puntual:
 
-### Small
-
-```text
-0 1px 2px rgba(15, 23, 42, 0.05)
-```
-
-### Medium
+### Soft (Navbar / Cards elevadas)
 
 ```text
-0 4px 12px rgba(15, 23, 42, 0.08)
+0 6px 24px rgba(17, 21, 18, 0.04)
 ```
 
-### Large
+### Medium (Drawer / Dropdown / CTA Verde Bosque)
 
 ```text
-0 12px 32px rgba(15, 23, 42, 0.12)
+0 12px 28px rgba(15, 61, 36, 0.22)
+0 18px 36px rgba(17, 21, 18, 0.08)
 ```
 
-Uso:
+### Large (Showcase / Mockups / Modales)
 
 ```text
-Cards:      normalmente sin shadow
-Dropdown:   small/medium
-Modal:      large
-Tooltip:    small
+0 24px 56px rgba(17, 21, 18, 0.14)
 ```
-
-No utilizar shadows como elemento decorativo permanente.
 
 ---
 
@@ -369,117 +293,73 @@ No utilizar shadows como elemento decorativo permanente.
 ## Button heights
 
 ```text
-sm: 32px
-md: 40px
+sm: 34px
+md: 42px
 lg: 48px
 ```
-
-### Button SM
-
-```text
-height: 32px
-padding-x: 12px
-font: 14px
-radius: 6px
-```
-
-Uso:
-
-- filtros
-- tablas
-- acciones pequeñas
-
-### Button MD
-
-```text
-height: 40px
-padding-x: 16px
-font: 14px
-weight: 500–600
-radius: 6px
-```
-
-Este es el tamaño estándar de Restro.
-
-### Button LG
-
-```text
-height: 48px
-padding-x: 20px
-font: 16px
-weight: 600
-radius: 8px
-```
-
-Uso:
-
-- onboarding
-- CTA principales
-- landing page
-- acciones críticas
 
 ---
 
 # 9. BUTTON VARIANTS
 
-## Primary
+## Primary (CTA Verde Bosque)
 
 ```text
-background: #2563EB
+background: #0F3D24
 color: #FFFFFF
+border-radius: 999px
+font-weight: 700
 ```
 
 Hover:
 
 ```text
-#1D4ED8
+background: #0A2C19
 ```
 
-Active:
+## Accent (Terracota Luma — destacado editorial)
 
 ```text
-#1E40AF
-```
-
-Disabled:
-
-```text
-background: #BFDBFE
+background: #F25C19
 color: #FFFFFF
+border-radius: 999px
+font-weight: 700
 ```
 
----
+Hover:
+
+```text
+background: #D94B0C
+```
 
 ## Secondary
 
 ```text
 background: #FFFFFF
-border: #CBD5E1
-color: #334155
+border: 1px solid #E5DDD0
+color: #111512
+border-radius: 999px
 ```
 
 Hover:
 
 ```text
-background: #F8FAFC
+background: #F2ECE2
 ```
-
----
 
 ## Ghost
 
 ```text
 background: transparent
-color: #475569
+color: #4B524D
 ```
 
 Hover:
 
 ```text
-background: #F1F5F9
+background: #F2ECE2
+color: #111512
 ```
-
----
 
 ## Destructive
 
@@ -491,30 +371,16 @@ color: #FFFFFF
 Hover:
 
 ```text
-#B91C1C
+background: #B91C1C
 ```
 
-Utilizar exclusivamente para acciones destructivas.
+Utilizar exclusivamente para acciones destructivas (ej. eliminar producto o categoría).
 
 ---
 
 # 10. BUTTON RULES
 
-Cada contexto debe tener UNA acción primaria.
-
-Correcto:
-
-```text
-[Cancelar] [Guardar cambios]
-```
-
-Incorrecto:
-
-```text
-[Guardar] [Editar] [Actualizar] [Continuar]
-```
-
-todos como Primary.
+Cada contexto debe tener **UNA acción primaria** clara.
 
 ### Orden
 
@@ -525,7 +391,7 @@ Secondary → Primary
 Ejemplo:
 
 ```text
-Cancelar → Guardar
+Cancelar → Guardar producto
 ```
 
 Para acciones destructivas:
@@ -538,7 +404,7 @@ Cancelar → Eliminar
 
 # 11. BUTTON ICONS
 
-Iconos:
+Iconos (`lucide-react`):
 
 ```text
 16px → small
@@ -555,12 +421,8 @@ Gap:
 Ejemplo:
 
 ```text
-[ +  Crear restaurante ]
+[ +  Agregar producto ]
 ```
-
-El icono debe estar alineado verticalmente con el texto.
-
-No utilizar iconos decorativos innecesarios.
 
 ---
 
@@ -569,30 +431,20 @@ No utilizar iconos decorativos innecesarios.
 ### Default
 
 ```text
-height: 40px
-padding-x: 12px
-font: 14px
-radius: 6px
-border: #CBD5E1
-```
-
-### Large
-
-```text
-height: 48px
-```
-
-### Small
-
-```text
-height: 32px
+height: 42px
+padding-x: 14px
+font: 14px–15px
+radius: 10px (o 999px en barras de búsqueda/slug)
+background: #FFFFFF
+border: 1px solid #E5DDD0
+color: #111512
 ```
 
 ### Focus
 
 ```text
-border: #2563EB
-ring: rgba(37,99,235,0.15)
+border: #F25C19 (o #0F3D24)
+box-shadow: 0 0 0 3px rgba(242, 92, 25, 0.14)
 ```
 
 ### Error
@@ -601,9 +453,7 @@ ring: rgba(37,99,235,0.15)
 border: #DC2626
 ```
 
-Los labels deben estar fuera del input.
-
-Nunca utilizar únicamente placeholder como label.
+Los labels deben estar fuera del input. Nunca utilizar únicamente placeholder como label.
 
 ---
 
@@ -611,637 +461,156 @@ Nunca utilizar únicamente placeholder como label.
 
 ```text
 background: #FFFFFF
-border: 1px solid #E2E8F0
-radius: 10px
-padding: 24px
+border: 1px solid #E5DDD0
+radius: 20px (o 14px en paneles densos)
+padding: 20px–24px
 ```
 
-No utilizar shadows fuertes.
-
-Una card debe utilizarse para agrupar información relacionada.
-
-No convertir cada pequeño elemento en una card.
+Las cards agrupan información relacionada (producto, categoría, bloque de configuración, vista previa) sin competir con la fotografía del producto.
 
 ---
 
-# 14. BADGES
-
-Height:
+# 14. BADGES Y CHIPS
 
 ```text
-24px
+height: 24px–28px
+padding: 4px 10px
+radius: 999px (o 6px en tablas administrativas)
+font: 12px / 600
 ```
 
-Padding:
+Estados habituales en catálogo:
 
 ```text
-4px 8px
-```
-
-Radius:
-
-```text
-6px
-```
-
-Font:
-
-```text
-12px / 500
-```
-
-Ejemplo:
-
-```text
-● Activo
-```
-
-Estados:
-
-```text
-Success → green
-Warning → amber
-Error → red
-Info → blue
-Neutral → gray
+Disponible / Publicado → #DCF7C8 / #0F3D24
+Destacado / Oferta     → #F25C19 / #FFFFFF (o tint suave)
+Agotado / Pausado      → #F2ECE2 / #707772
+Error                  → #FEE2E2 / #B91C1C
 ```
 
 ---
 
-# 15. SIDEBAR
+# 15. SIDEBAR & NAVEGACIÓN DEL PANEL
 
-Desktop:
+Navegación principal del emprendedor (`components/layout/Sidebar.tsx`):
 
-```text
-width: 248px
-```
-
-Navigation item:
-
-```text
-height: 40px
-padding-x: 12px
-radius: 6px
-```
-
-Gap:
-
-```text
-8px
-```
-
-### Default
-
-```text
-color: #475569
-background: transparent
-```
-
-### Hover
-
-```text
-background: #F8FAFC
-```
-
-### Active
-
-```text
-background: #EFF6FF
-color: #1D4ED8
-```
-
-El elemento activo debe ser evidente pero discreto.
+- **Inicio** (`/overview`): resumen del catálogo, enlace público para compartir y acciones rápidas.
+- **Mi Página** (`/landing`): personalización visual móvil, portada (hero), galería/slides, tema y selección de plantilla (`luma_templates/`).
+- **Catálogo** (`/catalogo`): categorías, productos, precios, imágenes, variantes/modificadores y disponibilidad.
+- **Analítica** (`/analytics`): métricas de visitas e interacción.
+- **Configuraciones** (`/configuraciones`): Mi Negocio, Pedidos WhatsApp, Horarios, Mi Plan, Soporte & Ayuda.
 
 ---
 
-# 16. NAVBAR
+# 16. DASHBOARD
 
-Height:
-
-```text
-64px
-```
-
-Border:
+El dashboard debe mostrar primero lo que el emprendedor necesita para publicar y vender hoy:
 
 ```text
-1px solid #E2E8F0
+Page Header (título claro + 1 acción principal)
+Enlace público del catálogo (copiar / compartir / abrir)
+Métricas o estado del catálogo
+Listado o editor limpio (Catálogo / Mi Página)
 ```
 
-Debe contener únicamente elementos necesarios:
-
-```text
-Logo
-Restaurant selector
-Search
-Notifications
-Help
-Profile
-```
-
-No saturar la navegación.
+No llenar el dashboard con cards innecesarias ni métricas de cocina/mesas heredadas de restaurante.
 
 ---
 
-# 17. PAGE LAYOUT
+# 17. ENTREPRENEUR & CATALOG UX
 
-Desktop:
-
-```text
-Sidebar: 248px
-Navbar: 64px
-Content padding: 32px
-```
-
-Contenido:
-
-```text
-max-width: 1440px
-```
-
-El contenido debe tener suficiente espacio para respirar.
-
----
-
-# 18. PAGE HEADER
-
-Estructura:
-
-```text
-Título
-Descripción
-Acción principal
-```
-
-Ejemplo:
-
-```text
-Productos
-
-Administra los productos disponibles
-en tu restaurante.
-
-                         [ + Crear producto ]
-```
-
-Título:
-
-```text
-24–30px
-600–700
-```
-
-Descripción:
-
-```text
-14–16px
-#64748B
-```
-
----
-
-# 19. TABLE SYSTEM
-
-Header:
-
-```text
-background: #F8FAFC
-font-size: 12px
-font-weight: 600
-color: #475569
-```
-
-Rows:
-
-```text
-height: 48–56px
-```
-
-Border:
-
-```text
-#E2E8F0
-```
-
-Hover:
-
-```text
-#F8FAFC
-```
-
-Evitar líneas verticales innecesarias.
-
----
-
-# 20. MODAL SYSTEM
-
-```text
-width: 480–600px
-padding: 24px
-radius: 12px
-background: #FFFFFF
-```
-
-Estructura:
-
-```text
-Title
-Description
-Content
-Actions
-```
-
-Actions:
-
-```text
-Cancelar → Confirmar
-```
-
----
-
-# 21. TOAST SYSTEM
-
-Los Toast deben ser pequeños y discretos.
-
-Ejemplo:
-
-```text
-✓ Restaurante actualizado correctamente.
-```
-
-No mostrar mensajes técnicos.
-
-Incorrecto:
-
-```text
-Error 500 / database constraint violation
-```
-
-Correcto:
-
-```text
-No fue posible guardar los cambios.
-Intenta nuevamente.
-```
-
----
-
-# 22. ICONOGRAPHY
-
-Utilizar:
-
-**Lucide Icons**
-
-Estilo:
-
-- outline
-- minimal
-- consistente
-
-Stroke:
-
-```text
-1.5–2px
-```
-
-No mezclar estilos de iconos.
-
----
-
-# 23. RESPONSIVE
-
-### Desktop
-
-```text
-Sidebar visible
-Navbar completa
-Grid de múltiples columnas
-```
-
-### Tablet
-
-```text
-Sidebar colapsable
-Grid reducido
-```
-
-### Mobile
-
-```text
-Sidebar → Drawer
-```
-
-Los elementos táctiles deben tener como mínimo aproximadamente:
-
-```text
-44px
-```
-
-de área interactiva.
-
----
-
-# 24. DASHBOARD
-
-El dashboard debe mostrar primero la información más importante.
-
-Orden:
-
-```text
-Page Header
-
-KPI / métricas principales
-
-Gráficos
-
-Actividad / pedidos
-
-Información secundaria
-```
-
-No llenar el dashboard con cards innecesarias.
-
-Cada métrica debe responder una pregunta empresarial.
-
-Ejemplo:
-
-```text
-Ventas hoy
-$2.450.000
-+12.4%
-```
-
----
-
-# 25. RESTAURANT UX
-
-La interfaz debe utilizar terminología clara para personas que trabajan en restaurantes.
+La interfaz debe hablar el idioma de **emprendedores y tiendas online** que venden por internet y WhatsApp.
 
 Preferir:
 
 ```text
-Pedidos
+Catálogo
 Productos
-Mesas
-Clientes
-Reservas
-Inventario
-Ventas
-Configuración
+Categorías
+Variantes / Opciones
+Disponible / Agotado
+Mi Página
+Enlace de tu tienda
+Pedidos por WhatsApp
+Horarios de atención
+Configuraciones
 ```
 
-Evitar terminología excesivamente técnica.
+Evitar terminología heredada del fork de restaurantes:
 
-El usuario no debería necesitar conocimientos tecnológicos para utilizar Restro.
+```text
+✘ Mesas / Código QR por mesa
+✘ Comandas / KDS / Cocina
+✘ Meseros / Comensales / Carta del restaurante
+✘ Inventario de ingredientes / Reservas
+```
+
+El usuario no debería necesitar conocimientos técnicos para publicar su catálogo en minutos.
 
 ---
 
-# 26. HOSPITALITY DETAILS
+# 18. PRODUCT & WHATSAPP DETAILS
 
-Agregar pequeños detalles visuales que aporten personalidad de restaurante.
+Detalles visuales propios de Luma:
 
-Ejemplos:
-
-- fotografías de comida
-- imágenes de restaurantes
-- estados de mesas
-- indicadores de disponibilidad
-- pequeños acentos teal
-- iconografía relacionada con operaciones gastronómicas
-
-Pero estos elementos nunca deben competir con la información empresarial.
-
-La interfaz sigue siendo principalmente SaaS.
+- Fotografía protagonista del producto (aspecto limpio, buena luz, sin overlays que tapen el producto).
+- Indicadores inmediatos de disponibilidad (`Disponible` / `Agotado`) y etiquetas editoriales (`Top ventas`, `Nuevo`, `Oferta`).
+- Previsualización clara del enlace único (`luma.adamind.cloud/[slug]`).
+- Flujo directo a **WhatsApp** (`#DCF7C8` / `#0F3D24`) con resumen de carrito claro para el cliente y el emprendedor.
+- Respeto estricto al contrato de plantillas en `luma_templates/CONTEXT.md`.
 
 ---
 
-# 27. LANDING PAGE
+# 19. LANDING PAGE (PÁGINA PRINCIPAL DE LUMA)
 
-La landing debe tener:
+Estructura y tokens definidos en `app/page.tsx`, `app/LandingClient.tsx` y `app/page.module.css`:
 
-```text
-Navbar
-
-Hero
-
-Social proof
-
-Features
-
-Product screenshots
-
-Benefits
-
-Pricing
-
-FAQ
-
-CTA
-
-Footer
-```
-
-Hero:
-
-```text
-H1 fuerte
-Descripción breve
-Primary CTA
-Secondary CTA
-Visual del producto
-```
-
-No utilizar hero excesivamente cargado.
+- **Navbar fija** con blur sobre `#FAF6F0`, logo `Luma`, enlaces limpios y acceso a iniciar sesión.
+- **Hero editorial** con titular de alto impacto (`clamp(2.55rem, 6.2vw, 4.35rem)`, `font-weight: 800`), creador interactivo de enlace, CTA Verde Bosque (`#0F3D24`) y demo interactiva de catálogo + WhatsApp.
+- **Beneficios / Showcase / Precios / FAQ / CTA Final / Footer** manteniendo coherencia total con `#FAF6F0`, `#F2ECE2`, `#E5DDD0`, `#111512`, `#0F3D24` y `#F25C19`.
 
 ---
 
-# 28. RESPONSIVE BUTTON RULE
+# 20. RESPONSIVE & ACCESSIBILITY
 
-Desktop:
-
-```text
-Buttons inline
-```
-
-Mobile:
-
-```text
-Buttons pueden ocupar width completo
-```
-
-En formularios mobile:
-
-```text
-[Cancelar]
-[Guardar cambios]
-```
-
-o
-
-```text
-[       Guardar cambios       ]
-```
-
-dependiendo del contexto.
-
-No crear botones pequeños difíciles de tocar.
+- **Mobile-First:** tanto las páginas públicas (`/[slug]`) como el panel del emprendedor deben operarse cómodamente con el pulgar desde `360px+`.
+- **Contraste:** texto `#111512` sobre `#FAF6F0` o `#FFFFFF`; texto blanco `#FFFFFF` sobre `#0F3D24` y `#F25C19`.
+- **Focus visible:** ring `#F25C19` (`rgba(242, 92, 25, 0.14)`) en inputs y controles interactivos.
+- **Touch targets:** mínimo `40px`–`44px` de alto en móvil.
 
 ---
 
-# 29. ACCESSIBILITY
+# 21. DO & DON'T
 
-Todos los componentes interactivos deben tener:
+### El LLM DEBE:
 
-```text
-default
-hover
-focus
-active
-disabled
-```
+- Usar la paleta oficial de Luma (`#FAF6F0`, `#F2ECE2`, `#FFFFFF`, `#E5DDD0`, `#111512`, `#0F3D24`, `#F25C19`, `#DCF7C8`).
+- Usar `Inter` como familia tipográfica principal.
+- Mantener una sola acción primaria por contexto (`#0F3D24`).
+- Escribir todo el copy en lenguaje de **catálogos, productos, emprendedores y ventas por WhatsApp**.
+- Priorizar simplicidad, velocidad de edición y experiencia móvil.
 
-Los estados no deben depender únicamente del color.
+### El LLM NO DEBE:
 
-Mantener suficiente contraste.
-
-Los elementos interactivos deben tener un área táctil adecuada.
-
-Los formularios deben tener labels.
-
-Los icon-only buttons deben tener tooltip o accessible label.
+- Reintroducir colores azules/indigo del fork antiguo (`#2563EB`, `#1E3A8A`, `#4F46E5`) en nuevas pantallas de marca Luma.
+- Usar terminología de restaurantes (`Restro`, `mesas`, `meseros`, `KDS`, `comandas`, `carta de restaurante`).
+- Sobrecargar tarjetas o dashboards con sombras pesadas o ruido visual.
+- Romper el contrato de `luma_templates/contracts.ts` al crear o editar plantillas.
 
 ---
 
-# 30. ANIMATION
+# 22. REGLA FINAL PARA EL LLM
 
-Animaciones rápidas.
-
-```text
-150–200ms
-```
-
-Utilizar:
+Antes de generar cualquier pantalla o componente de **Luma**, verifica:
 
 ```text
-opacity
-transform
-scale mínima
+¿Usa los colores reales de Luma (#FAF6F0, #0F3D24, #F25C19, #111512, #E5DDD0)?
+¿Usa la tipografía Inter con jerarquía clara?
+¿Habla de catálogos, productos y negocios (sin restos de Restro)?
+¿Existe una única acción primaria clara?
+¿Funciona cómodamente en móvil (360px+) y escritorio?
 ```
 
-No utilizar animaciones exageradas.
+**LUMA**
 
-La interfaz debe sentirse rápida y profesional.
-
----
-
-# 31. REGLAS DE COMPOSICIÓN
-
-Cuando el LLM genere una pantalla debe seguir este orden conceptual:
-
-```text
-1. Contexto
-2. Título
-3. Acción principal
-4. Información principal
-5. Acciones secundarias
-6. Información complementaria
-```
-
-La interfaz debe tener una jerarquía visual evidente.
-
----
-
-# 32. REGLA 1-2-3
-
-Cada pantalla debe tener:
-
-### 1 acción primaria
-
-La acción más importante.
-
-### 2 niveles principales de información
-
-Información principal + secundaria.
-
-### 3 niveles de jerarquía visual
-
-```text
-Primary
-Secondary
-Tertiary
-```
-
-No crear interfaces donde todo tenga el mismo peso visual.
-
----
-
-# 33. DO
-
-El LLM DEBE:
-
-- Mantener consistencia entre páginas.
-- Reutilizar componentes.
-- Utilizar los tokens definidos.
-- Priorizar espacios en blanco.
-- Mantener jerarquía visual.
-- Utilizar azul para acciones importantes.
-- Utilizar teal con moderación.
-- Mantener botones compactos.
-- Utilizar bordes sutiles.
-- Mantener layouts limpios.
-- Diseñar pensando primero en productividad.
-- Mantener una estética SaaS empresarial.
-
----
-
-# 34. DON'T
-
-El LLM NO DEBE:
-
-- Inventar nuevos colores.
-- Inventar nuevos tamaños.
-- Utilizar múltiples familias tipográficas.
-- Usar gradientes sin justificación.
-- Usar glassmorphism.
-- Usar sombras fuertes.
-- Utilizar botones gigantes.
-- Utilizar demasiados botones Primary.
-- Hacer todo redondeado.
-- Utilizar colores saturados indiscriminadamente.
-- Crear cards para absolutamente todo.
-- Sobrecargar dashboards.
-- Utilizar iconos inconsistentes.
-- Crear layouts visualmente ruidosos.
-- Sacrificar usabilidad por estética.
-
----
-
-# 35. REGLA FINAL PARA EL LLM
-
-Antes de generar cualquier nueva pantalla de Restro, verifica:
-
-```text
-¿Utiliza los colores del Design System?
-¿Utiliza Inter?
-¿Respeta el spacing system?
-¿Respeta los border radius?
-¿Respeta los tamaños de botones?
-¿Existe una única acción primaria?
-¿Los elementos están correctamente jerarquizados?
-¿La interfaz parece un SaaS empresarial?
-¿Tiene suficiente personalidad de restaurante?
-¿Es consistente con las demás pantallas?
-¿Funciona correctamente en mobile?
-```
-
-Si una decisión visual no está definida explícitamente, elegir la opción que mejor preserve:
-
-**simplicidad + consistencia + accesibilidad + profesionalismo + usabilidad.**
-
-El objetivo no es crear una interfaz visualmente llamativa.
-
-El objetivo es crear una interfaz que un restaurante pueda utilizar **todos los días durante horas sin sentirse abrumado**.
-
-**RESTRO**
-
-_Technology for restaurants, designed for people._
+_Tu página, catálogo y marca en un solo lugar._

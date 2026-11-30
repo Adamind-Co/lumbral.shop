@@ -1,101 +1,59 @@
-# Restro 🍽️
+# Luma
 
-Restro es un SaaS (Software as a Service) moderno diseñado para la gestión de restaurantes, combinando la solidez de una plataforma **Enterprise SaaS** con la calidez del sector **Hospitality**. Creado por Adamind Tech.
-
-## 🚀 Hoja de Ruta de Módulos (Roadmap)
-
-A continuación se detallan las características del negocio, estructuradas por módulos para tener visibilidad de qué está completo a nivel de modelo de datos (`Core/DB`) y qué interfaces o lógica faltan por desarrollar.
-
-### 1. Autenticación & Multi-tenant (SaaS Core)
-La base fundamental para operar múltiples restaurantes de forma aislada.
-- [x] Arquitectura Multi-tenant (cada restaurante es un `Tenant`).
-- [x] Modelo de Usuarios (Dueños, Gerentes, Meseros, Cocina).
-- [x] Autenticación de usuarios vía Supabase Auth.
-- [x] Flujo de Onboarding (creación del restaurante tras registrarse).
-- [ ] Gestión de invitaciones de Staff (enviar links para unirse al restaurante).
-- [x] Personalización del Restaurante (Slug único, colores de marca, logo).
-
-### 2. Planes y Suscripciones (Billing)
-El motor de monetización del SaaS. Controla a qué tiene acceso cada restaurante.
-- [x] Modelado de **Planes** (`STARTER` Gratis, `CARTA_DIGITAL` $9.900/mes, `RESTRO_IA` $49.900/mes, `BUSINESS` $99.900/mes).
-  - **Carta Digital ($9.900/mes):** Productos ilimitados, generación e impresión de códigos QR por mesa y página pública de carta digital (módulos de Pedidos/KDS, Reservas, Inventario, Analítica y WhatsApp bloqueados con pantalla de *upsell*).
-- [x] **Límites de Uso por Plan (validados en servidor):** Máximo de mesas (`maxTables`), máximo de ítems en el menú (`maxMenuItems`), máximo de personal (`maxStaff`), y retención de analíticas (`analyticsDays`).
-- [x] **Feature Flags de Planes:** 
-  - `hasAI` (Restro IA).
-  - `hasInventory` (Gestión de inventarios).
-  - `hasMultiLanguage` (Menús en varios idiomas).
-  - `hasExportPDF` / `hasExportExcel` (Reportes avanzados).
-  - `hasCustomBranding` (Colores y marca sin watermark).
-  - `hasWhatsApp` (Lista de espera y notificaciones).
-  - `hasPrioritySupport`.
-- [x] **Tenant Feature Overrides:** Posibilidad de darle a un restaurante específico acceso a funciones premium sin cambiar de plan (ej. Promociones manuales).
-- [x] Panel de Suscripción en el Dashboard (`/settings#planes` — ver plan actual, cambiar de plan).
-- [ ] Gestión de Periodos de Prueba (Trials) y expiraciones.
-- [ ] Integración de pagos con **Wompi** (Customer ID, Suscripciones, Webhooks para eventos `PAYMENT_SUCCESS`, etc.).
-
-### 3. Gestión de Menús (Catálogo)
-Módulo administrativo donde el restaurante define su oferta.
-- [x] Esquema de Datos: Menús (Cartas), Categorías, Productos (Items) con precios.
-- [x] Pantallas base en el Dashboard (rutas bajo `/menu`).
-- [x] CRUD completo funcional para administrar el Menú (Categorías y Platos).
-- [ ] Capacidad de ordenar Categorías y Productos (drag and drop / sortOrder).
-- [ ] Subida de imágenes para categorías e ítems (Integrado con Supabase Storage).
-- [ ] *(Futuro)* Configuración de tags e información nutricional (ej: Vegano, Gluten-Free).
-
-### 4. Gestión de Mesas y Códigos QR
-Conecta el mundo físico del restaurante con la plataforma.
-- [x] Esquema de Datos para Mesas con capacidad y nombre ("Barra", "Terraza 1").
-- [x] Generación de un `qrToken` único e inmutable por mesa.
-- [x] Pantalla de administración de mesas en el Dashboard (CRUD).
-- [ ] Generador visual de PDF de Códigos QR para impresión masiva (usando `qrcode`, `jspdf`, `html2canvas`).
-
-### 5. Frontend de Comensales (Customer-Facing Menu)
-Lo que ve el cliente final cuando escanea el código QR de una mesa.
-- [ ] Vista web pública optimizada para móviles (accedida vía el slug del restaurante y token de mesa).
-- [ ] Visualización del menú con branding del restaurante.
-- [ ] Carrito de compras para auto-pedido desde la mesa (Dine-in).
-- [ ] Soporte para pedidos Para Llevar (Takeout) y Domicilios (Delivery).
-
-### 6. Punto de Venta y Gestión de Comandas (Orders / POS)
-El corazón operativo del restaurante.
-- [x] Arquitectura de Órdenes (`DINE_IN`, `TAKEOUT`, `DELIVERY`).
-- [x] Historial de transiciones de estados (`PENDING` -> `PREPARING` -> `READY` -> `DELIVERED`).
-- [ ] **POS (Point of Sale):** Interfaz ágil para que los meseros/cajeros tomen pedidos manualmente.
-- [ ] **KDS (Kitchen Display System):** Pantalla en tiempo real para que la cocina vea qué platos deben preparar y actualicen su estado.
-- [ ] Impresión de tickets de comandas / recibos.
-
-### 7. Analíticas y Reportes
-Visibilidad sobre las ventas y la interacción de los clientes.
-- [x] Estructura de ingesta de eventos (`AnalyticsEvent`) ligada a sesiones.
-- [ ] Dashboard de Visión General (Overview) con métricas de ventas, platos más vendidos, etc.
-- [ ] Exportación de reportes de cierre de caja.
-- [ ] *(Futuro)* Analíticas avanzadas impulsadas por "Restro IA".
-
-### 8. Integraciones y Funciones Avanzadas
-- [ ] **WhatsApp:** Lista de espera (Waitlist) vía correo electrónico/WhatsApp.
-- [ ] *(Futuro)* **Inventario:** Descuento automático de ingredientes y alertas de stock bajo.
-- [ ] *(Futuro)* Integración de WhatsApp para recepción automática de domicilios.
+**Luma** es una plataforma SaaS de Adamind Tech pensada para que **emprendedores y negocios** gestionen su catálogo de productos, personalicen su página pública y vendan por internet compartiendo un solo enlace con pedidos directos a **WhatsApp**.
 
 ---
 
-## 🛠️ Stack Tecnológico (Core)
+## Arquitectura Funcional
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router) + React 19
-- **Base de Datos:** PostgreSQL (Prisma ORM) con Better-SQLite3 para entorno local.
-- **Autenticación:** Next-Auth v5 (Beta) + Supabase
-- **Estilos y UI:** CSS Modules, Custom Design System (`design.md`), Radix UI.
+### 1. Página Pública y Motor de Plantillas (`/[slug]` & `luma_templates/`)
+- Vista pública mobile-first en `app/(public)/[slug]/page.tsx`.
+- Motor de plantillas intercambiables bajo un contrato único (`luma_templates/contracts.ts` y `luma_templates/CONTEXT.md`):
+  - `editorial-clean` (Editorial Clean)
+  - `boutique-minimal` (Boutique Minimal)
+  - `local-warm` (Local & Cercana)
+  - `catalog-express` (Catálogo Express)
+- Carrito de compras con envío de pedido formateado directo al WhatsApp del negocio.
 
-## 🚀 Desarrollo Local
+### 2. Panel del Emprendedor (`app/(dashboard)/`)
+- **Inicio (`/overview`):** resumen del negocio, tarjeta para compartir el enlace público (`SharePageCard`) y acciones rápidas.
+- **Mi Página (`/landing`):** editor visual con vista previa móvil (`MobileLandingEditor`), configuración de portada (hero), galería/slides, tema y selección de plantilla.
+- **Catálogo (`/catalogo`):** gestión completa de categorías, productos, precios, imágenes, destacados, disponibilidad y grupos de opciones/modificadores reutilizables.
+- **Analítica (`/analytics`):** métricas de visitas e interacción con el catálogo.
+- **Configuraciones (`/configuraciones`):**
+  - Mi Negocio (perfil comercial, slug, logo y redes)
+  - Pedidos WhatsApp (configuración de recepción de pedidos)
+  - Horarios de atención
+  - Mi Plan
+  - Soporte & Ayuda (tickets de soporte)
+
+### 3. Autenticación, Multi-tenant y Administración
+- Arquitectura multi-tenant basada en `Tenant` (Prisma + PostgreSQL / SQLite local).
+- Autenticación con Next-Auth v5 + Supabase Auth y flujo de onboarding.
+- Panel de administración de plataforma (`components/admin/MasterControlHub.tsx`) para gestión de clientes, suscripciones, cuentas, tickets e investigación de mercado.
+
+---
+
+## Stack Tecnológico
+
+- **Framework:** Next.js 16 (App Router) + React 19
+- **Base de Datos:** PostgreSQL (Prisma ORM) con Better-SQLite3 para entorno local
+- **Autenticación y Storage:** Next-Auth v5 + Supabase
+- **Estilos y UI:** CSS Modules, Design System de Luma (`design.md` basado en `app/page.module.css`), Radix UI, Lucide Icons, GSAP (landing principal)
+
+---
+
+## Desarrollo Local
 
 ```bash
 # 1. Instalar dependencias
 npm install
 
-# 2. Sincronizar la base de datos local (SQLite para desarrollo)
+# 2. Sincronizar la base de datos local
 npm run db:push
 
-# 3. Insertar datos de prueba (Planes, Restaurante demo, etc.)
-npm run db:seed  
+# 3. Insertar datos de prueba
+npm run db:seed
 
 # 4. Iniciar entorno de desarrollo
 npm run dev
