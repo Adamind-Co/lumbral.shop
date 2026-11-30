@@ -20,9 +20,9 @@ describe("Subscription Utilities & Calculations", () => {
   });
 
   describe("calculateSubscriptionTime", () => {
-    it("should handle Starter plan without end date as UNLIMITED", () => {
+    it("should handle Emprendedor plan without end date as UNLIMITED", () => {
       const calc = calculateSubscriptionTime({
-        planKey: "STARTER",
+        planKey: "EMPRENDEDOR",
         status: "ACTIVE",
         currentPeriodStart: new Date("2026-01-01"),
         currentPeriodEnd: null,
@@ -38,7 +38,7 @@ describe("Subscription Utilities & Calculations", () => {
 
     it("should handle paid plan with no dates configured as NOT_CONFIGURED", () => {
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "ACTIVE",
         currentPeriodStart: null,
         currentPeriodEnd: null,
@@ -54,7 +54,7 @@ describe("Subscription Utilities & Calculations", () => {
       const end = new Date("2026-11-05T12:00:00.000Z"); // 14 days from mockNow
 
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "ACTIVE",
         currentPeriodStart: start,
         currentPeriodEnd: end,
@@ -108,7 +108,7 @@ describe("Subscription Utilities & Calculations", () => {
       const end = new Date("2026-10-22T12:00:00.000Z"); // same as mockNow
 
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "ACTIVE",
         currentPeriodStart: new Date("2026-09-22T12:00:00.000Z"),
         currentPeriodEnd: end,
@@ -123,7 +123,7 @@ describe("Subscription Utilities & Calculations", () => {
       const end = new Date("2026-10-18T12:00:00.000Z"); // 4 days ago
 
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "ACTIVE",
         currentPeriodStart: new Date("2026-09-18T12:00:00.000Z"),
         currentPeriodEnd: end,
@@ -143,7 +143,7 @@ describe("Subscription Utilities & Calculations", () => {
       const end = new Date("2026-10-12T12:00:00.000Z"); // 10 days ago (3 days past grace)
 
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "ACTIVE",
         currentPeriodStart: new Date("2026-09-12T12:00:00.000Z"),
         currentPeriodEnd: end,
@@ -163,7 +163,7 @@ describe("Subscription Utilities & Calculations", () => {
       const trialEnd = new Date("2026-10-31T12:00:00.000Z"); // 9 days in future
 
       const calc = calculateSubscriptionTime({
-        planKey: "RESTRO_IA",
+        planKey: "NEGOCIO_PRO",
         status: "TRIAL",
         trialEndsAt: trialEnd,
       });

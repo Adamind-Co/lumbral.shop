@@ -15,8 +15,8 @@ describe("getPlanLimits utility function", () => {
   it("should convert numeric -1 values to Infinity for unlimited limits", () => {
     const mockPlan: PlanRecord = {
       id: "plan-business-1",
-      key: "BUSINESS",
-      label: "Business Plan",
+      key: "A_MEDIDA",
+      label: "A Medida",
       tag: "ENTERPRISE",
       description: "Business plan with unlimited everything",
       priceMonthly: 99900,
@@ -49,17 +49,17 @@ describe("getPlanLimits utility function", () => {
     expect(limits.hasWhatsApp).toBe(true);
   });
 
-  it("should configure CARTA_DIGITAL ($9.900/mes) with unlimited products and tables but no AI/KDS", () => {
-    const mockCartaPlan: PlanRecord = {
-      id: "plan-carta-1",
-      key: "CARTA_DIGITAL",
-      label: "Carta Digital",
-      tag: "ESENCIAL",
-      description: "Productos ilimitados y códigos QR por mesa",
-      priceMonthly: 9900,
-      priceYearly: 95000,
-      maxTables: -1,
-      maxMenuItems: -1,
+  it("unlocks full Luma capabilities regardless of legacy DB plan key", () => {
+    const mockPlan: PlanRecord = {
+      id: "plan-starter-1",
+      key: "EMPRENDEDOR",
+      label: "Emprendedor",
+      tag: "INICIAL",
+      description: "Plan único",
+      priceMonthly: 0,
+      priceYearly: null,
+      maxTables: 5,
+      maxMenuItems: 30,
       maxStaff: 1,
       maxMenus: 1,
       analyticsDays: 0,
@@ -69,44 +69,7 @@ describe("getPlanLimits utility function", () => {
       hasExportPDF: false,
       hasExportExcel: false,
       hasCustomBranding: true,
-      hasWhatsApp: false,
-      hasPrioritySupport: false,
-      sortOrder: 2,
-      isActive: true,
-    };
-
-    const limits = getPlanLimits(mockCartaPlan);
-
-    expect(limits.priceMonthly).toBe(9900);
-    expect(limits.maxMenuItems).toBe(Infinity);
-    expect(limits.maxTables).toBe(Infinity);
-    expect(limits.hasCustomBranding).toBe(true);
-    expect(limits.hasAI).toBe(false);
-    expect(limits.hasInventory).toBe(false);
-    expect(PLAN_LIMITS.CARTA_DIGITAL.priceMonthly).toBe(9900);
-  });
-
-  it("should preserve specific numeric values for STARTER (max 5 tables, max 5 menu items)", () => {
-    const mockPlan: PlanRecord = {
-      id: "plan-starter-1",
-      key: "STARTER",
-      label: "Starter Plan",
-      tag: "GRATIS",
-      description: "Basic starter plan",
-      priceMonthly: 0,
-      priceYearly: null,
-      maxTables: 5,
-      maxMenuItems: 5,
-      maxStaff: 1,
-      maxMenus: 1,
-      analyticsDays: 0,
-      hasAI: false,
-      hasInventory: false,
-      hasMultiLanguage: false,
-      hasExportPDF: false,
-      hasExportExcel: false,
-      hasCustomBranding: false,
-      hasWhatsApp: false,
+      hasWhatsApp: true,
       hasPrioritySupport: false,
       sortOrder: 1,
       isActive: true,
@@ -114,69 +77,35 @@ describe("getPlanLimits utility function", () => {
 
     const limits = getPlanLimits(mockPlan);
 
-    expect(limits.maxTables).toBe(5);
-    expect(limits.maxMenuItems).toBe(5);
-    expect(limits.maxStaff).toBe(1);
-    expect(limits.maxMenus).toBe(1);
-    expect(limits.analyticsDays).toBe(0);
-    expect(limits.hasAI).toBe(false);
-    expect(PLAN_LIMITS.STARTER.maxMenuItems).toBe(5);
-    expect(PLAN_LIMITS.STARTER.maxTables).toBe(5);
+    expect(limits.maxTables).toBe(Infinity);
+    expect(limits.maxMenuItems).toBe(Infinity);
+    expect(limits.maxStaff).toBe(Infinity);
+    expect(limits.maxMenus).toBe(Infinity);
+    expect(limits.analyticsDays).toBe(365);
+    expect(limits.hasAI).toBe(true);
+    expect(limits.hasCustomBranding).toBe(true);
+    expect(limits.hasWhatsApp).toBe(true);
+    expect(limits.label).toBe("Luma Full");
+    expect(PLAN_LIMITS.EMPRENDEDOR.maxMenuItems).toBe(Infinity);
   });
 });
 
 describe("isDashboardModuleLocked", () => {
-  it("locks KDS, Reservations, Inventory, Analytics, and WhatsApp for both STARTER and CARTA_DIGITAL while keeping /overview, /menu, /tables, and /settings unlocked", () => {
-    for (const plan of ["STARTER", "CARTA_DIGITAL"] as const) {
-      expect(isDashboardModuleLocked(plan, "/overview")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/menu")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/tables")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/settings")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/settings/orders")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/settings/hours")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/settings/notifications")).toBe(false);
-      expect(isDashboardModuleLocked(plan, "/settings/plan")).toBe(false);
-
-      expect(isDashboardModuleLocked(plan, "/orders")).toBe(true);
-      expect(isDashboardModuleLocked(plan, "/reservations")).toBe(true);
-      expect(isDashboardModuleLocked(plan, "/inventory")).toBe(true);
-      expect(isDashboardModuleLocked(plan, "/analytics")).toBe(true);
-      expect(isDashboardModuleLocked(plan, "/whatsapp")).toBe(true);
+  it("keeps all dashboard modules unlocked across all plan keys in Luma Full", () => {
+    for (const plan of ["EMPRENDEDOR", "CRECIMIENTO", "NEGOCIO_PRO", "A_MEDIDA"] as const) {
+      for (const route of [
+        "/overview",
+        "/landing",
+        "/catalogo",
+        "/analytics",
+        "/configuraciones",
+        "/configuraciones/orders",
+        "/configuraciones/hours",
+        "/configuraciones/plan",
+      ]) {
+        expect(isDashboardModuleLocked(plan, route)).toBe(false);
+      }
     }
-  });
-
-  it("unlocks all modules for RESTRO_IA and BUSINESS", () => {
-    for (const route of [
-      "/overview",
-      "/menu",
-      "/tables",
-      "/orders",
-      "/reservations",
-      "/inventory",
-      "/analytics",
-      "/whatsapp",
-      "/settings",
-      "/settings/orders",
-      "/settings/hours",
-      "/settings/notifications",
-      "/settings/plan",
-    ]) {
-      expect(isDashboardModuleLocked("RESTRO_IA", route)).toBe(false);
-      expect(isDashboardModuleLocked("BUSINESS", route)).toBe(false);
-    }
-  });
-
-  it("unlocks modules for CARTA_DIGITAL and STARTER when granted via feature limits overrides", () => {
-    // When admin overrides hasOrders, hasReservations, hasInventory, hasAI, or hasWhatsApp:
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/orders", { hasOrders: true })).toBe(false);
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/reservations", { hasReservations: true })).toBe(false);
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/inventory", { hasInventory: true })).toBe(false);
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/analytics", { hasAI: true })).toBe(false);
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/whatsapp", { hasWhatsApp: true })).toBe(false);
-
-    // Still locked when overrides are false or not present
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/orders", { hasOrders: false })).toBe(true);
-    expect(isDashboardModuleLocked("CARTA_DIGITAL", "/analytics", { hasAI: false })).toBe(true);
   });
 });
 
@@ -246,7 +175,7 @@ describe("Public menu read-only product & modifier inspection (STARTER / CARTA_D
         facebookUrl: null,
         tiktokUrl: null,
         websiteUrl: null,
-        plan: "STARTER",
+        plan: "EMPRENDEDOR",
         isMenuOnly: true,
         categories: [
           {

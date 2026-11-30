@@ -21,7 +21,7 @@ describe("Admin Auth & Super Admin Guard", () => {
       email: "custom-admin@gmail.com",
       tenantId: "tenant-1",
       role: "SUPERADMIN",
-      plan: "BUSINESS",
+      plan: "A_MEDIDA",
       planId: "plan-1",
       expiresAt: new Date(),
     };
@@ -36,7 +36,7 @@ describe("Admin Auth & Super Admin Guard", () => {
       email: "admin@restro.dev",
       tenantId: "tenant-1",
       role: "OWNER",
-      plan: "STARTER",
+      plan: "EMPRENDEDOR",
       planId: "plan-1",
       expiresAt: new Date(),
     };
@@ -51,7 +51,7 @@ describe("Admin Auth & Super Admin Guard", () => {
       email: "pizzas@mimenu.com",
       tenantId: "tenant-pizza",
       role: "OWNER",
-      plan: "CARTA_DIGITAL",
+      plan: "CRECIMIENTO",
       planId: "plan-cd",
       expiresAt: new Date(),
     };

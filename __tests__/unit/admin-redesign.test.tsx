@@ -50,9 +50,9 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
       cancelReason: null,
       plan: {
         id: "plan-1",
-        key: "RESTRO_IA",
-        label: "Restro IA",
-        tag: "IA",
+        key: "NEGOCIO_PRO",
+        label: "Negocio Pro",
+        tag: "PRO",
         priceMonthly: 49900,
         priceYearly: 499000,
         maxTables: 15,
@@ -110,7 +110,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
     );
 
     expect(screen.getByText("La Trattoria Italiana")).toBeInTheDocument();
-    expect(screen.getByText("Restro IA")).toBeInTheDocument();
+    expect(screen.getByText("Negocio Pro")).toBeInTheDocument();
     expect(screen.getByText("1 pendientes")).toBeInTheDocument();
 
     const extendBtn = screen.getByText("Extender");
@@ -130,9 +130,9 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
         ...mockTenantExpiring.subscription!,
         plan: {
           ...mockTenantExpiring.subscription!.plan,
-          key: "STARTER",
-          label: "Starter",
-          priceMonthly: 0,
+          key: "EMPRENDEDOR",
+          label: "Emprendedor",
+          priceMonthly: 19900,
         },
         currentPeriodEnd: null, // Unlimited for Starter
       },
@@ -168,7 +168,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
     // Verify header and distinct statuses
     expect(screen.getByText("La Trattoria Italiana")).toBeInTheDocument();
     expect(screen.getByText(/Operativo \(Activo\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Plan Restro IA/)).toBeInTheDocument();
+    expect(screen.getByText(/Plan Negocio Pro/)).toBeInTheDocument();
 
     // Verify tabs
     expect(screen.getByText("Resumen")).toBeInTheDocument();
@@ -211,10 +211,10 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
       estimatedAnnualRunRateCOP: 598800,
       periodGrowthRate: 0,
       planDistribution: {
-        STARTER: 0,
-        CARTA_DIGITAL: 0,
-        RESTRO_IA: 1,
-        BUSINESS: 0,
+        EMPRENDEDOR: 0,
+        CRECIMIENTO: 0,
+        NEGOCIO_PRO: 1,
+        A_MEDIDA: 0,
       },
     };
 
@@ -224,7 +224,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
         totalGMVCOP: 1200000,
         averageTicketCOP: 26666,
         avgCompletionRate: 98,
-        leadSegment: "RESTRO_IA",
+        leadSegment: "NEGOCIO_PRO",
       },
       tenants: [],
       segments: [],
