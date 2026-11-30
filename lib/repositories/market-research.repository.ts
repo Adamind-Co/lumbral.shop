@@ -155,7 +155,7 @@ export const marketResearchRepository = {
         country: t.country,
         isActive: t.isActive,
         createdAt: t.createdAt,
-        planKey: (t.subscription?.plan.key || "STARTER") as PlanKey,
+        planKey: (t.subscription?.plan.key || "EMPRENDEDOR") as PlanKey,
         planLabel: t.subscription?.plan.label || "Starter",
         totalSalesCop: sales,
         totalOrders: totalOrdersCount,

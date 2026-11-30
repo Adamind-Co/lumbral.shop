@@ -1,18 +1,20 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { tenantRepository } from "./tenant.repository";
 import { menuRepository } from "./menu.repository";
+import { landingRepository } from "./landing.repository";
 import { planRepository } from "./plan.repository";
-import { analyticsRepository } from "./analytics.repository";
 import { CACHE_TAGS, CACHE_TTL } from "@/lib/cache";
+import { withTimeout } from "@/lib/async-guard";
 
 /**
  * Level 1 Cache: Get public tenant profile by slug
- * Cached per tenant slug with on-demand revalidation tag 'tenant:[slug]'
+ * Deduplicated per-request via React `cache()` and cached across requests via `unstable_cache`.
  */
-export async function getCachedTenantBySlug(slug: string) {
+export const getCachedTenantBySlug = cache(async (slug: string) => {
   const fetcher = unstable_cache(
     async (s: string) => {
-      return tenantRepository.findBySlug(s);
+      return withTimeout(tenantRepository.findBySlug(s), 15000, `tenant:${s}`);
     },
     [`cached-tenant-${slug}`],
     {
@@ -21,16 +23,16 @@ export async function getCachedTenantBySlug(slug: string) {
     }
   );
   return fetcher(slug);
-}
+});
 
 /**
  * Level 1 Cache: Get public menu items & categories by tenant ID
- * Cached per tenant ID with on-demand revalidation tag 'menu:[tenantId]'
+ * Deduplicated per-request via React `cache()` and cached across requests via `unstable_cache`.
  */
-export async function getCachedPublicMenu(tenantId: string) {
+export const getCachedPublicMenu = cache(async (tenantId: string) => {
   const fetcher = unstable_cache(
     async (tId: string) => {
-      return menuRepository.getPublicMenu(tId);
+      return withTimeout(menuRepository.getPublicMenu(tId), 15000, `menu:${tId}`);
     },
     [`cached-menu-${tenantId}`],
     {
@@ -39,25 +41,25 @@ export async function getCachedPublicMenu(tenantId: string) {
     }
   );
   return fetcher(tenantId);
-}
+});
 
 /**
- * Level 1.5 Cache: Get pre-aggregated behavioral telemetry report for a tenant
- * Cached for 5 minutes (or until rollup job revalidates 'analytics:[tenantId]')
+ * Level 1 Cache: Get public landing configuration (template, hero, slides, theme)
+ * Deduplicated per-request via React `cache()` and cached across requests via `unstable_cache`.
  */
-export async function getCachedBehavioralReport(tenantId: string, days = 30) {
+export const getCachedPublicLanding = cache(async (tenantId: string) => {
   const fetcher = unstable_cache(
-    async (tId: string, periodDays: number) => {
-      return analyticsRepository.getBehavioralReportForTenant(tId, periodDays);
+    async (tId: string) => {
+      return withTimeout(landingRepository.getPublicLanding(tId), 15000, `landing:${tId}`);
     },
-    [`cached-behavioral-report-${tenantId}-${days}`],
+    [`cached-landing-${tenantId}`],
     {
-      tags: [CACHE_TAGS.analyticsTenantId(tenantId)],
-      revalidate: CACHE_TTL.analyticsReport,
+      tags: [CACHE_TAGS.landingTenantId(tenantId)],
+      revalidate: CACHE_TTL.publicMenu,
     }
   );
-  return fetcher(tenantId, days);
-}
+  return fetcher(tenantId);
+});
 
 /**
  * Level 2 Cache: Get all active SaaS subscription plans

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../generated/prisma/client";
+import { buildDefaultLandingPayload } from "@/lib/types/landing";
 
 /** Shared include to always load subscription → plan + overrides */
 const TENANT_INCLUDE = {
@@ -36,19 +38,20 @@ export const tenantRepository = {
     userEmail: string;
     userName: string;
     passwordHash?: string;
+    businessCategory?: string;
     country?: string;
     phone?: string;
     onboarding?: boolean;
     monthlyOrders?: string;
   }) {
     return prisma.$transaction(async (tx) => {
-      // Find the STARTER plan
+      // Find the EMPRENDEDOR plan
       const starterPlan = await tx.plan.findUnique({
-        where: { key: "STARTER" },
+        where: { key: "EMPRENDEDOR" },
       });
 
       if (!starterPlan) {
-        throw new Error("Plan STARTER not found in database. Run seed first.");
+        throw new Error("Plan EMPRENDEDOR not found in database. Run seed first.");
       }
 
       // Create tenant (no plan field — source of truth is subscription)
@@ -56,6 +59,7 @@ export const tenantRepository = {
         data: {
           name: data.name,
           slug: data.slug,
+          businessCategory: data.businessCategory || "GENERAL",
           country: data.country || "CO",
           phone: data.phone,
           onboarding: data.onboarding ?? false,
@@ -63,9 +67,28 @@ export const tenantRepository = {
         },
       });
 
-      // Create menu
+      // Create default catalog
       await tx.menu.create({
-        data: { tenantId: tenant.id, name: "Carta Principal" },
+        data: { tenantId: tenant.id, name: "Catálogo Principal" },
+      });
+
+      // Initialize default landing configuration (template, hero, slides, theme)
+      const defaultLanding = buildDefaultLandingPayload(
+        tenant.name,
+        tenant.brandColor,
+        tenant.accentColor
+      );
+      await tx.landingConfig.create({
+        data: {
+          tenantId: tenant.id,
+          templateId: defaultLanding.templateId,
+          heroConfig: defaultLanding.heroConfig as unknown as Prisma.InputJsonValue,
+          slidesConfig: defaultLanding.slidesConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: defaultLanding.themeConfig as unknown as Prisma.InputJsonValue,
+          sectionsConfig: defaultLanding.sectionsConfig as unknown as Prisma.InputJsonValue,
+          isPublished: true,
+          publishedAt: new Date(),
+        },
       });
 
       // Create owner user
@@ -95,6 +118,7 @@ export const tenantRepository = {
 
   async updateSettings(tenantId: string, data: Partial<{
     name: string;
+    businessCategory: string;
     description: string | null;
     logoUrl: string | null;
     coverUrl: string | null;

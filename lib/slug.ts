@@ -1,0 +1,77 @@
+/**
+ * Normalizes a string into a short, readable URL-safe slug.
+ */
+export function slugifyText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72)
+    .replace(/-+$/g, "");
+}
+
+/**
+ * Generates a short, descriptive slug for a product.
+ * Falls back to fallbackId only if the product name has no alphanumeric characters.
+ */
+export function buildProductSlug(name: string, fallbackId?: string): string {
+  const clean = slugifyText(name);
+  if (clean.length > 0) return clean;
+  return fallbackId ? slugifyText(fallbackId) || fallbackId : "articulo";
+}
+
+/**
+ * Ensures slug uniqueness within a tenant's catalog by appending -2, -3, etc. on collision.
+ */
+export function ensureUniqueProductSlug(
+  baseName: string,
+  existingSlugs: Iterable<string>,
+  fallbackId?: string
+): string {
+  const base = buildProductSlug(baseName, fallbackId);
+  const taken = new Set<string>();
+  for (const s of existingSlugs) {
+    if (s) taken.add(s.trim().toLowerCase());
+  }
+
+  if (!taken.has(base.toLowerCase())) {
+    return base;
+  }
+
+  let counter = 2;
+  while (taken.has(`${base}-${counter}`.toLowerCase())) {
+    counter += 1;
+  }
+  return `${base}-${counter}`;
+}
+
+/**
+ * Resolves a product by its explicit slug, computed slug, slug+shortId suffix, or exact ID.
+ */
+export function findCatalogItemBySlug<
+  T extends { id: string; name: string; slug?: string | null }
+>(items: T[], productSlug: string | null | undefined): T | null {
+  if (!productSlug) return null;
+  let decoded = productSlug;
+  try {
+    decoded = decodeURIComponent(productSlug);
+  } catch {
+    decoded = productSlug;
+  }
+  const normalized = decoded.trim().toLowerCase();
+  if (!normalized) return null;
+
+  return (
+    items.find((item) => item.slug?.trim().toLowerCase() === normalized) ??
+    items.find((item) => buildProductSlug(item.name, item.id) === normalized) ??
+    items.find(
+      (item) =>
+        `${buildProductSlug(item.name, item.id)}-${item.id.slice(0, 4).toLowerCase()}` ===
+        normalized
+    ) ??
+    items.find((item) => item.id.toLowerCase() === normalized) ??
+    null
+  );
+}

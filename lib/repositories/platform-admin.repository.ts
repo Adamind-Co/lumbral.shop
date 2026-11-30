@@ -115,14 +115,14 @@ export const platformAdminRepository = {
     // MRR & Plan distribution
     let mrrTotalCop = 0;
     const planDistribution: Record<PlanKey, number> = {
-      STARTER: 0,
-      CARTA_DIGITAL: 0,
-      RESTRO_IA: 0,
-      BUSINESS: 0,
+      EMPRENDEDOR: 0,
+      CRECIMIENTO: 0,
+      NEGOCIO_PRO: 0,
+      A_MEDIDA: 0,
     };
 
     subscriptions.forEach((s) => {
-      const planKey = (s.plan.key || "STARTER") as PlanKey;
+      const planKey = (s.plan.key || "EMPRENDEDOR") as PlanKey;
       if (planKey in planDistribution) {
         planDistribution[planKey]++;
       }
@@ -179,7 +179,7 @@ export const platformAdminRepository = {
         name: u.tenant.name,
         slug: u.tenant.slug,
         isActive: u.tenant.isActive,
-        planKey: (u.tenant.subscription?.plan.key || "STARTER") as PlanKey,
+        planKey: (u.tenant.subscription?.plan.key || "EMPRENDEDOR") as PlanKey,
         planLabel: u.tenant.subscription?.plan.label || "Starter",
       },
     }));

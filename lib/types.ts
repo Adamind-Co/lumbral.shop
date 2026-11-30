@@ -1,7 +1,7 @@
 // ─── PLAN TYPES ───────────────────────────────────────────────────────────────
 
 /** Keys used in the Plan.key column */
-export type PlanKey = "STARTER" | "CARTA_DIGITAL" | "RESTRO_IA" | "BUSINESS";
+export type PlanKey = "EMPRENDEDOR" | "CRECIMIENTO" | "NEGOCIO_PRO" | "A_MEDIDA";
 
 /** Shape of a Plan record from the database */
 export interface PlanRecord {
@@ -52,104 +52,36 @@ export interface PlanLimits {
   tag: string;
 }
 
-/** Convert a DB Plan record to runtime limits (-1 → Infinity) */
+/** Convert a DB Plan record to runtime limits (Luma: plan único con acceso total) */
 export function getPlanLimits(plan: PlanRecord): PlanLimits {
-  const unlimit = (v: number) => (v === -1 ? Infinity : v);
-  const isBasic = plan.key === "STARTER" || plan.key === "CARTA_DIGITAL";
   return {
-    maxTables: unlimit(plan.maxTables),
-    maxMenuItems: unlimit(plan.maxMenuItems),
-    maxStaff: unlimit(plan.maxStaff),
-    maxMenus: unlimit(plan.maxMenus),
-    analyticsDays: plan.analyticsDays,
-    hasOrders: !isBasic,
-    hasReservations: !isBasic,
-    hasAI: plan.hasAI,
-    hasInventory: plan.hasInventory,
-    hasMultiLanguage: plan.hasMultiLanguage,
-    hasExportPDF: plan.hasExportPDF,
-    hasExportExcel: plan.hasExportExcel,
-    hasCustomBranding: plan.hasCustomBranding,
-    hasWhatsApp: plan.hasWhatsApp,
-    hasPrioritySupport: plan.hasPrioritySupport,
+    maxTables: Infinity,
+    maxMenuItems: Infinity,
+    maxStaff: Infinity,
+    maxMenus: Infinity,
+    analyticsDays: 365,
+    hasOrders: true,
+    hasReservations: false,
+    hasAI: true,
+    hasInventory: false,
+    hasMultiLanguage: true,
+    hasExportPDF: true,
+    hasExportExcel: true,
+    hasCustomBranding: true,
+    hasWhatsApp: true,
+    hasPrioritySupport: true,
     priceMonthly: plan.priceMonthly,
     priceYearly: plan.priceYearly,
-    label: plan.label,
-    tag: plan.tag,
+    label: "Luma Full",
+    tag: "ACCESO TOTAL",
   };
 }
 
 /**
- * @deprecated Use Plan table from DB instead. Kept as static fallback only.
+ * @deprecated Static fallback — Luma opera con plan único desbloqueado.
  */
 export const PLAN_LIMITS = {
-  STARTER: {
-    maxTables: 5,
-    maxMenuItems: 5,
-    maxStaff: 1,
-    maxMenus: 1,
-    analyticsDays: 0,
-    hasImages: true,
-    hasOrders: false,
-    hasReservations: false,
-    hasAI: false,
-    hasInventory: false,
-    hasMultiLanguage: false,
-    hasExportPDF: false,
-    hasExportExcel: false,
-    hasCustomBranding: false,
-    hasWhatsApp: false,
-    hasPrioritySupport: false,
-    priceMonthly: 0,
-    priceYearly: null,
-    label: "Starter",
-    tag: "GRATIS",
-  },
-  CARTA_DIGITAL: {
-    maxTables: Infinity,
-    maxMenuItems: Infinity,
-    maxStaff: 1,
-    maxMenus: 1,
-    analyticsDays: 0,
-    hasImages: true,
-    hasOrders: false,
-    hasReservations: false,
-    hasAI: false,
-    hasInventory: false,
-    hasMultiLanguage: false,
-    hasExportPDF: false,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: false,
-    hasPrioritySupport: false,
-    priceMonthly: 9900,
-    priceYearly: 95000,
-    label: "Carta Digital",
-    tag: "ESENCIAL",
-  },
-  RESTRO_IA: {
-    maxTables: Infinity,
-    maxMenuItems: Infinity,
-    maxStaff: 10,
-    maxMenus: 5,
-    analyticsDays: 365,
-    hasImages: true,
-    hasOrders: true,
-    hasReservations: true,
-    hasAI: true,
-    hasInventory: true,
-    hasMultiLanguage: true,
-    hasExportPDF: true,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: false,
-    hasPrioritySupport: false,
-    priceMonthly: 49900,
-    priceYearly: 479000,
-    label: "Restro IA",
-    tag: "PRO",
-  },
-  BUSINESS: {
+  EMPRENDEDOR: {
     maxTables: Infinity,
     maxMenuItems: Infinity,
     maxStaff: Infinity,
@@ -157,51 +89,96 @@ export const PLAN_LIMITS = {
     analyticsDays: 365,
     hasImages: true,
     hasOrders: true,
-    hasReservations: true,
+    hasReservations: false,
     hasAI: true,
-    hasInventory: true,
+    hasInventory: false,
     hasMultiLanguage: true,
     hasExportPDF: true,
     hasExportExcel: true,
     hasCustomBranding: true,
     hasWhatsApp: true,
     hasPrioritySupport: true,
-    priceMonthly: 99900,
-    priceYearly: 959000,
-    label: "Business",
-    tag: "ENTERPRISE",
+    priceMonthly: 0,
+    priceYearly: null,
+    label: "Luma Full",
+    tag: "ACCESO TOTAL",
+  },
+  CRECIMIENTO: {
+    maxTables: Infinity,
+    maxMenuItems: Infinity,
+    maxStaff: Infinity,
+    maxMenus: Infinity,
+    analyticsDays: 365,
+    hasImages: true,
+    hasOrders: true,
+    hasReservations: false,
+    hasAI: true,
+    hasInventory: false,
+    hasMultiLanguage: true,
+    hasExportPDF: true,
+    hasExportExcel: true,
+    hasCustomBranding: true,
+    hasWhatsApp: true,
+    hasPrioritySupport: true,
+    priceMonthly: 0,
+    priceYearly: null,
+    label: "Luma Full",
+    tag: "ACCESO TOTAL",
+  },
+  NEGOCIO_PRO: {
+    maxTables: Infinity,
+    maxMenuItems: Infinity,
+    maxStaff: Infinity,
+    maxMenus: Infinity,
+    analyticsDays: 365,
+    hasImages: true,
+    hasOrders: true,
+    hasReservations: false,
+    hasAI: true,
+    hasInventory: false,
+    hasMultiLanguage: true,
+    hasExportPDF: true,
+    hasExportExcel: true,
+    hasCustomBranding: true,
+    hasWhatsApp: true,
+    hasPrioritySupport: true,
+    priceMonthly: 0,
+    priceYearly: null,
+    label: "Luma Full",
+    tag: "ACCESO TOTAL",
+  },
+  A_MEDIDA: {
+    maxTables: Infinity,
+    maxMenuItems: Infinity,
+    maxStaff: Infinity,
+    maxMenus: Infinity,
+    analyticsDays: 365,
+    hasImages: true,
+    hasOrders: true,
+    hasReservations: false,
+    hasAI: true,
+    hasInventory: false,
+    hasMultiLanguage: true,
+    hasExportPDF: true,
+    hasExportExcel: true,
+    hasCustomBranding: true,
+    hasWhatsApp: true,
+    hasPrioritySupport: true,
+    priceMonthly: 0,
+    priceYearly: null,
+    label: "Luma Full",
+    tag: "ACCESO TOTAL",
   },
 } as const;
 
 /**
- * Determines whether a dashboard navigation module is locked for a given plan.
- * Starter and Carta Digital only include Carta Digital (/menu) and Mesas/QRs (/tables) by default.
- * Modules like Orders/KDS, Reservations, Inventory, Analytics, and WhatsApp unlock when granted via limits/overrides.
+ * Luma opera con plan único de acceso total: ningún módulo del dashboard está bloqueado.
  */
 export function isDashboardModuleLocked(
-  plan: PlanKey | string,
-  moduleHref: string,
-  limits?: Partial<PlanLimits>
+  _plan: PlanKey | string,
+  _moduleHref: string,
+  _limits?: Partial<PlanLimits>
 ): boolean {
-  const normalizedHref = moduleHref.split("?")[0];
-
-  if (plan === "STARTER" || plan === "CARTA_DIGITAL") {
-    switch (normalizedHref) {
-      case "/orders":
-        return limits?.hasOrders ? false : true;
-      case "/reservations":
-        return limits?.hasReservations ? false : true;
-      case "/inventory":
-        return !limits?.hasInventory;
-      case "/analytics":
-        return !limits?.hasAI;
-      case "/whatsapp":
-        return !limits?.hasWhatsApp;
-      default:
-        return false;
-    }
-  }
-
   return false;
 }
 

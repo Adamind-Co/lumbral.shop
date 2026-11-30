@@ -105,7 +105,7 @@ const getCachedPrismaUserSession = (userId: string, userEmail?: string, userName
 
       if (!prismaUser) return null;
 
-      const planKey = prismaUser.tenant.subscription?.plan?.key ?? "STARTER";
+      const planKey = prismaUser.tenant.subscription?.plan?.key ?? "EMPRENDEDOR";
       const planId = prismaUser.tenant.subscription?.planId ?? "";
 
       return {

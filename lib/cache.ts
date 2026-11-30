@@ -6,6 +6,7 @@ import { revalidateTag, revalidatePath } from "next/cache";
 export const CACHE_TAGS = {
   tenantSlug: (slug: string) => `tenant:${slug}`,
   menuTenantId: (tenantId: string) => `menu:${tenantId}`,
+  landingTenantId: (tenantId: string) => `landing:${tenantId}`,
   analyticsTenantId: (tenantId: string) => `analytics:${tenantId}`,
   plans: "saas-plans",
 };
@@ -30,7 +31,8 @@ export const CACHE_TTL = {
 export function revalidateTenantCache(slug: string) {
   try {
     revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
-    revalidatePath(`/restaurant/${slug}`, "page");
+    revalidatePath(`/${slug}`, "page");
+    revalidatePath(`/${slug}/a/[productSlug]`, "page");
   } catch (error) {
     console.error(`Failed to revalidate tenant cache for slug: ${slug}`, error);
   }
@@ -44,10 +46,26 @@ export function revalidateMenuCache(tenantId: string, slug?: string) {
     revalidateTag(CACHE_TAGS.menuTenantId(tenantId), "default");
     if (slug) {
       revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
-      revalidatePath(`/restaurant/${slug}`, "page");
+      revalidatePath(`/${slug}`, "page");
+      revalidatePath(`/${slug}/a/[productSlug]`, "page");
     }
   } catch (error) {
     console.error(`Failed to revalidate menu cache for tenantId: ${tenantId}`, error);
+  }
+}
+
+/**
+ * On-demand revalidation helper when landing template, hero, or slides are published
+ */
+export function revalidateLandingCache(tenantId: string, slug?: string) {
+  try {
+    revalidateTag(CACHE_TAGS.landingTenantId(tenantId), "default");
+    if (slug) {
+      revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
+      revalidatePath(`/${slug}`, "page");
+    }
+  } catch (error) {
+    console.error(`Failed to revalidate landing cache for tenantId: ${tenantId}`, error);
   }
 }
 

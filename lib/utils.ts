@@ -49,18 +49,31 @@ export function isStoreOpenNow(
   const currentTimeMinutes = hour * 60 + minute;
 
   const todaysHours = businessHours.filter((h) => h.dayOfWeek === currentDayOfWeek);
+  const yesterdayDayOfWeek = (currentDayOfWeek + 6) % 7;
+  const yesterdaysHours = businessHours.filter((h) => h.dayOfWeek === yesterdayDayOfWeek);
 
-  if (todaysHours.length === 0) {
-    return false; // Closed if there are configured hours but none for today
-  }
-
-  return todaysHours.some((block) => {
+  const openToday = todaysHours.some((block) => {
     const [openH, openM] = block.openTime.split(":").map(Number);
     const [closeH, closeM] = block.closeTime.split(":").map(Number);
     const openMinutes = openH * 60 + openM;
     const closeMinutes = closeH * 60 + closeM;
 
+    if (closeMinutes < openMinutes) {
+      // Overnight shift starting today (e.g. 18:00 - 02:00)
+      return currentTimeMinutes >= openMinutes;
+    }
     return currentTimeMinutes >= openMinutes && currentTimeMinutes <= closeMinutes;
+  });
+
+  if (openToday) return true;
+
+  // Check if yesterday had an overnight shift extending past midnight into today
+  return yesterdaysHours.some((block) => {
+    const [openH, openM] = block.openTime.split(":").map(Number);
+    const [closeH, closeM] = block.closeTime.split(":").map(Number);
+    const openMinutes = openH * 60 + openM;
+    const closeMinutes = closeH * 60 + closeM;
+    return closeMinutes < openMinutes && currentTimeMinutes <= closeMinutes;
   });
 }
 

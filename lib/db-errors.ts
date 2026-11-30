@@ -44,7 +44,10 @@ export function isDatabaseUnavailableError(error: unknown): boolean {
   const adapterKind = err.meta?.driverAdapterError?.cause?.kind;
   if (typeof adapterKind === "string" && DB_UNAVAILABLE_ADAPTER_KINDS.has(adapterKind)) return true;
 
-  if (typeof err.message === "string" && /ECONNREFUSED|Can't reach database server/i.test(err.message)) {
+  if (
+    typeof err.message === "string" &&
+    /ECONNREFUSED|Can't reach database server|\[Luma Timeout\]/i.test(err.message)
+  ) {
     return true;
   }
 

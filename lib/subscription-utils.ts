@@ -89,7 +89,7 @@ export function calculateSubscriptionTime(params: {
   referenceDate?: Date;
 }): SubscriptionTimeCalculation {
   const now = params.referenceDate || new Date();
-  const planKey = params.planKey || "STARTER";
+  const planKey = params.planKey || "EMPRENDEDOR";
   const status = (params.status || "ACTIVE").toUpperCase();
 
   const startDate = params.currentPeriodStart
@@ -129,14 +129,14 @@ export function calculateSubscriptionTime(params: {
     };
   }
 
-  // 2. Free Starter plan with no expiration configured
-  if (planKey === "STARTER" && !endDate) {
+  // 2. Initial plan with no expiration configured
+  if (planKey === "EMPRENDEDOR" && !endDate) {
     return {
       daysRemaining: null,
       hoursRemaining: null,
       percentElapsed: 0,
       urgencyStatus: "UNLIMITED",
-      statusLabel: "Starter Gratuito (Sin vencimiento)",
+      statusLabel: "Plan Inicial (Sin vencimiento)",
       badgeVariant: "neutral",
       isExpired: false,
       isExpiringSoon: false,

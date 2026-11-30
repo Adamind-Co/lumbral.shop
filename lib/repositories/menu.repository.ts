@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../generated/prisma/client";
+import { ensureUniqueProductSlug } from "@/lib/slug";
+import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 
 export interface RepoModifierGroup {
   id?: string;
@@ -16,6 +19,22 @@ export interface RepoModifierGroup {
 }
 
 export const menuRepository = {
+  async createDefaultMenu(tenantId: string) {
+    const existing = await prisma.menu.findFirst({
+      where: { tenantId },
+      select: { id: true },
+    });
+    if (existing) return existing;
+
+    return prisma.menu.create({
+      data: {
+        tenantId,
+        name: "Catálogo Principal",
+        isActive: true,
+      },
+    });
+  },
+
   async getPublicMenu(tenantId: string) {
     const menu = await prisma.menu.findFirst({
       where: { tenantId, isActive: true },
@@ -48,6 +67,7 @@ export const menuRepository = {
     const reusableModifierGroups = await this.getReusableModifierGroups(menu.id);
     if (reusableModifierGroups.length === 0) return menu;
 
+    const reusableById = new Map(reusableModifierGroups.map((rg) => [rg.id, rg]));
     const reusableByName = new Map(
       reusableModifierGroups.map((rg) => [rg.name.trim().toLowerCase(), rg])
     );
@@ -59,7 +79,9 @@ export const menuRepository = {
         items: cat.items.map((item) => ({
           ...item,
           modifierGroups: item.modifierGroups.map((mg) => {
-            const reusable = reusableByName.get(mg.name.trim().toLowerCase());
+            const reusable =
+              (mg.reusableGroupId ? reusableById.get(mg.reusableGroupId) : undefined) ??
+              reusableByName.get(mg.name.trim().toLowerCase());
             if (!reusable) return mg;
             return {
               ...mg,
@@ -164,6 +186,7 @@ export const menuRepository = {
 
     if (!menu) return null;
     const reusableModifierGroups = await this.getReusableModifierGroups(menu.id);
+    const reusableById = new Map(reusableModifierGroups.map((rg) => [rg.id, rg]));
     const reusableByName = new Map(
       reusableModifierGroups.map((rg) => [rg.name.trim().toLowerCase(), rg])
     );
@@ -176,7 +199,9 @@ export const menuRepository = {
         items: cat.items.map((item) => ({
           ...item,
           modifierGroups: item.modifierGroups.map((mg) => {
-            const reusable = reusableByName.get(mg.name.trim().toLowerCase());
+            const reusable =
+              (mg.reusableGroupId ? reusableById.get(mg.reusableGroupId) : undefined) ??
+              reusableByName.get(mg.name.trim().toLowerCase());
             if (!reusable) return mg;
             return {
               ...mg,
@@ -205,17 +230,36 @@ export const menuRepository = {
     name: string;
     description?: string;
     emoji?: string;
+    parentId?: string | null;
+    imageUrl?: string | null;
   }) {
+    let resolvedParentId: string | null = null;
+    if (data.parentId) {
+      const parentCat = await prisma.category.findUnique({
+        where: { id: data.parentId },
+        select: { id: true, menuId: true, parentId: true },
+      });
+      if (!parentCat || parentCat.menuId !== menuId) {
+        throw new Error("La categoría padre no pertenece a este catálogo");
+      }
+      if (parentCat.parentId) {
+        throw new Error("Solo se admiten dos niveles: Categoría y Subcategoría");
+      }
+      resolvedParentId = parentCat.id;
+    }
+
     const lastCategory = await prisma.category.findFirst({
-      where: { menuId },
+      where: { menuId, parentId: resolvedParentId },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
     return prisma.category.create({
       data: {
         menuId,
+        parentId: resolvedParentId,
         name: data.name,
         description: data.description ?? null,
+        imageUrl: data.imageUrl ?? null,
         emoji: data.emoji ?? null,
         sortOrder: (lastCategory?.sortOrder ?? -1) + 1,
       },
@@ -224,8 +268,10 @@ export const menuRepository = {
 
   async updateCategory(categoryId: string, data: Partial<{
     name: string;
-    description: string;
-    emoji: string;
+    description: string | null;
+    emoji: string | null;
+    imageUrl: string | null;
+    parentId: string | null;
   }>) {
     return prisma.category.update({
       where: { id: categoryId },
@@ -433,11 +479,29 @@ export const menuRepository = {
     `;
   },
 
+  async getCatalogSlugs(menuId: string, excludeItemId?: string): Promise<string[]> {
+    const rows = await prisma.menuItem.findMany({
+      where: {
+        category: { menuId },
+        ...(excludeItemId ? { id: { not: excludeItemId } } : {}),
+      },
+      select: { slug: true, name: true, id: true },
+    });
+    return rows
+      .map((r) => r.slug?.trim())
+      .filter((s): s is string => Boolean(s && s.length > 0));
+  },
+
   async createMenuItem(categoryId: string, data: {
     name: string;
+    slug?: string | null;
     description?: string;
     price: number;
+    compareAtPrice?: number | null;
     imageUrl?: string;
+    imagesJson?: string[];
+    discountJson?: ProductDiscountConfig | null;
+    detailsJson?: ProductDetailsConfig | null;
     modifierGroups?: RepoModifierGroup[];
   }) {
     const category = await prisma.category.findUnique({
@@ -450,6 +514,22 @@ export const menuRepository = {
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
+
+    const existingSlugs = category?.menuId
+      ? await this.getCatalogSlugs(category.menuId)
+      : [];
+    const resolvedSlug = ensureUniqueProductSlug(
+      data.slug?.trim() || data.name,
+      existingSlugs
+    );
+
+    const normalizedGallery = Array.isArray(data.imagesJson)
+      ? data.imagesJson.map((u) => u.trim()).filter(Boolean).slice(0, 6)
+      : [];
+    const primaryImageUrl = normalizedGallery[0] || data.imageUrl?.trim() || null;
+    if (primaryImageUrl && !normalizedGallery.includes(primaryImageUrl)) {
+      normalizedGallery.unshift(primaryImageUrl);
+    }
 
     const rawGroups = (data.modifierGroups || []).filter((g) => g.name.trim().length > 0);
     const existingReusable = category?.menuId
@@ -464,6 +544,7 @@ export const menuRepository = {
       if (matched) {
         return {
           ...g,
+          reusableGroupId: matched.id,
           name: matched.name,
           isRequired: matched.isRequired,
           minSelections: matched.minSelections,
@@ -493,12 +574,18 @@ export const menuRepository = {
       data: {
         categoryId,
         name: data.name,
+        slug: resolvedSlug,
         description: data.description ?? null,
         price: data.price,
-        imageUrl: data.imageUrl ?? null,
+        compareAtPrice: data.compareAtPrice ?? null,
+        imageUrl: primaryImageUrl,
+        imagesJson: (normalizedGallery.length > 0 ? normalizedGallery : undefined) as unknown as Prisma.InputJsonValue | undefined,
+        discountJson: (data.discountJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
+        detailsJson: (data.detailsJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
         sortOrder: (lastItem?.sortOrder ?? -1) + 1,
         modifierGroups: cleanGroups.length > 0 ? {
           create: cleanGroups.map((g, gIdx) => ({
+            reusableGroupId: (g as { reusableGroupId?: string }).reusableGroupId ?? null,
             name: g.name.trim(),
             isRequired: g.isRequired,
             minSelections: g.minSelections,
@@ -523,9 +610,14 @@ export const menuRepository = {
   async updateMenuItem(itemId: string, data: Partial<{
     categoryId: string;
     name: string;
+    slug: string | null;
     description: string;
     price: number;
+    compareAtPrice: number | null;
     imageUrl: string;
+    imagesJson: string[];
+    discountJson: ProductDiscountConfig | null;
+    detailsJson: ProductDetailsConfig | null;
     isAvailable: boolean;
     isHighlighted: boolean;
     modifierGroups: RepoModifierGroup[];
@@ -534,14 +626,34 @@ export const menuRepository = {
       ? data.modifierGroups.filter((g) => g.name.trim().length > 0)
       : undefined;
 
-    const existingItem =
-      rawGroups && rawGroups.length > 0
-        ? await prisma.menuItem.findUnique({
-            where: { id: itemId },
-            include: { category: { select: { menuId: true } } },
-          })
-        : null;
+    const existingItem = await prisma.menuItem.findUnique({
+      where: { id: itemId },
+      include: { category: { select: { menuId: true } } },
+    });
     const menuId = existingItem?.category?.menuId;
+
+    let nextSlug: string | undefined;
+    if (data.slug !== undefined || (data.name && (!existingItem?.slug || existingItem.name !== data.name))) {
+      const existingSlugs = menuId ? await this.getCatalogSlugs(menuId, itemId) : [];
+      nextSlug = ensureUniqueProductSlug(
+        data.slug?.trim() || data.name || existingItem?.name || "articulo",
+        existingSlugs,
+        itemId
+      );
+    }
+
+    let normalizedGallery: string[] | undefined;
+    let resolvedImageUrl = data.imageUrl;
+    if (data.imagesJson !== undefined) {
+      normalizedGallery = data.imagesJson.map((u) => u.trim()).filter(Boolean).slice(0, 6);
+      if (normalizedGallery.length > 0) {
+        resolvedImageUrl = normalizedGallery[0];
+      } else if (data.imageUrl !== undefined) {
+        resolvedImageUrl = data.imageUrl;
+      } else {
+        resolvedImageUrl = "";
+      }
+    }
 
     const existingReusable =
       menuId && rawGroups && rawGroups.length > 0
@@ -567,6 +679,7 @@ export const menuRepository = {
       if (matched) {
         return {
           ...g,
+          reusableGroupId: matched.id,
           name: matched.name,
           isRequired: matched.isRequired,
           minSelections: matched.minSelections,
@@ -594,9 +707,26 @@ export const menuRepository = {
         data: {
           categoryId: data.categoryId,
           name: data.name,
+          ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
           description: data.description,
           price: data.price,
-          imageUrl: data.imageUrl,
+          ...(data.compareAtPrice !== undefined ? { compareAtPrice: data.compareAtPrice } : {}),
+          imageUrl: resolvedImageUrl,
+          ...(normalizedGallery !== undefined
+            ? { imagesJson: normalizedGallery as unknown as Prisma.InputJsonValue }
+            : {}),
+          ...(data.discountJson !== undefined
+            ? {
+                discountJson: (data.discountJson ??
+                  null) as unknown as Prisma.InputJsonValue,
+              }
+            : {}),
+          ...(data.detailsJson !== undefined
+            ? {
+                detailsJson: (data.detailsJson ??
+                  null) as unknown as Prisma.InputJsonValue,
+              }
+            : {}),
           isAvailable: data.isAvailable,
           isHighlighted: data.isHighlighted,
           ...(cleanGroups ? {

@@ -28,7 +28,8 @@ const adapter = new PrismaPg(pool);
 
 const hasLatestSchemaModels =
   globalForPrisma.prisma &&
-  "reusableModifierGroup" in (globalForPrisma.prisma as unknown as Record<string, unknown>);
+  "reusableModifierGroup" in (globalForPrisma.prisma as unknown as Record<string, unknown>) &&
+  "templateAsset" in (globalForPrisma.prisma as unknown as Record<string, unknown>);
 
 export const prisma =
   hasLatestSchemaModels && globalForPrisma.prisma

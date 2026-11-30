@@ -201,23 +201,6 @@ export const orderRepository: OrderRepository = {
       }
     }
 
-    // Calculate Kitchen Load & Telemetry Snapshot
-    const now = new Date();
-    const { hourOfDay, dayOfWeek } = getTenantTimeComponents(now);
-
-    const [activeOrdersCount, preparingOrdersCount] = await Promise.all([
-      prisma.order.count({
-        where: { tenantId: data.tenantId, status: { in: ["PENDING", "PREPARING"] } },
-      }),
-      prisma.order.count({
-        where: { tenantId: data.tenantId, status: "PREPARING" },
-      }),
-    ]);
-
-    const totalItemQuantity = data.items.reduce((sum, i) => sum + i.quantity, 0);
-    const uniqueItemCount = data.items.length;
-    const hasModifiers = data.items.some((i) => i.modifiers && i.modifiers.length > 0);
-
     const order = await prisma.order.create({
       data: {
         tenantId: data.tenantId,
@@ -235,19 +218,6 @@ export const orderRepository: OrderRepository = {
         items: { create: orderItems },
         statusHistory: {
           create: { toStatus: "PENDING" },
-        },
-        telemetry: {
-          create: {
-            tenantId: data.tenantId,
-            hourOfDay,
-            dayOfWeek,
-            activeOrdersCountAtCreation: activeOrdersCount,
-            preparingOrdersCountAtCreation: preparingOrdersCount,
-            totalItemQuantity,
-            uniqueItemCount,
-            hasModifiers,
-            channelSource: data.type,
-          },
         },
       },
       select: { id: true, orderNumber: true },
@@ -332,7 +302,6 @@ export const orderRepository: OrderRepository = {
         preparingAt: true,
         targetPrepTimeMinutes: true,
         items: { select: { quantity: true, modifiersJson: true } },
-        telemetry: { select: { id: true } },
       },
     });
 
@@ -368,29 +337,6 @@ export const orderRepository: OrderRepository = {
       updateData.wasSlaBreached = true;
     }
 
-    // Auto-backfill telemetry record if order was created before telemetry model existed
-    if (current && !current.telemetry) {
-      const orderDate = current.createdAt || now;
-      const { hourOfDay, dayOfWeek } = getTenantTimeComponents(orderDate);
-      const totalItemQuantity = current.items?.reduce((sum, i) => sum + i.quantity, 0) || 1;
-      const uniqueItemCount = current.items?.length || 1;
-      const hasModifiers = current.items?.some((i) => !!i.modifiersJson && i.modifiersJson !== "[]") || false;
-
-      updateData.telemetry = {
-        create: {
-          tenantId: current.tenantId,
-          hourOfDay,
-          dayOfWeek,
-          activeOrdersCountAtCreation: 0,
-          preparingOrdersCountAtCreation: 0,
-          totalItemQuantity,
-          uniqueItemCount,
-          hasModifiers,
-          channelSource: current.type || "DINE_IN",
-        },
-      };
-    }
-
     await prisma.$transaction([
       prisma.order.update({
         where: { id: orderId },
@@ -423,7 +369,6 @@ export const orderRepository: OrderRepository = {
         preparingAt: true,
         targetPrepTimeMinutes: true,
         items: { select: { quantity: true, modifiersJson: true } },
-        telemetry: { select: { id: true } },
       },
     });
 
@@ -459,28 +404,6 @@ export const orderRepository: OrderRepository = {
 
       if (maxElapsedSec > targetSec || (typeof updateData.actualPrepTimeSeconds === "number" && updateData.actualPrepTimeSeconds > targetSec)) {
         updateData.wasSlaBreached = true;
-      }
-
-      if (!current.telemetry) {
-        const orderDate = current.createdAt || now;
-        const { hourOfDay, dayOfWeek } = getTenantTimeComponents(orderDate);
-        const totalItemQuantity = current.items?.reduce((sum, i) => sum + i.quantity, 0) || 1;
-        const uniqueItemCount = current.items?.length || 1;
-        const hasModifiers = current.items?.some((i) => !!i.modifiersJson && i.modifiersJson !== "[]") || false;
-
-        updateData.telemetry = {
-          create: {
-            tenantId: current.tenantId,
-            hourOfDay,
-            dayOfWeek,
-            activeOrdersCountAtCreation: 0,
-            preparingOrdersCountAtCreation: 0,
-            totalItemQuantity,
-            uniqueItemCount,
-            hasModifiers,
-            channelSource: current.type || "DINE_IN",
-          },
-        };
       }
 
       dbOperations.push(
