@@ -10,6 +10,8 @@ import {
   ArrowUpRight,
   Check,
   Clock,
+  Coffee,
+  Flame,
   ImagePlus,
   Layers,
   Menu,
@@ -17,9 +19,10 @@ import {
   Pencil,
   Plus,
   Share2,
+  ShoppingBag,
   SlidersHorizontal,
   Smartphone,
-  Store,
+  Sparkles,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -38,7 +41,7 @@ const CATALOG_BASE_DOMAIN = (
   .replace(/^https?:\/\//, "")
   .replace(/\/+$/, "");
 const CATALOG_PATH_PREFIX = (
-  process.env.NEXT_PUBLIC_CATALOG_PATH_PREFIX ?? "/restaurant"
+  process.env.NEXT_PUBLIC_CATALOG_PATH_PREFIX ?? ""
 ).replace(/\/+$/, "");
 
 function buildCatalogPreviewUrl(slug: string) {
@@ -170,15 +173,36 @@ export default function LandingClient() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroImgMissing, setHeroImgMissing] = useState(false);
+  const [heroAdded, setHeroAdded] = useState(false);
   const [businessName, setBusinessName] = useState("");
   const [activeCategory, setActiveCategory] = useState<DemoCategory>("Todos");
   const [quickEditMode, setQuickEditMode] = useState(false);
   const [demoProducts, setDemoProducts] = useState<DemoProduct[]>(INITIAL_DEMO_PRODUCTS);
+  const [demoCartIds, setDemoCartIds] = useState<string[]>(["p1"]);
 
   const toggleProductAvailability = (id: string) => {
     setDemoProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, available: !p.available } : p))
     );
+  };
+
+  const toggleDemoCartItem = (id: string) => {
+    setDemoCartIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const renderDemoIcon = (id: string) => {
+    switch (id) {
+      case "p1":
+        return <Coffee size={20} />;
+      case "p2":
+        return <ShoppingBag size={20} />;
+      case "p3":
+        return <Sparkles size={20} />;
+      default:
+        return <Flame size={20} />;
+    }
   };
 
   const businessSlug = slugifyBusinessName(businessName);
@@ -391,7 +415,7 @@ export default function LandingClient() {
                 <span>Ver catálogo demo</span>
                 <ArrowUpRight size={16} />
               </a>
-              <span className={styles.heroLinkSlug} style={{ opacity: 0.75, fontSize: "0.875rem" }}>
+              <span className={styles.heroHelperNote}>
                 · Sin comisiones por venta · Planes ajustados a tu negocio
               </span>
             </div>
@@ -431,15 +455,25 @@ export default function LandingClient() {
                   </div>
                   <span className={styles.floatingProductPrice}>$38.000</span>
                 </div>
-                <a
-                  href={buildWhatsAppUrl(CTA_MESSAGES.productChip)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.floatingAddBtn}
-                  aria-label="Pedir producto por WhatsApp"
+                <button
+                  type="button"
+                  onClick={() => setHeroAdded((prev) => !prev)}
+                  className={`${styles.floatingAddBtn} ${
+                    heroAdded ? styles.floatingAddBtnAdded : ""
+                  }`}
+                  aria-label={
+                    heroAdded
+                      ? "Quitar Taza Naranja del pedido de muestra"
+                      : "Probar agregar Taza Naranja al pedido"
+                  }
+                  aria-pressed={heroAdded}
                 >
-                  <Plus size={18} strokeWidth={2.5} />
-                </a>
+                  {heroAdded ? (
+                    <Check size={17} strokeWidth={2.75} />
+                  ) : (
+                    <Plus size={18} strokeWidth={2.5} />
+                  )}
+                </button>
               </div>
 
               {/* Floating WhatsApp Speech Bubble (Bottom Right) */}
@@ -450,7 +484,16 @@ export default function LandingClient() {
                 className={styles.floatingWaBubble}
               >
                 <MessageCircle size={17} />
-                <span>¡Quiero esta taza!</span>
+                <div className={styles.floatingWaTextWrap}>
+                  <span>
+                    {heroAdded
+                      ? "¡Hola! Quiero 1x Taza Naranja"
+                      : "¡Quiero esta taza!"}
+                  </span>
+                  <span className={styles.floatingWaTime}>
+                    {heroAdded ? "Listo para enviar · 11:04 ✓✓" : "Toca para pedir · 11:04 ✓✓"}
+                  </span>
+                </div>
               </a>
             </div>
           </div>
@@ -496,29 +539,30 @@ export default function LandingClient() {
         <div className={`${styles.comparisonGrid} reveal-up`}>
           <article className={styles.cardBefore}>
             <div className={styles.cardHeaderRow}>
-              <span className={styles.badgeBefore}>Antes</span>
-              <h3>Catálogos largos y rígidos</h3>
+              <span className={styles.badgeBefore}>Sin Luma</span>
+              <h3>Lo que pasa hoy por chat</h3>
             </div>
             <ul className={styles.compareList}>
               <li>
-                <span className={styles.crossMark}>✕</span>
+                <span className={styles.crossMark} aria-hidden="true">–</span>
                 <span>
-                  Enviar 25 fotos o un PDF pesado que tus clientes no descargan.
+                  Enviar 25 fotos sueltas o un PDF pesado que se pierde en la
+                  conversación.
                 </span>
               </li>
               <li>
-                <span className={styles.crossMark}>✕</span>
+                <span className={styles.crossMark} aria-hidden="true">–</span>
                 <span>
-                  Rehacer y reenviar todo el documento cada vez que cambia un
-                  precio o se agota un producto.
+                  Rehacer y reenviar el archivo cada semana cuando cambia un
+                  precio o se agota algo.
                 </span>
               </li>
               <li>
-                <span className={styles.crossMark}>✕</span>
+                <span className={styles.crossMark} aria-hidden="true">–</span>
                 <span>
-                  Perder horas respondiendo{" "}
+                  Responder uno por uno{" "}
                   <em>&ldquo;¿qué precio tiene?&rdquo;</em> y{" "}
-                  <em>&ldquo;¿tienes disponible?&rdquo;</em>.
+                  <em>&ldquo;¿aún lo tienes?&rdquo;</em>.
                 </span>
               </li>
             </ul>
@@ -527,7 +571,7 @@ export default function LandingClient() {
           <article className={styles.cardAfter}>
             <div className={styles.cardHeaderRow}>
               <span className={styles.badgeAfter}>Con Luma</span>
-              <h3>Un catálogo vivo y flexible</h3>
+              <h3>Tu catálogo vivo, sin enredos</h3>
             </div>
             <ul className={styles.compareList}>
               <li>
@@ -544,8 +588,8 @@ export default function LandingClient() {
                   <Check size={15} strokeWidth={3} />
                 </span>
                 <span>
-                  Actualiza precios, variantes o pausa productos agotados en
-                  segundos sin reenviar links.
+                  Actualiza precios, variantes o pausa agotados en segundos sin
+                  reenviar links.
                 </span>
               </li>
               <li>
@@ -553,11 +597,18 @@ export default function LandingClient() {
                   <Check size={15} strokeWidth={3} />
                 </span>
                 <span>
-                  Recibe pedidos organizados directo en tu WhatsApp listos para
-                  cerrar la venta.
+                  Recibe cada pedido ordenado en tu WhatsApp, listo para
+                  confirmar y despachar.
                 </span>
               </li>
             </ul>
+            <div className={styles.compareWaPreview}>
+              <span className={styles.compareWaLabel}>Así llega a tu WhatsApp</span>
+              <p className={styles.compareWaText}>
+                &ldquo;¡Hola! Quiero pedir: 1x Taza Naranja ($38.000) · Total:
+                $38.000&rdquo;
+              </p>
+            </div>
           </article>
         </div>
       </section>
@@ -654,44 +705,74 @@ export default function LandingClient() {
               </div>
 
               <div className={styles.phoneProductList}>
-                {visibleDemoProducts.map((product) => (
-                  <div
-                    key={product.id}
-                    onClick={() => {
-                      if (quickEditMode) toggleProductAvailability(product.id);
-                    }}
-                    className={`${styles.phoneProductCard} ${
-                      !product.available ? styles.phoneProductUnavailable : ""
-                    } ${quickEditMode ? styles.phoneProductEditable : ""}`}
-                  >
+                {visibleDemoProducts.map((product) => {
+                  const inCart = demoCartIds.includes(product.id);
+                  return (
                     <div
-                      className={styles.phoneProductThumb}
-                      style={{
-                        backgroundColor: `${product.accent}18`,
-                        color: product.accent,
+                      key={product.id}
+                      role={quickEditMode ? "button" : undefined}
+                      tabIndex={quickEditMode ? 0 : undefined}
+                      aria-pressed={quickEditMode ? product.available : undefined}
+                      onClick={() => {
+                        if (quickEditMode) toggleProductAvailability(product.id);
                       }}
+                      onKeyDown={(e) => {
+                        if (quickEditMode && (e.key === "Enter" || e.key === " ")) {
+                          e.preventDefault();
+                          toggleProductAvailability(product.id);
+                        }
+                      }}
+                      className={`${styles.phoneProductCard} ${
+                        !product.available ? styles.phoneProductUnavailable : ""
+                      } ${quickEditMode ? styles.phoneProductEditable : ""}`}
                     >
-                      <Store size={20} />
-                    </div>
-                    <div className={styles.phoneProductInfo}>
-                      <div className={styles.phoneProductTop}>
-                        <span className={styles.phoneProductTag}>{product.tag}</span>
-                        {!product.available && (
-                          <span className={styles.phoneOutOfStock}>Pausado</span>
-                        )}
+                      <div
+                        className={styles.phoneProductThumb}
+                        style={{
+                          backgroundColor: `${product.accent}18`,
+                          color: product.accent,
+                        }}
+                      >
+                        {renderDemoIcon(product.id)}
                       </div>
-                      <p className={styles.phoneProductName}>{product.name}</p>
-                      <p className={styles.phoneProductPrice}>{product.price}</p>
+                      <div className={styles.phoneProductInfo}>
+                        <div className={styles.phoneProductTop}>
+                          <span className={styles.phoneProductTag}>{product.tag}</span>
+                          {!product.available && (
+                            <span className={styles.phoneOutOfStock}>Pausado</span>
+                          )}
+                        </div>
+                        <p className={styles.phoneProductName}>{product.name}</p>
+                        <p className={styles.phoneProductPrice}>{product.price}</p>
+                      </div>
+                      {quickEditMode ? (
+                        <span className={styles.phoneToggleBadge}>
+                          {product.available ? "Activo" : "Oculto"}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!product.available}
+                          onClick={() => toggleDemoCartItem(product.id)}
+                          className={`${styles.phoneAddChip} ${
+                            inCart && product.available ? styles.phoneAddChipActive : ""
+                          }`}
+                          aria-label={
+                            inCart
+                              ? `Quitar ${product.name} de la demo`
+                              : `Agregar ${product.name} a la demo`
+                          }
+                        >
+                          {inCart && product.available ? (
+                            <Check size={14} strokeWidth={2.75} />
+                          ) : (
+                            <Plus size={14} strokeWidth={2.5} />
+                          )}
+                        </button>
+                      )}
                     </div>
-                    {quickEditMode ? (
-                      <span className={styles.phoneToggleBadge}>
-                        {product.available ? "Activo" : "Oculto"}
-                      </span>
-                    ) : (
-                      <span className={styles.phoneAddChip}>+</span>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <a
@@ -701,7 +782,11 @@ export default function LandingClient() {
                 className={styles.phoneBottomCta}
               >
                 <MessageCircle size={16} />
-                <span>Pedir o crear el mío por WhatsApp</span>
+                <span>
+                  {demoCartIds.length > 0
+                    ? `Pedir por WhatsApp (${demoCartIds.length} en carrito)`
+                    : "Pedir o crear el mío por WhatsApp"}
+                </span>
               </a>
             </div>
           </div>
@@ -780,7 +865,7 @@ export default function LandingClient() {
               <summary className={styles.faqQuestion}>
                 <span>{faq.q}</span>
                 <span className={styles.faqPlus} aria-hidden="true">
-                  +
+                  <Plus size={18} strokeWidth={2.25} />
                 </span>
               </summary>
               <p className={styles.faqAnswer}>{faq.a}</p>
