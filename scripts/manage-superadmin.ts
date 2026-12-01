@@ -1,5 +1,5 @@
 /**
- * Script de gestión de Super Administradores para Restro SaaS
+ * Script de gestión de Super Administradores para Luma SaaS
  *
  * Uso:
  * 1. Listar superadmins:
@@ -15,16 +15,20 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { hashPassword } from "better-auth/crypto";
 import { randomUUID } from "crypto";
+import { getEnv } from "../lib/config/env";
 
-let connectionString = process.env.DATABASE_URL || "";
+const env = getEnv();
+
+let connectionString = env.database.url;
 if (connectionString.includes("?pgbouncer=true")) {
   connectionString = connectionString.replace("?pgbouncer=true", "");
 }
 
 const pool = new Pool({
   connectionString,
-  ssl: { rejectUnauthorized: false },
+  ssl: env.database.ssl ? { rejectUnauthorized: env.database.sslRejectUnauthorized } : undefined,
 });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
@@ -40,13 +44,13 @@ async function listSuperAdmins() {
     console.log("No hay usuarios con rol SUPERADMIN en la base de datos.");
   } else {
     users.forEach((u) => {
-      console.log(`• ${u.name} (${u.email}) — Tenant asignado: ${u.tenant.name} (${u.tenant.slug})`);
+      const tenantLabel = u.tenant ? `${u.tenant.name} (${u.tenant.slug})` : "Sin tenant";
+      console.log(`• ${u.name} (${u.email}) — Tenant asignado: ${tenantLabel}`);
     });
   }
 
-  const envEmails = process.env.SUPERADMIN_EMAILS;
-  if (envEmails) {
-    console.log(`\nEmails configurados en SUPERADMIN_EMAILS (.env): ${envEmails}`);
+  if (env.auth.superadminEmails.length > 0) {
+    console.log(`\nEmails configurados en SUPERADMIN_EMAILS (.env): ${env.auth.superadminEmails.join(", ")}`);
   }
 }
 
@@ -75,16 +79,16 @@ async function createSuperAdmin(email: string, password: string, name: string) {
 
   // 1. Ensure or find platform system tenant
   let systemTenant = await prisma.tenant.findFirst({
-    where: { slug: "restro-platform" },
+    where: { slug: "luma-platform" },
   });
 
   if (!systemTenant) {
     const starterPlan = await prisma.plan.findFirst();
     systemTenant = await prisma.tenant.create({
       data: {
-        name: "Restro Platform HQ",
-        slug: "restro-platform",
-        country: "CO",
+        name: "Luma Platform HQ",
+        slug: "luma-platform",
+        country: env.defaultCountry,
         isMenuOnly: true,
       },
     });
@@ -100,90 +104,50 @@ async function createSuperAdmin(email: string, password: string, name: string) {
     }
   }
 
-  // 2. Ensure in Supabase Auth
-  let userId: string;
-  const existingAuth = await pool.query<{ id: string }>(
-    `SELECT id FROM auth.users WHERE email = $1 LIMIT 1`,
-    [normalizedEmail]
-  );
-
-  if (existingAuth.rows.length > 0) {
-    userId = existingAuth.rows[0].id;
-    const metaPatch = JSON.stringify({ name, email_verified: true });
-    await pool.query(
-      `UPDATE auth.users
-       SET encrypted_password = extensions.crypt($2, extensions.gen_salt('bf')),
-           email_confirmed_at = COALESCE(email_confirmed_at, NOW()),
-           raw_user_meta_data = COALESCE(raw_user_meta_data, '{}'::jsonb) || $3::jsonb,
-           updated_at = NOW()
-       WHERE id = $1::uuid`,
-      [userId, password, metaPatch]
-    );
-  } else {
-    userId = randomUUID();
-    const identityId = randomUUID();
-    const rawMeta = JSON.stringify({ sub: userId, email: normalizedEmail, name, email_verified: true });
-
-    await pool.query(
-      `INSERT INTO auth.users (
-        instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-        confirmation_token, recovery_token, email_change_token_new, email_change,
-        phone_change, phone_change_token, email_change_token_current, email_change_confirm_status,
-        reauthentication_token, raw_app_meta_data, raw_user_meta_data, is_sso_user, is_anonymous,
-        created_at, updated_at
-      ) VALUES (
-        '00000000-0000-0000-0000-000000000000',
-        $1::uuid,
-        'authenticated',
-        'authenticated',
-        $2,
-        extensions.crypt($3, extensions.gen_salt('bf')),
-        NOW(),
-        '', '', '', '',
-        '', '', '', 0,
-        '',
-        '{"provider":"email","providers":["email"]}'::jsonb,
-        $4::jsonb,
-        false,
-        false,
-        NOW(),
-        NOW()
-      )`,
-      [userId, normalizedEmail, password, rawMeta]
-    );
-
-    await pool.query(
-      `INSERT INTO auth.identities (
-        id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
-      ) VALUES (
-        $1::uuid,
-        $2::uuid,
-        $3,
-        $4::jsonb,
-        'email',
-        NOW(),
-        NOW(),
-        NOW()
-      )`,
-      [identityId, userId, userId, rawMeta]
-    );
-  }
-
-  // 3. Upsert into public.User with SUPERADMIN role
-  await prisma.user.upsert({
+  const passwordHash = await hashPassword(password);
+  const existingUser = await prisma.user.findUnique({
     where: { email: normalizedEmail },
-    update: {
-      id: userId,
-      role: "SUPERADMIN",
-      name,
-    },
-    create: {
-      id: userId,
-      email: normalizedEmail,
-      name,
-      tenantId: systemTenant.id,
-      role: "SUPERADMIN",
-    },
+  });
+
+  const userId = existingUser?.id || randomUUID();
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.upsert({
+      where: { email: normalizedEmail },
+      update: {
+        role: "SUPERADMIN",
+        name,
+        emailVerified: true,
+      },
+      create: {
+        id: userId,
+        email: normalizedEmail,
+        name,
+        emailVerified: true,
+        tenantId: systemTenant.id,
+        role: "SUPERADMIN",
+      },
+    });
+
+    const credentialAccount = await tx.account.findFirst({
+      where: { userId, providerId: "credential" },
+    });
+
+    if (credentialAccount) {
+      await tx.account.update({
+        where: { id: credentialAccount.id },
+        data: { password: passwordHash },
+      });
+    } else {
+      await tx.account.create({
+        data: {
+          accountId: userId,
+          providerId: "credential",
+          userId,
+          password: passwordHash,
+        },
+      });
+    }
   });
 
   console.log(`\n✅ ¡Super Administrador creado exitosamente!`);
