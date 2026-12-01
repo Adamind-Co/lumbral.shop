@@ -72,7 +72,8 @@ export const ModelName = {
   BillingEvent: 'BillingEvent',
   TenantFeatureOverride: 'TenantFeatureOverride',
   SupportTicket: 'SupportTicket',
-  TemplateAsset: 'TemplateAsset'
+  TemplateAsset: 'TemplateAsset',
+  Prospect: 'Prospect'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -497,6 +498,30 @@ export const TemplateAssetScalarFieldEnum = {
 } as const
 
 export type TemplateAssetScalarFieldEnum = (typeof TemplateAssetScalarFieldEnum)[keyof typeof TemplateAssetScalarFieldEnum]
+
+
+export const ProspectScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  businessName: 'businessName',
+  contactName: 'contactName',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  city: 'city',
+  address: 'address',
+  businessCategory: 'businessCategory',
+  instagramUrl: 'instagramUrl',
+  status: 'status',
+  priority: 'priority',
+  source: 'source',
+  notes: 'notes',
+  nextFollowUpAt: 'nextFollowUpAt',
+  convertedTenantId: 'convertedTenantId'
+} as const
+
+export type ProspectScalarFieldEnum = (typeof ProspectScalarFieldEnum)[keyof typeof ProspectScalarFieldEnum]
 
 
 export const SortOrder = {

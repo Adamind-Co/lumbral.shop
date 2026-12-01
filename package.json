@@ -15,6 +15,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force",
+    "db:clean": "tsx -r dotenv/config scripts/reset-db.ts",
     "admin:manage": "tsx -r dotenv/config scripts/manage-superadmin.ts",
     "postinstall": "prisma generate"
   },

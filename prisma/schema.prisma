@@ -543,3 +543,29 @@ model TemplateAsset {
   previewImageUrl String?
   updatedAt       DateTime @updatedAt
 }
+
+// ─── PILOTS & PROSPECTS CRM ───────────────────────────────────────────────────
+
+model Prospect {
+  id                String    @id @default(cuid())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  businessName      String
+  contactName       String?
+  phone             String?
+  whatsapp          String?
+  email             String?
+  city              String?
+  address           String?
+  businessCategory  String    @default("GENERAL")
+  instagramUrl      String?
+  status            String    @default("NEW") // NEW | CONTACTED | DEMO_SCHEDULED | PILOT | CONVERTED | LOST
+  priority          String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  source            String?
+  notes             String?
+  nextFollowUpAt    DateTime?
+  convertedTenantId String?
+
+  @@index([status])
+  @@index([createdAt])
+}

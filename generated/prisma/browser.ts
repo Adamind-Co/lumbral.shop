@@ -127,3 +127,8 @@ export type SupportTicket = Prisma.SupportTicketModel
  * 
  */
 export type TemplateAsset = Prisma.TemplateAssetModel
+/**
+ * Model Prospect
+ * 
+ */
+export type Prospect = Prisma.ProspectModel
