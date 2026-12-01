@@ -1,0 +1,119 @@
+.field {
+  position: relative;
+  width: 100%;
+}
+
+.control {
+  width: 100%;
+  min-height: 52px;
+  padding: 16px 14px 10px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 15px;
+  line-height: 1.35;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  box-sizing: border-box;
+  appearance: none;
+}
+
+.controlWithRight {
+  padding-right: 96px;
+}
+
+.control:hover:not(:focus):not(:disabled) {
+  border-color: #94A3B8;
+}
+
+.control:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.control:disabled {
+  background: #F8FAFC;
+  color: #94A3B8;
+  cursor: not-allowed;
+}
+
+.label {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 5px;
+  background: #FFFFFF;
+  color: #64748B;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  transform-origin: left center;
+  transition: top 160ms ease, transform 160ms ease, font-size 160ms ease, color 160ms ease;
+}
+
+.control:focus + .label,
+.control:not(:placeholder-shown) + .label,
+.field[data-filled="true"] .label,
+.control[type="date"] + .label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.textarea {
+  min-height: 96px;
+  padding: 18px 14px 10px;
+  resize: vertical;
+}
+
+.textarea + .label {
+  top: 24px;
+}
+
+.textarea:focus + .label,
+.textarea:not(:placeholder-shown) + .label,
+.field[data-filled="true"] .textarea + .label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.control:focus + .label,
+.field:focus-within .label {
+  color: #2563EB;
+}
+
+.rightSlot {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.selectChevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748B;
+  pointer-events: none;
+}
+
+.hint {
+  margin: 5px 4px 0;
+  font-size: 12px;
+  color: #64748B;
+}
+
+@media (max-width: 640px) {
+  .control {
+    font-size: 16px;
+  }
+}
