@@ -90,7 +90,7 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
         };
       case "TENANT_STATUS_CHANGED":
         return {
-          label: "ESTADO DEL RESTAURANTE",
+          label: "ESTADO DE LA TIENDA",
           variant: "warning",
           icon: <Sliders size={14} />,
         };
@@ -138,7 +138,7 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
         ) : events.length === 0 ? (
           <div className={styles.emptyContainer}>
             <History size={36} className={styles.emptyIcon} />
-            <p>Aún no hay eventos registrados para este restaurante.</p>
+            <p>Aún no hay eventos registrados para esta tienda.</p>
             <span className={styles.emptySub}>
               Cualquier cambio de plan, extensión manual o modificación de fechas quedará registrado aquí.
             </span>

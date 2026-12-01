@@ -26,9 +26,14 @@ export function SubscriptionPlansCard({ restaurantName, tenantSlug }: Props) {
   return (
     <div className={styles.card} id="planes">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "8px" }}>
-        <h2 className={styles.cardTitle} style={{ margin: 0 }}>
-          Plan Único Luma — Acceso Total
-        </h2>
+        <div>
+          <h2 className={styles.cardTitle} style={{ margin: 0 }}>
+            Plan Lumbral Emprendedor — Acceso Total
+          </h2>
+          <p style={{ margin: "4px 0 0", fontSize: "14px", fontWeight: 700, color: "#4338CA" }}>
+            $20.000 COP / mes
+          </p>
+        </div>
         <span
           style={{
             display: "inline-flex",

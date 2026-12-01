@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input, Textarea } from "@/components/ui/Input";
+import { FloatingInput, FloatingSelect, FloatingTextarea } from "@/components/ui/FloatingField";
 import { formatDateInput, addDaysToDate } from "@/lib/subscription-utils";
 import { updateSubscriptionDatesAction } from "@/app/actions/admin-subscriptions";
 import { toast } from "sonner";
@@ -88,16 +88,14 @@ export function EditDatesModal({ tenant, isOpen, onClose, onSuccess }: Props) {
         </div>
 
         {/* Start Date */}
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Fecha de inicio de la suscripción / ciclo actual"
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            required
-            hint="Día en el que empezó o se activó el período actual"
-          />
-        </div>
+        <FloatingInput
+          label="Fecha de inicio del ciclo actual *"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          required
+          hint="Día en el que empezó o se activó el período actual"
+        />
 
         {/* Quick calculators */}
         <div className={styles.calcRow}>
@@ -137,55 +135,46 @@ export function EditDatesModal({ tenant, isOpen, onClose, onSuccess }: Props) {
         </div>
 
         {/* End Date */}
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Fecha de vencimiento (Period End)"
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            required
-            hint="Fecha límite en la que expira la suscripción"
-          />
-        </div>
+        <FloatingInput
+          label="Fecha de vencimiento (Period End) *"
+          type="date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+          required
+          hint="Fecha límite en la que expira la suscripción"
+        />
 
         {/* Trial End Date (Optional) */}
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Fecha límite de período de prueba (Opcional)"
-            type="date"
-            value={trialEndsAt}
-            onChange={(e) => setTrialEndsAt(e.target.value)}
-            hint="Dejar vacío si no está en período de prueba gratuito"
-          />
-        </div>
+        <FloatingInput
+          label="Fin de período de prueba (Opcional)"
+          type="date"
+          value={trialEndsAt}
+          onChange={(e) => setTrialEndsAt(e.target.value)}
+          hint="Dejar vacío si no está en período de prueba gratuito"
+        />
 
         {/* Status selector */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Estado de la suscripción</label>
-          <select
-            className={styles.select}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="ACTIVE">ACTIVE — Activa y al día</option>
-            <option value="TRIAL">TRIAL — En período de prueba</option>
-            <option value="EXPIRED">EXPIRED — Vencida</option>
-            <option value="PAST_DUE">PAST_DUE — Pago atrasado</option>
-            <option value="CANCELLED">CANCELLED — Cancelada</option>
-          </select>
-        </div>
+        <FloatingSelect
+          label="Estado de la suscripción"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="ACTIVE">ACTIVE — Activa y al día</option>
+          <option value="TRIAL">TRIAL — En período de prueba</option>
+          <option value="EXPIRED">EXPIRED — Vencida</option>
+          <option value="PAST_DUE">PAST_DUE — Pago atrasado</option>
+          <option value="CANCELLED">CANCELLED — Cancelada</option>
+        </FloatingSelect>
 
         {/* Note */}
-        <div className={styles.fieldGroup}>
-          <Textarea
-            label="Nota del cambio (quedará registrada en la auditoría)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={2}
-            required
-            placeholder="Motivo del ajuste manual de fechas"
-          />
-        </div>
+        <FloatingTextarea
+          label="Nota del cambio *"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          required
+          hint="Quedará registrada en la auditoría"
+        />
 
         <div className={styles.footerActions}>
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>

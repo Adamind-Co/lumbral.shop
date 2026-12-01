@@ -67,7 +67,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
     const totalSales = report.summary.totalSalesCop;
     const totalOrders = report.summary.totalOrders;
 
-    if (totalTenants === 0) return ["No hay restaurantes registrados en el ecosistema."];
+    if (totalTenants === 0) return ["No hay tiendas registradas en el ecosistema."];
 
     // Observation 1: Sales concentration
     const sortedBySales = [...report.tenants].sort((a, b) => b.totalSalesCop - a.totalSalesCop);
@@ -75,11 +75,11 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
     const concentrationPct = totalSales > 0 ? Math.round((top2Sales / totalSales) * 100) : 0;
     if (concentrationPct >= 50 && totalTenants >= 3) {
       observations.push(
-        `Alta concentración de facturación: el ${concentrationPct}% del GMV total proviene de los dos principales restaurantes (${sortedBySales[0]?.name} y ${sortedBySales[1]?.name}).`
+        `Alta concentración de facturación: el ${concentrationPct}% del GMV total proviene de los dos principales tiendas (${sortedBySales[0]?.name} y ${sortedBySales[1]?.name}).`
       );
     } else {
       observations.push(
-        `Distribución de ventas balanceada entre los restaurantes que registran actividad en el periodo.`
+        `Distribución de ventas balanceada entre las tiendas que registran actividad en el periodo.`
       );
     }
 
@@ -87,9 +87,9 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
     const inactiveCount = report.tenants.filter((t) => t.totalOrders === 0).length;
     if (inactiveCount > 0) {
       observations.push(
-        `Oportunidad de activación: ${inactiveCount} de ${totalTenants} restaurantes (${Math.round(
+        `Oportunidad de activación: ${inactiveCount} de ${totalTenants} tiendas (${Math.round(
           (inactiveCount / totalTenants) * 100
-        )}%) aún no registran comandas en el sistema.`
+        )}%) aún no registran pedidos en el sistema.`
       );
     }
 
@@ -278,7 +278,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
 
     const headers = [
       "ID",
-      "Restaurante",
+      "Tienda",
       "Slug",
       "Ciudad",
       "Plan",
@@ -290,7 +290,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
       "Tasa Cumplimiento %",
       "Ticket Promedio COP",
       "Mesas",
-      "Platos en Menu",
+      "Productos en Catálogo",
     ];
 
     const rows = listToExport.map((t) => [
@@ -344,7 +344,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
         return (
           <span
             className={`${styles.tierBadge} ${styles["tierBadge--HIGH"]}`}
-            title="Criterio: GMV ≥ $200.000 COP o ≥ 10 comandas."
+            title="Criterio: GMV ≥ $200.000 COP o ≥ 10 pedidos."
           >
             <TrendingUp size={11} /> Alto Rendimiento
           </span>
@@ -353,7 +353,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
         return (
           <span
             className={`${styles.tierBadge} ${styles["tierBadge--MEDIUM"]}`}
-            title="Criterio: GMV ≥ $50.000 COP o ≥ 3 comandas."
+            title="Criterio: GMV ≥ $50.000 COP o ≥ 3 pedidos."
           >
             <CheckCircle2 size={11} /> Rendimiento Medio
           </span>
@@ -390,7 +390,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
           <div>
             <h2 className={styles.title}>Inteligencia de Negocio & Benchmarking (BI)</h2>
             <p className={styles.subtitle}>
-              Analiza actividad comercial, rendimiento y oportunidades del ecosistema de restaurantes.
+              Analiza actividad comercial, rendimiento y oportunidades del ecosistema de tiendas.
             </p>
           </div>
         </div>
@@ -437,17 +437,17 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
               <span className={styles.kpiValue} style={{ color: "#2563EB" }}>
                 {formatCurrencyCOP(report.summary.totalSalesCop)}
               </span>
-              <span className={styles.kpiSub}>Comandas entregadas / en preparación</span>
+              <span className={styles.kpiSub}>Pedidos completados</span>
             </div>
 
             <div className={styles.kpiCard}>
               <span className={styles.kpiLabel}>
-                Volumen de Comandas
+                Volumen de Pedidos
                 <Layers size={14} />
               </span>
               <span className={styles.kpiValue}>{report.summary.totalOrders}</span>
               <span className={styles.kpiSub}>
-                {report.summary.globalAverageOrdersPerTenant} promedio / restaurante
+                {report.summary.globalAverageOrdersPerTenant} promedio / tienda
               </span>
             </div>
 
@@ -459,12 +459,12 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
               <span className={styles.kpiValue}>
                 {formatCurrencyCOP(report.summary.globalAverageTicketCop)}
               </span>
-              <span className={styles.kpiSub}>Por comanda no cancelada</span>
+              <span className={styles.kpiSub}>Por pedido no cancelado</span>
             </div>
 
             <div className={styles.kpiCard}>
               <span className={styles.kpiLabel}>
-                Restaurantes con Ventas
+                Tiendas con Ventas
                 <Store size={14} />
               </span>
               <span className={styles.kpiValue}>
@@ -560,7 +560,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
               <input
                 type="text"
                 className={styles.searchInput}
-                placeholder="Buscar por restaurante, slug o ciudad..."
+                placeholder="Buscar por tienda, slug o ciudad..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -598,7 +598,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               >
                 <option value="SALES">Mayor Facturación (GMV)</option>
-                <option value="ORDERS">Mayor Volumen Comandas</option>
+                <option value="ORDERS">Mayor Volumen de Pedidos</option>
                 <option value="TICKET">Mayor Ticket Promedio</option>
                 <option value="COMPLETION">Mayor Cumplimiento %</option>
                 <option value="NAME">Nombre (A-Z)</option>
@@ -611,11 +611,11 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Restaurante</th>
+                    <th>Tienda</th>
                     <th>Plan SaaS</th>
                     <th>Clasificación de Rendimiento</th>
                     <th>Ventas (GMV)</th>
-                    <th>Comandas</th>
+                    <th>Pedidos</th>
                     <th>Ticket Promedio</th>
                     <th>Cumplimiento</th>
                     <th>Canales (Mesa / Llevar / Deliv)</th>
@@ -689,7 +689,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
 
                       <td>
                         <div className={styles.numValue}>{t.totalTables} mesas</div>
-                        <div className={styles.numSub}>{t.totalMenuItems} platos</div>
+                        <div className={styles.numSub}>{t.totalMenuItems} productos</div>
                       </td>
 
                       {onOpenDetail && (
@@ -715,7 +715,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
             <div key={seg.plan} className={styles.segmentCard}>
               <div className={styles.segmentHeader}>
                 <span className={styles.segmentTitle}>{seg.plan}</span>
-                <span className={styles.segmentCountBadge}>{seg.count} restaurantes</span>
+                <span className={styles.segmentCountBadge}>{seg.count} tiendas</span>
               </div>
               <div className={styles.segmentBody}>
                 <div className={styles.segmentRow}>
@@ -723,7 +723,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                   <span className={styles.segmentVal}>{formatCurrencyCOP(seg.gmv)}</span>
                 </div>
                 <div className={styles.segmentRow}>
-                  <span>Comandas Procesadas:</span>
+                  <span>Pedidos Procesados:</span>
                   <span className={styles.segmentVal}>{seg.orders}</span>
                 </div>
                 <div className={styles.segmentRow}>
@@ -749,7 +749,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 {associativeHUD.dineInPct}% de los pedidos
               </span>
             </div>
-            <span className={styles.channelValueLarge}>{associativeHUD.dineInSum} comandas</span>
+            <span className={styles.channelValueLarge}>{associativeHUD.dineInSum} pedidos</span>
             <div className={styles.channelProgressTrack}>
               <div
                 className={styles.channelProgressFill}
@@ -768,7 +768,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 {associativeHUD.takeoutPct}% de los pedidos
               </span>
             </div>
-            <span className={styles.channelValueLarge}>{associativeHUD.takeoutSum} comandas</span>
+            <span className={styles.channelValueLarge}>{associativeHUD.takeoutSum} pedidos</span>
             <div className={styles.channelProgressTrack}>
               <div
                 className={styles.channelProgressFill}
@@ -787,7 +787,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 {associativeHUD.deliveryPct}% de los pedidos
               </span>
             </div>
-            <span className={styles.channelValueLarge}>{associativeHUD.deliverySum} comandas</span>
+            <span className={styles.channelValueLarge}>{associativeHUD.deliverySum} pedidos</span>
             <div className={styles.channelProgressTrack}>
               <div
                 className={styles.channelProgressFill}
@@ -884,7 +884,7 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                         }}
                       />
                     </th>
-                    <th>Restaurante</th>
+                    <th>Tienda</th>
                     <th>Plan</th>
                     <th>Ventas (GMV)</th>
                     <th>Pedidos</th>

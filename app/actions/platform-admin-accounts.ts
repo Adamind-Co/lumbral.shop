@@ -4,7 +4,8 @@ import { getSession } from "@/lib/session";
 import { assertSuperAdmin } from "@/lib/admin-auth";
 import { platformAdminRepository } from "@/lib/repositories/platform-admin.repository";
 import { revalidatePath } from "next/cache";
-import type { StaffRole } from "@/lib/types";
+import type { PlanKey, StaffRole } from "@/lib/types";
+import type { TemplateId } from "@/lib/types/landing";
 
 export type AdminActionResult<T = unknown> = {
   success: boolean;
@@ -126,5 +127,48 @@ export async function deleteUserAction(params: {
   } catch (err) {
     console.error("deleteUserAction error:", err);
     return { success: false, message: err instanceof Error ? err.message : "Error al eliminar usuario" };
+  }
+}
+
+export async function createTenantWithOwnerAction(params: {
+  businessName: string;
+  slug?: string;
+  businessCategory?: string;
+  city?: string;
+  whatsappNumber?: string;
+  ownerName: string;
+  ownerEmail: string;
+  ownerPassword: string;
+  planKey: PlanKey;
+  templateId?: TemplateId;
+  subscriptionStatus?: "ACTIVE" | "TRIAL";
+  cycleDays?: number;
+  initialPaymentCop?: number;
+  paymentNote?: string;
+}): Promise<AdminActionResult<{ tenantId: string; slug: string; email: string }>> {
+  try {
+    const session = await verifySuperAdmin();
+
+    const result = await platformAdminRepository.createTenantWithOwner({
+      ...params,
+      actor: session.email || session.userId,
+    });
+
+    revalidatePath("/a/g/s");
+    return {
+      success: true,
+      message: `Cliente "${result.tenant.name}" (/${result.tenant.slug}) creado y listo para operar`,
+      data: {
+        tenantId: result.tenant.id,
+        slug: result.tenant.slug,
+        email: result.owner.email,
+      },
+    };
+  } catch (err) {
+    console.error("createTenantWithOwnerAction error:", err);
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : "Error al crear cliente",
+    };
   }
 }

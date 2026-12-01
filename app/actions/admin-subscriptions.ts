@@ -253,13 +253,72 @@ export async function toggleTenantStatusAction(params: {
 
     return {
       success: true,
-      message: `Restaurante ${params.isActive ? "activado" : "suspendido"} correctamente`,
+      message: `Tienda ${params.isActive ? "habilitada" : "suspendida"} correctamente`,
     };
   } catch (error) {
     console.error("Failed to toggle tenant status:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Error al cambiar estado",
+      message: error instanceof Error ? error.message : "Error al cambiar estado del negocio",
+    };
+  }
+}
+
+/**
+ * Block a store for non-payment (suspends tenant + marks subscription PAST_DUE) or reactivate it.
+ */
+export async function blockForNonPaymentAction(params: {
+  tenantId: string;
+  subscriptionId?: string;
+  block: boolean;
+  reason?: string;
+}): Promise<AdminActionResult> {
+  try {
+    const session = await verifyAdminAuth();
+    const note =
+      params.reason?.trim() ||
+      (params.block ? "Suspendido por impago desde Panel Admin" : "Reactivado desde Panel Admin");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.tenant.update({
+        where: { id: params.tenantId },
+        data: { isActive: !params.block },
+      });
+
+      if (params.subscriptionId) {
+        await tx.subscription.update({
+          where: { id: params.subscriptionId },
+          data: { status: params.block ? "PAST_DUE" : "ACTIVE" },
+        });
+
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: params.subscriptionId,
+            type: params.block ? "PAYMENT_FAILED" : "SUBSCRIPTION_RENEWED",
+            note,
+            metadata: JSON.stringify({
+              action: params.block ? "BLOCKED_FOR_NON_PAYMENT" : "REACTIVATED",
+              actor: session.email || session.userId,
+            }),
+          },
+        });
+      }
+    });
+
+    const tenant = await tenantRepository.findById(params.tenantId);
+    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
+
+    return {
+      success: true,
+      message: params.block
+        ? "Tienda bloqueada por impago y marcada como PAST_DUE"
+        : "Tienda reactivada correctamente",
+    };
+  } catch (error) {
+    console.error("blockForNonPaymentAction error:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Error al actualizar estado de pago",
     };
   }
 }

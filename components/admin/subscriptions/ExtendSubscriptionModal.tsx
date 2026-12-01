@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input, Textarea } from "@/components/ui/Input";
+import { FloatingInput, FloatingTextarea } from "@/components/ui/FloatingField";
 import { formatDateShort, formatDateInput, addDaysToDate } from "@/lib/subscription-utils";
 import { extendSubscriptionAction } from "@/app/actions/admin-subscriptions";
 import { toast } from "sonner";
@@ -34,6 +34,13 @@ export function ExtendSubscriptionModal({ tenant, isOpen, onClose, onSuccess }: 
   const [note, setNote] = useState<string>("Renovación / Extensión manual de suscripción");
   const [amount, setAmount] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen && tenant?.subscription) {
+      const basePrice = tenant.subscription.plan.priceMonthly || 20000;
+      setAmount(String(basePrice));
+    }
+  }, [isOpen, tenant]);
 
   if (!tenant || !tenant.subscription) return null;
 
@@ -142,18 +149,13 @@ export function ExtendSubscriptionModal({ tenant, isOpen, onClose, onSuccess }: 
         </div>
 
         {/* Custom date option */}
-        <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>
-            O define una fecha de vencimiento específica
-          </label>
-          <Input
-            type="date"
-            min={formatDateInput(now)}
-            value={customDate}
-            onChange={handleCustomDateChange}
-            placeholder="Seleccionar fecha"
-          />
-        </div>
+        <FloatingInput
+          label="O define una fecha de vencimiento específica"
+          type="date"
+          min={formatDateInput(now)}
+          value={customDate}
+          onChange={handleCustomDateChange}
+        />
 
         {/* Calculation Preview Box */}
         <div className={styles.previewBox}>
@@ -180,28 +182,23 @@ export function ExtendSubscriptionModal({ tenant, isOpen, onClose, onSuccess }: 
         </div>
 
         {/* Motivo / Nota */}
-        <div className={styles.fieldGroup}>
-          <Textarea
-            label="Motivo / Nota de la extensión (quedará en el historial)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={2}
-            required
-            placeholder="Ej: Pago recibido vía Nequi, soporte especial, etc."
-          />
-        </div>
+        <FloatingTextarea
+          label="Motivo / Nota de la extensión *"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          required
+          hint="Quedará registrada en el historial (ej. Pago recibido vía Nequi)"
+        />
 
-        {/* Monto pagado opcional */}
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Monto registrado (Opcional en COP)"
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Ej: 49900"
-            hint="Si se cobró por fuera de la plataforma (Nequi, efectivo, transferencia)"
-          />
-        </div>
+        {/* Monto pagado (editable para rebajas) */}
+        <FloatingInput
+          label="Monto cobrado (COP — editable para rebajas)"
+          type="number"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          hint="Tarifa base $20.000. Modifícalo si aplicaste un descuento o cobro por Nequi/efectivo."
+        />
 
         <div className={styles.footerActions}>
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>

@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { hashPassword as hashAuthPassword } from "better-auth/crypto";
 import { randomUUID } from "crypto";
+import { buildDefaultLandingPayload, type TemplateId } from "@/lib/types/landing";
+import { slugifyText } from "@/lib/slug";
 import type { StaffRole, PlanKey } from "@/lib/types";
 
 export interface PlatformGlobalMetrics {
@@ -448,5 +450,178 @@ export const platformAdminRepository = {
     }
 
     return deleted;
+  },
+
+  /**
+   * Create a complete client business (Tenant + Catalog + LandingConfig + Subscription + Owner User & Credential Account)
+   * atomically so an entrepreneur can start operating immediately.
+   */
+  async createTenantWithOwner(params: {
+    businessName: string;
+    slug?: string;
+    businessCategory?: string;
+    city?: string;
+    whatsappNumber?: string;
+    ownerName: string;
+    ownerEmail: string;
+    ownerPassword: string;
+    planKey: PlanKey;
+    templateId?: TemplateId;
+    subscriptionStatus?: "ACTIVE" | "TRIAL";
+    cycleDays?: number;
+    initialPaymentCop?: number;
+    paymentNote?: string;
+    actor?: string;
+  }) {
+    const businessName = params.businessName.trim();
+    const ownerName = params.ownerName.trim();
+    const normalizedEmail = params.ownerEmail.toLowerCase().trim();
+
+    if (!businessName) throw new Error("El nombre del negocio es obligatorio");
+    if (!ownerName) throw new Error("El nombre del propietario es obligatorio");
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+      throw new Error("El correo del propietario no es válido");
+    }
+    if (params.ownerPassword.length < 6) {
+      throw new Error("La contraseña debe tener al menos 6 caracteres");
+    }
+
+    const resolvedSlug = slugifyText(params.slug?.trim() || businessName);
+    if (!resolvedSlug) {
+      throw new Error("El slug de la tienda no es válido");
+    }
+
+    const [existingSlug, existingEmail, plan] = await Promise.all([
+      prisma.tenant.findUnique({ where: { slug: resolvedSlug }, select: { id: true } }),
+      prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } }),
+      prisma.plan.findUnique({ where: { key: params.planKey } }),
+    ]);
+
+    if (existingSlug) {
+      throw new Error(`El enlace "/${resolvedSlug}" ya está en uso por otra tienda`);
+    }
+    if (existingEmail) {
+      throw new Error(`Ya existe una cuenta registrada con el correo "${normalizedEmail}"`);
+    }
+    if (!plan) {
+      throw new Error(`El plan "${params.planKey}" no existe en la base de datos. Ejecuta el seed de planes.`);
+    }
+
+    const now = new Date();
+    const status = params.subscriptionStatus ?? "ACTIVE";
+    const days =
+      typeof params.cycleDays === "number" && params.cycleDays > 0
+        ? params.cycleDays
+        : status === "TRIAL"
+          ? 14
+          : params.planKey === "EMPRENDEDOR"
+            ? 0
+            : 30;
+
+    const endDate = days > 0 ? new Date(now.getTime() + days * 24 * 60 * 60 * 1000) : null;
+    const trialEndsAt = status === "TRIAL" ? endDate : null;
+    const userId = randomUUID();
+    const passwordHash = await hashAuthPassword(params.ownerPassword);
+
+    const defaults = buildDefaultLandingPayload(businessName);
+    const selectedTemplateId = params.templateId ?? defaults.templateId;
+
+    return prisma.$transaction(async (tx) => {
+      const tenant = await tx.tenant.create({
+        data: {
+          name: businessName,
+          slug: resolvedSlug,
+          businessCategory: params.businessCategory || "GENERAL",
+          city: params.city?.trim() || null,
+          phone: params.whatsappNumber?.trim() || null,
+          whatsappNumber: params.whatsappNumber?.trim() || null,
+          allowWhatsAppOrdering: true,
+          allowDelivery: true,
+          allowTakeout: true,
+          isActive: true,
+          onboarding: true,
+        },
+      });
+
+      await tx.catalog.create({
+        data: {
+          tenantId: tenant.id,
+          name: "Catálogo Principal",
+          isActive: true,
+        },
+      });
+
+      await tx.landingConfig.create({
+        data: {
+          tenantId: tenant.id,
+          templateId: selectedTemplateId,
+          heroConfig: defaults.heroConfig as object,
+          slidesConfig: defaults.slidesConfig as object,
+          themeConfig: defaults.themeConfig as object,
+          sectionsConfig: defaults.sectionsConfig as object,
+          settingsConfig: { popupConfig: defaults.popupConfig } as object,
+          isPublished: true,
+          publishedAt: now,
+        },
+      });
+
+      const subscription = await tx.subscription.create({
+        data: {
+          tenantId: tenant.id,
+          planId: plan.id,
+          status,
+          currentPeriodStart: now,
+          currentPeriodEnd: status === "ACTIVE" ? endDate : null,
+          trialEndsAt,
+        },
+      });
+
+      const owner = await tx.user.create({
+        data: {
+          id: userId,
+          email: normalizedEmail,
+          name: ownerName,
+          emailVerified: true,
+          tenantId: tenant.id,
+          role: "OWNER",
+        },
+      });
+
+      await tx.account.create({
+        data: {
+          accountId: userId,
+          providerId: "credential",
+          userId,
+          password: passwordHash,
+        },
+      });
+
+      const paidAmount =
+        typeof params.initialPaymentCop === "number" && params.initialPaymentCop > 0
+          ? Math.round(params.initialPaymentCop)
+          : null;
+
+      await tx.billingEvent.create({
+        data: {
+          subscriptionId: subscription.id,
+          type: paidAmount ? "PAYMENT_SUCCESS" : status === "TRIAL" ? "TRIAL_STARTED" : "PLAN_CHANGED",
+          amount: paidAmount,
+          note:
+            params.paymentNote?.trim() ||
+            `Cliente creado desde Panel Admin (${plan.label}, ${status})`,
+          metadata: JSON.stringify({
+            action: "TENANT_CREATED_BY_ADMIN",
+            tenantId: tenant.id,
+            slug: resolvedSlug,
+            ownerEmail: normalizedEmail,
+            planKey: params.planKey,
+            toPlanId: plan.id,
+            actor: params.actor || "superadmin",
+          }),
+        },
+      });
+
+      return { tenant, owner, subscription };
+    });
   },
 };
