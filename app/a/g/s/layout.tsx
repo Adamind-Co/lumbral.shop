@@ -38,7 +38,6 @@ export default async function ObfuscatedAdminLayout({
     <div className={styles.shell}>
       {children}
 
-      {/* Realtime Toaster */}
       <Toaster
         position="bottom-right"
         toastOptions={{
