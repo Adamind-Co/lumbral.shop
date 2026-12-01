@@ -20,13 +20,13 @@ export interface RepoModifierGroup {
 
 export const menuRepository = {
   async createDefaultMenu(tenantId: string) {
-    const existing = await prisma.menu.findFirst({
+    const existing = await prisma.catalog.findFirst({
       where: { tenantId },
       select: { id: true },
     });
     if (existing) return existing;
 
-    return prisma.menu.create({
+    return prisma.catalog.create({
       data: {
         tenantId,
         name: "Catálogo Principal",
@@ -36,51 +36,49 @@ export const menuRepository = {
   },
 
   async getPublicMenu(tenantId: string) {
-    const menu = await prisma.menu.findFirst({
+    const catalog = await prisma.catalog.findFirst({
       where: { tenantId, isActive: true },
       include: {
         categories: {
           where: { isActive: true },
           orderBy: { sortOrder: "asc" },
           include: {
-            items: {
+            products: {
               where: { isAvailable: true },
               orderBy: { sortOrder: "asc" },
               include: {
-                modifierGroups: {
+                optionGroups: {
                   orderBy: { sortOrder: "asc" },
                   include: {
                     options: {
                       where: { isAvailable: true },
                       orderBy: { sortOrder: "asc" },
-                    }
-                  }
-                }
-              }
+                    },
+                  },
+                },
+              },
             },
           },
         },
       },
     });
 
-    if (!menu) return null;
-    const reusableModifierGroups = await this.getReusableModifierGroups(menu.id);
-    if (reusableModifierGroups.length === 0) return menu;
-
+    if (!catalog) return null;
+    const reusableModifierGroups = await this.getReusableModifierGroups(catalog.id);
     const reusableById = new Map(reusableModifierGroups.map((rg) => [rg.id, rg]));
     const reusableByName = new Map(
       reusableModifierGroups.map((rg) => [rg.name.trim().toLowerCase(), rg])
     );
 
     return {
-      ...menu,
-      categories: menu.categories.map((cat) => ({
+      ...catalog,
+      categories: catalog.categories.map((cat) => ({
         ...cat,
-        items: cat.items.map((item) => ({
-          ...item,
-          modifierGroups: item.modifierGroups.map((mg) => {
+        items: cat.products.map((product) => ({
+          ...product,
+          modifierGroups: product.optionGroups.map((mg) => {
             const reusable =
-              (mg.reusableGroupId ? reusableById.get(mg.reusableGroupId) : undefined) ??
+              (mg.sharedGroupId ? reusableById.get(mg.sharedGroupId) : undefined) ??
               reusableByName.get(mg.name.trim().toLowerCase());
             if (!reusable) return mg;
             return {
@@ -108,53 +106,33 @@ export const menuRepository = {
     };
   },
 
-  async getReusableModifierGroups(menuId: string) {
+  async getReusableModifierGroups(catalogId: string) {
     try {
-      const groups = await prisma.$queryRaw<
-        {
-          id: string;
-          name: string;
-          isRequired: boolean;
-          minSelections: number;
-          maxSelections: number;
-          sortOrder: number;
-        }[]
-      >`
-        SELECT "id", "name", "isRequired", "minSelections", "maxSelections", "sortOrder"
-        FROM "ReusableModifierGroup"
-        WHERE "menuId" = ${menuId}
-        ORDER BY "sortOrder" ASC, "createdAt" ASC
-      `;
-
-      if (groups.length === 0) return [];
-
-      const options = await prisma.$queryRaw<
-        {
-          id: string;
-          groupId: string;
-          name: string;
-          priceExtra: number;
-          isAvailable: boolean;
-          sortOrder: number;
-        }[]
-      >`
-        SELECT o."id", o."groupId", o."name", o."priceExtra", o."isAvailable", o."sortOrder"
-        FROM "ReusableModifierOption" o
-        INNER JOIN "ReusableModifierGroup" g ON g."id" = o."groupId"
-        WHERE g."menuId" = ${menuId}
-        ORDER BY o."sortOrder" ASC, o."createdAt" ASC
-      `;
-
-      const optionsByGroup = new Map<string, typeof options>();
-      for (const opt of options) {
-        const list = optionsByGroup.get(opt.groupId) ?? [];
-        list.push(opt);
-        optionsByGroup.set(opt.groupId, list);
-      }
+      const groups = await prisma.sharedOptionGroup.findMany({
+        where: { catalogId },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        include: {
+          options: {
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          },
+        },
+      });
 
       return groups.map((g) => ({
-        ...g,
-        options: optionsByGroup.get(g.id) ?? [],
+        id: g.id,
+        name: g.name,
+        isRequired: g.isRequired,
+        minSelections: g.minSelections,
+        maxSelections: g.maxSelections,
+        sortOrder: g.sortOrder,
+        options: g.options.map((o) => ({
+          id: o.id,
+          groupId: o.groupId,
+          name: o.name,
+          priceExtra: o.priceExtra,
+          isAvailable: o.isAvailable,
+          sortOrder: o.sortOrder,
+        })),
       }));
     } catch {
       return [];
@@ -162,45 +140,45 @@ export const menuRepository = {
   },
 
   async getFullMenu(tenantId: string) {
-    const menu = await prisma.menu.findFirst({
+    const catalog = await prisma.catalog.findFirst({
       where: { tenantId },
       include: {
         categories: {
           orderBy: { sortOrder: "asc" },
           include: {
-            items: { 
+            products: {
               orderBy: { sortOrder: "asc" },
               include: {
-                modifierGroups: {
+                optionGroups: {
                   orderBy: { sortOrder: "asc" },
                   include: {
-                    options: { orderBy: { sortOrder: "asc" } }
-                  }
-                }
-              }
+                    options: { orderBy: { sortOrder: "asc" } },
+                  },
+                },
+              },
             },
           },
         },
       },
     });
 
-    if (!menu) return null;
-    const reusableModifierGroups = await this.getReusableModifierGroups(menu.id);
+    if (!catalog) return null;
+    const reusableModifierGroups = await this.getReusableModifierGroups(catalog.id);
     const reusableById = new Map(reusableModifierGroups.map((rg) => [rg.id, rg]));
     const reusableByName = new Map(
       reusableModifierGroups.map((rg) => [rg.name.trim().toLowerCase(), rg])
     );
 
     return {
-      ...menu,
+      ...catalog,
       reusableModifierGroups,
-      categories: menu.categories.map((cat) => ({
+      categories: catalog.categories.map((cat) => ({
         ...cat,
-        items: cat.items.map((item) => ({
-          ...item,
-          modifierGroups: item.modifierGroups.map((mg) => {
+        items: cat.products.map((product) => ({
+          ...product,
+          modifierGroups: product.optionGroups.map((mg) => {
             const reusable =
-              (mg.reusableGroupId ? reusableById.get(mg.reusableGroupId) : undefined) ??
+              (mg.sharedGroupId ? reusableById.get(mg.sharedGroupId) : undefined) ??
               reusableByName.get(mg.name.trim().toLowerCase());
             if (!reusable) return mg;
             return {
@@ -226,20 +204,24 @@ export const menuRepository = {
     };
   },
 
-  async createCategory(tenantId: string, menuId: string, data: {
-    name: string;
-    description?: string;
-    emoji?: string;
-    parentId?: string | null;
-    imageUrl?: string | null;
-  }) {
+  async createCategory(
+    _tenantId: string,
+    catalogId: string,
+    data: {
+      name: string;
+      description?: string;
+      emoji?: string;
+      parentId?: string | null;
+      imageUrl?: string | null;
+    }
+  ) {
     let resolvedParentId: string | null = null;
     if (data.parentId) {
       const parentCat = await prisma.category.findUnique({
         where: { id: data.parentId },
-        select: { id: true, menuId: true, parentId: true },
+        select: { id: true, catalogId: true, parentId: true },
       });
-      if (!parentCat || parentCat.menuId !== menuId) {
+      if (!parentCat || parentCat.catalogId !== catalogId) {
         throw new Error("La categoría padre no pertenece a este catálogo");
       }
       if (parentCat.parentId) {
@@ -249,13 +231,13 @@ export const menuRepository = {
     }
 
     const lastCategory = await prisma.category.findFirst({
-      where: { menuId, parentId: resolvedParentId },
+      where: { catalogId, parentId: resolvedParentId },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
     return prisma.category.create({
       data: {
-        menuId,
+        catalogId,
         parentId: resolvedParentId,
         name: data.name,
         description: data.description ?? null,
@@ -266,13 +248,16 @@ export const menuRepository = {
     });
   },
 
-  async updateCategory(categoryId: string, data: Partial<{
-    name: string;
-    description: string | null;
-    emoji: string | null;
-    imageUrl: string | null;
-    parentId: string | null;
-  }>) {
+  async updateCategory(
+    categoryId: string,
+    data: Partial<{
+      name: string;
+      description: string | null;
+      emoji: string | null;
+      imageUrl: string | null;
+      parentId: string | null;
+    }>
+  ) {
     return prisma.category.update({
       where: { id: categoryId },
       data,
@@ -280,10 +265,10 @@ export const menuRepository = {
   },
 
   async countMenuItemsByTenant(tenantId: string): Promise<number> {
-    return prisma.menuItem.count({
+    return prisma.product.count({
       where: {
         category: {
-          menu: {
+          catalog: {
             tenantId,
           },
         },
@@ -291,7 +276,7 @@ export const menuRepository = {
     });
   },
 
-  async upsertReusableModifierGroup(menuId: string, group: RepoModifierGroup) {
+  async upsertReusableModifierGroup(catalogId: string, group: RepoModifierGroup) {
     const cleanName = group.name.trim();
     if (!cleanName) return null;
     const prevName = group.previousName?.trim();
@@ -302,49 +287,45 @@ export const menuRepository = {
 
     let derivedOriginalName: string | undefined;
     if (derivedGroupId) {
-      const derivedGroup = await prisma.menuItemModifierGroup.findUnique({
+      const derivedGroup = await prisma.productOptionGroup.findUnique({
         where: { id: derivedGroupId },
         select: { name: true },
       });
       derivedOriginalName = derivedGroup?.name?.trim();
     }
 
-    let existingRows: { id: string; name: string }[] = [];
+    let existingGroup: { id: string; name: string } | null = null;
 
     if (
       group.id &&
       !group.id.startsWith("temp-") &&
       !group.id.startsWith("derived-")
     ) {
-      existingRows = await prisma.$queryRaw<{ id: string; name: string }[]>`
-        SELECT "id", "name" FROM "ReusableModifierGroup"
-        WHERE "id" = ${group.id} AND "menuId" = ${menuId}
-        LIMIT 1
-      `;
+      existingGroup = await prisma.sharedOptionGroup.findFirst({
+        where: { id: group.id, catalogId },
+        select: { id: true, name: true },
+      });
     }
 
-    if (existingRows.length === 0 && prevName) {
-      existingRows = await prisma.$queryRaw<{ id: string; name: string }[]>`
-        SELECT "id", "name" FROM "ReusableModifierGroup"
-        WHERE "menuId" = ${menuId} AND LOWER(TRIM("name")) = LOWER(${prevName})
-        LIMIT 1
-      `;
+    if (!existingGroup && prevName) {
+      existingGroup = await prisma.sharedOptionGroup.findFirst({
+        where: { catalogId, name: { equals: prevName, mode: "insensitive" } },
+        select: { id: true, name: true },
+      });
     }
 
-    if (existingRows.length === 0 && derivedOriginalName) {
-      existingRows = await prisma.$queryRaw<{ id: string; name: string }[]>`
-        SELECT "id", "name" FROM "ReusableModifierGroup"
-        WHERE "menuId" = ${menuId} AND LOWER(TRIM("name")) = LOWER(${derivedOriginalName})
-        LIMIT 1
-      `;
+    if (!existingGroup && derivedOriginalName) {
+      existingGroup = await prisma.sharedOptionGroup.findFirst({
+        where: { catalogId, name: { equals: derivedOriginalName, mode: "insensitive" } },
+        select: { id: true, name: true },
+      });
     }
 
-    if (existingRows.length === 0) {
-      existingRows = await prisma.$queryRaw<{ id: string; name: string }[]>`
-        SELECT "id", "name" FROM "ReusableModifierGroup"
-        WHERE "menuId" = ${menuId} AND LOWER(TRIM("name")) = LOWER(${cleanName})
-        LIMIT 1
-      `;
+    if (!existingGroup) {
+      existingGroup = await prisma.sharedOptionGroup.findFirst({
+        where: { catalogId, name: { equals: cleanName, mode: "insensitive" } },
+        select: { id: true, name: true },
+      });
     }
 
     const validOptions = (group.options || [])
@@ -356,59 +337,55 @@ export const menuRepository = {
         sortOrder: oIdx,
       }));
 
+    const existingDbName = existingGroup?.name?.trim();
     let targetGroupId: string;
-    const existingDbName = existingRows[0]?.name?.trim();
 
-    if (existingRows.length > 0) {
-      targetGroupId = existingRows[0].id;
-      await prisma.$executeRaw`
-        UPDATE "ReusableModifierGroup"
-        SET "name" = ${cleanName},
-            "isRequired" = ${Boolean(group.isRequired)},
-            "minSelections" = ${Number(group.minSelections) || 0},
-            "maxSelections" = ${Number(group.maxSelections) || 1},
-            "updatedAt" = NOW()
-        WHERE "id" = ${targetGroupId}
-      `;
-      await prisma.$executeRaw`
-        DELETE FROM "ReusableModifierOption"
-        WHERE "groupId" = ${targetGroupId}
-      `;
+    if (existingGroup) {
+      targetGroupId = existingGroup.id;
+      await prisma.$transaction(async (tx) => {
+        await tx.sharedOptionGroup.update({
+          where: { id: targetGroupId },
+          data: {
+            name: cleanName,
+            isRequired: Boolean(group.isRequired),
+            minSelections: Number(group.minSelections) || 0,
+            maxSelections: Number(group.maxSelections) || 1,
+          },
+        });
+        await tx.sharedOption.deleteMany({ where: { groupId: targetGroupId } });
+        if (validOptions.length > 0) {
+          await tx.sharedOption.createMany({
+            data: validOptions.map((opt) => ({
+              groupId: targetGroupId,
+              ...opt,
+            })),
+          });
+        }
+      });
     } else {
-      targetGroupId = `rmg_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      const maxSortRows = await prisma.$queryRaw<{ maxSort: number | null }[]>`
-        SELECT MAX("sortOrder") AS "maxSort"
-        FROM "ReusableModifierGroup"
-        WHERE "menuId" = ${menuId}
-      `;
-      const nextSort = (maxSortRows[0]?.maxSort ?? -1) + 1;
-
-      await prisma.$executeRaw`
-        INSERT INTO "ReusableModifierGroup" (
-          "id", "createdAt", "updatedAt", "menuId", "name",
-          "isRequired", "minSelections", "maxSelections", "sortOrder"
-        ) VALUES (
-          ${targetGroupId}, NOW(), NOW(), ${menuId}, ${cleanName},
-          ${Boolean(group.isRequired)}, ${Number(group.minSelections) || 0},
-          ${Number(group.maxSelections) || 1}, ${nextSort}
-        )
-      `;
+      const lastShared = await prisma.sharedOptionGroup.findFirst({
+        where: { catalogId },
+        orderBy: { sortOrder: "desc" },
+        select: { sortOrder: true },
+      });
+      const created = await prisma.sharedOptionGroup.create({
+        data: {
+          catalogId,
+          name: cleanName,
+          isRequired: Boolean(group.isRequired),
+          minSelections: Number(group.minSelections) || 0,
+          maxSelections: Number(group.maxSelections) || 1,
+          sortOrder: (lastShared?.sortOrder ?? -1) + 1,
+          options: {
+            create: validOptions,
+          },
+        },
+        select: { id: true },
+      });
+      targetGroupId = created.id;
     }
 
-    for (const opt of validOptions) {
-      const optId = `rmo_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      await prisma.$executeRaw`
-        INSERT INTO "ReusableModifierOption" (
-          "id", "createdAt", "updatedAt", "groupId", "name",
-          "priceExtra", "isAvailable", "sortOrder"
-        ) VALUES (
-          ${optId}, NOW(), NOW(), ${targetGroupId}, ${opt.name},
-          ${opt.priceExtra}, ${opt.isAvailable}, ${opt.sortOrder}
-        )
-      `;
-    }
-
-    // Propagate update to all MenuItemModifierGroup rows across all dishes in this menu that use this saved group
+    // Propagate update to linked ProductOptionGroup rows across this catalog
     const nameMatches = Array.from(
       new Set(
         [cleanName, prevName, existingDbName, derivedOriginalName]
@@ -417,11 +394,11 @@ export const menuRepository = {
       )
     );
 
-    const matchingItemGroups = await prisma.menuItemModifierGroup.findMany({
+    const matchingItemGroups = await prisma.productOptionGroup.findMany({
       where: {
-        menuItem: {
+        product: {
           category: {
-            menuId,
+            catalogId,
           },
         },
         OR: [
@@ -437,9 +414,10 @@ export const menuRepository = {
     if (matchingItemGroups.length > 0) {
       const matchingGroupIds = matchingItemGroups.map((g) => g.id);
       await prisma.$transaction(async (tx) => {
-        await tx.menuItemModifierGroup.updateMany({
+        await tx.productOptionGroup.updateMany({
           where: { id: { in: matchingGroupIds } },
           data: {
+            sharedGroupId: targetGroupId,
             name: cleanName,
             isRequired: Boolean(group.isRequired),
             minSelections: Number(group.minSelections) || 0,
@@ -447,7 +425,7 @@ export const menuRepository = {
           },
         });
 
-        await tx.menuItemModifierOption.deleteMany({
+        await tx.productOption.deleteMany({
           where: { groupId: { in: matchingGroupIds } },
         });
 
@@ -462,7 +440,7 @@ export const menuRepository = {
         );
 
         if (optionsToCreate.length > 0) {
-          await tx.menuItemModifierOption.createMany({
+          await tx.productOption.createMany({
             data: optionsToCreate,
           });
         }
@@ -473,16 +451,15 @@ export const menuRepository = {
   },
 
   async deleteReusableModifierGroup(groupId: string) {
-    return prisma.$executeRaw`
-      DELETE FROM "ReusableModifierGroup"
-      WHERE "id" = ${groupId}
-    `;
+    return prisma.sharedOptionGroup.delete({
+      where: { id: groupId },
+    });
   },
 
-  async getCatalogSlugs(menuId: string, excludeItemId?: string): Promise<string[]> {
-    const rows = await prisma.menuItem.findMany({
+  async getCatalogSlugs(catalogId: string, excludeItemId?: string): Promise<string[]> {
+    const rows = await prisma.product.findMany({
       where: {
-        category: { menuId },
+        category: { catalogId },
         ...(excludeItemId ? { id: { not: excludeItemId } } : {}),
       },
       select: { slug: true, name: true, id: true },
@@ -492,31 +469,34 @@ export const menuRepository = {
       .filter((s): s is string => Boolean(s && s.length > 0));
   },
 
-  async createMenuItem(categoryId: string, data: {
-    name: string;
-    slug?: string | null;
-    description?: string;
-    price: number;
-    compareAtPrice?: number | null;
-    imageUrl?: string;
-    imagesJson?: string[];
-    discountJson?: ProductDiscountConfig | null;
-    detailsJson?: ProductDetailsConfig | null;
-    modifierGroups?: RepoModifierGroup[];
-  }) {
+  async createMenuItem(
+    categoryId: string,
+    data: {
+      name: string;
+      slug?: string | null;
+      description?: string;
+      price: number;
+      compareAtPrice?: number | null;
+      imageUrl?: string;
+      imagesJson?: string[];
+      discountJson?: ProductDiscountConfig | null;
+      detailsJson?: ProductDetailsConfig | null;
+      modifierGroups?: RepoModifierGroup[];
+    }
+  ) {
     const category = await prisma.category.findUnique({
       where: { id: categoryId },
-      select: { menuId: true },
+      select: { catalogId: true },
     });
 
-    const lastItem = await prisma.menuItem.findFirst({
+    const lastItem = await prisma.product.findFirst({
       where: { categoryId },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
 
-    const existingSlugs = category?.menuId
-      ? await this.getCatalogSlugs(category.menuId)
+    const existingSlugs = category?.catalogId
+      ? await this.getCatalogSlugs(category.catalogId)
       : [];
     const resolvedSlug = ensureUniqueProductSlug(
       data.slug?.trim() || data.name,
@@ -532,8 +512,8 @@ export const menuRepository = {
     }
 
     const rawGroups = (data.modifierGroups || []).filter((g) => g.name.trim().length > 0);
-    const existingReusable = category?.menuId
-      ? await this.getReusableModifierGroups(category.menuId)
+    const existingReusable = category?.catalogId
+      ? await this.getReusableModifierGroups(category.catalogId)
       : [];
     const reusableByName = new Map(
       existingReusable.map((r) => [r.name.trim().toLowerCase(), r])
@@ -544,7 +524,7 @@ export const menuRepository = {
       if (matched) {
         return {
           ...g,
-          reusableGroupId: matched.id,
+          sharedGroupId: matched.id,
           name: matched.name,
           isRequired: matched.isRequired,
           minSelections: matched.minSelections,
@@ -559,18 +539,18 @@ export const menuRepository = {
       return g;
     });
 
-    if (category?.menuId && rawGroups.length > 0) {
+    if (category?.catalogId && rawGroups.length > 0) {
       for (const group of rawGroups) {
         if (
           group.saveAsReusable &&
           !reusableByName.has(group.name.trim().toLowerCase())
         ) {
-          await this.upsertReusableModifierGroup(category.menuId, group);
+          await this.upsertReusableModifierGroup(category.catalogId, group);
         }
       }
     }
 
-    return prisma.menuItem.create({
+    return prisma.product.create({
       data: {
         categoryId,
         name: data.name,
@@ -583,58 +563,67 @@ export const menuRepository = {
         discountJson: (data.discountJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
         detailsJson: (data.detailsJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
         sortOrder: (lastItem?.sortOrder ?? -1) + 1,
-        modifierGroups: cleanGroups.length > 0 ? {
-          create: cleanGroups.map((g, gIdx) => ({
-            reusableGroupId: (g as { reusableGroupId?: string }).reusableGroupId ?? null,
-            name: g.name.trim(),
-            isRequired: g.isRequired,
-            minSelections: g.minSelections,
-            maxSelections: g.maxSelections,
-            sortOrder: gIdx,
-            options: {
-              create: g.options
-                .filter((o) => o.name.trim().length > 0)
-                .map((o, oIdx: number) => ({
-                  name: o.name.trim(),
-                  priceExtra: o.priceExtra,
-                  isAvailable: o.isAvailable ?? true,
-                  sortOrder: oIdx
-                }))
-            }
-          }))
-        } : undefined
+        optionGroups:
+          cleanGroups.length > 0
+            ? {
+                create: cleanGroups.map((g, gIdx) => ({
+                  sharedGroupId: (g as { sharedGroupId?: string }).sharedGroupId ?? null,
+                  name: g.name.trim(),
+                  isRequired: g.isRequired,
+                  minSelections: g.minSelections,
+                  maxSelections: g.maxSelections,
+                  sortOrder: gIdx,
+                  options: {
+                    create: g.options
+                      .filter((o) => o.name.trim().length > 0)
+                      .map((o, oIdx: number) => ({
+                        name: o.name.trim(),
+                        priceExtra: o.priceExtra,
+                        isAvailable: o.isAvailable ?? true,
+                        sortOrder: oIdx,
+                      })),
+                  },
+                })),
+              }
+            : undefined,
       },
     });
   },
 
-  async updateMenuItem(itemId: string, data: Partial<{
-    categoryId: string;
-    name: string;
-    slug: string | null;
-    description: string;
-    price: number;
-    compareAtPrice: number | null;
-    imageUrl: string;
-    imagesJson: string[];
-    discountJson: ProductDiscountConfig | null;
-    detailsJson: ProductDetailsConfig | null;
-    isAvailable: boolean;
-    isHighlighted: boolean;
-    modifierGroups: RepoModifierGroup[];
-  }>) {
+  async updateMenuItem(
+    itemId: string,
+    data: Partial<{
+      categoryId: string;
+      name: string;
+      slug: string | null;
+      description: string;
+      price: number;
+      compareAtPrice: number | null;
+      imageUrl: string;
+      imagesJson: string[];
+      discountJson: ProductDiscountConfig | null;
+      detailsJson: ProductDetailsConfig | null;
+      isAvailable: boolean;
+      isHighlighted: boolean;
+      modifierGroups: RepoModifierGroup[];
+    }>
+  ) {
     const rawGroups = data.modifierGroups
       ? data.modifierGroups.filter((g) => g.name.trim().length > 0)
       : undefined;
 
-    const existingItem = await prisma.menuItem.findUnique({
+    const existingItem = await prisma.product.findUnique({
       where: { id: itemId },
-      include: { category: { select: { menuId: true } } },
+      include: { category: { select: { catalogId: true } } },
     });
-    const menuId = existingItem?.category?.menuId;
+    const catalogId = existingItem?.category?.catalogId;
 
     let nextSlug: string | undefined;
-    if (data.slug !== undefined || (data.name && (!existingItem?.slug || existingItem.name !== data.name))) {
-      const existingSlugs = menuId ? await this.getCatalogSlugs(menuId, itemId) : [];
+    if (
+      data.slug !== undefined ||
+      (data.name && (!existingItem?.slug || existingItem.name !== data.name))
+    ) {
+      const existingSlugs = catalogId ? await this.getCatalogSlugs(catalogId, itemId) : [];
       nextSlug = ensureUniqueProductSlug(
         data.slug?.trim() || data.name || existingItem?.name || "articulo",
         existingSlugs,
@@ -656,20 +645,20 @@ export const menuRepository = {
     }
 
     const existingReusable =
-      menuId && rawGroups && rawGroups.length > 0
-        ? await this.getReusableModifierGroups(menuId)
+      catalogId && rawGroups && rawGroups.length > 0
+        ? await this.getReusableModifierGroups(catalogId)
         : [];
     const reusableByName = new Map(
       existingReusable.map((r) => [r.name.trim().toLowerCase(), r])
     );
 
-    if (menuId && rawGroups && rawGroups.length > 0) {
+    if (catalogId && rawGroups && rawGroups.length > 0) {
       for (const group of rawGroups) {
         if (
           group.saveAsReusable &&
           !reusableByName.has(group.name.trim().toLowerCase())
         ) {
-          await this.upsertReusableModifierGroup(menuId, group);
+          await this.upsertReusableModifierGroup(catalogId, group);
         }
       }
     }
@@ -679,7 +668,7 @@ export const menuRepository = {
       if (matched) {
         return {
           ...g,
-          reusableGroupId: matched.id,
+          sharedGroupId: matched.id,
           name: matched.name,
           isRequired: matched.isRequired,
           minSelections: matched.minSelections,
@@ -695,14 +684,13 @@ export const menuRepository = {
     });
 
     return prisma.$transaction(async (tx) => {
-      // If modifierGroups are provided, delete existing and recreate
       if (cleanGroups !== undefined) {
-        await tx.menuItemModifierGroup.deleteMany({
-          where: { menuItemId: itemId }
+        await tx.productOptionGroup.deleteMany({
+          where: { productId: itemId },
         });
       }
 
-      return tx.menuItem.update({
+      return tx.product.update({
         where: { id: itemId },
         data: {
           categoryId: data.categoryId,
@@ -717,79 +705,81 @@ export const menuRepository = {
             : {}),
           ...(data.discountJson !== undefined
             ? {
-                discountJson: (data.discountJson ??
-                  null) as unknown as Prisma.InputJsonValue,
+                discountJson: (data.discountJson ?? null) as unknown as Prisma.InputJsonValue,
               }
             : {}),
           ...(data.detailsJson !== undefined
             ? {
-                detailsJson: (data.detailsJson ??
-                  null) as unknown as Prisma.InputJsonValue,
+                detailsJson: (data.detailsJson ?? null) as unknown as Prisma.InputJsonValue,
               }
             : {}),
           isAvailable: data.isAvailable,
           isHighlighted: data.isHighlighted,
-          ...(cleanGroups ? {
-            modifierGroups: {
-              create: cleanGroups.map((g, gIdx) => ({
-                name: g.name.trim(),
-                isRequired: g.isRequired,
-                minSelections: g.minSelections,
-                maxSelections: g.maxSelections,
-                sortOrder: gIdx,
-                options: {
-                  create: g.options
-                    .filter((o) => o.name.trim().length > 0)
-                    .map((o, oIdx: number) => ({
-                      name: o.name.trim(),
-                      priceExtra: o.priceExtra,
-                      isAvailable: o.isAvailable ?? true,
-                      sortOrder: oIdx
-                    }))
-                }
-              }))
-            }
-          } : {})
+          ...(cleanGroups
+            ? {
+                optionGroups: {
+                  create: cleanGroups.map((g, gIdx) => ({
+                    sharedGroupId: (g as { sharedGroupId?: string }).sharedGroupId ?? null,
+                    name: g.name.trim(),
+                    isRequired: g.isRequired,
+                    minSelections: g.minSelections,
+                    maxSelections: g.maxSelections,
+                    sortOrder: gIdx,
+                    options: {
+                      create: g.options
+                        .filter((o) => o.name.trim().length > 0)
+                        .map((o, oIdx: number) => ({
+                          name: o.name.trim(),
+                          priceExtra: o.priceExtra,
+                          isAvailable: o.isAvailable ?? true,
+                          sortOrder: oIdx,
+                        })),
+                    },
+                  })),
+                },
+              }
+            : {}),
         },
       });
     });
   },
 
   async toggleItemAvailability(itemId: string) {
-    const item = await prisma.menuItem.findUnique({
+    const item = await prisma.product.findUnique({
       where: { id: itemId },
       select: { isAvailable: true },
     });
-    return prisma.menuItem.update({
+    return prisma.product.update({
       where: { id: itemId },
       data: { isAvailable: !item?.isAvailable },
     });
   },
 
   async deleteMenuItem(itemId: string) {
-    return prisma.menuItem.delete({ where: { id: itemId } });
+    return prisma.product.delete({ where: { id: itemId } });
   },
 
   async deleteCategory(categoryId: string) {
     return prisma.category.delete({ where: { id: categoryId } });
   },
 
-  // --- MODIFIERS ---
-
-  async createModifierGroup(menuItemId: string, data: {
-    name: string;
-    isRequired?: boolean;
-    minSelections?: number;
-    maxSelections?: number;
-  }) {
-    const lastGroup = await prisma.menuItemModifierGroup.findFirst({
-      where: { menuItemId },
+  async createModifierGroup(
+    productId: string,
+    data: {
+      name: string;
+      isRequired?: boolean;
+      minSelections?: number;
+      maxSelections?: number;
+    }
+  ) {
+    const lastGroup = await prisma.productOptionGroup.findFirst({
+      where: { productId },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
-    return prisma.menuItemModifierGroup.create({
+    return prisma.productOptionGroup.create({
       data: {
-        menuItemId,
+        productId,
         name: data.name,
         isRequired: data.isRequired ?? false,
         minSelections: data.minSelections ?? 0,
@@ -799,34 +789,40 @@ export const menuRepository = {
     });
   },
 
-  async updateModifierGroup(groupId: string, data: Partial<{
-    name: string;
-    isRequired: boolean;
-    minSelections: number;
-    maxSelections: number;
-    sortOrder: number;
-  }>) {
-    return prisma.menuItemModifierGroup.update({
+  async updateModifierGroup(
+    groupId: string,
+    data: Partial<{
+      name: string;
+      isRequired: boolean;
+      minSelections: number;
+      maxSelections: number;
+      sortOrder: number;
+    }>
+  ) {
+    return prisma.productOptionGroup.update({
       where: { id: groupId },
       data,
     });
   },
 
   async deleteModifierGroup(groupId: string) {
-    return prisma.menuItemModifierGroup.delete({ where: { id: groupId } });
+    return prisma.productOptionGroup.delete({ where: { id: groupId } });
   },
 
-  async createModifierOption(groupId: string, data: {
-    name: string;
-    priceExtra?: number;
-    isAvailable?: boolean;
-  }) {
-    const lastOption = await prisma.menuItemModifierOption.findFirst({
+  async createModifierOption(
+    groupId: string,
+    data: {
+      name: string;
+      priceExtra?: number;
+      isAvailable?: boolean;
+    }
+  ) {
+    const lastOption = await prisma.productOption.findFirst({
       where: { groupId },
       orderBy: { sortOrder: "desc" },
       select: { sortOrder: true },
     });
-    return prisma.menuItemModifierOption.create({
+    return prisma.productOption.create({
       data: {
         groupId,
         name: data.name,
@@ -837,19 +833,22 @@ export const menuRepository = {
     });
   },
 
-  async updateModifierOption(optionId: string, data: Partial<{
-    name: string;
-    priceExtra: number;
-    isAvailable: boolean;
-    sortOrder: number;
-  }>) {
-    return prisma.menuItemModifierOption.update({
+  async updateModifierOption(
+    optionId: string,
+    data: Partial<{
+      name: string;
+      priceExtra: number;
+      isAvailable: boolean;
+      sortOrder: number;
+    }>
+  ) {
+    return prisma.productOption.update({
       where: { id: optionId },
       data,
     });
   },
 
   async deleteModifierOption(optionId: string) {
-    return prisma.menuItemModifierOption.delete({ where: { id: optionId } });
+    return prisma.productOption.delete({ where: { id: optionId } });
   },
 };

@@ -62,50 +62,60 @@ export type LandingConfig = Prisma.LandingConfigModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model Account
+ * 
+ */
+export type Account = Prisma.AccountModel
+/**
+ * Model Verification
+ * 
+ */
+export type Verification = Prisma.VerificationModel
+/**
  * Model BusinessHour
  * 
  */
 export type BusinessHour = Prisma.BusinessHourModel
 /**
- * Model Menu
+ * Model Catalog
  * 
  */
-export type Menu = Prisma.MenuModel
+export type Catalog = Prisma.CatalogModel
 /**
  * Model Category
  * 
  */
 export type Category = Prisma.CategoryModel
 /**
- * Model MenuItem
+ * Model Product
  * 
  */
-export type MenuItem = Prisma.MenuItemModel
+export type Product = Prisma.ProductModel
 /**
- * Model MenuItemModifierGroup
+ * Model ProductOptionGroup
  * 
  */
-export type MenuItemModifierGroup = Prisma.MenuItemModifierGroupModel
+export type ProductOptionGroup = Prisma.ProductOptionGroupModel
 /**
- * Model MenuItemModifierOption
+ * Model ProductOption
  * 
  */
-export type MenuItemModifierOption = Prisma.MenuItemModifierOptionModel
+export type ProductOption = Prisma.ProductOptionModel
 /**
- * Model ReusableModifierGroup
+ * Model SharedOptionGroup
  * 
  */
-export type ReusableModifierGroup = Prisma.ReusableModifierGroupModel
+export type SharedOptionGroup = Prisma.SharedOptionGroupModel
 /**
- * Model ReusableModifierOption
+ * Model SharedOption
  * 
  */
-export type ReusableModifierOption = Prisma.ReusableModifierOptionModel
-/**
- * Model Table
- * 
- */
-export type Table = Prisma.TableModel
+export type SharedOption = Prisma.SharedOptionModel
 /**
  * Model Order
  * 
@@ -116,16 +126,6 @@ export type Order = Prisma.OrderModel
  * 
  */
 export type OrderItem = Prisma.OrderItemModel
-/**
- * Model OrderStatusHistory
- * 
- */
-export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
-/**
- * Model StaffMember
- * 
- */
-export type StaffMember = Prisma.StaffMemberModel
 /**
  * Model Subscription
  * 

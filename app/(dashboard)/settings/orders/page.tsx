@@ -23,12 +23,12 @@ export default async function SettingsOrdersPage() {
   return (
     <div className={styles.subpageContent}>
       <OrderSettingsCard
-        allowDineIn={tenant.allowDineIn}
+        allowDineIn={false}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         isMenuOnly={tenant.isMenuOnly}
         isPlanMenuOnly={currentPlan === "CRECIMIENTO" || currentPlan === "EMPRENDEDOR"}
-        requireTableQrForDineIn={tenant.requireTableQrForDineIn}
+        requireTableQrForDineIn={false}
         allowWhatsAppOrdering={tenant.allowWhatsAppOrdering}
         whatsappNumber={tenant.whatsappNumber}
         isCartaDigitalPlan={currentPlan === "CRECIMIENTO"}

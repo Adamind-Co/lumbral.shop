@@ -1,21 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { Pool } from "pg";
-import { createHash, randomUUID } from "crypto";
+import { hashPassword as hashAuthPassword } from "better-auth/crypto";
+import { randomUUID } from "crypto";
 import type { StaffRole, PlanKey } from "@/lib/types";
-
-let connectionString = process.env.DATABASE_URL || "";
-if (connectionString.includes("?pgbouncer=true")) {
-  connectionString = connectionString.replace("?pgbouncer=true", "");
-}
-
-const pool = new Pool({
-  connectionString,
-  ssl: { rejectUnauthorized: false },
-});
-
-function hashPassword(password: string): string {
-  return createHash("sha256").update(password).digest("hex");
-}
 
 export interface PlatformGlobalMetrics {
   totalTenants: number;
@@ -66,7 +52,6 @@ export const platformAdminRepository = {
       users,
       orders,
       menuItemsCount,
-      tablesCount,
       subscriptions,
     ] = await Promise.all([
       prisma.tenant.findMany({
@@ -79,8 +64,7 @@ export const platformAdminRepository = {
         where: { status: { not: "CANCELLED" } },
         select: { total: true, createdAt: true },
       }),
-      prisma.menuItem.count(),
-      prisma.table.count(),
+      prisma.product.count(),
       prisma.subscription.findMany({
         include: { plan: true },
       }),
@@ -143,7 +127,7 @@ export const platformAdminRepository = {
       totalGmvCop,
       averageTicketCop,
       totalMenuItems: menuItemsCount,
-      totalTables: tablesCount,
+      totalTables: 0,
       totalSubscriptions: subscriptions.length,
       mrrTotalCop,
       planDistribution,
@@ -175,12 +159,12 @@ export const platformAdminRepository = {
       createdAt: u.createdAt,
       lastLoginAt: u.lastLoginAt,
       tenant: {
-        id: u.tenant.id,
-        name: u.tenant.name,
-        slug: u.tenant.slug,
-        isActive: u.tenant.isActive,
-        planKey: (u.tenant.subscription?.plan.key || "EMPRENDEDOR") as PlanKey,
-        planLabel: u.tenant.subscription?.plan.label || "Starter",
+        id: u.tenant?.id ?? "",
+        name: u.tenant?.name ?? "Sin restaurante",
+        slug: u.tenant?.slug ?? "",
+        isActive: u.tenant?.isActive ?? false,
+        planKey: (u.tenant?.subscription?.plan.key || "EMPRENDEDOR") as PlanKey,
+        planLabel: u.tenant?.subscription?.plan.label || "Starter",
       },
     }));
   },
@@ -252,18 +236,6 @@ export const platformAdminRepository = {
         where: { email: normalizedEmail },
       });
       if (emailConflict) throw new Error("El correo ya está en uso por otra cuenta");
-
-      // Update in Supabase Auth
-      try {
-        await pool.query(
-          `UPDATE auth.users
-           SET email = $1, raw_user_meta_data = raw_user_meta_data || $2::jsonb, updated_at = NOW()
-           WHERE id = $3::uuid`,
-          [normalizedEmail, JSON.stringify({ name: params.name.trim() }), params.userId]
-        );
-      } catch (err) {
-        console.error("Could not update email in auth.users:", err);
-      }
     }
 
     const updated = await prisma.user.update({
@@ -312,25 +284,33 @@ export const platformAdminRepository = {
     });
     if (!user) throw new Error("Usuario no encontrado");
 
-    const passwordHash = hashPassword(params.newPassword);
+    const passwordHash = await hashAuthPassword(params.newPassword);
 
-    // 1. Update in Supabase Auth (auth.users)
-    try {
-      await pool.query(
-        `UPDATE auth.users
-         SET encrypted_password = extensions.crypt($1, extensions.gen_salt('bf')),
-             updated_at = NOW()
-         WHERE id = $2::uuid OR email = $3`,
-        [params.newPassword, params.userId, user.email]
-      );
-    } catch (authErr) {
-      console.error("Failed to update password in auth.users:", authErr);
-    }
+    await prisma.$transaction(async (tx) => {
+      const credentialAccount = await tx.account.findFirst({
+        where: { userId: params.userId, providerId: "credential" },
+      });
 
-    // 2. Update hash in Prisma User
-    await prisma.user.update({
-      where: { id: params.userId },
-      data: { passwordHash },
+      if (credentialAccount) {
+        await tx.account.update({
+          where: { id: credentialAccount.id },
+          data: { password: passwordHash },
+        });
+      } else {
+        await tx.account.create({
+          data: {
+            accountId: params.userId,
+            providerId: "credential",
+            userId: params.userId,
+            password: passwordHash,
+          },
+        });
+      }
+
+      // Invalidate active sessions after administrative password reset
+      await tx.session.deleteMany({
+        where: { userId: params.userId },
+      });
     });
 
     // 3. Log audit event
@@ -378,69 +358,31 @@ export const platformAdminRepository = {
     if (!tenant) throw new Error("Restaurante no encontrado");
 
     const userId = randomUUID();
-    const identityId = randomUUID();
-    const passwordHash = hashPassword(params.password);
-    const rawMeta = JSON.stringify({ sub: userId, email: normalizedEmail, name: params.name, email_verified: true });
+    const passwordHash = await hashAuthPassword(params.password);
 
-    // 1. Create in Supabase Auth
-    try {
-      await pool.query(
-        `INSERT INTO auth.users (
-          instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-          confirmation_token, recovery_token, email_change_token_new, email_change,
-          phone_change, phone_change_token, email_change_token_current, email_change_confirm_status,
-          reauthentication_token, raw_app_meta_data, raw_user_meta_data, is_sso_user, is_anonymous,
-          created_at, updated_at
-        ) VALUES (
-          '00000000-0000-0000-0000-000000000000',
-          $1::uuid,
-          'authenticated',
-          'authenticated',
-          $2,
-          extensions.crypt($3, extensions.gen_salt('bf')),
-          NOW(),
-          '', '', '', '',
-          '', '', '', 0,
-          '',
-          '{"provider":"email","providers":["email"]}'::jsonb,
-          $4::jsonb,
-          false,
-          false,
-          NOW(),
-          NOW()
-        )`,
-        [userId, normalizedEmail, params.password, rawMeta]
-      );
+    // Create User + Better Auth credential Account atomically
+    const newUser = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          id: userId,
+          email: normalizedEmail,
+          name: params.name.trim(),
+          emailVerified: true,
+          tenantId: params.tenantId,
+          role: params.role,
+        },
+      });
 
-      await pool.query(
-        `INSERT INTO auth.identities (
-          id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
-        ) VALUES (
-          $1::uuid,
-          $2::uuid,
-          $3,
-          $4::jsonb,
-          'email',
-          NOW(),
-          NOW(),
-          NOW()
-        )`,
-        [identityId, userId, userId, rawMeta]
-      );
-    } catch (err) {
-      console.error("Supabase auth insert error:", err);
-    }
+      await tx.account.create({
+        data: {
+          accountId: userId,
+          providerId: "credential",
+          userId,
+          password: passwordHash,
+        },
+      });
 
-    // 2. Create in Prisma User
-    const newUser = await prisma.user.create({
-      data: {
-        id: userId,
-        email: normalizedEmail,
-        name: params.name.trim(),
-        passwordHash,
-        tenantId: params.tenantId,
-        role: params.role,
-      },
+      return created;
     });
 
     // 3. Log audit event
@@ -483,17 +425,7 @@ export const platformAdminRepository = {
       throw new Error("No se puede eliminar la única cuenta del restaurante. El restaurante quedaría sin acceso.");
     }
 
-    // Delete in Supabase Auth
-    try {
-      await pool.query(`DELETE FROM auth.users WHERE id = $1::uuid OR email = $2`, [
-        params.userId,
-        user.email,
-      ]);
-    } catch (err) {
-      console.error("Failed to delete auth user:", err);
-    }
-
-    // Delete in Prisma
+    // Delete in Prisma (cascades to Session and Account)
     const deleted = await prisma.user.delete({
       where: { id: params.userId },
     });

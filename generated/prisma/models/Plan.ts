@@ -29,10 +29,9 @@ export type AggregatePlan = {
 export type PlanAvgAggregateOutputType = {
   priceMonthly: number | null
   priceYearly: number | null
-  maxTables: number | null
-  maxMenuItems: number | null
+  maxProducts: number | null
   maxStaff: number | null
-  maxMenus: number | null
+  maxCatalogs: number | null
   analyticsDays: number | null
   sortOrder: number | null
 }
@@ -40,10 +39,9 @@ export type PlanAvgAggregateOutputType = {
 export type PlanSumAggregateOutputType = {
   priceMonthly: number | null
   priceYearly: number | null
-  maxTables: number | null
-  maxMenuItems: number | null
+  maxProducts: number | null
   maxStaff: number | null
-  maxMenus: number | null
+  maxCatalogs: number | null
   analyticsDays: number | null
   sortOrder: number | null
 }
@@ -58,10 +56,9 @@ export type PlanMinAggregateOutputType = {
   description: string | null
   priceMonthly: number | null
   priceYearly: number | null
-  maxTables: number | null
-  maxMenuItems: number | null
+  maxProducts: number | null
   maxStaff: number | null
-  maxMenus: number | null
+  maxCatalogs: number | null
   analyticsDays: number | null
   hasAI: boolean | null
   hasInventory: boolean | null
@@ -85,10 +82,9 @@ export type PlanMaxAggregateOutputType = {
   description: string | null
   priceMonthly: number | null
   priceYearly: number | null
-  maxTables: number | null
-  maxMenuItems: number | null
+  maxProducts: number | null
   maxStaff: number | null
-  maxMenus: number | null
+  maxCatalogs: number | null
   analyticsDays: number | null
   hasAI: boolean | null
   hasInventory: boolean | null
@@ -112,10 +108,9 @@ export type PlanCountAggregateOutputType = {
   description: number
   priceMonthly: number
   priceYearly: number
-  maxTables: number
-  maxMenuItems: number
+  maxProducts: number
   maxStaff: number
-  maxMenus: number
+  maxCatalogs: number
   analyticsDays: number
   hasAI: number
   hasInventory: number
@@ -134,10 +129,9 @@ export type PlanCountAggregateOutputType = {
 export type PlanAvgAggregateInputType = {
   priceMonthly?: true
   priceYearly?: true
-  maxTables?: true
-  maxMenuItems?: true
+  maxProducts?: true
   maxStaff?: true
-  maxMenus?: true
+  maxCatalogs?: true
   analyticsDays?: true
   sortOrder?: true
 }
@@ -145,10 +139,9 @@ export type PlanAvgAggregateInputType = {
 export type PlanSumAggregateInputType = {
   priceMonthly?: true
   priceYearly?: true
-  maxTables?: true
-  maxMenuItems?: true
+  maxProducts?: true
   maxStaff?: true
-  maxMenus?: true
+  maxCatalogs?: true
   analyticsDays?: true
   sortOrder?: true
 }
@@ -163,10 +156,9 @@ export type PlanMinAggregateInputType = {
   description?: true
   priceMonthly?: true
   priceYearly?: true
-  maxTables?: true
-  maxMenuItems?: true
+  maxProducts?: true
   maxStaff?: true
-  maxMenus?: true
+  maxCatalogs?: true
   analyticsDays?: true
   hasAI?: true
   hasInventory?: true
@@ -190,10 +182,9 @@ export type PlanMaxAggregateInputType = {
   description?: true
   priceMonthly?: true
   priceYearly?: true
-  maxTables?: true
-  maxMenuItems?: true
+  maxProducts?: true
   maxStaff?: true
-  maxMenus?: true
+  maxCatalogs?: true
   analyticsDays?: true
   hasAI?: true
   hasInventory?: true
@@ -217,10 +208,9 @@ export type PlanCountAggregateInputType = {
   description?: true
   priceMonthly?: true
   priceYearly?: true
-  maxTables?: true
-  maxMenuItems?: true
+  maxProducts?: true
   maxStaff?: true
-  maxMenus?: true
+  maxCatalogs?: true
   analyticsDays?: true
   hasAI?: true
   hasInventory?: true
@@ -331,10 +321,9 @@ export type PlanGroupByOutputType = {
   description: string | null
   priceMonthly: number
   priceYearly: number | null
-  maxTables: number
-  maxMenuItems: number
+  maxProducts: number
   maxStaff: number
-  maxMenus: number
+  maxCatalogs: number
   analyticsDays: number
   hasAI: boolean
   hasInventory: boolean
@@ -381,10 +370,9 @@ export type PlanWhereInput = {
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntFilter<"Plan"> | number
   priceYearly?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxTables?: Prisma.IntFilter<"Plan"> | number
-  maxMenuItems?: Prisma.IntFilter<"Plan"> | number
+  maxProducts?: Prisma.IntFilter<"Plan"> | number
   maxStaff?: Prisma.IntFilter<"Plan"> | number
-  maxMenus?: Prisma.IntFilter<"Plan"> | number
+  maxCatalogs?: Prisma.IntFilter<"Plan"> | number
   analyticsDays?: Prisma.IntFilter<"Plan"> | number
   hasAI?: Prisma.BoolFilter<"Plan"> | boolean
   hasInventory?: Prisma.BoolFilter<"Plan"> | boolean
@@ -409,10 +397,9 @@ export type PlanOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   hasAI?: Prisma.SortOrder
   hasInventory?: Prisma.SortOrder
@@ -440,10 +427,9 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntFilter<"Plan"> | number
   priceYearly?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxTables?: Prisma.IntFilter<"Plan"> | number
-  maxMenuItems?: Prisma.IntFilter<"Plan"> | number
+  maxProducts?: Prisma.IntFilter<"Plan"> | number
   maxStaff?: Prisma.IntFilter<"Plan"> | number
-  maxMenus?: Prisma.IntFilter<"Plan"> | number
+  maxCatalogs?: Prisma.IntFilter<"Plan"> | number
   analyticsDays?: Prisma.IntFilter<"Plan"> | number
   hasAI?: Prisma.BoolFilter<"Plan"> | boolean
   hasInventory?: Prisma.BoolFilter<"Plan"> | boolean
@@ -468,10 +454,9 @@ export type PlanOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   hasAI?: Prisma.SortOrder
   hasInventory?: Prisma.SortOrder
@@ -503,10 +488,9 @@ export type PlanScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   priceYearly?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
-  maxTables?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  maxMenuItems?: Prisma.IntWithAggregatesFilter<"Plan"> | number
+  maxProducts?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   maxStaff?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  maxMenus?: Prisma.IntWithAggregatesFilter<"Plan"> | number
+  maxCatalogs?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   analyticsDays?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   hasAI?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
   hasInventory?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
@@ -530,10 +514,9 @@ export type PlanCreateInput = {
   description?: string | null
   priceMonthly?: number
   priceYearly?: number | null
-  maxTables?: number
-  maxMenuItems?: number
+  maxProducts?: number
   maxStaff?: number
-  maxMenus?: number
+  maxCatalogs?: number
   analyticsDays?: number
   hasAI?: boolean
   hasInventory?: boolean
@@ -558,10 +541,9 @@ export type PlanUncheckedCreateInput = {
   description?: string | null
   priceMonthly?: number
   priceYearly?: number | null
-  maxTables?: number
-  maxMenuItems?: number
+  maxProducts?: number
   maxStaff?: number
-  maxMenus?: number
+  maxCatalogs?: number
   analyticsDays?: number
   hasAI?: boolean
   hasInventory?: boolean
@@ -586,10 +568,9 @@ export type PlanUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -614,10 +595,9 @@ export type PlanUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -642,10 +622,9 @@ export type PlanCreateManyInput = {
   description?: string | null
   priceMonthly?: number
   priceYearly?: number | null
-  maxTables?: number
-  maxMenuItems?: number
+  maxProducts?: number
   maxStaff?: number
-  maxMenus?: number
+  maxCatalogs?: number
   analyticsDays?: number
   hasAI?: boolean
   hasInventory?: boolean
@@ -669,10 +648,9 @@ export type PlanUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -696,10 +674,9 @@ export type PlanUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -723,10 +700,9 @@ export type PlanCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   hasAI?: Prisma.SortOrder
   hasInventory?: Prisma.SortOrder
@@ -743,10 +719,9 @@ export type PlanCountOrderByAggregateInput = {
 export type PlanAvgOrderByAggregateInput = {
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
@@ -761,10 +736,9 @@ export type PlanMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   hasAI?: Prisma.SortOrder
   hasInventory?: Prisma.SortOrder
@@ -788,10 +762,9 @@ export type PlanMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   hasAI?: Prisma.SortOrder
   hasInventory?: Prisma.SortOrder
@@ -808,10 +781,9 @@ export type PlanMinOrderByAggregateInput = {
 export type PlanSumOrderByAggregateInput = {
   priceMonthly?: Prisma.SortOrder
   priceYearly?: Prisma.SortOrder
-  maxTables?: Prisma.SortOrder
-  maxMenuItems?: Prisma.SortOrder
+  maxProducts?: Prisma.SortOrder
   maxStaff?: Prisma.SortOrder
-  maxMenus?: Prisma.SortOrder
+  maxCatalogs?: Prisma.SortOrder
   analyticsDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
@@ -877,10 +849,9 @@ export type PlanCreateWithoutSubscriptionsInput = {
   description?: string | null
   priceMonthly?: number
   priceYearly?: number | null
-  maxTables?: number
-  maxMenuItems?: number
+  maxProducts?: number
   maxStaff?: number
-  maxMenus?: number
+  maxCatalogs?: number
   analyticsDays?: number
   hasAI?: boolean
   hasInventory?: boolean
@@ -904,10 +875,9 @@ export type PlanUncheckedCreateWithoutSubscriptionsInput = {
   description?: string | null
   priceMonthly?: number
   priceYearly?: number | null
-  maxTables?: number
-  maxMenuItems?: number
+  maxProducts?: number
   maxStaff?: number
-  maxMenus?: number
+  maxCatalogs?: number
   analyticsDays?: number
   hasAI?: boolean
   hasInventory?: boolean
@@ -947,10 +917,9 @@ export type PlanUpdateWithoutSubscriptionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -974,10 +943,9 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
   priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxTables?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenuItems?: Prisma.IntFieldUpdateOperationsInput | number
+  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
   maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxMenus?: Prisma.IntFieldUpdateOperationsInput | number
+  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
   analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
   hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1032,10 +1000,9 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   priceMonthly?: boolean
   priceYearly?: boolean
-  maxTables?: boolean
-  maxMenuItems?: boolean
+  maxProducts?: boolean
   maxStaff?: boolean
-  maxMenus?: boolean
+  maxCatalogs?: boolean
   analyticsDays?: boolean
   hasAI?: boolean
   hasInventory?: boolean
@@ -1061,10 +1028,9 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   priceMonthly?: boolean
   priceYearly?: boolean
-  maxTables?: boolean
-  maxMenuItems?: boolean
+  maxProducts?: boolean
   maxStaff?: boolean
-  maxMenus?: boolean
+  maxCatalogs?: boolean
   analyticsDays?: boolean
   hasAI?: boolean
   hasInventory?: boolean
@@ -1088,10 +1054,9 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   priceMonthly?: boolean
   priceYearly?: boolean
-  maxTables?: boolean
-  maxMenuItems?: boolean
+  maxProducts?: boolean
   maxStaff?: boolean
-  maxMenus?: boolean
+  maxCatalogs?: boolean
   analyticsDays?: boolean
   hasAI?: boolean
   hasInventory?: boolean
@@ -1115,10 +1080,9 @@ export type PlanSelectScalar = {
   description?: boolean
   priceMonthly?: boolean
   priceYearly?: boolean
-  maxTables?: boolean
-  maxMenuItems?: boolean
+  maxProducts?: boolean
   maxStaff?: boolean
-  maxMenus?: boolean
+  maxCatalogs?: boolean
   analyticsDays?: boolean
   hasAI?: boolean
   hasInventory?: boolean
@@ -1132,7 +1096,7 @@ export type PlanSelectScalar = {
   isActive?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "key" | "label" | "tag" | "description" | "priceMonthly" | "priceYearly" | "maxTables" | "maxMenuItems" | "maxStaff" | "maxMenus" | "analyticsDays" | "hasAI" | "hasInventory" | "hasMultiLanguage" | "hasExportPDF" | "hasExportExcel" | "hasCustomBranding" | "hasWhatsApp" | "hasPrioritySupport" | "sortOrder" | "isActive", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "key" | "label" | "tag" | "description" | "priceMonthly" | "priceYearly" | "maxProducts" | "maxStaff" | "maxCatalogs" | "analyticsDays" | "hasAI" | "hasInventory" | "hasMultiLanguage" | "hasExportPDF" | "hasExportExcel" | "hasCustomBranding" | "hasWhatsApp" | "hasPrioritySupport" | "sortOrder" | "isActive", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
@@ -1155,10 +1119,9 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     priceMonthly: number
     priceYearly: number | null
-    maxTables: number
-    maxMenuItems: number
+    maxProducts: number
     maxStaff: number
-    maxMenus: number
+    maxCatalogs: number
     analyticsDays: number
     hasAI: boolean
     hasInventory: boolean
@@ -1603,10 +1566,9 @@ export interface PlanFieldRefs {
   readonly description: Prisma.FieldRef<"Plan", 'String'>
   readonly priceMonthly: Prisma.FieldRef<"Plan", 'Int'>
   readonly priceYearly: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxTables: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxMenuItems: Prisma.FieldRef<"Plan", 'Int'>
+  readonly maxProducts: Prisma.FieldRef<"Plan", 'Int'>
   readonly maxStaff: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxMenus: Prisma.FieldRef<"Plan", 'Int'>
+  readonly maxCatalogs: Prisma.FieldRef<"Plan", 'Int'>
   readonly analyticsDays: Prisma.FieldRef<"Plan", 'Int'>
   readonly hasAI: Prisma.FieldRef<"Plan", 'Boolean'>
   readonly hasInventory: Prisma.FieldRef<"Plan", 'Boolean'>

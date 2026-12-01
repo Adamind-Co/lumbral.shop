@@ -1,4 +1,4 @@
-// Restro — Prisma Schema
+// Luma / Lumbral — Prisma Schema
 // Prod: PostgreSQL (DATABASE_URL="postgresql://...")
 
 generator client {
@@ -9,14 +9,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
-// ─── ENUMS ────────────────────────────────────────────────────────────────────
-
-// OrderType: "DINE_IN" | "TAKEOUT" | "DELIVERY"
-// OrderStatus: "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED"
-// StaffRole: "OWNER" | "MANAGER" | "WAITER" | "KITCHEN"
-// SubscriptionStatus: "ACTIVE" | "CANCELLED" | "PAST_DUE" | "TRIAL" | "EXPIRED"
-// BillingEventType: "PAYMENT_SUCCESS" | "PAYMENT_FAILED" | "PLAN_CHANGED" | "TRIAL_STARTED" | "TRIAL_ENDED" | "SUBSCRIPTION_CANCELLED" | "SUBSCRIPTION_RENEWED"
 
 // ─── PLAN ─────────────────────────────────────────────────────────────────────
 
@@ -33,13 +25,12 @@ model Plan {
 
   // Pricing (COP — integer, e.g. 49900 = $49.900)
   priceMonthly Int  @default(0)
-  priceYearly  Int? // Descuento anual si aplica
+  priceYearly  Int?
 
   // Resource limits (-1 = unlimited)
-  maxTables     Int @default(5)
-  maxMenuItems  Int @default(20)
+  maxProducts   Int @default(20)
   maxStaff      Int @default(1)
-  maxMenus      Int @default(1)
+  maxCatalogs   Int @default(1)
   analyticsDays Int @default(7)
 
   // Feature flags
@@ -54,7 +45,7 @@ model Plan {
 
   // Ordering & visibility
   sortOrder Int     @default(0)
-  isActive  Boolean @default(true) // Visible on pricing page
+  isActive  Boolean @default(true)
 
   // Relations
   subscriptions Subscription[]
@@ -69,56 +60,49 @@ model Tenant {
 
   // Business info
   name             String
-  slug             String  @unique
-  businessCategory String  @default("GENERAL") // PETS | COSMETICS | FASHION | FOOTWEAR | FOOD | GENERAL
+  slug             String    @unique
+  slugLockedAt     DateTime?
+  slugChangedAt    DateTime?
+  businessCategory String    @default("GENERAL")
   description      String?
-  logoUrl     String?
-  coverUrl    String?
-  phone       String?
-  address     String?
-  city        String?
-  country       String  @default("CO")
-  onboarding    Boolean @default(false)
-  monthlyOrders String?
+  logoUrl          String?
+  coverUrl         String?
+  phone            String?
+  address          String?
+  city             String?
+  country          String    @default("CO")
+  timezone         String    @default("America/Bogota")
+  currency         String    @default("COP")
+  language         String    @default("es")
 
-  // Social Links
+  // Branding
+  brandColor  String @default("#2563EB")
+  accentColor String @default("#1E40AF")
+
+  // Storefront modes & channels
+  allowTakeout          Boolean @default(true)
+  allowDelivery         Boolean @default(true)
+  isMenuOnly            Boolean @default(true)
+  allowWhatsAppOrdering Boolean @default(true)
+  whatsappNumber        String?
+  whatsappWaitlistEmail String?
+
+  // Social links
   instagramUrl String?
   facebookUrl  String?
   tiktokUrl    String?
   websiteUrl   String?
 
-  // Branding
-  brandColor  String @default("#FF6B35")
-  accentColor String @default("#1A1A2E")
-
-  // Slug policy: editable freely first 30 days, then locked
-  slugLockedAt  DateTime?
-  slugChangedAt DateTime?
-
-  // Settings
-  isActive Boolean @default(true)
-  timezone String  @default("America/Bogota")
-  currency String  @default("COP")
-  language String  @default("es")
-
-  // Ordering Capabilities
-  allowDineIn            Boolean @default(true)
-  allowTakeout           Boolean @default(false)
-  allowDelivery          Boolean @default(false)
-  isMenuOnly             Boolean @default(false)
-  requireTableQrForDineIn Boolean @default(true)
-  allowWhatsAppOrdering  Boolean @default(false)
-  whatsappNumber         String?
-
-  // WhatsApp waitlist
-  whatsappWaitlistEmail String?
+  // Onboarding & Account status
+  isActive          Boolean @default(true)
+  onboarding        Boolean @default(false)
+  monthlyOrders     String?
+  notificationsRead Boolean @default(false)
 
   // Relations
-  menus            Menu[]
+  catalogs         Catalog[]
   landingConfig    LandingConfig?
-  tables           Table[]
   orders           Order[]
-  staff            StaffMember[]
   subscription     Subscription?
   users            User[]
   featureOverrides TenantFeatureOverride[]
@@ -136,19 +120,15 @@ model LandingConfig {
   tenantId String @unique
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  // Selected template ("editorial-clean" | "boutique-minimal" | "local-warm" | "catalog-express" | future templates)
   templateId      String @default("editorial-clean")
   templateVersion Int    @default(1)
 
-  // Typed JSONB blocks for single-query storefront rendering & atomic mobile edits
-  heroConfig     Json // { layout, headline, subheadline, imageUrl, overlayOpacity, ctaLabel, ctaType, ctaUrl }
-  slidesConfig   Json // Array<{ id, imageUrl, title, subtitle, ctaLabel, ctaUrl, sortOrder, isActive }>
-  themeConfig    Json // { primaryColor, accentColor, surfaceTone, borderRadius }
-  sectionsConfig Json // Array<{ key, label, isVisible, sortOrder }>
-  settingsConfig Json? // Extensible per-page settings (SEO, OG, pixels, template overrides)
-
-  // Mobile-first draft buffer (allows previewing changes before publishing)
-  draftConfig Json?
+  heroConfig     Json
+  slidesConfig   Json
+  themeConfig    Json
+  sectionsConfig Json
+  settingsConfig Json?
+  draftConfig    Json?
 
   isPublished Boolean   @default(true)
   publishedAt DateTime?
@@ -156,25 +136,74 @@ model LandingConfig {
   @@index([tenantId, isPublished])
 }
 
-// ─── USER ─────────────────────────────────────────────────────────────────────
+// ─── USER & BETTER AUTH ───────────────────────────────────────────────────────
 
 model User {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  email        String  @unique
-  name         String
-  passwordHash String?
+  email         String   @unique
+  name          String
+  emailVerified Boolean  @default(false)
+  image         String?
 
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  role String @default("OWNER") // OWNER | MANAGER | WAITER | KITCHEN
+  role String @default("OWNER") // OWNER | MANAGER | EDITOR | VIEWER | SUPERADMIN
 
   lastLoginAt DateTime?
 
+  sessions Session[]
+  accounts Account[]
+
   @@index([tenantId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 // ─── BUSINESS HOURS ───────────────────────────────────────────────────────────
@@ -187,16 +216,17 @@ model BusinessHour {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  dayOfWeek Int // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-  openTime  String // HH:mm (e.g. "08:00")
-  closeTime String // HH:mm (e.g. "17:00")
+  dayOfWeek Int // 0 = Sunday .. 6 = Saturday
+  openTime  String // "09:00"
+  closeTime String // "18:00"
+  isClosed  Boolean @default(false)
 
   @@index([tenantId])
 }
 
-// ─── MENU ─────────────────────────────────────────────────────────────────────
+// ─── CATALOG & CATEGORIES ─────────────────────────────────────────────────────
 
-model Menu {
+model Catalog {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -204,12 +234,12 @@ model Menu {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  name      String  @default("Carta Principal")
+  name      String  @default("Catálogo Principal")
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)
 
-  categories             Category[]
-  reusableModifierGroups ReusableModifierGroup[]
+  categories         Category[]
+  sharedOptionGroups SharedOptionGroup[]
 
   @@index([tenantId, isActive, sortOrder])
 }
@@ -219,27 +249,27 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  menuId String
-  menu   Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  catalogId String
+  catalog   Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
 
-  parentId      String?
-  parent        Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
-  subcategories Category[] @relation("CategoryHierarchy")
+  parentId String?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Category[] @relation("CategoryTree")
 
   name        String
   description String?
-  imageUrl    String?
   emoji       String?
+  imageUrl    String?
   isActive    Boolean @default(true)
   sortOrder   Int     @default(0)
 
-  items MenuItem[]
+  products Product[]
 
-  @@index([menuId, isActive, sortOrder])
-  @@index([menuId, parentId, isActive, sortOrder])
+  @@index([catalogId, isActive, sortOrder])
+  @@index([parentId])
 }
 
-model MenuItem {
+model Product {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -250,124 +280,100 @@ model MenuItem {
   name           String
   slug           String?
   description    String?
-  price          Float // In COP (e.g., 15000.0)
-  compareAtPrice Float? // Original price for discounts/promos
+  price          Float
+  compareAtPrice Float?
+  imageUrl       String?
+  imagesJson     Json?
+  discountJson   Json?
+  detailsJson    Json?
+  galleryUrls    String[] @default([])
   sku            String?
-  stock          Int?
-  trackStock     Boolean @default(false)
-  imageUrl       String? // Primary image (available on all plans)
-  imagesJson     Json? // Multi-image gallery for retail products
-  variantsJson   Json? // Quick variants (e.g. sizes, colors, presentations)
-  discountJson   Json? // Discount engine rule: { isActive, mode, value, label, endsAt }
-  detailsJson    Json? // Recommendations, care instructions, size guide, materials
-  isAvailable    Boolean @default(true)
-  isHighlighted  Boolean @default(false)
-  sortOrder      Int     @default(0)
+  stockQuantity  Int?
+  isAvailable    Boolean  @default(true)
+  isHighlighted  Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  tags           String?
 
-  // Tags (future)
-  tags String? // JSON array stored as string for compat
-
-  orderItems     OrderItem[]
-  modifierGroups MenuItemModifierGroup[]
+  orderItems   OrderItem[]
+  optionGroups ProductOptionGroup[]
 
   @@index([categoryId, isAvailable, sortOrder])
   @@index([categoryId, isHighlighted])
   @@index([categoryId, slug])
 }
 
-model MenuItemModifierGroup {
+model ProductOptionGroup {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  reusableGroupId String?
-  reusableGroup   ReusableModifierGroup? @relation(fields: [reusableGroupId], references: [id], onDelete: SetNull)
+  sharedGroupId String?
+  sharedGroup   SharedOptionGroup? @relation(fields: [sharedGroupId], references: [id], onDelete: SetNull)
 
-  name          String // e.g. "Elige 1 Acompañamiento"
+  name          String
   isRequired    Boolean @default(false)
   minSelections Int     @default(0)
   maxSelections Int     @default(1)
   sortOrder     Int     @default(0)
 
-  options MenuItemModifierOption[]
+  options ProductOption[]
 
-  @@index([menuItemId, sortOrder])
-  @@index([reusableGroupId])
+  @@index([productId, sortOrder])
+  @@index([sharedGroupId])
 }
 
-model MenuItemModifierOption {
+model ProductOption {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   groupId String
-  group   MenuItemModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group   ProductOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
-  name        String // e.g. "Papas a la Francesa"
-  priceExtra  Float   @default(0) // Extra cost (COP)
+  name        String
+  priceExtra  Float   @default(0)
   isAvailable Boolean @default(true)
   sortOrder   Int     @default(0)
 
   @@index([groupId, isAvailable, sortOrder])
 }
 
-model ReusableModifierGroup {
+model SharedOptionGroup {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  menuId String
-  menu   Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  catalogId String
+  catalog   Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
 
-  name          String // e.g. "Bebidas", "Elige 1 Acompañamiento"
+  name          String
   isRequired    Boolean @default(false)
   minSelections Int     @default(0)
   maxSelections Int     @default(1)
   sortOrder     Int     @default(0)
 
-  options          ReusableModifierOption[]
-  linkedItemGroups MenuItemModifierGroup[]
+  options             SharedOption[]
+  linkedProductGroups ProductOptionGroup[]
 }
 
-model ReusableModifierOption {
+model SharedOption {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   groupId String
-  group   ReusableModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group   SharedOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
-  name        String // e.g. "Coca-Cola 400ml"
-  priceExtra  Float   @default(0) // Extra cost (COP)
+  name        String
+  priceExtra  Float   @default(0)
   isAvailable Boolean @default(true)
   sortOrder   Int     @default(0)
 }
 
-// ─── TABLE ────────────────────────────────────────────────────────────────────
-
-model Table {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  name      String // e.g., "Mesa 1", "Terraza 3", "Barra"
-  qrToken   String  @unique @default(cuid()) // Stable token for QR (survives slug change)
-  capacity  Int?
-  isActive  Boolean @default(true)
-  sortOrder Int     @default(0)
-
-  orders Order[]
-
-  @@index([tenantId, isActive, sortOrder])
-}
-
-// ─── ORDER ────────────────────────────────────────────────────────────────────
+// ─── ORDERS (E-COMMERCE) ──────────────────────────────────────────────────────
 
 model Order {
   id        String   @id @default(cuid())
@@ -377,52 +383,35 @@ model Order {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  // Order type
-  type String @default("DINE_IN") // DINE_IN | TAKEOUT | DELIVERY
+  type   String @default("DELIVERY") // "TAKEOUT" | "DELIVERY"
+  status String @default("PENDING") // "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED"
 
-  // For DINE_IN
-  tableId String?
-  table   Table?  @relation(fields: [tableId], references: [id])
-
-  // For TAKEOUT & DELIVERY
   customerName  String?
   customerPhone String?
 
-  // For DELIVERY only
   deliveryAddress String?
   deliveryNotes   String?
 
-  // Status
-  status String @default("PENDING") // PENDING | PREPARING | READY | DELIVERED | CANCELLED
-
-  // Financial snapshot
-  subtotal Float @default(0)
-  total    Float @default(0)
-
-  // Notes
-  notes String?
-
-  // SLA & Priority
-  isPriority            Boolean @default(false)
-  targetPrepTimeMinutes Int     @default(12)
-  incidentNote          String?
-
-  // Lifecycle Milestones & Operational Timestamps
-  preparingAt            DateTime?
-  readyAt                DateTime?
-  deliveredAt            DateTime?
-  cancelledAt            DateTime?
-  actualPrepTimeSeconds  Int?
-  actualTotalTimeSeconds Int?
-  wasSlaBreached         Boolean   @default(false)
-  cancellationReason     String?
-
-  // Order number (human-readable, per-tenant sequential)
   orderNumber Int
+  notes       String?
 
-  // Items & Relations
-  items         OrderItem[]
-  statusHistory OrderStatusHistory[]
+  subtotal Float
+  total    Float
+
+  preparingAt        DateTime?
+  readyAt            DateTime?
+  deliveredAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+
+  isPriority   Boolean   @default(false)
+  incidentNote String?
+  incidentAt   DateTime?
+
+  hourOfDay Int?
+  dayOfWeek Int?
+
+  items OrderItem[]
 
   @@index([tenantId, status, createdAt])
   @@index([tenantId, orderNumber])
@@ -431,66 +420,24 @@ model Order {
 model OrderItem {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  menuItemId String
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
-
-  // Snapshot at time of order (price may change later)
-  name     String
-  price    Float
-  quantity Int     @default(1)
-  notes    String? // Per-item notes ("sin cebolla", "bien cocido")
-  status   String  @default("PENDING") // PENDING | PREPARING | READY
-  station  String? // Cocina | Parrilla | Fritura | Bebidas | Postres | Despacho
-
-  // Cooking Timestamps & Metrics per Item
-  preparingAt     DateTime?
-  readyAt         DateTime?
-  prepTimeSeconds Int?
-
-  // JSON array of selected modifiers: [{ optionId: string, name: string, priceExtra: number, groupId: string, groupName: string }]
-  modifiersJson String?
-
-  subtotal Float // (price + sum(priceExtra)) * quantity
-
-  @@index([orderId])
-  @@index([menuItemId])
-}
-
-model OrderStatusHistory {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  fromStatus  String?
-  toStatus    String
-  changedById String? // Staff user ID who changed the status
-  note        String?
-
-  @@index([orderId, createdAt])
-}
-
-// ─── STAFF ────────────────────────────────────────────────────────────────────
-
-model StaffMember {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  name     String
-  email    String
-  role     String // OWNER | MANAGER | WAITER | KITCHEN
-  isActive Boolean @default(true)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
-  @@unique([tenantId, email])
+  productName   String
+  price         Float
+  quantity      Int
+  notes         String?
+  modifiersJson String?
+  subtotal      Float
+
+  status String @default("PENDING")
+
+  @@index([orderId])
 }
 
 // ─── SUBSCRIPTION ─────────────────────────────────────────────────────────────
@@ -503,33 +450,30 @@ model Subscription {
   tenantId String @unique
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  // Plan reference (FK — source of truth)
   planId String
   plan   Plan   @relation(fields: [planId], references: [id])
 
-  // Status
   status String @default("ACTIVE") // ACTIVE | CANCELLED | PAST_DUE | TRIAL | EXPIRED
 
-  // Billing cycle
-  currentPeriodStart DateTime?
+  currentPeriodStart DateTime  @default(now())
   currentPeriodEnd   DateTime?
+  trialEndsAt        DateTime?
+  cancelledAt        DateTime?
+  cancelReason       String?
 
-  // Trial
-  trialEndsAt DateTime?
-
-  // Cancellation
-  cancelledAt  DateTime?
-  cancelReason String?
-
-  // Payment provider (Wompi)
   wompiSubscriptionId String?
   wompiCustomerId     String?
 
-  // Relations
-  billingEvents BillingEvent[]
-}
+  customMonthlyPrice Int?
+  discountPercent    Int    @default(0)
+  notes              String?
 
-// ─── BILLING EVENT ────────────────────────────────────────────────────────────
+  billingEvents BillingEvent[]
+
+  @@index([planId])
+  @@index([status])
+  @@index([currentPeriodEnd])
+}
 
 model BillingEvent {
   id        String   @id @default(cuid())
@@ -538,45 +482,38 @@ model BillingEvent {
   subscriptionId String
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
-  // Event type
-  type String // PAYMENT_SUCCESS | PAYMENT_FAILED | PLAN_CHANGED | TRIAL_STARTED | TRIAL_ENDED | SUBSCRIPTION_CANCELLED | SUBSCRIPTION_RENEWED
-
-  // Financial
-  amount   Int? // En COP (integer, e.g. 49900)
-  currency String @default("COP")
-
-  // Plan change tracking
-  fromPlanId String?
-  toPlanId   String?
-
-  // Provider reference
-  wompiTransactionId String?
-
-  // Metadata
-  metadata String? // JSON for extra data
-  note     String?
+  type          String
+  amount        Int?
+  currency      String  @default("COP")
+  fromPlanKey   String?
+  toPlanKey     String?
+  paymentMethod String?
+  reference     String?
+  note          String?
+  metadata      String?
 
   @@index([subscriptionId, createdAt])
 }
 
-// ─── TENANT FEATURE OVERRIDE ──────────────────────────────────────────────────
+// ─── TENANT FEATURE OVERRIDES ─────────────────────────────────────────────────
 
 model TenantFeatureOverride {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  feature   String // "hasAI" | "maxTables" | etc.
-  value     String // "true" | "50" — parsed by app code based on feature type
-  reason    String? // "Promoción lanzamiento" | "Override manual"
+  feature   String
+  value     String
+  reason    String?
   expiresAt DateTime?
 
   @@unique([tenantId, feature])
 }
 
-// ─── SUPPORT TICKETS & NOVEDADES ─────────────────────────────────────────────
+// ─── SUPPORT TICKETS ──────────────────────────────────────────────────────────
 
 model SupportTicket {
   id          String   @id @default(cuid())
@@ -588,25 +525,21 @@ model SupportTicket {
 
   title       String
   description String
-  status      String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
-  priority    String   @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
-  category    String   @default("GENERAL") // TECHNICAL | BILLING | FEATURE_REQUEST | ONBOARDING | GENERAL
+  status      String   @default("OPEN")
+  priority    String   @default("MEDIUM")
+  category    String   @default("GENERAL")
   authorName  String?
   notes       String?
   resolvedAt  DateTime?
 
   @@index([tenantId])
   @@index([status])
-  @@index([priority])
-  @@index([createdAt])
 }
 
-// ─── TEMPLATE PREVIEW ASSETS (ADMIN) ─────────────────────────────────────────
+// ─── TEMPLATE ASSETS ──────────────────────────────────────────────────────────
 
 model TemplateAsset {
   templateId      String   @id
   previewImageUrl String?
   updatedAt       DateTime @updatedAt
 }
-
-

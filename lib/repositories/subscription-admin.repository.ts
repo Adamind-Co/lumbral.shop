@@ -122,7 +122,6 @@ export const subscriptionAdminRepository = {
         },
         _count: {
           select: {
-            tables: true,
             orders: true,
             supportTickets: true,
           },
@@ -140,7 +139,7 @@ export const subscriptionAdminRepository = {
       isActive: t.isActive,
       createdAt: t.createdAt,
       onboarding: t.onboarding,
-      allowDineIn: t.allowDineIn,
+      allowDineIn: false,
       allowTakeout: t.allowTakeout,
       allowDelivery: t.allowDelivery,
       isMenuOnly: t.isMenuOnly,
@@ -154,7 +153,7 @@ export const subscriptionAdminRepository = {
             currentPeriodEnd: t.subscription.currentPeriodEnd,
             trialEndsAt: t.subscription.trialEndsAt,
             cancelledAt: t.subscription.cancelledAt,
-            cancelReason: t.subscription.cancelReason,
+            cancelReason: null,
             plan: {
               id: t.subscription.plan.id,
               key: t.subscription.plan.key as PlanKey,
@@ -162,10 +161,10 @@ export const subscriptionAdminRepository = {
               tag: t.subscription.plan.tag,
               priceMonthly: t.subscription.plan.priceMonthly,
               priceYearly: t.subscription.plan.priceYearly,
-              maxTables: t.subscription.plan.maxTables,
-              maxMenuItems: t.subscription.plan.maxMenuItems,
+              maxTables: 0,
+              maxMenuItems: t.subscription.plan.maxProducts,
               maxStaff: t.subscription.plan.maxStaff,
-              maxMenus: t.subscription.plan.maxMenus,
+              maxMenus: t.subscription.plan.maxCatalogs,
               analyticsDays: t.subscription.plan.analyticsDays,
               hasAI: t.subscription.plan.hasAI,
               hasInventory: t.subscription.plan.hasInventory,
@@ -219,7 +218,7 @@ export const subscriptionAdminRepository = {
         resolvedAt: st.resolvedAt,
       })),
       counts: {
-        tables: t._count.tables,
+        tables: 0,
         orders: t._count.orders,
         supportTickets: t._count.supportTickets,
       },
@@ -252,9 +251,8 @@ export const subscriptionAdminRepository = {
         },
         _count: {
           select: {
-            tables: true,
             orders: true,
-            menus: true,
+            catalogs: true,
           },
         },
       },
@@ -349,7 +347,7 @@ export const subscriptionAdminRepository = {
       prisma.subscription.update({
         where: { id: params.subscriptionId },
         data: {
-          currentPeriodStart: params.startDate,
+          currentPeriodStart: params.startDate ?? undefined,
           currentPeriodEnd: params.endDate,
           trialEndsAt: params.trialEndsAt !== undefined ? params.trialEndsAt : prev.trialEndsAt,
           status: params.status,
@@ -436,8 +434,8 @@ export const subscriptionAdminRepository = {
         data: {
           subscriptionId: sub.id,
           type: "PLAN_CHANGED",
-          fromPlanId: sub.planId,
-          toPlanId: newPlan.id,
+          fromPlanKey: sub.plan.key,
+          toPlanKey: newPlan.key,
           amount: newPlan.priceMonthly,
           currency: "COP",
           note: params.note || `Cambio de plan a ${newPlan.label} gestionado por administración`,
@@ -573,7 +571,6 @@ export const subscriptionAdminRepository = {
 
     const updateData: Record<string, unknown> = {};
     if (params.isActive !== undefined) updateData.isActive = params.isActive;
-    if (params.allowDineIn !== undefined) updateData.allowDineIn = params.allowDineIn;
     if (params.allowTakeout !== undefined) updateData.allowTakeout = params.allowTakeout;
     if (params.allowDelivery !== undefined) updateData.allowDelivery = params.allowDelivery;
     if (params.isMenuOnly !== undefined) updateData.isMenuOnly = params.isMenuOnly;

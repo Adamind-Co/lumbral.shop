@@ -26,8 +26,8 @@ export default async function OverviewPage() {
   const [tenant, landingState, productCount, prismaUser] = await Promise.all([
     tenantRepository.findById(session.tenantId),
     landingRepository.getEditorLanding(session.tenantId),
-    prisma.menuItem.count({
-      where: { category: { menu: { tenantId: session.tenantId } } },
+    prisma.product.count({
+      where: { category: { catalog: { tenantId: session.tenantId } } },
     }),
     prisma.user.findUnique({
       where: { id: session.userId },

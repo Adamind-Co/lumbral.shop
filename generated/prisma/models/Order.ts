@@ -27,21 +27,19 @@ export type AggregateOrder = {
 }
 
 export type OrderAvgAggregateOutputType = {
+  orderNumber: number | null
   subtotal: number | null
   total: number | null
-  targetPrepTimeMinutes: number | null
-  actualPrepTimeSeconds: number | null
-  actualTotalTimeSeconds: number | null
-  orderNumber: number | null
+  hourOfDay: number | null
+  dayOfWeek: number | null
 }
 
 export type OrderSumAggregateOutputType = {
+  orderNumber: number | null
   subtotal: number | null
   total: number | null
-  targetPrepTimeMinutes: number | null
-  actualPrepTimeSeconds: number | null
-  actualTotalTimeSeconds: number | null
-  orderNumber: number | null
+  hourOfDay: number | null
+  dayOfWeek: number | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -50,27 +48,25 @@ export type OrderMinAggregateOutputType = {
   updatedAt: Date | null
   tenantId: string | null
   type: string | null
-  tableId: string | null
+  status: string | null
   customerName: string | null
   customerPhone: string | null
   deliveryAddress: string | null
   deliveryNotes: string | null
-  status: string | null
+  orderNumber: number | null
+  notes: string | null
   subtotal: number | null
   total: number | null
-  notes: string | null
-  isPriority: boolean | null
-  targetPrepTimeMinutes: number | null
-  incidentNote: string | null
   preparingAt: Date | null
   readyAt: Date | null
   deliveredAt: Date | null
   cancelledAt: Date | null
-  actualPrepTimeSeconds: number | null
-  actualTotalTimeSeconds: number | null
-  wasSlaBreached: boolean | null
   cancellationReason: string | null
-  orderNumber: number | null
+  isPriority: boolean | null
+  incidentNote: string | null
+  incidentAt: Date | null
+  hourOfDay: number | null
+  dayOfWeek: number | null
 }
 
 export type OrderMaxAggregateOutputType = {
@@ -79,27 +75,25 @@ export type OrderMaxAggregateOutputType = {
   updatedAt: Date | null
   tenantId: string | null
   type: string | null
-  tableId: string | null
+  status: string | null
   customerName: string | null
   customerPhone: string | null
   deliveryAddress: string | null
   deliveryNotes: string | null
-  status: string | null
+  orderNumber: number | null
+  notes: string | null
   subtotal: number | null
   total: number | null
-  notes: string | null
-  isPriority: boolean | null
-  targetPrepTimeMinutes: number | null
-  incidentNote: string | null
   preparingAt: Date | null
   readyAt: Date | null
   deliveredAt: Date | null
   cancelledAt: Date | null
-  actualPrepTimeSeconds: number | null
-  actualTotalTimeSeconds: number | null
-  wasSlaBreached: boolean | null
   cancellationReason: string | null
-  orderNumber: number | null
+  isPriority: boolean | null
+  incidentNote: string | null
+  incidentAt: Date | null
+  hourOfDay: number | null
+  dayOfWeek: number | null
 }
 
 export type OrderCountAggregateOutputType = {
@@ -108,47 +102,43 @@ export type OrderCountAggregateOutputType = {
   updatedAt: number
   tenantId: number
   type: number
-  tableId: number
+  status: number
   customerName: number
   customerPhone: number
   deliveryAddress: number
   deliveryNotes: number
-  status: number
+  orderNumber: number
+  notes: number
   subtotal: number
   total: number
-  notes: number
-  isPriority: number
-  targetPrepTimeMinutes: number
-  incidentNote: number
   preparingAt: number
   readyAt: number
   deliveredAt: number
   cancelledAt: number
-  actualPrepTimeSeconds: number
-  actualTotalTimeSeconds: number
-  wasSlaBreached: number
   cancellationReason: number
-  orderNumber: number
+  isPriority: number
+  incidentNote: number
+  incidentAt: number
+  hourOfDay: number
+  dayOfWeek: number
   _all: number
 }
 
 
 export type OrderAvgAggregateInputType = {
+  orderNumber?: true
   subtotal?: true
   total?: true
-  targetPrepTimeMinutes?: true
-  actualPrepTimeSeconds?: true
-  actualTotalTimeSeconds?: true
-  orderNumber?: true
+  hourOfDay?: true
+  dayOfWeek?: true
 }
 
 export type OrderSumAggregateInputType = {
+  orderNumber?: true
   subtotal?: true
   total?: true
-  targetPrepTimeMinutes?: true
-  actualPrepTimeSeconds?: true
-  actualTotalTimeSeconds?: true
-  orderNumber?: true
+  hourOfDay?: true
+  dayOfWeek?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -157,27 +147,25 @@ export type OrderMinAggregateInputType = {
   updatedAt?: true
   tenantId?: true
   type?: true
-  tableId?: true
+  status?: true
   customerName?: true
   customerPhone?: true
   deliveryAddress?: true
   deliveryNotes?: true
-  status?: true
+  orderNumber?: true
+  notes?: true
   subtotal?: true
   total?: true
-  notes?: true
-  isPriority?: true
-  targetPrepTimeMinutes?: true
-  incidentNote?: true
   preparingAt?: true
   readyAt?: true
   deliveredAt?: true
   cancelledAt?: true
-  actualPrepTimeSeconds?: true
-  actualTotalTimeSeconds?: true
-  wasSlaBreached?: true
   cancellationReason?: true
-  orderNumber?: true
+  isPriority?: true
+  incidentNote?: true
+  incidentAt?: true
+  hourOfDay?: true
+  dayOfWeek?: true
 }
 
 export type OrderMaxAggregateInputType = {
@@ -186,27 +174,25 @@ export type OrderMaxAggregateInputType = {
   updatedAt?: true
   tenantId?: true
   type?: true
-  tableId?: true
+  status?: true
   customerName?: true
   customerPhone?: true
   deliveryAddress?: true
   deliveryNotes?: true
-  status?: true
+  orderNumber?: true
+  notes?: true
   subtotal?: true
   total?: true
-  notes?: true
-  isPriority?: true
-  targetPrepTimeMinutes?: true
-  incidentNote?: true
   preparingAt?: true
   readyAt?: true
   deliveredAt?: true
   cancelledAt?: true
-  actualPrepTimeSeconds?: true
-  actualTotalTimeSeconds?: true
-  wasSlaBreached?: true
   cancellationReason?: true
-  orderNumber?: true
+  isPriority?: true
+  incidentNote?: true
+  incidentAt?: true
+  hourOfDay?: true
+  dayOfWeek?: true
 }
 
 export type OrderCountAggregateInputType = {
@@ -215,27 +201,25 @@ export type OrderCountAggregateInputType = {
   updatedAt?: true
   tenantId?: true
   type?: true
-  tableId?: true
+  status?: true
   customerName?: true
   customerPhone?: true
   deliveryAddress?: true
   deliveryNotes?: true
-  status?: true
+  orderNumber?: true
+  notes?: true
   subtotal?: true
   total?: true
-  notes?: true
-  isPriority?: true
-  targetPrepTimeMinutes?: true
-  incidentNote?: true
   preparingAt?: true
   readyAt?: true
   deliveredAt?: true
   cancelledAt?: true
-  actualPrepTimeSeconds?: true
-  actualTotalTimeSeconds?: true
-  wasSlaBreached?: true
   cancellationReason?: true
-  orderNumber?: true
+  isPriority?: true
+  incidentNote?: true
+  incidentAt?: true
+  hourOfDay?: true
+  dayOfWeek?: true
   _all?: true
 }
 
@@ -331,27 +315,25 @@ export type OrderGroupByOutputType = {
   updatedAt: Date
   tenantId: string
   type: string
-  tableId: string | null
+  status: string
   customerName: string | null
   customerPhone: string | null
   deliveryAddress: string | null
   deliveryNotes: string | null
-  status: string
+  orderNumber: number
+  notes: string | null
   subtotal: number
   total: number
-  notes: string | null
-  isPriority: boolean
-  targetPrepTimeMinutes: number
-  incidentNote: string | null
   preparingAt: Date | null
   readyAt: Date | null
   deliveredAt: Date | null
   cancelledAt: Date | null
-  actualPrepTimeSeconds: number | null
-  actualTotalTimeSeconds: number | null
-  wasSlaBreached: boolean
   cancellationReason: string | null
-  orderNumber: number
+  isPriority: boolean
+  incidentNote: string | null
+  incidentAt: Date | null
+  hourOfDay: number | null
+  dayOfWeek: number | null
   _count: OrderCountAggregateOutputType | null
   _avg: OrderAvgAggregateOutputType | null
   _sum: OrderSumAggregateOutputType | null
@@ -383,31 +365,27 @@ export type OrderWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   tenantId?: Prisma.StringFilter<"Order"> | string
   type?: Prisma.StringFilter<"Order"> | string
-  tableId?: Prisma.StringNullableFilter<"Order"> | string | null
+  status?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringNullableFilter<"Order"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"Order"> | string | null
-  status?: Prisma.StringFilter<"Order"> | string
+  orderNumber?: Prisma.IntFilter<"Order"> | number
+  notes?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.FloatFilter<"Order"> | number
   total?: Prisma.FloatFilter<"Order"> | number
-  notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  isPriority?: Prisma.BoolFilter<"Order"> | boolean
-  targetPrepTimeMinutes?: Prisma.IntFilter<"Order"> | number
-  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
   preparingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   readyAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  actualPrepTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  actualTotalTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  wasSlaBreached?: Prisma.BoolFilter<"Order"> | boolean
   cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
-  orderNumber?: Prisma.IntFilter<"Order"> | number
+  isPriority?: Prisma.BoolFilter<"Order"> | boolean
+  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  incidentAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  hourOfDay?: Prisma.IntNullableFilter<"Order"> | number | null
+  dayOfWeek?: Prisma.IntNullableFilter<"Order"> | number | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-  table?: Prisma.XOR<Prisma.TableNullableScalarRelationFilter, Prisma.TableWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
-  statusHistory?: Prisma.OrderStatusHistoryListRelationFilter
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -416,31 +394,27 @@ export type OrderOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
+  orderNumber?: Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
-  isPriority?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  incidentNote?: Prisma.SortOrderInput | Prisma.SortOrder
   preparingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
-  wasSlaBreached?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  isPriority?: Prisma.SortOrder
+  incidentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  incidentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
-  table?: Prisma.TableOrderByWithRelationInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
-  statusHistory?: Prisma.OrderStatusHistoryOrderByRelationAggregateInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -452,31 +426,27 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   tenantId?: Prisma.StringFilter<"Order"> | string
   type?: Prisma.StringFilter<"Order"> | string
-  tableId?: Prisma.StringNullableFilter<"Order"> | string | null
+  status?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringNullableFilter<"Order"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"Order"> | string | null
-  status?: Prisma.StringFilter<"Order"> | string
+  orderNumber?: Prisma.IntFilter<"Order"> | number
+  notes?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.FloatFilter<"Order"> | number
   total?: Prisma.FloatFilter<"Order"> | number
-  notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  isPriority?: Prisma.BoolFilter<"Order"> | boolean
-  targetPrepTimeMinutes?: Prisma.IntFilter<"Order"> | number
-  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
   preparingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   readyAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  actualPrepTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  actualTotalTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  wasSlaBreached?: Prisma.BoolFilter<"Order"> | boolean
   cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
-  orderNumber?: Prisma.IntFilter<"Order"> | number
+  isPriority?: Prisma.BoolFilter<"Order"> | boolean
+  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  incidentAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  hourOfDay?: Prisma.IntNullableFilter<"Order"> | number | null
+  dayOfWeek?: Prisma.IntNullableFilter<"Order"> | number | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
-  table?: Prisma.XOR<Prisma.TableNullableScalarRelationFilter, Prisma.TableWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
-  statusHistory?: Prisma.OrderStatusHistoryListRelationFilter
 }, "id">
 
 export type OrderOrderByWithAggregationInput = {
@@ -485,27 +455,25 @@ export type OrderOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
+  orderNumber?: Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
-  isPriority?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  incidentNote?: Prisma.SortOrderInput | Prisma.SortOrder
   preparingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
-  wasSlaBreached?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  isPriority?: Prisma.SortOrder
+  incidentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  incidentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
   _avg?: Prisma.OrderAvgOrderByAggregateInput
   _max?: Prisma.OrderMaxOrderByAggregateInput
@@ -522,27 +490,25 @@ export type OrderScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   tenantId?: Prisma.StringWithAggregatesFilter<"Order"> | string
   type?: Prisma.StringWithAggregatesFilter<"Order"> | string
-  tableId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  status?: Prisma.StringWithAggregatesFilter<"Order"> | string
   customerName?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   customerPhone?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryNotes?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  status?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  orderNumber?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  notes?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   subtotal?: Prisma.FloatWithAggregatesFilter<"Order"> | number
   total?: Prisma.FloatWithAggregatesFilter<"Order"> | number
-  notes?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  isPriority?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
-  targetPrepTimeMinutes?: Prisma.IntWithAggregatesFilter<"Order"> | number
-  incidentNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   preparingAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   readyAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
-  actualPrepTimeSeconds?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
-  actualTotalTimeSeconds?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
-  wasSlaBreached?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
   cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  orderNumber?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  isPriority?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  incidentNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  incidentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  hourOfDay?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
+  dayOfWeek?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
 }
 
 export type OrderCreateInput = {
@@ -550,30 +516,27 @@ export type OrderCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   type?: string
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
   tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
-  table?: Prisma.TableCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -582,29 +545,26 @@ export type OrderUncheckedCreateInput = {
   updatedAt?: Date | string
   tenantId: string
   type?: string
-  tableId?: string | null
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -612,30 +572,27 @@ export type OrderUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
-  table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -644,29 +601,26 @@ export type OrderUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -675,27 +629,25 @@ export type OrderCreateManyInput = {
   updatedAt?: Date | string
   tenantId: string
   type?: string
-  tableId?: string | null
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
 }
 
 export type OrderUpdateManyMutationInput = {
@@ -703,26 +655,25 @@ export type OrderUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderUncheckedUpdateManyInput = {
@@ -731,27 +682,25 @@ export type OrderUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderListRelationFilter = {
@@ -770,36 +719,33 @@ export type OrderCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  tableId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  orderNumber?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
-  isPriority?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  incidentNote?: Prisma.SortOrder
   preparingAt?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrder
-  wasSlaBreached?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  isPriority?: Prisma.SortOrder
+  incidentNote?: Prisma.SortOrder
+  incidentAt?: Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
 }
 
 export type OrderAvgOrderByAggregateInput = {
+  orderNumber?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -808,27 +754,25 @@ export type OrderMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  tableId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  orderNumber?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
-  isPriority?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  incidentNote?: Prisma.SortOrder
   preparingAt?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrder
-  wasSlaBreached?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  isPriority?: Prisma.SortOrder
+  incidentNote?: Prisma.SortOrder
+  incidentAt?: Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
 }
 
 export type OrderMinOrderByAggregateInput = {
@@ -837,36 +781,33 @@ export type OrderMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  tableId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerPhone?: Prisma.SortOrder
   deliveryAddress?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
+  orderNumber?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
-  isPriority?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  incidentNote?: Prisma.SortOrder
   preparingAt?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrder
-  wasSlaBreached?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  isPriority?: Prisma.SortOrder
+  incidentNote?: Prisma.SortOrder
+  incidentAt?: Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
 }
 
 export type OrderSumOrderByAggregateInput = {
+  orderNumber?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   total?: Prisma.SortOrder
-  targetPrepTimeMinutes?: Prisma.SortOrder
-  actualPrepTimeSeconds?: Prisma.SortOrder
-  actualTotalTimeSeconds?: Prisma.SortOrder
-  orderNumber?: Prisma.SortOrder
+  hourOfDay?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -916,48 +857,6 @@ export type OrderUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
-export type OrderCreateNestedManyWithoutTableInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput> | Prisma.OrderCreateWithoutTableInput[] | Prisma.OrderUncheckedCreateWithoutTableInput[]
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTableInput | Prisma.OrderCreateOrConnectWithoutTableInput[]
-  createMany?: Prisma.OrderCreateManyTableInputEnvelope
-  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-}
-
-export type OrderUncheckedCreateNestedManyWithoutTableInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput> | Prisma.OrderCreateWithoutTableInput[] | Prisma.OrderUncheckedCreateWithoutTableInput[]
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTableInput | Prisma.OrderCreateOrConnectWithoutTableInput[]
-  createMany?: Prisma.OrderCreateManyTableInputEnvelope
-  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-}
-
-export type OrderUpdateManyWithoutTableNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput> | Prisma.OrderCreateWithoutTableInput[] | Prisma.OrderUncheckedCreateWithoutTableInput[]
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTableInput | Prisma.OrderCreateOrConnectWithoutTableInput[]
-  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutTableInput | Prisma.OrderUpsertWithWhereUniqueWithoutTableInput[]
-  createMany?: Prisma.OrderCreateManyTableInputEnvelope
-  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  update?: Prisma.OrderUpdateWithWhereUniqueWithoutTableInput | Prisma.OrderUpdateWithWhereUniqueWithoutTableInput[]
-  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutTableInput | Prisma.OrderUpdateManyWithWhereWithoutTableInput[]
-  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
-}
-
-export type OrderUncheckedUpdateManyWithoutTableNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput> | Prisma.OrderCreateWithoutTableInput[] | Prisma.OrderUncheckedCreateWithoutTableInput[]
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutTableInput | Prisma.OrderCreateOrConnectWithoutTableInput[]
-  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutTableInput | Prisma.OrderUpsertWithWhereUniqueWithoutTableInput[]
-  createMany?: Prisma.OrderCreateManyTableInputEnvelope
-  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
-  update?: Prisma.OrderUpdateWithWhereUniqueWithoutTableInput | Prisma.OrderUpdateWithWhereUniqueWithoutTableInput[]
-  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutTableInput | Prisma.OrderUpdateManyWithWhereWithoutTableInput[]
-  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
-}
-
 export type OrderCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutItemsInput
@@ -972,48 +871,31 @@ export type OrderUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutItemsInput, Prisma.OrderUpdateWithoutItemsInput>, Prisma.OrderUncheckedUpdateWithoutItemsInput>
 }
 
-export type OrderCreateNestedOneWithoutStatusHistoryInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutStatusHistoryInput, Prisma.OrderUncheckedCreateWithoutStatusHistoryInput>
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutStatusHistoryInput
-  connect?: Prisma.OrderWhereUniqueInput
-}
-
-export type OrderUpdateOneRequiredWithoutStatusHistoryNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderCreateWithoutStatusHistoryInput, Prisma.OrderUncheckedCreateWithoutStatusHistoryInput>
-  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutStatusHistoryInput
-  upsert?: Prisma.OrderUpsertWithoutStatusHistoryInput
-  connect?: Prisma.OrderWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutStatusHistoryInput, Prisma.OrderUpdateWithoutStatusHistoryInput>, Prisma.OrderUncheckedUpdateWithoutStatusHistoryInput>
-}
-
 export type OrderCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   type?: string
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
-  table?: Prisma.TableCreateNestedOneWithoutOrdersInput
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutTenantInput = {
@@ -1021,29 +903,26 @@ export type OrderUncheckedCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   type?: string
-  tableId?: string | null
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutTenantInput = {
@@ -1081,113 +960,25 @@ export type OrderScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   tenantId?: Prisma.StringFilter<"Order"> | string
   type?: Prisma.StringFilter<"Order"> | string
-  tableId?: Prisma.StringNullableFilter<"Order"> | string | null
+  status?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringNullableFilter<"Order"> | string | null
   customerPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"Order"> | string | null
-  status?: Prisma.StringFilter<"Order"> | string
+  orderNumber?: Prisma.IntFilter<"Order"> | number
+  notes?: Prisma.StringNullableFilter<"Order"> | string | null
   subtotal?: Prisma.FloatFilter<"Order"> | number
   total?: Prisma.FloatFilter<"Order"> | number
-  notes?: Prisma.StringNullableFilter<"Order"> | string | null
-  isPriority?: Prisma.BoolFilter<"Order"> | boolean
-  targetPrepTimeMinutes?: Prisma.IntFilter<"Order"> | number
-  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
   preparingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   readyAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
-  actualPrepTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  actualTotalTimeSeconds?: Prisma.IntNullableFilter<"Order"> | number | null
-  wasSlaBreached?: Prisma.BoolFilter<"Order"> | boolean
   cancellationReason?: Prisma.StringNullableFilter<"Order"> | string | null
-  orderNumber?: Prisma.IntFilter<"Order"> | number
-}
-
-export type OrderCreateWithoutTableInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  type?: string
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
-  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
-}
-
-export type OrderUncheckedCreateWithoutTableInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  tenantId: string
-  type?: string
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
-}
-
-export type OrderCreateOrConnectWithoutTableInput = {
-  where: Prisma.OrderWhereUniqueInput
-  create: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput>
-}
-
-export type OrderCreateManyTableInputEnvelope = {
-  data: Prisma.OrderCreateManyTableInput | Prisma.OrderCreateManyTableInput[]
-  skipDuplicates?: boolean
-}
-
-export type OrderUpsertWithWhereUniqueWithoutTableInput = {
-  where: Prisma.OrderWhereUniqueInput
-  update: Prisma.XOR<Prisma.OrderUpdateWithoutTableInput, Prisma.OrderUncheckedUpdateWithoutTableInput>
-  create: Prisma.XOR<Prisma.OrderCreateWithoutTableInput, Prisma.OrderUncheckedCreateWithoutTableInput>
-}
-
-export type OrderUpdateWithWhereUniqueWithoutTableInput = {
-  where: Prisma.OrderWhereUniqueInput
-  data: Prisma.XOR<Prisma.OrderUpdateWithoutTableInput, Prisma.OrderUncheckedUpdateWithoutTableInput>
-}
-
-export type OrderUpdateManyWithWhereWithoutTableInput = {
-  where: Prisma.OrderScalarWhereInput
-  data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutTableInput>
+  isPriority?: Prisma.BoolFilter<"Order"> | boolean
+  incidentNote?: Prisma.StringNullableFilter<"Order"> | string | null
+  incidentAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  hourOfDay?: Prisma.IntNullableFilter<"Order"> | number | null
+  dayOfWeek?: Prisma.IntNullableFilter<"Order"> | number | null
 }
 
 export type OrderCreateWithoutItemsInput = {
@@ -1195,29 +986,26 @@ export type OrderCreateWithoutItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   type?: string
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
   tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
-  table?: Prisma.TableCreateNestedOneWithoutOrdersInput
-  statusHistory?: Prisma.OrderStatusHistoryCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutItemsInput = {
@@ -1226,28 +1014,25 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   updatedAt?: Date | string
   tenantId: string
   type?: string
-  tableId?: string | null
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedCreateNestedManyWithoutOrderInput
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
 }
 
 export type OrderCreateOrConnectWithoutItemsInput = {
@@ -1271,29 +1056,26 @@ export type OrderUpdateWithoutItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
-  table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutItemsInput = {
@@ -1302,164 +1084,25 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-}
-
-export type OrderCreateWithoutStatusHistoryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  type?: string
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  tenant: Prisma.TenantCreateNestedOneWithoutOrdersInput
-  table?: Prisma.TableCreateNestedOneWithoutOrdersInput
-  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
-}
-
-export type OrderUncheckedCreateWithoutStatusHistoryInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  tenantId: string
-  type?: string
-  tableId?: string | null
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
-}
-
-export type OrderCreateOrConnectWithoutStatusHistoryInput = {
-  where: Prisma.OrderWhereUniqueInput
-  create: Prisma.XOR<Prisma.OrderCreateWithoutStatusHistoryInput, Prisma.OrderUncheckedCreateWithoutStatusHistoryInput>
-}
-
-export type OrderUpsertWithoutStatusHistoryInput = {
-  update: Prisma.XOR<Prisma.OrderUpdateWithoutStatusHistoryInput, Prisma.OrderUncheckedUpdateWithoutStatusHistoryInput>
-  create: Prisma.XOR<Prisma.OrderCreateWithoutStatusHistoryInput, Prisma.OrderUncheckedCreateWithoutStatusHistoryInput>
-  where?: Prisma.OrderWhereInput
-}
-
-export type OrderUpdateToOneWithWhereWithoutStatusHistoryInput = {
-  where?: Prisma.OrderWhereInput
-  data: Prisma.XOR<Prisma.OrderUpdateWithoutStatusHistoryInput, Prisma.OrderUncheckedUpdateWithoutStatusHistoryInput>
-}
-
-export type OrderUpdateWithoutStatusHistoryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
-  table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
-  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-}
-
-export type OrderUncheckedUpdateWithoutStatusHistoryInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrderCreateManyTenantInput = {
@@ -1467,27 +1110,25 @@ export type OrderCreateManyTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   type?: string
-  tableId?: string | null
+  status?: string
   customerName?: string | null
   customerPhone?: string | null
   deliveryAddress?: string | null
   deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
+  orderNumber: number
   notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
+  subtotal: number
+  total: number
   preparingAt?: Date | string | null
   readyAt?: Date | string | null
   deliveredAt?: Date | string | null
   cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
   cancellationReason?: string | null
-  orderNumber: number
+  isPriority?: boolean
+  incidentNote?: string | null
+  incidentAt?: Date | string | null
+  hourOfDay?: number | null
+  dayOfWeek?: number | null
 }
 
 export type OrderUpdateWithoutTenantInput = {
@@ -1495,29 +1136,26 @@ export type OrderUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  table?: Prisma.TableUpdateOneWithoutOrdersNestedInput
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutTenantInput = {
@@ -1525,29 +1163,26 @@ export type OrderUncheckedUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutTenantInput = {
@@ -1555,143 +1190,25 @@ export type OrderUncheckedUpdateManyWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type OrderCreateManyTableInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  tenantId: string
-  type?: string
-  customerName?: string | null
-  customerPhone?: string | null
-  deliveryAddress?: string | null
-  deliveryNotes?: string | null
-  status?: string
-  subtotal?: number
-  total?: number
-  notes?: string | null
-  isPriority?: boolean
-  targetPrepTimeMinutes?: number
-  incidentNote?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  deliveredAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  actualPrepTimeSeconds?: number | null
-  actualTotalTimeSeconds?: number | null
-  wasSlaBreached?: boolean
-  cancellationReason?: string | null
-  orderNumber: number
-}
-
-export type OrderUpdateWithoutTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  tenant?: Prisma.TenantUpdateOneRequiredWithoutOrdersNestedInput
-  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUpdateManyWithoutOrderNestedInput
-}
-
-export type OrderUncheckedUpdateWithoutTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
-  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
-  statusHistory?: Prisma.OrderStatusHistoryUncheckedUpdateManyWithoutOrderNestedInput
-}
-
-export type OrderUncheckedUpdateManyWithoutTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
-  type?: Prisma.StringFieldUpdateOperationsInput | string
-  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  total?: Prisma.FloatFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isPriority?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  targetPrepTimeMinutes?: Prisma.IntFieldUpdateOperationsInput | number
-  incidentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  actualPrepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  actualTotalTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  wasSlaBreached?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  incidentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourOfDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -1701,12 +1218,10 @@ export type OrderUncheckedUpdateManyWithoutTableInput = {
 
 export type OrderCountOutputType = {
   items: number
-  statusHistory: number
 }
 
 export type OrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | OrderCountOutputTypeCountItemsArgs
-  statusHistory?: boolean | OrderCountOutputTypeCountStatusHistoryArgs
 }
 
 /**
@@ -1726,13 +1241,6 @@ export type OrderCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.OrderItemWhereInput
 }
 
-/**
- * OrderCountOutputType without action
- */
-export type OrderCountOutputTypeCountStatusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OrderStatusHistoryWhereInput
-}
-
 
 export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1740,31 +1248,27 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   tenantId?: boolean
   type?: boolean
-  tableId?: boolean
+  status?: boolean
   customerName?: boolean
   customerPhone?: boolean
   deliveryAddress?: boolean
   deliveryNotes?: boolean
-  status?: boolean
+  orderNumber?: boolean
+  notes?: boolean
   subtotal?: boolean
   total?: boolean
-  notes?: boolean
-  isPriority?: boolean
-  targetPrepTimeMinutes?: boolean
-  incidentNote?: boolean
   preparingAt?: boolean
   readyAt?: boolean
   deliveredAt?: boolean
   cancelledAt?: boolean
-  actualPrepTimeSeconds?: boolean
-  actualTotalTimeSeconds?: boolean
-  wasSlaBreached?: boolean
   cancellationReason?: boolean
-  orderNumber?: boolean
+  isPriority?: boolean
+  incidentNote?: boolean
+  incidentAt?: boolean
+  hourOfDay?: boolean
+  dayOfWeek?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
-  statusHistory?: boolean | Prisma.Order$statusHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -1774,29 +1278,26 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   updatedAt?: boolean
   tenantId?: boolean
   type?: boolean
-  tableId?: boolean
+  status?: boolean
   customerName?: boolean
   customerPhone?: boolean
   deliveryAddress?: boolean
   deliveryNotes?: boolean
-  status?: boolean
+  orderNumber?: boolean
+  notes?: boolean
   subtotal?: boolean
   total?: boolean
-  notes?: boolean
-  isPriority?: boolean
-  targetPrepTimeMinutes?: boolean
-  incidentNote?: boolean
   preparingAt?: boolean
   readyAt?: boolean
   deliveredAt?: boolean
   cancelledAt?: boolean
-  actualPrepTimeSeconds?: boolean
-  actualTotalTimeSeconds?: boolean
-  wasSlaBreached?: boolean
   cancellationReason?: boolean
-  orderNumber?: boolean
+  isPriority?: boolean
+  incidentNote?: boolean
+  incidentAt?: boolean
+  hourOfDay?: boolean
+  dayOfWeek?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1805,29 +1306,26 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   updatedAt?: boolean
   tenantId?: boolean
   type?: boolean
-  tableId?: boolean
+  status?: boolean
   customerName?: boolean
   customerPhone?: boolean
   deliveryAddress?: boolean
   deliveryNotes?: boolean
-  status?: boolean
+  orderNumber?: boolean
+  notes?: boolean
   subtotal?: boolean
   total?: boolean
-  notes?: boolean
-  isPriority?: boolean
-  targetPrepTimeMinutes?: boolean
-  incidentNote?: boolean
   preparingAt?: boolean
   readyAt?: boolean
   deliveredAt?: boolean
   cancelledAt?: boolean
-  actualPrepTimeSeconds?: boolean
-  actualTotalTimeSeconds?: boolean
-  wasSlaBreached?: boolean
   cancellationReason?: boolean
-  orderNumber?: boolean
+  isPriority?: boolean
+  incidentNote?: boolean
+  incidentAt?: boolean
+  hourOfDay?: boolean
+  dayOfWeek?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectScalar = {
@@ -1836,53 +1334,45 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
   tenantId?: boolean
   type?: boolean
-  tableId?: boolean
+  status?: boolean
   customerName?: boolean
   customerPhone?: boolean
   deliveryAddress?: boolean
   deliveryNotes?: boolean
-  status?: boolean
+  orderNumber?: boolean
+  notes?: boolean
   subtotal?: boolean
   total?: boolean
-  notes?: boolean
-  isPriority?: boolean
-  targetPrepTimeMinutes?: boolean
-  incidentNote?: boolean
   preparingAt?: boolean
   readyAt?: boolean
   deliveredAt?: boolean
   cancelledAt?: boolean
-  actualPrepTimeSeconds?: boolean
-  actualTotalTimeSeconds?: boolean
-  wasSlaBreached?: boolean
   cancellationReason?: boolean
-  orderNumber?: boolean
+  isPriority?: boolean
+  incidentNote?: boolean
+  incidentAt?: boolean
+  hourOfDay?: boolean
+  dayOfWeek?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "type" | "tableId" | "customerName" | "customerPhone" | "deliveryAddress" | "deliveryNotes" | "status" | "subtotal" | "total" | "notes" | "isPriority" | "targetPrepTimeMinutes" | "incidentNote" | "preparingAt" | "readyAt" | "deliveredAt" | "cancelledAt" | "actualPrepTimeSeconds" | "actualTotalTimeSeconds" | "wasSlaBreached" | "cancellationReason" | "orderNumber", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "type" | "status" | "customerName" | "customerPhone" | "deliveryAddress" | "deliveryNotes" | "orderNumber" | "notes" | "subtotal" | "total" | "preparingAt" | "readyAt" | "deliveredAt" | "cancelledAt" | "cancellationReason" | "isPriority" | "incidentNote" | "incidentAt" | "hourOfDay" | "dayOfWeek", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
-  statusHistory?: boolean | Prisma.Order$statusHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
-  table?: boolean | Prisma.Order$tableArgs<ExtArgs>
 }
 
 export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Order"
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
-    table: Prisma.$TablePayload<ExtArgs> | null
     items: Prisma.$OrderItemPayload<ExtArgs>[]
-    statusHistory: Prisma.$OrderStatusHistoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1890,27 +1380,25 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     updatedAt: Date
     tenantId: string
     type: string
-    tableId: string | null
+    status: string
     customerName: string | null
     customerPhone: string | null
     deliveryAddress: string | null
     deliveryNotes: string | null
-    status: string
+    orderNumber: number
+    notes: string | null
     subtotal: number
     total: number
-    notes: string | null
-    isPriority: boolean
-    targetPrepTimeMinutes: number
-    incidentNote: string | null
     preparingAt: Date | null
     readyAt: Date | null
     deliveredAt: Date | null
     cancelledAt: Date | null
-    actualPrepTimeSeconds: number | null
-    actualTotalTimeSeconds: number | null
-    wasSlaBreached: boolean
     cancellationReason: string | null
-    orderNumber: number
+    isPriority: boolean
+    incidentNote: string | null
+    incidentAt: Date | null
+    hourOfDay: number | null
+    dayOfWeek: number | null
   }, ExtArgs["result"]["order"]>
   composites: {}
 }
@@ -2306,9 +1794,7 @@ readonly fields: OrderFieldRefs;
 export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  table<T extends Prisma.Order$tableArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$tableArgs<ExtArgs>>): Prisma.Prisma__TableClient<runtime.Types.Result.GetResult<Prisma.$TablePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  statusHistory<T extends Prisma.Order$statusHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$statusHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2343,27 +1829,25 @@ export interface OrderFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly tenantId: Prisma.FieldRef<"Order", 'String'>
   readonly type: Prisma.FieldRef<"Order", 'String'>
-  readonly tableId: Prisma.FieldRef<"Order", 'String'>
+  readonly status: Prisma.FieldRef<"Order", 'String'>
   readonly customerName: Prisma.FieldRef<"Order", 'String'>
   readonly customerPhone: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryAddress: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryNotes: Prisma.FieldRef<"Order", 'String'>
-  readonly status: Prisma.FieldRef<"Order", 'String'>
+  readonly orderNumber: Prisma.FieldRef<"Order", 'Int'>
+  readonly notes: Prisma.FieldRef<"Order", 'String'>
   readonly subtotal: Prisma.FieldRef<"Order", 'Float'>
   readonly total: Prisma.FieldRef<"Order", 'Float'>
-  readonly notes: Prisma.FieldRef<"Order", 'String'>
-  readonly isPriority: Prisma.FieldRef<"Order", 'Boolean'>
-  readonly targetPrepTimeMinutes: Prisma.FieldRef<"Order", 'Int'>
-  readonly incidentNote: Prisma.FieldRef<"Order", 'String'>
   readonly preparingAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly readyAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly deliveredAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"Order", 'DateTime'>
-  readonly actualPrepTimeSeconds: Prisma.FieldRef<"Order", 'Int'>
-  readonly actualTotalTimeSeconds: Prisma.FieldRef<"Order", 'Int'>
-  readonly wasSlaBreached: Prisma.FieldRef<"Order", 'Boolean'>
   readonly cancellationReason: Prisma.FieldRef<"Order", 'String'>
-  readonly orderNumber: Prisma.FieldRef<"Order", 'Int'>
+  readonly isPriority: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly incidentNote: Prisma.FieldRef<"Order", 'String'>
+  readonly incidentAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly hourOfDay: Prisma.FieldRef<"Order", 'Int'>
+  readonly dayOfWeek: Prisma.FieldRef<"Order", 'Int'>
 }
     
 
@@ -2765,25 +2249,6 @@ export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * Order.table
- */
-export type Order$tableArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Table
-   */
-  select?: Prisma.TableSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Table
-   */
-  omit?: Prisma.TableOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.TableInclude<ExtArgs> | null
-  where?: Prisma.TableWhereInput
-}
-
-/**
  * Order.items
  */
 export type Order$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2805,30 +2270,6 @@ export type Order$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
-}
-
-/**
- * Order.statusHistory
- */
-export type Order$statusHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the OrderStatusHistory
-   */
-  select?: Prisma.OrderStatusHistorySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the OrderStatusHistory
-   */
-  omit?: Prisma.OrderStatusHistoryOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OrderStatusHistoryInclude<ExtArgs> | null
-  where?: Prisma.OrderStatusHistoryWhereInput
-  orderBy?: Prisma.OrderStatusHistoryOrderByWithRelationInput | Prisma.OrderStatusHistoryOrderByWithRelationInput[]
-  cursor?: Prisma.OrderStatusHistoryWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OrderStatusHistoryScalarFieldEnum | Prisma.OrderStatusHistoryScalarFieldEnum[]
 }
 
 /**
