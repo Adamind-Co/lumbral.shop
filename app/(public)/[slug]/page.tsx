@@ -3,6 +3,7 @@ import { TemplateRenderer } from "@/luma_templates/TemplateRenderer";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
 import { getStorefrontData } from "@/lib/storefront/storefront-data";
+import { buildStorefrontMetadata } from "@/lib/storefront/metadata";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
@@ -26,12 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   if (!data) return { title: "Página no encontrada" };
 
-  return {
-    title: `${data.tenant.name} — Luma`,
-    description:
-      data.tenant.description ??
-      `Explora el catálogo de ${data.tenant.name} y haz tu pedido por WhatsApp.`,
-  };
+  return buildStorefrontMetadata({
+    slug,
+    tenant: data.tenant,
+    landing: data.landing,
+  });
 }
 
 export default async function PublicMenuPage({ params }: Props) {

@@ -41,6 +41,8 @@ export interface LandingSlide {
 export type AmbientEffect = "none" | "snow" | "sparkles" | "confetti";
 export type MotionLevel = "none" | "subtle" | "expressive";
 
+export type TemplateParamValue = string | boolean;
+
 export interface ThemeConfig {
   primaryColor: string;
   accentColor: string;
@@ -48,6 +50,7 @@ export interface ThemeConfig {
   borderRadius: "sharp" | "rounded" | "pill";
   ambientEffect?: AmbientEffect;
   motionLevel?: MotionLevel;
+  templateParams?: Record<string, TemplateParamValue>;
 }
 
 export type LandingSectionKey =

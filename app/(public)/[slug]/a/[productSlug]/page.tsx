@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { computeProductPricing } from "@/lib/pricing/discount-engine";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
+import { buildProductMetadata } from "@/lib/storefront/metadata";
 import { getStorefrontProductData } from "@/lib/storefront/storefront-data";
 import { ProductDetailRenderer } from "@/luma_templates/ProductDetailRenderer";
 
@@ -23,29 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const data = await getStorefrontProductData(slug, productSlug);
     if (!data) return { title: "Producto no encontrado" };
 
-    const { tenant, item: matched } = data;
-    const pricing = computeProductPricing({
-      price: matched.price,
-      compareAtPrice: matched.compareAtPrice,
-      discount: matched.discount,
+    return buildProductMetadata({
+      slug,
+      productSlug,
+      tenant: data.tenant,
+      landing: data.landing,
+      item: data.item,
     });
-    const title = `${matched.name} · ${tenant.name}`;
-    const description =
-      matched.description ||
-      `Disponible en ${tenant.name} por $${Math.round(pricing.effectivePrice).toLocaleString("es-CO")}.`;
-    const ogImg = matched.images?.[0] || matched.imageUrl;
-
-    return {
-      title,
-      description,
-      openGraph: ogImg
-        ? {
-            title,
-            description,
-            images: [{ url: ogImg }],
-          }
-        : { title, description },
-    };
   } catch (error) {
     if (isDatabaseUnavailableError(error)) return { title: "Servicio no disponible" };
     return { title: "Luma" };

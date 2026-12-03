@@ -31,10 +31,17 @@ export function UrbanCategoryStrip({
       <div className={styles.catStripScroll}>
         {categories.map((cat) => {
           const isActive = selectedCategoryId === cat.id;
+          const allCatItems = [
+            ...cat.items,
+            ...(cat.subcategories?.flatMap((s) => s.items) ?? []),
+          ];
+          const firstItemWithPhoto = allCatItems.find(
+            (i) => i.imageUrl || (i.images && i.images[0])
+          );
           const coverImg =
             cat.imageUrl ||
-            cat.items.find((i) => i.imageUrl || (i.images && i.images[0]))?.imageUrl ||
-            cat.items.find((i) => i.images && i.images[0])?.images?.[0] ||
+            firstItemWithPhoto?.imageUrl ||
+            firstItemWithPhoto?.images?.[0] ||
             null;
 
           return (

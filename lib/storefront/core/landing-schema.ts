@@ -1,4 +1,4 @@
-import { LUMA_TEMPLATES } from "@/lib/templates/registry";
+import { getTemplateById, LUMA_TEMPLATES } from "@/lib/templates/registry";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_POPUP_CONFIG,
@@ -9,6 +9,7 @@ import {
   type LandingPayload,
   type MotionLevel,
   type TemplateId,
+  type TemplateParamValue,
   type ThemeConfig,
 } from "@/lib/types/landing";
 
@@ -144,6 +145,32 @@ export function validateAndSanitizeLandingPayload(
       ? (raw.themeConfig as Record<string, unknown>)
       : {};
 
+  const rawTemplateParams =
+    rawTheme.templateParams &&
+    typeof rawTheme.templateParams === "object" &&
+    !Array.isArray(rawTheme.templateParams)
+      ? (rawTheme.templateParams as Record<string, unknown>)
+      : {};
+
+  const tplDef = getTemplateById(templateId);
+  const templateParams: Record<string, TemplateParamValue> = {};
+  for (const field of tplDef.paramSchema) {
+    const val = rawTemplateParams[field.key];
+    if (field.type === "boolean") {
+      templateParams[field.key] =
+        typeof val === "boolean" ? val : Boolean(field.defaultValue);
+    } else if (field.type === "select") {
+      const valid = field.options?.some((o) => o.value === val);
+      templateParams[field.key] =
+        typeof val === "string" && valid ? val : String(field.defaultValue);
+    } else {
+      templateParams[field.key] =
+        typeof val === "string"
+          ? val.trim().slice(0, field.maxLength ?? 120)
+          : String(field.defaultValue);
+    }
+  }
+
   const themeConfig = {
     primaryColor: sanitizeHexColor(rawTheme.primaryColor, DEFAULT_THEME_CONFIG.primaryColor),
     accentColor: sanitizeHexColor(rawTheme.accentColor, DEFAULT_THEME_CONFIG.accentColor),
@@ -167,6 +194,7 @@ export function validateAndSanitizeLandingPayload(
       VALID_AMBIENT.has(rawTheme.ambientEffect as AmbientEffect)
         ? (rawTheme.ambientEffect as AmbientEffect)
         : DEFAULT_THEME_CONFIG.ambientEffect,
+    templateParams,
   };
 
   const rawSections = Array.isArray(raw.sectionsConfig)
