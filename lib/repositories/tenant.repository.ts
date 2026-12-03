@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getEnv } from "@/lib/config/env";
 import type { Prisma } from "../../generated/prisma/client";
 import { buildDefaultLandingPayload } from "@/lib/types/landing";
 
@@ -35,9 +36,9 @@ export const tenantRepository = {
     name: string;
     slug: string;
     userId: string;
+    attachToExistingUser?: boolean;
     userEmail: string;
     userName: string;
-    passwordHash?: string;
     businessCategory?: string;
     country?: string;
     phone?: string;
@@ -60,7 +61,7 @@ export const tenantRepository = {
           name: data.name,
           slug: data.slug,
           businessCategory: data.businessCategory || "GENERAL",
-          country: data.country || "CO",
+          country: data.country || getEnv().defaultCountry,
           phone: data.phone,
           onboarding: data.onboarding ?? false,
           monthlyOrders: data.monthlyOrders,
@@ -68,7 +69,7 @@ export const tenantRepository = {
       });
 
       // Create default catalog
-      await tx.menu.create({
+      await tx.catalog.create({
         data: { tenantId: tenant.id, name: "Catálogo Principal" },
       });
 
@@ -91,17 +92,26 @@ export const tenantRepository = {
         },
       });
 
-      // Create owner user
-      await tx.user.create({
-        data: {
-          id: data.userId,
-          email: data.userEmail,
-          name: data.userName,
-          passwordHash: data.passwordHash,
-          tenantId: tenant.id,
-          role: "OWNER",
-        },
-      });
+      // Attach existing Better Auth user or create a new owner user
+      if (data.attachToExistingUser) {
+        await tx.user.update({
+          where: { id: data.userId },
+          data: {
+            tenantId: tenant.id,
+            role: "OWNER",
+          },
+        });
+      } else {
+        await tx.user.create({
+          data: {
+            id: data.userId,
+            email: data.userEmail,
+            name: data.userName,
+            tenantId: tenant.id,
+            role: "OWNER",
+          },
+        });
+      }
 
       // Create subscription with FK to Plan
       await tx.subscription.create({
@@ -130,11 +140,9 @@ export const tenantRepository = {
     monthlyOrders: string | null;
     brandColor: string;
     accentColor: string;
-    allowDineIn: boolean;
     allowTakeout: boolean;
     allowDelivery: boolean;
     isMenuOnly: boolean;
-    requireTableQrForDineIn: boolean;
     allowWhatsAppOrdering: boolean;
     whatsappNumber: string | null;
     instagramUrl: string | null;

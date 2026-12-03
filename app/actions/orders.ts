@@ -207,37 +207,8 @@ export async function fetchKdsOrdersAction(): Promise<{
 }
 
 export async function validateTableAction(
-  tenantId: string,
-  rawTableId: string
+  _tenantId: string,
+  _rawTableId: string
 ): Promise<{ valid: boolean; table: { id: string; name: string } | null }> {
-  try {
-    if (!tenantId || !rawTableId?.trim()) {
-      return { valid: false, table: null };
-    }
-
-    const cleanParam = rawTableId.trim();
-
-    const table = await unstable_cache(
-      async () => {
-        return prisma.table.findFirst({
-          where: {
-            tenantId,
-            OR: [
-              { id: cleanParam },
-              { qrToken: cleanParam },
-            ],
-          },
-          select: { id: true, name: true },
-        });
-      },
-      [`table-val-${tenantId}-${cleanParam}`],
-      { revalidate: 300 }
-    )();
-
-    if (!table) return { valid: false, table: null };
-    return { valid: true, table };
-  } catch (error) {
-    console.error("Error validating table:", error);
-    return { valid: false, table: null };
-  }
+  return { valid: false, table: null };
 }

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { updateUserDetailsAction } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import styles from "./AccountModals.module.css";
@@ -63,27 +63,23 @@ export function EditUserModal({ user, isOpen, onClose, onSuccess }: Props) {
       size="md"
       isLoading={isSubmitting}
     >
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Nombre Completo"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </div>
+      <form onSubmit={handleSubmit} className={styles.form} style={{ gap: 16 }}>
+        <FloatingInput
+          label="Nombre Completo *"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Correo Electrónico"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            hint="Si cambias el correo, el usuario deberá iniciar sesión con el nuevo correo"
-          />
-        </div>
+        <FloatingInput
+          label="Correo Electrónico *"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          hint="Si cambias el correo, el usuario deberá iniciar sesión con el nuevo correo"
+        />
 
         <div className={styles.footerActions}>
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>

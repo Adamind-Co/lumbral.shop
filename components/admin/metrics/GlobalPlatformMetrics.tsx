@@ -35,7 +35,7 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
           </div>
           <div className={styles.cardBody}>
             <span className={styles.largeValue}>{formatCurrencyCOP(metrics.totalGmvCop)}</span>
-            <span className={styles.subText}>Facturado en comandas procesadas</span>
+            <span className={styles.subText}>Facturado en pedidos registrados</span>
           </div>
         </div>
 
@@ -91,29 +91,29 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
           <div className={styles.detailCardHeader}>
             <div className={styles.detailHeaderTitle}>
               <Store size={18} className={styles.detailIcon} />
-              <h3>Salud del Ecosistema de Restaurantes</h3>
+              <h3>Salud del Ecosistema Lumbral</h3>
             </div>
             <span className={styles.totalBadge}>{metrics.totalTenants} Total</span>
           </div>
           <div className={styles.statList}>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Restaurantes Activos Operando:</span>
+              <span className={styles.statItemLabel}>Tiendas Activas Operando:</span>
               <strong className={styles.statItemVal} style={{ color: "#16A34A" }}>
                 {metrics.activeTenants}
               </strong>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Restaurantes Suspendidos / Inactivos:</span>
+              <span className={styles.statItemLabel}>Tiendas Suspendidas / Inactivas:</span>
               <strong className={styles.statItemVal} style={{ color: "#DC2626" }}>
                 {metrics.suspendedTenants}
               </strong>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Total de Platos / Productos en Cartas:</span>
+              <span className={styles.statItemLabel}>Total de Productos en Catálogos:</span>
               <strong className={styles.statItemVal}>{metrics.totalMenuItems.toLocaleString()}</strong>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Mesas con Código QR Habilitadas:</span>
+              <span className={styles.statItemLabel}>Catálogos Activos:</span>
               <strong className={styles.statItemVal}>{metrics.totalTables.toLocaleString()}</strong>
             </div>
           </div>
@@ -136,7 +136,7 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
               </strong>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Propietarios (Owners de Restaurante):</span>
+              <span className={styles.statItemLabel}>Propietarios de Tienda (Owners):</span>
               <strong className={styles.statItemVal}>{metrics.usersByRole.OWNER || 0}</strong>
             </div>
             <div className={styles.statItem}>
@@ -144,7 +144,7 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
               <strong className={styles.statItemVal}>{metrics.usersByRole.MANAGER || 0}</strong>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statItemLabel}>Personal Operativo (Meseros & Cocina):</span>
+              <span className={styles.statItemLabel}>Equipo Operativo:</span>
               <strong className={styles.statItemVal}>
                 {(metrics.usersByRole.WAITER || 0) + (metrics.usersByRole.KITCHEN || 0)}
               </strong>

@@ -1,8 +1,33 @@
-import { type NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/proxy";
+import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+
+const PROTECTED_PREFIXES = [
+  "/overview",
+  "/catalogo",
+  "/menu",
+  "/landing",
+  "/analytics",
+  "/configuraciones",
+  "/settings",
+  "/support",
+  "/a/g/s",
+];
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request);
+  const { pathname } = request.nextUrl;
+  const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  if (isProtected) {
+    const sessionCookie = getSessionCookie(request);
+    if (!sessionCookie) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(url);
+    }
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {

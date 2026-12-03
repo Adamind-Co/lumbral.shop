@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { FloatingInput } from "@/components/ui/FloatingField";
 import { changeUserPasswordAction } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import styles from "./AccountModals.module.css";
@@ -82,13 +82,12 @@ export function ChangePasswordModal({ user, isOpen, onClose, onSuccess }: Props)
         </div>
 
         <div className={styles.passwordFieldGroup}>
-          <Input
-            label="Nueva Contraseña"
+          <FloatingInput
+            label="Nueva Contraseña *"
             type="text"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
-            placeholder="Ingresa la nueva contraseña"
             hint="Mínimo 6 caracteres. El usuario podrá iniciar sesión inmediatamente con esta clave."
           />
 

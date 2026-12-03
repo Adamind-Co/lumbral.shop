@@ -27,6 +27,7 @@ export type AggregateTenantFeatureOverride = {
 export type TenantFeatureOverrideMinAggregateOutputType = {
   id: string | null
   createdAt: Date | null
+  updatedAt: Date | null
   tenantId: string | null
   feature: string | null
   value: string | null
@@ -37,6 +38,7 @@ export type TenantFeatureOverrideMinAggregateOutputType = {
 export type TenantFeatureOverrideMaxAggregateOutputType = {
   id: string | null
   createdAt: Date | null
+  updatedAt: Date | null
   tenantId: string | null
   feature: string | null
   value: string | null
@@ -47,6 +49,7 @@ export type TenantFeatureOverrideMaxAggregateOutputType = {
 export type TenantFeatureOverrideCountAggregateOutputType = {
   id: number
   createdAt: number
+  updatedAt: number
   tenantId: number
   feature: number
   value: number
@@ -59,6 +62,7 @@ export type TenantFeatureOverrideCountAggregateOutputType = {
 export type TenantFeatureOverrideMinAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   tenantId?: true
   feature?: true
   value?: true
@@ -69,6 +73,7 @@ export type TenantFeatureOverrideMinAggregateInputType = {
 export type TenantFeatureOverrideMaxAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   tenantId?: true
   feature?: true
   value?: true
@@ -79,6 +84,7 @@ export type TenantFeatureOverrideMaxAggregateInputType = {
 export type TenantFeatureOverrideCountAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   tenantId?: true
   feature?: true
   value?: true
@@ -162,6 +168,7 @@ export type TenantFeatureOverrideGroupByArgs<ExtArgs extends runtime.Types.Exten
 export type TenantFeatureOverrideGroupByOutputType = {
   id: string
   createdAt: Date
+  updatedAt: Date
   tenantId: string
   feature: string
   value: string
@@ -193,6 +200,7 @@ export type TenantFeatureOverrideWhereInput = {
   NOT?: Prisma.TenantFeatureOverrideWhereInput | Prisma.TenantFeatureOverrideWhereInput[]
   id?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   createdAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
   tenantId?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   feature?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   value?: Prisma.StringFilter<"TenantFeatureOverride"> | string
@@ -204,6 +212,7 @@ export type TenantFeatureOverrideWhereInput = {
 export type TenantFeatureOverrideOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   feature?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -219,6 +228,7 @@ export type TenantFeatureOverrideWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TenantFeatureOverrideWhereInput[]
   NOT?: Prisma.TenantFeatureOverrideWhereInput | Prisma.TenantFeatureOverrideWhereInput[]
   createdAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
   tenantId?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   feature?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   value?: Prisma.StringFilter<"TenantFeatureOverride"> | string
@@ -230,6 +240,7 @@ export type TenantFeatureOverrideWhereUniqueInput = Prisma.AtLeast<{
 export type TenantFeatureOverrideOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   feature?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -246,6 +257,7 @@ export type TenantFeatureOverrideScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TenantFeatureOverrideScalarWhereWithAggregatesInput | Prisma.TenantFeatureOverrideScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"TenantFeatureOverride"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TenantFeatureOverride"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"TenantFeatureOverride"> | Date | string
   tenantId?: Prisma.StringWithAggregatesFilter<"TenantFeatureOverride"> | string
   feature?: Prisma.StringWithAggregatesFilter<"TenantFeatureOverride"> | string
   value?: Prisma.StringWithAggregatesFilter<"TenantFeatureOverride"> | string
@@ -256,6 +268,7 @@ export type TenantFeatureOverrideScalarWhereWithAggregatesInput = {
 export type TenantFeatureOverrideCreateInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   feature: string
   value: string
   reason?: string | null
@@ -266,6 +279,7 @@ export type TenantFeatureOverrideCreateInput = {
 export type TenantFeatureOverrideUncheckedCreateInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   tenantId: string
   feature: string
   value: string
@@ -276,6 +290,7 @@ export type TenantFeatureOverrideUncheckedCreateInput = {
 export type TenantFeatureOverrideUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -286,6 +301,7 @@ export type TenantFeatureOverrideUpdateInput = {
 export type TenantFeatureOverrideUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
@@ -296,6 +312,7 @@ export type TenantFeatureOverrideUncheckedUpdateInput = {
 export type TenantFeatureOverrideCreateManyInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   tenantId: string
   feature: string
   value: string
@@ -306,6 +323,7 @@ export type TenantFeatureOverrideCreateManyInput = {
 export type TenantFeatureOverrideUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -315,6 +333,7 @@ export type TenantFeatureOverrideUpdateManyMutationInput = {
 export type TenantFeatureOverrideUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
@@ -340,6 +359,7 @@ export type TenantFeatureOverrideTenantIdFeatureCompoundUniqueInput = {
 export type TenantFeatureOverrideCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   feature?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -350,6 +370,7 @@ export type TenantFeatureOverrideCountOrderByAggregateInput = {
 export type TenantFeatureOverrideMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   feature?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -360,6 +381,7 @@ export type TenantFeatureOverrideMaxOrderByAggregateInput = {
 export type TenantFeatureOverrideMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   feature?: Prisma.SortOrder
   value?: Prisma.SortOrder
@@ -412,6 +434,7 @@ export type TenantFeatureOverrideUncheckedUpdateManyWithoutTenantNestedInput = {
 export type TenantFeatureOverrideCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   feature: string
   value: string
   reason?: string | null
@@ -421,6 +444,7 @@ export type TenantFeatureOverrideCreateWithoutTenantInput = {
 export type TenantFeatureOverrideUncheckedCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   feature: string
   value: string
   reason?: string | null
@@ -459,6 +483,7 @@ export type TenantFeatureOverrideScalarWhereInput = {
   NOT?: Prisma.TenantFeatureOverrideScalarWhereInput | Prisma.TenantFeatureOverrideScalarWhereInput[]
   id?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   createdAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"TenantFeatureOverride"> | Date | string
   tenantId?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   feature?: Prisma.StringFilter<"TenantFeatureOverride"> | string
   value?: Prisma.StringFilter<"TenantFeatureOverride"> | string
@@ -469,6 +494,7 @@ export type TenantFeatureOverrideScalarWhereInput = {
 export type TenantFeatureOverrideCreateManyTenantInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   feature: string
   value: string
   reason?: string | null
@@ -478,6 +504,7 @@ export type TenantFeatureOverrideCreateManyTenantInput = {
 export type TenantFeatureOverrideUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -487,6 +514,7 @@ export type TenantFeatureOverrideUpdateWithoutTenantInput = {
 export type TenantFeatureOverrideUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -496,6 +524,7 @@ export type TenantFeatureOverrideUncheckedUpdateWithoutTenantInput = {
 export type TenantFeatureOverrideUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   feature?: Prisma.StringFieldUpdateOperationsInput | string
   value?: Prisma.StringFieldUpdateOperationsInput | string
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -507,6 +536,7 @@ export type TenantFeatureOverrideUncheckedUpdateManyWithoutTenantInput = {
 export type TenantFeatureOverrideSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   tenantId?: boolean
   feature?: boolean
   value?: boolean
@@ -518,6 +548,7 @@ export type TenantFeatureOverrideSelect<ExtArgs extends runtime.Types.Extensions
 export type TenantFeatureOverrideSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   tenantId?: boolean
   feature?: boolean
   value?: boolean
@@ -529,6 +560,7 @@ export type TenantFeatureOverrideSelectCreateManyAndReturn<ExtArgs extends runti
 export type TenantFeatureOverrideSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   tenantId?: boolean
   feature?: boolean
   value?: boolean
@@ -540,6 +572,7 @@ export type TenantFeatureOverrideSelectUpdateManyAndReturn<ExtArgs extends runti
 export type TenantFeatureOverrideSelectScalar = {
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   tenantId?: boolean
   feature?: boolean
   value?: boolean
@@ -547,7 +580,7 @@ export type TenantFeatureOverrideSelectScalar = {
   expiresAt?: boolean
 }
 
-export type TenantFeatureOverrideOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "tenantId" | "feature" | "value" | "reason" | "expiresAt", ExtArgs["result"]["tenantFeatureOverride"]>
+export type TenantFeatureOverrideOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "feature" | "value" | "reason" | "expiresAt", ExtArgs["result"]["tenantFeatureOverride"]>
 export type TenantFeatureOverrideInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -566,6 +599,7 @@ export type $TenantFeatureOverridePayload<ExtArgs extends runtime.Types.Extensio
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     createdAt: Date
+    updatedAt: Date
     tenantId: string
     feature: string
     value: string
@@ -997,6 +1031,7 @@ export interface Prisma__TenantFeatureOverrideClient<T, Null = never, ExtArgs ex
 export interface TenantFeatureOverrideFieldRefs {
   readonly id: Prisma.FieldRef<"TenantFeatureOverride", 'String'>
   readonly createdAt: Prisma.FieldRef<"TenantFeatureOverride", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"TenantFeatureOverride", 'DateTime'>
   readonly tenantId: Prisma.FieldRef<"TenantFeatureOverride", 'String'>
   readonly feature: Prisma.FieldRef<"TenantFeatureOverride", 'String'>
   readonly value: Prisma.FieldRef<"TenantFeatureOverride", 'String'>

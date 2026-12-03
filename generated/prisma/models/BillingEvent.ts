@@ -41,11 +41,12 @@ export type BillingEventMinAggregateOutputType = {
   type: string | null
   amount: number | null
   currency: string | null
-  fromPlanId: string | null
-  toPlanId: string | null
-  wompiTransactionId: string | null
-  metadata: string | null
+  fromPlanKey: string | null
+  toPlanKey: string | null
+  paymentMethod: string | null
+  reference: string | null
   note: string | null
+  metadata: string | null
 }
 
 export type BillingEventMaxAggregateOutputType = {
@@ -55,11 +56,12 @@ export type BillingEventMaxAggregateOutputType = {
   type: string | null
   amount: number | null
   currency: string | null
-  fromPlanId: string | null
-  toPlanId: string | null
-  wompiTransactionId: string | null
-  metadata: string | null
+  fromPlanKey: string | null
+  toPlanKey: string | null
+  paymentMethod: string | null
+  reference: string | null
   note: string | null
+  metadata: string | null
 }
 
 export type BillingEventCountAggregateOutputType = {
@@ -69,11 +71,12 @@ export type BillingEventCountAggregateOutputType = {
   type: number
   amount: number
   currency: number
-  fromPlanId: number
-  toPlanId: number
-  wompiTransactionId: number
-  metadata: number
+  fromPlanKey: number
+  toPlanKey: number
+  paymentMethod: number
+  reference: number
   note: number
+  metadata: number
   _all: number
 }
 
@@ -93,11 +96,12 @@ export type BillingEventMinAggregateInputType = {
   type?: true
   amount?: true
   currency?: true
-  fromPlanId?: true
-  toPlanId?: true
-  wompiTransactionId?: true
-  metadata?: true
+  fromPlanKey?: true
+  toPlanKey?: true
+  paymentMethod?: true
+  reference?: true
   note?: true
+  metadata?: true
 }
 
 export type BillingEventMaxAggregateInputType = {
@@ -107,11 +111,12 @@ export type BillingEventMaxAggregateInputType = {
   type?: true
   amount?: true
   currency?: true
-  fromPlanId?: true
-  toPlanId?: true
-  wompiTransactionId?: true
-  metadata?: true
+  fromPlanKey?: true
+  toPlanKey?: true
+  paymentMethod?: true
+  reference?: true
   note?: true
+  metadata?: true
 }
 
 export type BillingEventCountAggregateInputType = {
@@ -121,11 +126,12 @@ export type BillingEventCountAggregateInputType = {
   type?: true
   amount?: true
   currency?: true
-  fromPlanId?: true
-  toPlanId?: true
-  wompiTransactionId?: true
-  metadata?: true
+  fromPlanKey?: true
+  toPlanKey?: true
+  paymentMethod?: true
+  reference?: true
   note?: true
+  metadata?: true
   _all?: true
 }
 
@@ -222,11 +228,12 @@ export type BillingEventGroupByOutputType = {
   type: string
   amount: number | null
   currency: string
-  fromPlanId: string | null
-  toPlanId: string | null
-  wompiTransactionId: string | null
-  metadata: string | null
+  fromPlanKey: string | null
+  toPlanKey: string | null
+  paymentMethod: string | null
+  reference: string | null
   note: string | null
+  metadata: string | null
   _count: BillingEventCountAggregateOutputType | null
   _avg: BillingEventAvgAggregateOutputType | null
   _sum: BillingEventSumAggregateOutputType | null
@@ -259,11 +266,12 @@ export type BillingEventWhereInput = {
   type?: Prisma.StringFilter<"BillingEvent"> | string
   amount?: Prisma.IntNullableFilter<"BillingEvent"> | number | null
   currency?: Prisma.StringFilter<"BillingEvent"> | string
-  fromPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  toPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  wompiTransactionId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  fromPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  toPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  paymentMethod?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  reference?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
   note?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
   subscription?: Prisma.XOR<Prisma.SubscriptionScalarRelationFilter, Prisma.SubscriptionWhereInput>
 }
 
@@ -274,11 +282,12 @@ export type BillingEventOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
-  fromPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
-  toPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPlanKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  toPlanKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   subscription?: Prisma.SubscriptionOrderByWithRelationInput
 }
 
@@ -292,11 +301,12 @@ export type BillingEventWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.StringFilter<"BillingEvent"> | string
   amount?: Prisma.IntNullableFilter<"BillingEvent"> | number | null
   currency?: Prisma.StringFilter<"BillingEvent"> | string
-  fromPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  toPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  wompiTransactionId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  fromPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  toPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  paymentMethod?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  reference?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
   note?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
   subscription?: Prisma.XOR<Prisma.SubscriptionScalarRelationFilter, Prisma.SubscriptionWhereInput>
 }, "id">
 
@@ -307,11 +317,12 @@ export type BillingEventOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
-  fromPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
-  toPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPlanKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  toPlanKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BillingEventCountOrderByAggregateInput
   _avg?: Prisma.BillingEventAvgOrderByAggregateInput
   _max?: Prisma.BillingEventMaxOrderByAggregateInput
@@ -329,11 +340,12 @@ export type BillingEventScalarWhereWithAggregatesInput = {
   type?: Prisma.StringWithAggregatesFilter<"BillingEvent"> | string
   amount?: Prisma.IntNullableWithAggregatesFilter<"BillingEvent"> | number | null
   currency?: Prisma.StringWithAggregatesFilter<"BillingEvent"> | string
-  fromPlanId?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
-  toPlanId?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
-  wompiTransactionId?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
-  metadata?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
+  fromPlanKey?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
+  toPlanKey?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
+  paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
+  reference?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
+  metadata?: Prisma.StringNullableWithAggregatesFilter<"BillingEvent"> | string | null
 }
 
 export type BillingEventCreateInput = {
@@ -342,11 +354,12 @@ export type BillingEventCreateInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
   subscription: Prisma.SubscriptionCreateNestedOneWithoutBillingEventsInput
 }
 
@@ -357,11 +370,12 @@ export type BillingEventUncheckedCreateInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
 }
 
 export type BillingEventUpdateInput = {
@@ -370,11 +384,12 @@ export type BillingEventUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subscription?: Prisma.SubscriptionUpdateOneRequiredWithoutBillingEventsNestedInput
 }
 
@@ -385,11 +400,12 @@ export type BillingEventUncheckedUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BillingEventCreateManyInput = {
@@ -399,11 +415,12 @@ export type BillingEventCreateManyInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
 }
 
 export type BillingEventUpdateManyMutationInput = {
@@ -412,11 +429,12 @@ export type BillingEventUpdateManyMutationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BillingEventUncheckedUpdateManyInput = {
@@ -426,11 +444,12 @@ export type BillingEventUncheckedUpdateManyInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BillingEventListRelationFilter = {
@@ -450,11 +469,12 @@ export type BillingEventCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
-  fromPlanId?: Prisma.SortOrder
-  toPlanId?: Prisma.SortOrder
-  wompiTransactionId?: Prisma.SortOrder
-  metadata?: Prisma.SortOrder
+  fromPlanKey?: Prisma.SortOrder
+  toPlanKey?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
 }
 
 export type BillingEventAvgOrderByAggregateInput = {
@@ -468,11 +488,12 @@ export type BillingEventMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
-  fromPlanId?: Prisma.SortOrder
-  toPlanId?: Prisma.SortOrder
-  wompiTransactionId?: Prisma.SortOrder
-  metadata?: Prisma.SortOrder
+  fromPlanKey?: Prisma.SortOrder
+  toPlanKey?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
 }
 
 export type BillingEventMinOrderByAggregateInput = {
@@ -482,11 +503,12 @@ export type BillingEventMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
-  fromPlanId?: Prisma.SortOrder
-  toPlanId?: Prisma.SortOrder
-  wompiTransactionId?: Prisma.SortOrder
-  metadata?: Prisma.SortOrder
+  fromPlanKey?: Prisma.SortOrder
+  toPlanKey?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
 }
 
 export type BillingEventSumOrderByAggregateInput = {
@@ -541,11 +563,12 @@ export type BillingEventCreateWithoutSubscriptionInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
 }
 
 export type BillingEventUncheckedCreateWithoutSubscriptionInput = {
@@ -554,11 +577,12 @@ export type BillingEventUncheckedCreateWithoutSubscriptionInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
 }
 
 export type BillingEventCreateOrConnectWithoutSubscriptionInput = {
@@ -597,11 +621,12 @@ export type BillingEventScalarWhereInput = {
   type?: Prisma.StringFilter<"BillingEvent"> | string
   amount?: Prisma.IntNullableFilter<"BillingEvent"> | number | null
   currency?: Prisma.StringFilter<"BillingEvent"> | string
-  fromPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  toPlanId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  wompiTransactionId?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
-  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  fromPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  toPlanKey?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  paymentMethod?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  reference?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
   note?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
+  metadata?: Prisma.StringNullableFilter<"BillingEvent"> | string | null
 }
 
 export type BillingEventCreateManySubscriptionInput = {
@@ -610,11 +635,12 @@ export type BillingEventCreateManySubscriptionInput = {
   type: string
   amount?: number | null
   currency?: string
-  fromPlanId?: string | null
-  toPlanId?: string | null
-  wompiTransactionId?: string | null
-  metadata?: string | null
+  fromPlanKey?: string | null
+  toPlanKey?: string | null
+  paymentMethod?: string | null
+  reference?: string | null
   note?: string | null
+  metadata?: string | null
 }
 
 export type BillingEventUpdateWithoutSubscriptionInput = {
@@ -623,11 +649,12 @@ export type BillingEventUpdateWithoutSubscriptionInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BillingEventUncheckedUpdateWithoutSubscriptionInput = {
@@ -636,11 +663,12 @@ export type BillingEventUncheckedUpdateWithoutSubscriptionInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BillingEventUncheckedUpdateManyWithoutSubscriptionInput = {
@@ -649,11 +677,12 @@ export type BillingEventUncheckedUpdateManyWithoutSubscriptionInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  fromPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  toPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toPlanKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -665,11 +694,12 @@ export type BillingEventSelect<ExtArgs extends runtime.Types.Extensions.Internal
   type?: boolean
   amount?: boolean
   currency?: boolean
-  fromPlanId?: boolean
-  toPlanId?: boolean
-  wompiTransactionId?: boolean
-  metadata?: boolean
+  fromPlanKey?: boolean
+  toPlanKey?: boolean
+  paymentMethod?: boolean
+  reference?: boolean
   note?: boolean
+  metadata?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["billingEvent"]>
 
@@ -680,11 +710,12 @@ export type BillingEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   type?: boolean
   amount?: boolean
   currency?: boolean
-  fromPlanId?: boolean
-  toPlanId?: boolean
-  wompiTransactionId?: boolean
-  metadata?: boolean
+  fromPlanKey?: boolean
+  toPlanKey?: boolean
+  paymentMethod?: boolean
+  reference?: boolean
   note?: boolean
+  metadata?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["billingEvent"]>
 
@@ -695,11 +726,12 @@ export type BillingEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   type?: boolean
   amount?: boolean
   currency?: boolean
-  fromPlanId?: boolean
-  toPlanId?: boolean
-  wompiTransactionId?: boolean
-  metadata?: boolean
+  fromPlanKey?: boolean
+  toPlanKey?: boolean
+  paymentMethod?: boolean
+  reference?: boolean
   note?: boolean
+  metadata?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["billingEvent"]>
 
@@ -710,14 +742,15 @@ export type BillingEventSelectScalar = {
   type?: boolean
   amount?: boolean
   currency?: boolean
-  fromPlanId?: boolean
-  toPlanId?: boolean
-  wompiTransactionId?: boolean
-  metadata?: boolean
+  fromPlanKey?: boolean
+  toPlanKey?: boolean
+  paymentMethod?: boolean
+  reference?: boolean
   note?: boolean
+  metadata?: boolean
 }
 
-export type BillingEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "subscriptionId" | "type" | "amount" | "currency" | "fromPlanId" | "toPlanId" | "wompiTransactionId" | "metadata" | "note", ExtArgs["result"]["billingEvent"]>
+export type BillingEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "subscriptionId" | "type" | "amount" | "currency" | "fromPlanKey" | "toPlanKey" | "paymentMethod" | "reference" | "note" | "metadata", ExtArgs["result"]["billingEvent"]>
 export type BillingEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
 }
@@ -740,11 +773,12 @@ export type $BillingEventPayload<ExtArgs extends runtime.Types.Extensions.Intern
     type: string
     amount: number | null
     currency: string
-    fromPlanId: string | null
-    toPlanId: string | null
-    wompiTransactionId: string | null
-    metadata: string | null
+    fromPlanKey: string | null
+    toPlanKey: string | null
+    paymentMethod: string | null
+    reference: string | null
     note: string | null
+    metadata: string | null
   }, ExtArgs["result"]["billingEvent"]>
   composites: {}
 }
@@ -1175,11 +1209,12 @@ export interface BillingEventFieldRefs {
   readonly type: Prisma.FieldRef<"BillingEvent", 'String'>
   readonly amount: Prisma.FieldRef<"BillingEvent", 'Int'>
   readonly currency: Prisma.FieldRef<"BillingEvent", 'String'>
-  readonly fromPlanId: Prisma.FieldRef<"BillingEvent", 'String'>
-  readonly toPlanId: Prisma.FieldRef<"BillingEvent", 'String'>
-  readonly wompiTransactionId: Prisma.FieldRef<"BillingEvent", 'String'>
-  readonly metadata: Prisma.FieldRef<"BillingEvent", 'String'>
+  readonly fromPlanKey: Prisma.FieldRef<"BillingEvent", 'String'>
+  readonly toPlanKey: Prisma.FieldRef<"BillingEvent", 'String'>
+  readonly paymentMethod: Prisma.FieldRef<"BillingEvent", 'String'>
+  readonly reference: Prisma.FieldRef<"BillingEvent", 'String'>
   readonly note: Prisma.FieldRef<"BillingEvent", 'String'>
+  readonly metadata: Prisma.FieldRef<"BillingEvent", 'String'>
 }
     
 

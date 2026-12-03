@@ -115,7 +115,7 @@ export function CommandCenterOverview({
         <div>
           <h2 className={styles.title}>Centro de Control de Operaciones SaaS</h2>
           <p className={styles.subtitle}>
-            Estado general de los restaurantes, vigencias prioritarias y actividad en tiempo real.
+            Estado general de las tiendas, vigencias prioritarias y actividad en tiempo real.
           </p>
         </div>
 
@@ -167,7 +167,7 @@ export function CommandCenterOverview({
           onClick={() => onNavigate("clients")}
         >
           <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>Ecosistema de Restaurantes</span>
+            <span className={styles.cardLabel}>Tiendas Activas</span>
             <div className={styles.iconCircle} style={{ background: "#DCFCE7", color: "#15803D" }}>
               <Store size={15} />
             </div>
@@ -205,7 +205,7 @@ export function CommandCenterOverview({
           onClick={() => onNavigate("bi")}
         >
           <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>Comandas Procesadas</span>
+            <span className={styles.cardLabel}>Pedidos Registrados</span>
             <div className={styles.iconCircle} style={{ background: "#FEF3C7", color: "#B45309" }}>
               <ShoppingBag size={15} />
             </div>
@@ -249,7 +249,7 @@ export function CommandCenterOverview({
 
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.8125rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Emprendedor ($19.900+):</span>
+              <span>Lumbral Emprendedor ($20.000/mes):</span>
               <strong>{metrics.planDistribution?.EMPRENDEDOR ?? 0} negocios</strong>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -324,7 +324,7 @@ export function CommandCenterOverview({
         {openTickets.length === 0 ? (
           <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#15803D", fontSize: "0.8125rem", padding: "8px 0" }}>
             <CheckCircle2 size={16} />
-            <span>Todos los restaurantes al día — No hay incidencias ni solicitudes pendientes.</span>
+            <span>Todas las tiendas al día — No hay incidencias ni solicitudes pendientes.</span>
           </div>
         ) : (
           <div className={styles.recentList}>

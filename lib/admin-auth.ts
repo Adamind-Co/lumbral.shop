@@ -1,26 +1,21 @@
 import type { SessionPayload } from "@/lib/types";
+import { getEnv } from "@/lib/config/env";
 
 /**
- * Checks if an email is listed in SUPERADMIN_EMAILS env variable or default admin list.
+ * Checks if an email is listed in SUPERADMIN_EMAILS env variable.
  */
 export function isSuperAdminEmail(email?: string | null): boolean {
   if (!email) return false;
   const normalized = email.toLowerCase().trim();
-
-  const envList = (process.env.SUPERADMIN_EMAILS || "admin@restro.dev")
-    .toLowerCase()
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  return envList.includes(normalized);
+  const allowedEmails = getEnv().auth.superadminEmails;
+  return allowedEmails.includes(normalized);
 }
 
 /**
  * Checks if the current session belongs to a Super Administrator.
  * A user is a Super Admin if:
  * 1. Their database role is "SUPERADMIN"
- * 2. OR their email is present in SUPERADMIN_EMAILS env or defaults.
+ * 2. OR their email is present in SUPERADMIN_EMAILS env.
  */
 export function isSuperAdmin(session?: SessionPayload | null): boolean {
   if (!session) return false;

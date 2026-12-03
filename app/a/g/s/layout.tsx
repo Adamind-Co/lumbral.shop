@@ -7,7 +7,7 @@ import styles from "./layout.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Restro Command Center",
+  title: "Luma Command Center",
   robots: {
     index: false,
     follow: false,
@@ -38,7 +38,6 @@ export default async function ObfuscatedAdminLayout({
     <div className={styles.shell}>
       {children}
 
-      {/* Realtime Toaster */}
       <Toaster
         position="bottom-right"
         toastOptions={{

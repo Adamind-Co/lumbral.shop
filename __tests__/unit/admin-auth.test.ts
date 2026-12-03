@@ -1,11 +1,31 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { isSuperAdminEmail, isSuperAdmin, assertSuperAdmin } from "@/lib/admin-auth";
 import type { SessionPayload } from "@/lib/types";
 
 describe("Admin Auth & Super Admin Guard", () => {
-  it("should recognize default admin email as super admin", () => {
+  const originalSuperadmins = process.env.SUPERADMIN_EMAILS;
+
+  beforeEach(() => {
+    process.env.SUPERADMIN_EMAILS = "admin@restro.dev, ops@luma.co";
+  });
+
+  afterEach(() => {
+    if (originalSuperadmins === undefined) {
+      delete process.env.SUPERADMIN_EMAILS;
+    } else {
+      process.env.SUPERADMIN_EMAILS = originalSuperadmins;
+    }
+  });
+
+  it("should recognize configured SUPERADMIN_EMAILS as super admin", () => {
     expect(isSuperAdminEmail("admin@restro.dev")).toBe(true);
     expect(isSuperAdminEmail("ADMIN@RESTRO.DEV")).toBe(true);
+    expect(isSuperAdminEmail("ops@luma.co")).toBe(true);
+  });
+
+  it("should not grant super admin implicitly when SUPERADMIN_EMAILS is empty", () => {
+    delete process.env.SUPERADMIN_EMAILS;
+    expect(isSuperAdminEmail("admin@restro.dev")).toBe(false);
   });
 
   it("should reject normal restaurant emails", () => {

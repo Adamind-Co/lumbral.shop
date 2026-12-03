@@ -153,7 +153,7 @@ export function RestaurantDetailDrawer({
     : null;
 
   return (
-    <div className={styles.drawerOverlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={styles.drawerOverlay}>
       <div className={styles.drawerPanel}>
         {/* Header */}
         <div className={styles.drawerHeader}>
@@ -162,7 +162,7 @@ export function RestaurantDetailDrawer({
               <h2 className={styles.restaurantName}>{tenant.name}</h2>
               <div className={styles.metaRow}>
                 <Link
-                  href={`/restaurant/${tenant.slug}`}
+                  href={`/${tenant.slug}`}
                   target="_blank"
                   className={styles.slugLink}
                 >
@@ -221,7 +221,7 @@ export function RestaurantDetailDrawer({
             { id: "overview", label: "Resumen", icon: <Store size={14} />, badge: null },
             { id: "subscription", label: "Suscripción & Permisos", icon: <Clock size={14} />, badge: null },
             { id: "sales", label: "Pedidos & Ventas", icon: <TrendingUp size={14} />, badge: null },
-            { id: "catalog", label: "Catálogo & Mesas", icon: <Utensils size={14} />, badge: null },
+            { id: "catalog", label: "Catálogo & Envíos", icon: <ShoppingBag size={14} />, badge: null },
             {
               id: "tickets",
               label: "Tickets & Novedades",
@@ -299,15 +299,17 @@ export function RestaurantDetailDrawer({
                 </div>
 
                 <div className={styles.statBox}>
-                  <span className={styles.statBoxLabel}>Capacidad de Mesas</span>
-                  <span className={styles.statBoxValue}>{tenant.counts.tables} mesas</span>
-                  <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Códigos QR activos</span>
+                  <span className={styles.statBoxLabel}>Productos en Catálogo</span>
+                  <span className={styles.statBoxValue}>{benchmark?.totalMenuItems ?? "—"}</span>
+                  <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Productos publicados</span>
                 </div>
 
                 <div className={styles.statBox}>
-                  <span className={styles.statBoxLabel}>Platos en Menú</span>
-                  <span className={styles.statBoxValue}>{benchmark?.totalMenuItems || "—"}</span>
-                  <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Ítems en cartas activas</span>
+                  <span className={styles.statBoxLabel}>Canal WhatsApp</span>
+                  <span className={styles.statBoxValue} style={{ fontSize: "0.95rem" }}>
+                    {tenant.whatsappNumber || tenant.phone || "Sin configurar"}
+                  </span>
+                  <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Recepción de pedidos</span>
                 </div>
               </div>
 
@@ -380,7 +382,7 @@ export function RestaurantDetailDrawer({
 
                 {tenant.featureOverrides.length === 0 ? (
                   <p style={{ fontSize: "0.8125rem", color: "#64748B", margin: 0 }}>
-                    Este restaurante utiliza los límites estándar correspondientes a su plan {plan?.label}.
+                    Esta tienda utiliza los límites estándar correspondientes a su plan {plan?.label}.
                   </p>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -435,10 +437,10 @@ export function RestaurantDetailDrawer({
                     </div>
 
                     <div className={styles.statBox}>
-                      <span className={styles.statBoxLabel}>Comandas Entregadas</span>
+                      <span className={styles.statBoxLabel}>Pedidos Entregados</span>
                       <span className={styles.statBoxValue}>{benchmark.completedOrders}</span>
                       <span style={{ fontSize: "0.75rem", color: "#64748B" }}>
-                        {benchmark.cancelledOrders} canceladas ({benchmark.completionRatePct}% cumplimiento)
+                        {benchmark.cancelledOrders} cancelados ({benchmark.completionRatePct}% cumplimiento)
                       </span>
                     </div>
 
@@ -454,35 +456,32 @@ export function RestaurantDetailDrawer({
                       <ShoppingBag size={14} /> Desglose de Canales
                     </h4>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.8125rem" }}>
-                      <div>Consumo en Mesa: <strong>{benchmark.channelBreakdown.dineIn}</strong> pedidos ({benchmark.channelBreakdown.dineInPct}%)</div>
-                      <div>Para Llevar: <strong>{benchmark.channelBreakdown.takeout}</strong> pedidos ({benchmark.channelBreakdown.takeoutPct}%)</div>
-                      <div>Domicilio / Delivery: <strong>{benchmark.channelBreakdown.delivery}</strong> pedidos ({benchmark.channelBreakdown.deliveryPct}%)</div>
+                      <div>Para Recoger: <strong>{benchmark.channelBreakdown.takeout}</strong> pedidos ({benchmark.channelBreakdown.takeoutPct}%)</div>
+                      <div>Domicilio: <strong>{benchmark.channelBreakdown.delivery}</strong> pedidos ({benchmark.channelBreakdown.deliveryPct}%)</div>
                     </div>
                   </div>
                 </>
               ) : (
                 <div style={{ padding: "30px 10px", textAlign: "center", color: "#64748B" }}>
                   <ShoppingBag size={32} style={{ margin: "0 auto 8px" }} />
-                  <p>Aún no hay comandas registradas en este restaurante.</p>
+                  <p>Aún no hay pedidos registrados en esta tienda.</p>
                 </div>
               )}
             </>
           )}
 
-          {/* TAB 4: CATALOG & TABLES */}
+          {/* TAB 4: CATALOG & SHIPPING */}
           {activeTab === "catalog" && (
             <div className={styles.sectionCard}>
               <h4 className={styles.sectionTitle}>
-                <Utensils size={14} /> Infraestructura y Servicios Habilitados
+                <Store size={14} /> Catálogo y Modalidades de Entrega
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.8125rem" }}>
-                <div>Mesas físicas con QR: <strong>{tenant.counts.tables} mesas</strong></div>
-                <div>Platos activos en menú: <strong>{benchmark?.totalMenuItems || 0} platos</strong></div>
-                <div>Modalidad Consumo en Mesa: <strong>{tenant.allowDineIn ? "Habilitado" : "Deshabilitado"}</strong></div>
-                <div>Modalidad Para Llevar: <strong>{tenant.allowTakeout ? "Habilitado" : "Deshabilitado"}</strong></div>
+                <div>Productos activos en catálogo: <strong>{benchmark?.totalMenuItems || 0} productos</strong></div>
+                <div>Modalidad Para Recoger: <strong>{tenant.allowTakeout ? "Habilitado" : "Deshabilitado"}</strong></div>
                 <div>Modalidad Domicilio: <strong>{tenant.allowDelivery ? "Habilitado" : "Deshabilitado"}</strong></div>
-                <div>Solo Carta (Sin pedidos online): <strong>{tenant.isMenuOnly ? "Sí" : "No"}</strong></div>
                 <div>Pedidos por WhatsApp: <strong>{tenant.allowWhatsAppOrdering ? "Sí" : "No"}</strong></div>
+                <div>WhatsApp configurado: <strong>{tenant.whatsappNumber || tenant.phone || "Sin configurar"}</strong></div>
               </div>
             </div>
           )}
@@ -519,7 +518,7 @@ export function RestaurantDetailDrawer({
                   <input
                     type="text"
                     className={styles.ticketInput}
-                    placeholder="Título de la novedad (ej: Problema con comanda / Consulta de facturación)"
+                    placeholder="Título de la novedad (ej: Ajuste de plantilla / Consulta de pago)"
                     value={ticketTitle}
                     onChange={(e) => setTicketTitle(e.target.value)}
                     required
@@ -593,7 +592,7 @@ export function RestaurantDetailDrawer({
               {tickets.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "28px 0", color: "#64748B", fontSize: "0.8125rem" }}>
                   <CheckCircle2 size={24} style={{ margin: "0 auto 8px auto", color: "#22C55E", display: "block" }} />
-                  No hay novedades registradas para este restaurante.
+                  No hay novedades registradas para esta tienda.
                 </div>
               ) : (
                 <div className={styles.ticketList}>

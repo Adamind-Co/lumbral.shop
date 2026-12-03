@@ -21,28 +21,28 @@ const ROLES: Array<{ role: StaffRole; label: string; desc: string; isSuper?: boo
   {
     role: "SUPERADMIN",
     label: "Super Administrador (Plataforma)",
-    desc: "Control total sobre todos los restaurantes, suscripciones, métricas y cuentas.",
+    desc: "Control total sobre todas las tiendas, suscripciones, métricas y cuentas.",
     isSuper: true,
   },
   {
     role: "OWNER",
     label: "Propietario (Owner)",
-    desc: "Dueño del restaurante. Acceso total a la configuración y carta de su local.",
+    desc: "Dueño del negocio. Acceso total a la configuración y catálogo de su tienda.",
   },
   {
     role: "MANAGER",
     label: "Gerente (Manager)",
-    desc: "Gestión operativa de pedidos, carta, mesas y reportes del local.",
+    desc: "Gestión operativa de catálogo, pedidos y métricas de la tienda.",
   },
   {
     role: "WAITER",
     label: "Mesero",
-    desc: "Acceso para tomar pedidos y gestionar mesas en tiempo real.",
+    desc: "Acceso operativo de atención y pedidos.",
   },
   {
     role: "KITCHEN",
-    label: "Cocina / KDS",
-    desc: "Acceso exclusivo a la pantalla KDS de comandas y preparación.",
+    label: "Despacho / Cocina",
+    desc: "Acceso exclusivo a gestión de despacho y pedidos.",
   },
 ];
 
@@ -89,7 +89,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
           <div className={styles.userInfo}>
             <span className={styles.userName}>{user.name}</span>
             <span className={styles.userSub}>
-              {user.email} • Restaurante: <strong>{user.tenant.name}</strong>
+              {user.email} • Tienda: <strong>{user.tenant.name}</strong>
             </span>
           </div>
         </div>
