@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { createAccountForTenantAction } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import styles from "./AccountModals.module.css";
@@ -74,80 +74,68 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
       isOpen={isOpen}
       onClose={onClose}
       title="Crear Nueva Cuenta de Usuario"
-      size="md"
+      size="lg"
       isLoading={isSubmitting}
     >
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Asignar al Restaurante / Tenant</label>
-          <select
-            className={styles.select}
-            value={tenantId}
-            onChange={(e) => setTenantId(e.target.value)}
-            required
-          >
-            {tenants.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} (/{t.slug})
-              </option>
-            ))}
-          </select>
-        </div>
+      <form onSubmit={handleSubmit} className={styles.form} style={{ gap: 16 }}>
+        <FloatingSelect
+          label="Asignar al Negocio / Tienda"
+          value={tenantId}
+          onChange={(e) => setTenantId(e.target.value)}
+          required
+        >
+          {tenants.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name} (/{t.slug})
+            </option>
+          ))}
+        </FloatingSelect>
 
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Nombre Completo"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            placeholder="Ej: Laura Ramírez"
-          />
-        </div>
+        <FloatingInput
+          label="Nombre Completo *"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Correo Electrónico"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            placeholder="laura@restaurante.com"
-          />
-        </div>
+        <FloatingInput
+          label="Correo Electrónico *"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-        <div className={styles.fieldGroup}>
-          <Input
-            label="Contraseña Inicial"
-            type="text"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            placeholder="Mínimo 6 caracteres"
-          />
-          <button
-            type="button"
-            className={styles.generateInlineBtn}
-            onClick={generateRandomPassword}
-          >
-            <Sparkles size={13} /> Generar contraseña aleatoria
-          </button>
-        </div>
+        <FloatingInput
+          label="Contraseña Inicial *"
+          type="text"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          hint="Mínimo 6 caracteres"
+          required
+          rightSlot={
+            <button
+              type="button"
+              className={styles.generateInlineBtn}
+              onClick={generateRandomPassword}
+            >
+              <Sparkles size={13} /> Generar
+            </button>
+          }
+        />
 
-        <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Rol asignado</label>
-          <select
-            className={styles.select}
-            value={role}
-            onChange={(e) => setRole(e.target.value as StaffRole)}
-          >
-            <option value="OWNER">Propietario (Owner)</option>
-            <option value="MANAGER">Gerente (Manager)</option>
-            <option value="WAITER">Mesero</option>
-            <option value="KITCHEN">Cocina</option>
-            <option value="SUPERADMIN">Super Administrador (Plataforma)</option>
-          </select>
-        </div>
+        <FloatingSelect
+          label="Rol asignado"
+          value={role}
+          onChange={(e) => setRole(e.target.value as StaffRole)}
+        >
+          <option value="OWNER">Propietario (Owner)</option>
+          <option value="MANAGER">Gerente (Manager)</option>
+          <option value="WAITER">Mesero</option>
+          <option value="KITCHEN">Cocina</option>
+          <option value="SUPERADMIN">Super Administrador (Plataforma)</option>
+        </FloatingSelect>
 
         <div className={styles.footerActions}>
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>

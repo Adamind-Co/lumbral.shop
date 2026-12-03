@@ -2,6 +2,37 @@ import { prisma } from "@/lib/prisma";
 import type { PlanKey, PlanRecord, PlanLimits } from "@/lib/types";
 import { getPlanLimits } from "@/lib/types";
 
+function mapPlanToRecord(plan: {
+  id: string;
+  key: string;
+  label: string;
+  tag: string;
+  description: string | null;
+  priceMonthly: number;
+  priceYearly: number | null;
+  maxProducts: number;
+  maxStaff: number;
+  maxCatalogs: number;
+  analyticsDays: number;
+  hasAI: boolean;
+  hasInventory: boolean;
+  hasMultiLanguage: boolean;
+  hasExportPDF: boolean;
+  hasExportExcel: boolean;
+  hasCustomBranding: boolean;
+  hasWhatsApp: boolean;
+  hasPrioritySupport: boolean;
+  sortOrder: number;
+  isActive: boolean;
+}): PlanRecord {
+  return {
+    ...plan,
+    maxTables: 0,
+    maxMenuItems: plan.maxProducts,
+    maxMenus: plan.maxCatalogs,
+  } as unknown as PlanRecord;
+}
+
 export const planRepository = {
   /** List all active plans (for pricing page) */
   async findAllActive(): Promise<PlanRecord[]> {
@@ -9,7 +40,7 @@ export const planRepository = {
       where: { isActive: true },
       orderBy: { sortOrder: "asc" },
     });
-    return plans as PlanRecord[];
+    return plans.map(mapPlanToRecord);
   },
 
   /** Find a plan by its unique key */
@@ -17,7 +48,7 @@ export const planRepository = {
     const plan = await prisma.plan.findUnique({
       where: { key },
     });
-    return plan as PlanRecord | null;
+    return plan ? mapPlanToRecord(plan) : null;
   },
 
   /** Find a plan by its ID */
@@ -25,7 +56,7 @@ export const planRepository = {
     const plan = await prisma.plan.findUnique({
       where: { id },
     });
-    return plan as PlanRecord | null;
+    return plan ? mapPlanToRecord(plan) : null;
   },
 
   /**
@@ -48,7 +79,7 @@ export const planRepository = {
 
     if (!tenant?.subscription?.plan) return null;
 
-    const plan = tenant.subscription.plan as unknown as PlanRecord;
+    const plan = mapPlanToRecord(tenant.subscription.plan);
     const limits = getPlanLimits(plan);
 
     // If tenant explicitly has ordering enabled in capabilities (!isMenuOnly), enable hasOrders by default

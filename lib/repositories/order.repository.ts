@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getEnv } from "@/lib/config/env";
 import type { CreateOrderDto, OrderWithItems, TableSession, OrderStatus, TableStatus } from "@/lib/types";
 import { ORDER_STATUSES } from "@/lib/types";
 
@@ -25,7 +26,7 @@ async function getNextOrderNumber(tenantId: string): Promise<number> {
   return (last?.orderNumber ?? 0) + 1;
 }
 
-function getTenantTimeComponents(date: Date, timeZone = "America/Bogota") {
+function getTenantTimeComponents(date: Date, timeZone = getEnv().defaultTimezone) {
   const dateStr = date.toLocaleString("en-US", { timeZone });
   const localDate = new Date(dateStr);
   return {
@@ -85,7 +86,7 @@ function mapOrderToDto(order: any): OrderWithItems {
 
     items: order.items.map((item: any) => ({
       id: item.id,
-      name: item.name,
+      name: item.productName ?? item.name,
       price: item.price,
       quantity: item.quantity,
       notes: item.notes,
@@ -97,14 +98,7 @@ function mapOrderToDto(order: any): OrderWithItems {
       modifiersJson: item.modifiersJson,
       subtotal: item.subtotal,
     })),
-    statusHistory: order.statusHistory?.map((h: any) => ({
-      id: h.id,
-      fromStatus: h.fromStatus ?? null,
-      toStatus: h.toStatus,
-      createdAt: h.createdAt,
-      changedById: h.changedById ?? null,
-      note: h.note ?? null,
-    })) || [],
+    statusHistory: [],
     total: order.total,
     notes: order.notes,
   };
@@ -112,48 +106,36 @@ function mapOrderToDto(order: any): OrderWithItems {
 
 const orderInclude = {
   items: true,
-  table: {
-    select: { name: true },
-  },
-  statusHistory: {
-    orderBy: { createdAt: "asc" as const },
-  },
 };
 
 const orderIncludeWithHistory = {
   items: true,
-  table: {
-    select: { name: true },
-  },
-  statusHistory: {
-    orderBy: { createdAt: "asc" as const },
-  },
 };
 
 export const orderRepository: OrderRepository = {
   async create(data) {
     const orderNumber = await getNextOrderNumber(data.tenantId);
 
-    // Fetch menu items for price snapshot
-    const menuItemIds = data.items.map((i) => i.menuItemId);
-    const menuItems = await prisma.menuItem.findMany({
-      where: { id: { in: menuItemIds } },
+    // Fetch products for price snapshot
+    const productIds = data.items.map((i) => i.menuItemId);
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
       select: { id: true, name: true, price: true },
     });
-    const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
+    const productMap = new Map(products.map((m) => [m.id, m]));
 
     let subtotal = 0;
     const orderItems = data.items.map((item) => {
-      const menuItem = menuItemMap.get(item.menuItemId);
-      if (!menuItem) throw new Error(`MenuItem ${item.menuItemId} not found`);
+      const product = productMap.get(item.menuItemId);
+      if (!product) throw new Error(`Product ${item.menuItemId} not found`);
       const extraPrice = item.modifiers?.reduce((sum, mod) => sum + mod.priceExtra, 0) || 0;
-      const unitPrice = menuItem.price + extraPrice;
+      const unitPrice = product.price + extraPrice;
       const itemSubtotal = unitPrice * item.quantity;
       subtotal += itemSubtotal;
       return {
-        menuItemId: item.menuItemId,
-        name: menuItem.name,
-        price: menuItem.price, // Storing base price here
+        productId: item.menuItemId,
+        productName: product.name,
+        price: product.price,
         quantity: item.quantity,
         notes: item.notes ?? null,
         modifiersJson: item.modifiers ? JSON.stringify(item.modifiers) : null,
@@ -161,52 +143,11 @@ export const orderRepository: OrderRepository = {
       };
     });
 
-    // Strict & Secure Table Validation (Matches ONLY unguessable id or qrToken CUIDs to prevent enumeration attacks like ?table=1, ?table=2)
-    let validatedTableId: string | null = null;
-    let customerName = data.customerName ?? null;
-
-    if (data.tableId) {
-      const cleanParam = data.tableId.trim();
-
-      const tableRecord = await prisma.table.findFirst({
-        where: {
-          tenantId: data.tenantId,
-          OR: [
-            { id: cleanParam },
-            { qrToken: cleanParam },
-          ],
-        },
-        select: { id: true, name: true },
-      });
-
-      if (tableRecord) {
-        validatedTableId = tableRecord.id;
-        if (!customerName || customerName === "Cliente Local") {
-          customerName = tableRecord.name;
-        } else if (!customerName.includes(tableRecord.name)) {
-          customerName = `${tableRecord.name} — ${customerName}`;
-        }
-      }
-    }
-
-    // Verify tenant requireTableQrForDineIn policy
-    if (data.type === "DINE_IN" && !validatedTableId) {
-      const tenantSetting = await prisma.tenant.findUnique({
-        where: { id: data.tenantId },
-        select: { requireTableQrForDineIn: true },
-      });
-
-      if (tenantSetting?.requireTableQrForDineIn) {
-        throw new Error("Por seguridad, debes escanear el código QR único de tu mesa para realizar pedidos en el local.");
-      }
-    }
-
     const order = await prisma.order.create({
       data: {
         tenantId: data.tenantId,
         type: data.type,
-        tableId: validatedTableId,
-        customerName: customerName,
+        customerName: data.customerName ?? null,
         customerPhone: data.customerPhone ?? null,
         deliveryAddress: data.deliveryAddress ?? null,
         deliveryNotes: data.deliveryNotes ?? null,
@@ -216,20 +157,9 @@ export const orderRepository: OrderRepository = {
         total: subtotal,
         status: "PENDING",
         items: { create: orderItems },
-        statusHistory: {
-          create: { toStatus: "PENDING" },
-        },
       },
       select: { id: true, orderNumber: true },
     });
-
-    // Mark table as active/occupied in DB for POS/Meseros/KDS
-    if (validatedTableId) {
-      await prisma.table.update({
-        where: { id: validatedTableId },
-        data: { isActive: true },
-      });
-    }
 
     return order;
   },
@@ -270,16 +200,8 @@ export const orderRepository: OrderRepository = {
     return orders.map(mapOrderToDto);
   },
 
-  async findByTable(tableId) {
-    const orders = await prisma.order.findMany({
-      where: {
-        tableId,
-        status: { in: ["PENDING", "PREPARING", "READY"] },
-      },
-      include: orderInclude,
-      orderBy: { createdAt: "asc" },
-    });
-    return orders.map(mapOrderToDto);
+  async findByTable(_tableId) {
+    return [];
   },
 
   async findById(orderId) {
@@ -291,40 +213,24 @@ export const orderRepository: OrderRepository = {
     return mapOrderToDto(order);
   },
 
-  async updateStatus(orderId, status, changedById, cancellationReason) {
+  async updateStatus(orderId, status, _changedById, cancellationReason) {
     const current = await prisma.order.findUnique({
       where: { id: orderId },
       select: {
-        tenantId: true,
-        type: true,
-        status: true,
         createdAt: true,
         preparingAt: true,
-        targetPrepTimeMinutes: true,
-        items: { select: { quantity: true, modifiersJson: true } },
       },
     });
 
     const now = new Date();
     const updateData: Record<string, any> = { status };
 
-    const createdMs = current?.createdAt ? new Date(current.createdAt).getTime() : now.getTime();
-    const prepStart = current?.preparingAt || current?.createdAt || now;
-    const elapsedSecFromPrep = Math.max(0, Math.floor((now.getTime() - prepStart.getTime()) / 1000));
-    const elapsedSecFromCreated = Math.max(0, Math.floor((now.getTime() - createdMs) / 1000));
-    const maxElapsedSec = Math.max(elapsedSecFromPrep, elapsedSecFromCreated);
-    const targetSec = (current?.targetPrepTimeMinutes || 12) * 60;
-
     if (status === "PREPARING" && !current?.preparingAt) {
       updateData.preparingAt = now;
     } else if (status === "READY") {
       updateData.readyAt = now;
-      updateData.actualPrepTimeSeconds = elapsedSecFromCreated;
     } else if (status === "DELIVERED") {
       updateData.deliveredAt = now;
-      if (current?.createdAt) {
-        updateData.actualTotalTimeSeconds = Math.max(0, Math.floor((now.getTime() - createdMs) / 1000));
-      }
     } else if (status === "CANCELLED") {
       updateData.cancelledAt = now;
       if (cancellationReason) {
@@ -332,29 +238,13 @@ export const orderRepository: OrderRepository = {
       }
     }
 
-    // Flag SLA breach if target prep time was exceeded
-    if (maxElapsedSec > targetSec || (typeof updateData.actualPrepTimeSeconds === "number" && updateData.actualPrepTimeSeconds > targetSec)) {
-      updateData.wasSlaBreached = true;
-    }
-
-    await prisma.$transaction([
-      prisma.order.update({
-        where: { id: orderId },
-        data: updateData,
-      }),
-      prisma.orderStatusHistory.create({
-        data: {
-          orderId,
-          fromStatus: current?.status ?? null,
-          toStatus: status,
-          changedById: changedById ?? null,
-          note: cancellationReason ?? null,
-        },
-      }),
-    ]);
+    await prisma.order.update({
+      where: { id: orderId },
+      data: updateData,
+    });
   },
 
-  async batchUpdateStatus(items, changedById) {
+  async batchUpdateStatus(items) {
     if (!items || items.length === 0) return;
 
     const orderIds = items.map((i) => i.orderId);
@@ -362,65 +252,34 @@ export const orderRepository: OrderRepository = {
       where: { id: { in: orderIds } },
       select: {
         id: true,
-        tenantId: true,
-        type: true,
-        status: true,
-        createdAt: true,
         preparingAt: true,
-        targetPrepTimeMinutes: true,
-        items: { select: { quantity: true, modifiersJson: true } },
       },
     });
 
     const currentMap = new Map(currentOrders.map((o) => [o.id, o]));
     const now = new Date();
-    const dbOperations: any[] = [];
+    const dbOperations = [];
 
     for (const item of items) {
       const current = currentMap.get(item.orderId);
       if (!current) continue;
 
       const updateData: Record<string, any> = { status: item.status };
-      const createdMs = current.createdAt ? new Date(current.createdAt).getTime() : now.getTime();
-      const prepStart = current.preparingAt || current.createdAt || now;
-      const elapsedSecFromPrep = Math.max(0, Math.floor((now.getTime() - prepStart.getTime()) / 1000));
-      const elapsedSecFromCreated = Math.max(0, Math.floor((now.getTime() - createdMs) / 1000));
-      const maxElapsedSec = Math.max(elapsedSecFromPrep, elapsedSecFromCreated);
-      const targetSec = (current.targetPrepTimeMinutes || 12) * 60;
 
       if (item.status === "PREPARING" && !current.preparingAt) {
         updateData.preparingAt = now;
       } else if (item.status === "READY") {
         updateData.readyAt = now;
-        updateData.actualPrepTimeSeconds = elapsedSecFromCreated;
       } else if (item.status === "DELIVERED") {
         updateData.deliveredAt = now;
-        if (current.createdAt) {
-          updateData.actualTotalTimeSeconds = Math.max(0, Math.floor((now.getTime() - createdMs) / 1000));
-        }
       } else if (item.status === "CANCELLED") {
         updateData.cancelledAt = now;
-      }
-
-      if (maxElapsedSec > targetSec || (typeof updateData.actualPrepTimeSeconds === "number" && updateData.actualPrepTimeSeconds > targetSec)) {
-        updateData.wasSlaBreached = true;
       }
 
       dbOperations.push(
         prisma.order.update({
           where: { id: item.orderId },
           data: updateData,
-        })
-      );
-
-      dbOperations.push(
-        prisma.orderStatusHistory.create({
-          data: {
-            orderId: item.orderId,
-            fromStatus: current.status ?? null,
-            toStatus: item.status,
-            changedById: changedById ?? null,
-          },
         })
       );
     }
@@ -431,38 +290,13 @@ export const orderRepository: OrderRepository = {
   },
 
   async getTableSession(tableId) {
-    const table = await prisma.table.findUnique({
-      where: { id: tableId },
-      select: { id: true, name: true, isActive: true },
-    });
-    if (!table) throw new Error(`Table ${tableId} not found`);
-
-    const activeOrders = await prisma.order.findMany({
-      where: {
-        tableId,
-        status: { in: ["PENDING", "PREPARING", "READY"] },
-      },
-      include: orderInclude,
-      orderBy: { createdAt: "asc" },
-    });
-
-    const mappedOrders = activeOrders.map(mapOrderToDto);
-    const totalAccumulated = mappedOrders.reduce((sum, o) => sum + o.total, 0);
-
-    let tableStatus: TableStatus = "FREE";
-    if (!table.isActive) {
-      tableStatus = "DISABLED";
-    } else if (activeOrders.length > 0) {
-      tableStatus = "ACTIVE";
-    }
-
     return {
-      tableId: table.id,
-      tableName: table.name,
-      status: tableStatus,
-      activeOrders: mappedOrders,
-      totalAccumulated,
-      sessionOpenedAt: activeOrders[0]?.createdAt ?? null,
+      tableId,
+      tableName: "",
+      status: "DISABLED" as TableStatus,
+      activeOrders: [],
+      totalAccumulated: 0,
+      sessionOpenedAt: null,
     };
   },
 
@@ -480,41 +314,16 @@ export const orderRepository: OrderRepository = {
   },
 
   async reportIncident(orderId: string, incidentNote: string) {
-    return prisma.$transaction([
-      prisma.order.update({
-        where: { id: orderId },
-        data: { incidentNote },
-      }),
-      prisma.orderStatusHistory.create({
-        data: {
-          orderId,
-          toStatus: "INCIDENT",
-          note: incidentNote,
-        },
-      }),
-    ]);
+    return prisma.order.update({
+      where: { id: orderId },
+      data: { incidentNote, incidentAt: new Date() },
+    });
   },
 
   async updateItemStatus(itemId: string, status: string) {
-    const item = await prisma.orderItem.findUnique({
-      where: { id: itemId },
-      select: { status: true, createdAt: true, preparingAt: true },
-    });
-
-    const now = new Date();
-    const updateData: Record<string, any> = { status };
-
-    if (status === "PREPARING" && !item?.preparingAt) {
-      updateData.preparingAt = now;
-    } else if (status === "READY") {
-      updateData.readyAt = now;
-      const start = item?.preparingAt || item?.createdAt || now;
-      updateData.prepTimeSeconds = Math.max(0, Math.floor((now.getTime() - start.getTime()) / 1000));
-    }
-
     return prisma.orderItem.update({
       where: { id: itemId },
-      data: updateData,
+      data: { status },
     });
   },
 };

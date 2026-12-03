@@ -174,7 +174,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
     expect(screen.getByText("Resumen")).toBeInTheDocument();
     expect(screen.getByText("Suscripción & Permisos")).toBeInTheDocument();
     expect(screen.getByText("Pedidos & Ventas")).toBeInTheDocument();
-    expect(screen.getByText("Catálogo & Mesas")).toBeInTheDocument();
+    expect(screen.getByText("Catálogo & Envíos")).toBeInTheDocument();
     expect(screen.getByText("Tickets & Novedades")).toBeInTheDocument();
     expect(screen.getByText("Historial")).toBeInTheDocument();
   });
@@ -242,7 +242,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
     );
 
     // Verify Sidebar header and navigation items
-    expect(screen.getAllByText("Restro Core").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Luma Core").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("/a/g/s").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("SUPERADMIN")).toBeInTheDocument();
     expect(screen.getByText("Centro de Control")).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
 
     // Verify Sidebar Footer actions
     expect(screen.getByText("admin@restro.internal")).toBeInTheDocument();
-    const visitLink = screen.getByRole("link", { name: /Visitar Restaurante/i });
+    const visitLink = screen.getByRole("link", { name: /Ir al Panel/i });
     expect(visitLink).toHaveAttribute("href", "/overview");
     expect(screen.getByRole("button", { name: /Cerrar Sesión/i })).toBeInTheDocument();
 

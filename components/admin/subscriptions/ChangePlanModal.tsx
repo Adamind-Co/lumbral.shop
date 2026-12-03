@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/Input";
+import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { changeTenantPlanAdminAction } from "@/app/actions/admin-subscriptions";
 import { toast } from "sonner";
 import styles from "./ChangePlanModal.module.css";
@@ -28,10 +28,11 @@ const AVAILABLE_PLANS: Array<{
 }> = [
   {
     key: "EMPRENDEDOR",
-    label: "Emprendedor",
-    tag: "INICIAL",
-    price: "Desde $19.900/mes",
-    desc: "Hasta 30 productos y enlace único para pedidos por WhatsApp.",
+    label: "Lumbral Emprendedor",
+    tag: "ÚNICO",
+    price: "$20.000/mes",
+    desc: "Plan completo Lumbral: catálogo ilimitado, plantillas y carrito por WhatsApp.",
+    highlight: true,
   },
   {
     key: "CRECIMIENTO",
@@ -69,7 +70,7 @@ export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedPlan === currentPlanKey) {
-      toast.info("El restaurante ya tiene este plan seleccionado");
+      toast.info("Esta tienda ya tiene ese plan seleccionado");
       return;
     }
 
@@ -156,16 +157,14 @@ export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
         </label>
 
         {/* Note */}
-        <div className={styles.fieldGroup}>
-          <Textarea
-            label="Motivo del cambio de plan (para el registro de auditoría)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={2}
-            required
-            placeholder="Ej: Solicitud del cliente, upgrade pactado, etc."
-          />
-        </div>
+        <FloatingTextarea
+          label="Motivo del cambio de plan *"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          required
+          hint="Quedará registrado en la auditoría"
+        />
 
         <div className={styles.footerActions}>
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>

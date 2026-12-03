@@ -14,14 +14,22 @@ import {
   Menu,
   X,
   LayoutTemplate,
+  Rocket,
 } from "lucide-react";
 import { CommandCenterOverview } from "./overview/CommandCenterOverview";
 import { SubscriptionsDashboardClient } from "./subscriptions/SubscriptionsDashboardClient";
 import { ClientsCRM } from "./clients/ClientsCRM";
+import { ProspectsDirectory } from "./prospects/ProspectsDirectory";
 import { TicketsManager } from "./tickets/TicketsManager";
 import { MarketResearchBI } from "./market-research/MarketResearchBI";
 import { TemplatePreviewsManager } from "./templates/TemplatePreviewsManager";
 import { RestaurantDetailDrawer } from "./clients/RestaurantDetailDrawer";
+import {
+  CreateClientModal,
+  type CreateClientInitialValues,
+} from "./clients/CreateClientModal";
+import { updateProspectAction } from "@/app/actions/prospects";
+import type { ProspectRecord } from "@/lib/repositories/prospect.repository";
 import { ExtendSubscriptionModal } from "./subscriptions/ExtendSubscriptionModal";
 import { EditDatesModal } from "./subscriptions/EditDatesModal";
 import { TenantPermissionsModal } from "./subscriptions/TenantPermissionsModal";
@@ -45,6 +53,7 @@ interface Props {
   marketReport: PlatformMarketReport;
   adminEmail?: string;
   templatePreviewImages?: Record<string, string>;
+  prospects?: ProspectRecord[];
 }
 
 export function MasterControlHub({
@@ -52,13 +61,14 @@ export function MasterControlHub({
   accounts,
   metrics,
   marketReport,
-  adminEmail = "admin@restro.internal",
+  adminEmail = "admin@luma.internal",
   templatePreviewImages = {},
+  prospects = [],
 }: Props) {
   const router = useRouter();
 
   const [activeSection, setActiveSection] = useState<
-    "overview" | "subscriptions" | "clients" | "tickets" | "bi" | "templates"
+    "overview" | "subscriptions" | "clients" | "prospects" | "tickets" | "bi" | "templates"
   >("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -73,6 +83,9 @@ export function MasterControlHub({
   const [isPermissionsOpen, setIsPermissionsOpen] = useState(false);
   const [isChangePlanOpen, setIsChangePlanOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isCreateClientOpen, setIsCreateClientOpen] = useState(false);
+  const [createClientInitial, setCreateClientInitial] =
+    useState<CreateClientInitialValues | null>(null);
 
   const handleRefresh = () => {
     router.refresh();
@@ -170,7 +183,7 @@ export function MasterControlHub({
           </div>
           <div className={styles.brandDetails}>
             <div className={styles.brandTitleRow}>
-              <span className={styles.brandTitle}>Restro Core</span>
+              <span className={styles.brandTitle}>Luma Core</span>
               <span className={styles.routeTag}>/a/g/s</span>
             </div>
             <span className={styles.adminBadge}>SUPERADMIN</span>
@@ -232,6 +245,21 @@ export function MasterControlHub({
               <span className={styles.navItemText}>Clientes & Cuentas</span>
             </div>
             <span className={styles.counterBadge}>{tenants.length}</span>
+          </button>
+
+          {/* 3b. Pilotos & Prospectos */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${
+              activeSection === "prospects" ? styles["navItem--active"] : ""
+            }`}
+            onClick={() => handleSwitch("prospects")}
+          >
+            <div className={styles.navItemInner}>
+              <Rocket size={18} />
+              <span className={styles.navItemText}>Pilotos & Prospectos</span>
+            </div>
+            <span className={styles.counterBadge}>{prospects.length}</span>
           </button>
 
           {/* 4. Gestor de Tickets & Novedades */}
@@ -302,11 +330,11 @@ export function MasterControlHub({
             </div>
           </div>
 
-          {/* Footer Actions: Visitar Restaurante & Cerrar Sesión */}
+          {/* Footer Actions: Ir al Panel & Cerrar Sesión */}
           <div className={styles.footerActions}>
             <Link href="/overview" className={styles.restaurantLink}>
               <Store size={15} />
-              <span>Visitar Restaurante</span>
+              <span>Ir al Panel</span>
             </Link>
 
             <form action={logoutAction} className={styles.logoutForm}>
@@ -325,7 +353,7 @@ export function MasterControlHub({
         <div className={styles.mobileHeader}>
           <div className={styles.mobileBrand}>
             <ShieldCheck size={18} color="#2563EB" />
-            <span>Restro Core</span>
+            <span>Luma Core</span>
             <span className={styles.routeTag}>/a/g/s</span>
           </div>
           <button
@@ -370,6 +398,10 @@ export function MasterControlHub({
               accounts={accounts}
               marketReport={marketReport}
               onOpenDetail={handleOpenDetail}
+              onCreateClient={() => {
+                setCreateClientInitial(null);
+                setIsCreateClientOpen(true);
+              }}
               onExtend={(t) => {
                 setSelectedTenantForModal(t);
                 setIsExtendOpen(true);
@@ -377,6 +409,16 @@ export function MasterControlHub({
               onEditDates={(t) => {
                 setSelectedTenantForModal(t);
                 setIsDatesOpen(true);
+              }}
+            />
+          )}
+
+          {activeSection === "prospects" && (
+            <ProspectsDirectory
+              prospects={prospects}
+              onConvertToClient={(initial) => {
+                setCreateClientInitial(initial);
+                setIsCreateClientOpen(true);
               }}
             />
           )}
@@ -401,7 +443,7 @@ export function MasterControlHub({
         </div>
       </main>
 
-      {/* Ficha Integral del Restaurante (Drawer) */}
+      {/* Ficha Integral de la Tienda (Drawer) */}
       <RestaurantDetailDrawer
         tenant={selectedTenantForDrawer}
         benchmark={benchmarkForDrawer}
@@ -462,6 +504,25 @@ export function MasterControlHub({
         tenant={selectedTenantForModal}
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
+      />
+
+      <CreateClientModal
+        isOpen={isCreateClientOpen}
+        initialValues={createClientInitial}
+        onClose={() => {
+          setIsCreateClientOpen(false);
+          setCreateClientInitial(null);
+        }}
+        onSuccess={async (created) => {
+          if (created?.prospectId) {
+            await updateProspectAction({
+              id: created.prospectId,
+              status: "CONVERTED",
+              convertedTenantId: created.tenantId,
+            });
+          }
+          handleRefresh();
+        }}
       />
     </div>
   );

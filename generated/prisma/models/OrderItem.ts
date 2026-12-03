@@ -29,69 +29,58 @@ export type AggregateOrderItem = {
 export type OrderItemAvgAggregateOutputType = {
   price: number | null
   quantity: number | null
-  prepTimeSeconds: number | null
   subtotal: number | null
 }
 
 export type OrderItemSumAggregateOutputType = {
   price: number | null
   quantity: number | null
-  prepTimeSeconds: number | null
   subtotal: number | null
 }
 
 export type OrderItemMinAggregateOutputType = {
   id: string | null
   createdAt: Date | null
+  updatedAt: Date | null
   orderId: string | null
-  menuItemId: string | null
-  name: string | null
+  productId: string | null
+  productName: string | null
   price: number | null
   quantity: number | null
   notes: string | null
-  status: string | null
-  station: string | null
-  preparingAt: Date | null
-  readyAt: Date | null
-  prepTimeSeconds: number | null
   modifiersJson: string | null
   subtotal: number | null
+  status: string | null
 }
 
 export type OrderItemMaxAggregateOutputType = {
   id: string | null
   createdAt: Date | null
+  updatedAt: Date | null
   orderId: string | null
-  menuItemId: string | null
-  name: string | null
+  productId: string | null
+  productName: string | null
   price: number | null
   quantity: number | null
   notes: string | null
-  status: string | null
-  station: string | null
-  preparingAt: Date | null
-  readyAt: Date | null
-  prepTimeSeconds: number | null
   modifiersJson: string | null
   subtotal: number | null
+  status: string | null
 }
 
 export type OrderItemCountAggregateOutputType = {
   id: number
   createdAt: number
+  updatedAt: number
   orderId: number
-  menuItemId: number
-  name: number
+  productId: number
+  productName: number
   price: number
   quantity: number
   notes: number
-  status: number
-  station: number
-  preparingAt: number
-  readyAt: number
-  prepTimeSeconds: number
   modifiersJson: number
   subtotal: number
+  status: number
   _all: number
 }
 
@@ -99,69 +88,58 @@ export type OrderItemCountAggregateOutputType = {
 export type OrderItemAvgAggregateInputType = {
   price?: true
   quantity?: true
-  prepTimeSeconds?: true
   subtotal?: true
 }
 
 export type OrderItemSumAggregateInputType = {
   price?: true
   quantity?: true
-  prepTimeSeconds?: true
   subtotal?: true
 }
 
 export type OrderItemMinAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
-  menuItemId?: true
-  name?: true
+  productId?: true
+  productName?: true
   price?: true
   quantity?: true
   notes?: true
-  status?: true
-  station?: true
-  preparingAt?: true
-  readyAt?: true
-  prepTimeSeconds?: true
   modifiersJson?: true
   subtotal?: true
+  status?: true
 }
 
 export type OrderItemMaxAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
-  menuItemId?: true
-  name?: true
+  productId?: true
+  productName?: true
   price?: true
   quantity?: true
   notes?: true
-  status?: true
-  station?: true
-  preparingAt?: true
-  readyAt?: true
-  prepTimeSeconds?: true
   modifiersJson?: true
   subtotal?: true
+  status?: true
 }
 
 export type OrderItemCountAggregateInputType = {
   id?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
-  menuItemId?: true
-  name?: true
+  productId?: true
+  productName?: true
   price?: true
   quantity?: true
   notes?: true
-  status?: true
-  station?: true
-  preparingAt?: true
-  readyAt?: true
-  prepTimeSeconds?: true
   modifiersJson?: true
   subtotal?: true
+  status?: true
   _all?: true
 }
 
@@ -254,19 +232,16 @@ export type OrderItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 export type OrderItemGroupByOutputType = {
   id: string
   createdAt: Date
+  updatedAt: Date
   orderId: string
-  menuItemId: string
-  name: string
+  productId: string | null
+  productName: string
   price: number
   quantity: number
   notes: string | null
-  status: string
-  station: string | null
-  preparingAt: Date | null
-  readyAt: Date | null
-  prepTimeSeconds: number | null
   modifiersJson: string | null
   subtotal: number
+  status: string
   _count: OrderItemCountAggregateOutputType | null
   _avg: OrderItemAvgAggregateOutputType | null
   _sum: OrderItemSumAggregateOutputType | null
@@ -295,41 +270,35 @@ export type OrderItemWhereInput = {
   NOT?: Prisma.OrderItemWhereInput | Prisma.OrderItemWhereInput[]
   id?: Prisma.StringFilter<"OrderItem"> | string
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
-  menuItemId?: Prisma.StringFilter<"OrderItem"> | string
-  name?: Prisma.StringFilter<"OrderItem"> | string
+  productId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  productName?: Prisma.StringFilter<"OrderItem"> | string
   price?: Prisma.FloatFilter<"OrderItem"> | number
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  status?: Prisma.StringFilter<"OrderItem"> | string
-  station?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  preparingAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  prepTimeSeconds?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   modifiersJson?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   subtotal?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.StringFilter<"OrderItem"> | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
-  menuItem?: Prisma.XOR<Prisma.MenuItemScalarRelationFilter, Prisma.MenuItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }
 
 export type OrderItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  menuItemId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
+  productName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
-  station?: Prisma.SortOrderInput | Prisma.SortOrder
-  preparingAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   modifiersJson?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
-  menuItem?: Prisma.MenuItemOrderByWithRelationInput
+  product?: Prisma.ProductOrderByWithRelationInput
 }
 
 export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
@@ -338,39 +307,33 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.OrderItemWhereInput[]
   NOT?: Prisma.OrderItemWhereInput | Prisma.OrderItemWhereInput[]
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
-  menuItemId?: Prisma.StringFilter<"OrderItem"> | string
-  name?: Prisma.StringFilter<"OrderItem"> | string
+  productId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  productName?: Prisma.StringFilter<"OrderItem"> | string
   price?: Prisma.FloatFilter<"OrderItem"> | number
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  status?: Prisma.StringFilter<"OrderItem"> | string
-  station?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  preparingAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  prepTimeSeconds?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   modifiersJson?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   subtotal?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.StringFilter<"OrderItem"> | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
-  menuItem?: Prisma.XOR<Prisma.MenuItemScalarRelationFilter, Prisma.MenuItemWhereInput>
+  product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
 }, "id">
 
 export type OrderItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  menuItemId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  productId?: Prisma.SortOrderInput | Prisma.SortOrder
+  productName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrder
-  station?: Prisma.SortOrderInput | Prisma.SortOrder
-  preparingAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   modifiersJson?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.OrderItemCountOrderByAggregateInput
   _avg?: Prisma.OrderItemAvgOrderByAggregateInput
   _max?: Prisma.OrderItemMaxOrderByAggregateInput
@@ -384,143 +347,119 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.OrderItemScalarWhereWithAggregatesInput | Prisma.OrderItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
-  menuItemId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
-  name?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
+  productId?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  productName?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   price?: Prisma.FloatWithAggregatesFilter<"OrderItem"> | number
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   notes?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
-  status?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
-  station?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
-  preparingAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
-  readyAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
-  prepTimeSeconds?: Prisma.IntNullableWithAggregatesFilter<"OrderItem"> | number | null
   modifiersJson?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   subtotal?: Prisma.FloatWithAggregatesFilter<"OrderItem"> | number
+  status?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
 }
 
 export type OrderItemCreateInput = {
   id?: string
   createdAt?: Date | string
-  name: string
+  updatedAt?: Date | string
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
-  menuItem: Prisma.MenuItemCreateNestedOneWithoutOrderItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
 }
 
 export type OrderItemUncheckedCreateInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
-  menuItemId: string
-  name: string
+  productId?: string | null
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
 export type OrderItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
-  menuItem?: Prisma.MenuItemUpdateOneRequiredWithoutOrderItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutOrderItemsNestedInput
 }
 
 export type OrderItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OrderItemCreateManyInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
-  menuItemId: string
-  name: string
+  productId?: string | null
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
 export type OrderItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OrderItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OrderItemListRelationFilter = {
@@ -536,110 +475,99 @@ export type OrderItemOrderByRelationAggregateInput = {
 export type OrderItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  menuItemId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
-  station?: Prisma.SortOrder
-  preparingAt?: Prisma.SortOrder
-  readyAt?: Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrder
   modifiersJson?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type OrderItemAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
 }
 
 export type OrderItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  menuItemId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
-  station?: Prisma.SortOrder
-  preparingAt?: Prisma.SortOrder
-  readyAt?: Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrder
   modifiersJson?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type OrderItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  menuItemId?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  productId?: Prisma.SortOrder
+  productName?: Prisma.SortOrder
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   notes?: Prisma.SortOrder
-  status?: Prisma.SortOrder
-  station?: Prisma.SortOrder
-  preparingAt?: Prisma.SortOrder
-  readyAt?: Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrder
   modifiersJson?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type OrderItemSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
-  prepTimeSeconds?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
 }
 
-export type OrderItemCreateNestedManyWithoutMenuItemInput = {
-  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput> | Prisma.OrderItemCreateWithoutMenuItemInput[] | Prisma.OrderItemUncheckedCreateWithoutMenuItemInput[]
-  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutMenuItemInput | Prisma.OrderItemCreateOrConnectWithoutMenuItemInput[]
-  createMany?: Prisma.OrderItemCreateManyMenuItemInputEnvelope
+export type OrderItemCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput> | Prisma.OrderItemCreateWithoutProductInput[] | Prisma.OrderItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutProductInput | Prisma.OrderItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.OrderItemCreateManyProductInputEnvelope
   connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
 }
 
-export type OrderItemUncheckedCreateNestedManyWithoutMenuItemInput = {
-  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput> | Prisma.OrderItemCreateWithoutMenuItemInput[] | Prisma.OrderItemUncheckedCreateWithoutMenuItemInput[]
-  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutMenuItemInput | Prisma.OrderItemCreateOrConnectWithoutMenuItemInput[]
-  createMany?: Prisma.OrderItemCreateManyMenuItemInputEnvelope
+export type OrderItemUncheckedCreateNestedManyWithoutProductInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput> | Prisma.OrderItemCreateWithoutProductInput[] | Prisma.OrderItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutProductInput | Prisma.OrderItemCreateOrConnectWithoutProductInput[]
+  createMany?: Prisma.OrderItemCreateManyProductInputEnvelope
   connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
 }
 
-export type OrderItemUpdateManyWithoutMenuItemNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput> | Prisma.OrderItemCreateWithoutMenuItemInput[] | Prisma.OrderItemUncheckedCreateWithoutMenuItemInput[]
-  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutMenuItemInput | Prisma.OrderItemCreateOrConnectWithoutMenuItemInput[]
-  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutMenuItemInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutMenuItemInput[]
-  createMany?: Prisma.OrderItemCreateManyMenuItemInputEnvelope
+export type OrderItemUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput> | Prisma.OrderItemCreateWithoutProductInput[] | Prisma.OrderItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutProductInput | Prisma.OrderItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutProductInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.OrderItemCreateManyProductInputEnvelope
   set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
-  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutMenuItemInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutMenuItemInput[]
-  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutMenuItemInput | Prisma.OrderItemUpdateManyWithWhereWithoutMenuItemInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutProductInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutProductInput | Prisma.OrderItemUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
-export type OrderItemUncheckedUpdateManyWithoutMenuItemNestedInput = {
-  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput> | Prisma.OrderItemCreateWithoutMenuItemInput[] | Prisma.OrderItemUncheckedCreateWithoutMenuItemInput[]
-  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutMenuItemInput | Prisma.OrderItemCreateOrConnectWithoutMenuItemInput[]
-  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutMenuItemInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutMenuItemInput[]
-  createMany?: Prisma.OrderItemCreateManyMenuItemInputEnvelope
+export type OrderItemUncheckedUpdateManyWithoutProductNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput> | Prisma.OrderItemCreateWithoutProductInput[] | Prisma.OrderItemUncheckedCreateWithoutProductInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutProductInput | Prisma.OrderItemCreateOrConnectWithoutProductInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutProductInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutProductInput[]
+  createMany?: Prisma.OrderItemCreateManyProductInputEnvelope
   set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
-  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutMenuItemInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutMenuItemInput[]
-  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutMenuItemInput | Prisma.OrderItemUpdateManyWithWhereWithoutMenuItemInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutProductInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutProductInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutProductInput | Prisma.OrderItemUpdateManyWithWhereWithoutProductInput[]
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
@@ -685,64 +613,58 @@ export type OrderItemUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
-export type OrderItemCreateWithoutMenuItemInput = {
+export type OrderItemCreateWithoutProductInput = {
   id?: string
   createdAt?: Date | string
-  name: string
+  updatedAt?: Date | string
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
 }
 
-export type OrderItemUncheckedCreateWithoutMenuItemInput = {
+export type OrderItemUncheckedCreateWithoutProductInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
-  name: string
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
-export type OrderItemCreateOrConnectWithoutMenuItemInput = {
+export type OrderItemCreateOrConnectWithoutProductInput = {
   where: Prisma.OrderItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput>
 }
 
-export type OrderItemCreateManyMenuItemInputEnvelope = {
-  data: Prisma.OrderItemCreateManyMenuItemInput | Prisma.OrderItemCreateManyMenuItemInput[]
+export type OrderItemCreateManyProductInputEnvelope = {
+  data: Prisma.OrderItemCreateManyProductInput | Prisma.OrderItemCreateManyProductInput[]
   skipDuplicates?: boolean
 }
 
-export type OrderItemUpsertWithWhereUniqueWithoutMenuItemInput = {
+export type OrderItemUpsertWithWhereUniqueWithoutProductInput = {
   where: Prisma.OrderItemWhereUniqueInput
-  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutMenuItemInput, Prisma.OrderItemUncheckedUpdateWithoutMenuItemInput>
-  create: Prisma.XOR<Prisma.OrderItemCreateWithoutMenuItemInput, Prisma.OrderItemUncheckedCreateWithoutMenuItemInput>
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutProductInput, Prisma.OrderItemUncheckedUpdateWithoutProductInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput>
 }
 
-export type OrderItemUpdateWithWhereUniqueWithoutMenuItemInput = {
+export type OrderItemUpdateWithWhereUniqueWithoutProductInput = {
   where: Prisma.OrderItemWhereUniqueInput
-  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutMenuItemInput, Prisma.OrderItemUncheckedUpdateWithoutMenuItemInput>
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutProductInput, Prisma.OrderItemUncheckedUpdateWithoutProductInput>
 }
 
-export type OrderItemUpdateManyWithWhereWithoutMenuItemInput = {
+export type OrderItemUpdateManyWithWhereWithoutProductInput = {
   where: Prisma.OrderItemScalarWhereInput
-  data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutMenuItemInput>
+  data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutProductInput>
 }
 
 export type OrderItemScalarWhereInput = {
@@ -751,53 +673,44 @@ export type OrderItemScalarWhereInput = {
   NOT?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
   id?: Prisma.StringFilter<"OrderItem"> | string
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
-  menuItemId?: Prisma.StringFilter<"OrderItem"> | string
-  name?: Prisma.StringFilter<"OrderItem"> | string
+  productId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  productName?: Prisma.StringFilter<"OrderItem"> | string
   price?: Prisma.FloatFilter<"OrderItem"> | number
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  status?: Prisma.StringFilter<"OrderItem"> | string
-  station?: Prisma.StringNullableFilter<"OrderItem"> | string | null
-  preparingAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
-  prepTimeSeconds?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   modifiersJson?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   subtotal?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.StringFilter<"OrderItem"> | string
 }
 
 export type OrderItemCreateWithoutOrderInput = {
   id?: string
   createdAt?: Date | string
-  name: string
+  updatedAt?: Date | string
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
-  menuItem: Prisma.MenuItemCreateNestedOneWithoutOrderItemsInput
+  status?: string
+  product?: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
 }
 
 export type OrderItemUncheckedCreateWithoutOrderInput = {
   id?: string
   createdAt?: Date | string
-  menuItemId: string
-  name: string
+  updatedAt?: Date | string
+  productId?: string | null
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -826,140 +739,116 @@ export type OrderItemUpdateManyWithWhereWithoutOrderInput = {
   data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutOrderInput>
 }
 
-export type OrderItemCreateManyMenuItemInput = {
+export type OrderItemCreateManyProductInput = {
   id?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
-  name: string
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
-export type OrderItemUpdateWithoutMenuItemInput = {
+export type OrderItemUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
 }
 
-export type OrderItemUncheckedUpdateWithoutMenuItemInput = {
+export type OrderItemUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type OrderItemUncheckedUpdateManyWithoutMenuItemInput = {
+export type OrderItemUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OrderItemCreateManyOrderInput = {
   id?: string
   createdAt?: Date | string
-  menuItemId: string
-  name: string
+  updatedAt?: Date | string
+  productId?: string | null
+  productName: string
   price: number
-  quantity?: number
+  quantity: number
   notes?: string | null
-  status?: string
-  station?: string | null
-  preparingAt?: Date | string | null
-  readyAt?: Date | string | null
-  prepTimeSeconds?: number | null
   modifiersJson?: string | null
   subtotal: number
+  status?: string
 }
 
 export type OrderItemUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
-  menuItem?: Prisma.MenuItemUpdateOneRequiredWithoutOrderItemsNestedInput
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  product?: Prisma.ProductUpdateOneWithoutOrderItemsNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productName?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  station?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  preparingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  prepTimeSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   modifiersJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -967,117 +856,102 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
 export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
-  menuItemId?: boolean
-  name?: boolean
+  productId?: boolean
+  productName?: boolean
   price?: boolean
   quantity?: boolean
   notes?: boolean
-  status?: boolean
-  station?: boolean
-  preparingAt?: boolean
-  readyAt?: boolean
-  prepTimeSeconds?: boolean
   modifiersJson?: boolean
   subtotal?: boolean
+  status?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
-  menuItemId?: boolean
-  name?: boolean
+  productId?: boolean
+  productName?: boolean
   price?: boolean
   quantity?: boolean
   notes?: boolean
-  status?: boolean
-  station?: boolean
-  preparingAt?: boolean
-  readyAt?: boolean
-  prepTimeSeconds?: boolean
   modifiersJson?: boolean
   subtotal?: boolean
+  status?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
-  menuItemId?: boolean
-  name?: boolean
+  productId?: boolean
+  productName?: boolean
   price?: boolean
   quantity?: boolean
   notes?: boolean
-  status?: boolean
-  station?: boolean
-  preparingAt?: boolean
-  readyAt?: boolean
-  prepTimeSeconds?: boolean
   modifiersJson?: boolean
   subtotal?: boolean
+  status?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectScalar = {
   id?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
-  menuItemId?: boolean
-  name?: boolean
+  productId?: boolean
+  productName?: boolean
   price?: boolean
   quantity?: boolean
   notes?: boolean
-  status?: boolean
-  station?: boolean
-  preparingAt?: boolean
-  readyAt?: boolean
-  prepTimeSeconds?: boolean
   modifiersJson?: boolean
   subtotal?: boolean
+  status?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "orderId" | "menuItemId" | "name" | "price" | "quantity" | "notes" | "status" | "station" | "preparingAt" | "readyAt" | "prepTimeSeconds" | "modifiersJson" | "subtotal", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "orderId" | "productId" | "productName" | "price" | "quantity" | "notes" | "modifiersJson" | "subtotal" | "status", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }
 export type OrderItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }
 export type OrderItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
-  menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.OrderItem$productArgs<ExtArgs>
 }
 
 export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OrderItem"
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>
-    menuItem: Prisma.$MenuItemPayload<ExtArgs>
+    product: Prisma.$ProductPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     createdAt: Date
+    updatedAt: Date
     orderId: string
-    menuItemId: string
-    name: string
+    productId: string | null
+    productName: string
     price: number
     quantity: number
     notes: string | null
-    status: string
-    station: string | null
-    preparingAt: Date | null
-    readyAt: Date | null
-    prepTimeSeconds: number | null
     modifiersJson: string | null
     subtotal: number
+    status: string
   }, ExtArgs["result"]["orderItem"]>
   composites: {}
 }
@@ -1473,7 +1347,7 @@ readonly fields: OrderItemFieldRefs;
 export interface Prisma__OrderItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  menuItem<T extends Prisma.MenuItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItemDefaultArgs<ExtArgs>>): Prisma.Prisma__MenuItemClient<runtime.Types.Result.GetResult<Prisma.$MenuItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  product<T extends Prisma.OrderItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1505,19 +1379,16 @@ export interface Prisma__OrderItemClient<T, Null = never, ExtArgs extends runtim
 export interface OrderItemFieldRefs {
   readonly id: Prisma.FieldRef<"OrderItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
   readonly orderId: Prisma.FieldRef<"OrderItem", 'String'>
-  readonly menuItemId: Prisma.FieldRef<"OrderItem", 'String'>
-  readonly name: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly productId: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly productName: Prisma.FieldRef<"OrderItem", 'String'>
   readonly price: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly notes: Prisma.FieldRef<"OrderItem", 'String'>
-  readonly status: Prisma.FieldRef<"OrderItem", 'String'>
-  readonly station: Prisma.FieldRef<"OrderItem", 'String'>
-  readonly preparingAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
-  readonly readyAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
-  readonly prepTimeSeconds: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly modifiersJson: Prisma.FieldRef<"OrderItem", 'String'>
   readonly subtotal: Prisma.FieldRef<"OrderItem", 'Float'>
+  readonly status: Prisma.FieldRef<"OrderItem", 'String'>
 }
     
 
@@ -1916,6 +1787,25 @@ export type OrderItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many OrderItems to delete.
    */
   limit?: number
+}
+
+/**
+ * OrderItem.product
+ */
+export type OrderItem$productArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Product
+   */
+  select?: Prisma.ProductSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Product
+   */
+  omit?: Prisma.ProductOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductInclude<ExtArgs> | null
+  where?: Prisma.ProductWhereInput
 }
 
 /**

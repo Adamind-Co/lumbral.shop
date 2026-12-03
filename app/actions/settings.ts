@@ -107,11 +107,11 @@ export async function logoutAction(): Promise<void> {
 }
 
 export async function updateOrderSettingsAction(
-  allowDineIn: boolean,
+  _allowDineIn: boolean,
   allowTakeout: boolean,
   allowDelivery: boolean,
   isMenuOnly: boolean = false,
-  requireTableQrForDineIn: boolean = true,
+  _requireTableQrForDineIn: boolean = false,
   allowWhatsAppOrdering: boolean = false,
   whatsappNumber: string | null = null
 ): Promise<SettingsActionResult> {
@@ -119,11 +119,9 @@ export async function updateOrderSettingsAction(
   if (!session) return { success: false, message: "Sesión expirada" };
 
   await tenantRepository.updateSettings(session.tenantId, {
-    allowDineIn,
     allowTakeout,
     allowDelivery,
     isMenuOnly,
-    requireTableQrForDineIn,
     allowWhatsAppOrdering,
     whatsappNumber: whatsappNumber?.trim() || null,
   });

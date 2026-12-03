@@ -145,7 +145,7 @@ export function AccountsTable({ accounts, tenants }: Props) {
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Buscar por nombre, correo o restaurante..."
+            placeholder="Buscar por nombre, correo o tienda..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -185,7 +185,7 @@ export function AccountsTable({ accounts, tenants }: Props) {
               <thead>
                 <tr>
                   <th>Usuario</th>
-                  <th>Restaurante Asignado</th>
+                  <th>Tienda Asignada</th>
                   <th>Rol de Acceso</th>
                   <th>Último Ingreso</th>
                   <th>Fecha de Registro</th>

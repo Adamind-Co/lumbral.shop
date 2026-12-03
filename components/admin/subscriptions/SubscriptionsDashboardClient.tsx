@@ -149,7 +149,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
         <div>
           <h1 className={styles.title}>Panel de Gestión de Suscripciones & Tenants</h1>
           <p className={styles.subtitle}>
-            Control central de vigencias, extensiones manuales, permisos y auditoría de restaurantes.
+            Control central de vigencias, extensiones manuales, permisos y auditoría de tiendas.
           </p>
         </div>
       </div>
@@ -257,7 +257,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
       {filteredTenants.length === 0 ? (
         <div className={styles.emptyState}>
           <Store size={40} className={styles.emptyIcon} />
-          <p className={styles.emptyTitle}>No se encontraron restaurantes</p>
+          <p className={styles.emptyTitle}>No se encontraron tiendas</p>
           <span className={styles.emptySub}>
             Prueba ajustando los filtros de búsqueda o restablece el estado.
           </span>
@@ -279,7 +279,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Restaurante</th>
+                  <th>Tienda / Negocio</th>
                   <th>Plan Actual</th>
                   <th>Tiempo Restante</th>
                   <th>Periodo Vigente</th>
@@ -382,7 +382,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
                             <span className={styles.defaultPlanBadge}>Límites de plan</span>
                           )}
                           <span className={styles.usageText}>
-                            {t.counts.tables} mesas • {t.counts.orders} pedidos
+                            {t.counts.orders} pedidos registrados
                           </span>
                         </div>
                       </td>

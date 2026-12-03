@@ -227,7 +227,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
         <div>
           <h2 className={styles.title}>Gestor de Novedades & Tickets de Soporte</h2>
           <p className={styles.subtitle}>
-            Seguimiento centralizado de incidencias operativas, solicitudes de clientes y soporte de todos los restaurantes.
+            Seguimiento centralizado de incidencias operativas, solicitudes de clientes y soporte de todas las tiendas.
           </p>
         </div>
 
@@ -304,7 +304,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
         <form onSubmit={handleCreateTicket} className={styles.ticketCard} style={{ border: "1px solid #93C5FD", background: "#EFF6FF" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <h3 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "#1E3A8A", margin: 0 }}>
-              Registrar Nueva Novedad para Restaurante
+              Registrar Nueva Novedad para Tienda
             </h3>
             <button
               type="button"
@@ -318,7 +318,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
               <label style={{ fontSize: "0.75rem", fontWeight: 600, color: "#334155" }}>
-                Restaurante / Tenant
+                Tienda / Negocio
               </label>
               <select
                 className={styles.selectFilter}
@@ -342,7 +342,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                 type="text"
                 className={styles.searchInput}
                 style={{ paddingLeft: "12px", height: "38px" }}
-                placeholder="Ej: Problema con comanda en cocina"
+                placeholder="Ej: Ajuste de plantilla o catálogo"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 required
@@ -408,7 +408,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
               type="text"
               className={styles.searchInput}
               style={{ paddingLeft: "12px", height: "38px" }}
-              placeholder="Seguimiento interno o respuesta que verá el restaurante..."
+              placeholder="Seguimiento interno o respuesta que verá la tienda..."
               value={newNotes}
               onChange={(e) => setNewNotes(e.target.value)}
             />
@@ -443,7 +443,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Buscar por restaurante, título, caso o autor..."
+            placeholder="Buscar por tienda, título, caso o autor..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -456,7 +456,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
             value={tenantFilter}
             onChange={(e) => setTenantFilter(e.target.value)}
           >
-            <option value="ALL">Todos los Restaurantes</option>
+            <option value="ALL">Todas las Tiendas</option>
             {tenants.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -538,7 +538,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
           <p style={{ margin: 0, fontWeight: 600, color: "#0F172A" }}>
             No se encontraron tickets con los filtros aplicados.
           </p>
-          <span>Todos los restaurantes se encuentran al día y sin incidencias pendientes en este criterio.</span>
+          <span>Todas las tiendas se encuentran al día y sin incidencias pendientes en este criterio.</span>
         </div>
       ) : (
         <div className={styles.ticketsList}>
@@ -554,7 +554,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                         type="button"
                         className={styles.tenantNameBtn}
                         onClick={() => onOpenDetail && onOpenDetail(ticket.tenantRef)}
-                        title="Ver Ficha Integral de este restaurante"
+                        title="Ver Ficha Integral de esta tienda"
                       >
                         <Store size={14} />
                         <span>{ticket.tenantRef.name}</span>
@@ -633,7 +633,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                       <textarea
                         className={styles.notesInput}
                         rows={2}
-                        placeholder="Escribe la respuesta o nota de seguimiento que verá el restaurante..."
+                        placeholder="Escribe la respuesta o nota de seguimiento que verá la tienda..."
                         value={currentNoteText}
                         onChange={(e) => setCurrentNoteText(e.target.value)}
                       />
@@ -663,7 +663,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                     </div>
                   ) : (
                     <span style={{ fontSize: "0.75rem", color: "#94A3B8", fontStyle: "italic" }}>
-                      Sin respuesta aún. Haz clic en "+ Agregar respuesta" para responder al restaurante.
+                      Sin respuesta aún. Haz clic en "+ Agregar respuesta" para responder a la tienda.
                     </span>
                   )}
                 </div>

@@ -40,57 +40,45 @@ interface FeatureDef {
 
 const FEATURE_DEFINITIONS: FeatureDef[] = [
   {
-    key: "hasOrders",
-    label: "Módulo de Pedidos & Pantalla de Cocina (KDS)",
-    description: "Recepción de comandas en tiempo real desde QR y panel interactivo para cocina/barra",
+    key: "hasWhatsApp",
+    label: "Pedidos por WhatsApp",
+    description: "Carrito digital con envío de pedido formateado al WhatsApp del negocio",
     type: "boolean",
   },
   {
-    key: "hasReservations",
-    label: "Módulo de Reservas de Mesas",
-    description: "Agenda interactiva, asignación de mesas y control de reservas para comensales",
+    key: "hasCustomBranding",
+    label: "Personalización de Marca y Plantillas",
+    description: "Colores de marca, logo, portada y diseño de tienda en Lumbral",
     type: "boolean",
   },
   {
     key: "hasAI",
     label: "Analítica e Inteligencia Artificial",
-    description: "Predicción de horas pico, combos IA y recomendaciones automáticas",
-    type: "boolean",
-  },
-  {
-    key: "hasWhatsApp",
-    label: "Canal de Pedidos WhatsApp",
-    description: "Recepción de pedidos por chat de WhatsApp con chatbot",
+    description: "Métricas de catálogo y recomendaciones inteligentes",
     type: "boolean",
   },
   {
     key: "hasInventory",
-    label: "Módulo de Control de Inventario",
-    description: "Control de stock, alertas de agotados e insumos",
+    label: "Control de Stock / Inventario",
+    description: "Seguimiento de existencias y alertas de agotados por producto",
     type: "boolean",
   },
   {
     key: "hasExportExcel",
     label: "Exportación de Reportes a Excel",
-    description: "Descarga de métricas de ventas y pedidos en formato .xlsx",
+    description: "Descarga de métricas y catálogo en formato .xlsx",
     type: "boolean",
   },
   {
     key: "hasExportPDF",
-    label: "Exportación de Carta a PDF",
-    description: "Generación e impresión de carta en formato PDF de alta calidad",
-    type: "boolean",
-  },
-  {
-    key: "hasCustomBranding",
-    label: "Personalización de Marca y Colores",
-    description: "Colores corporativos y eliminación de mención de Restro",
+    label: "Exportación de Catálogo a PDF",
+    description: "Generación e impresión del catálogo en formato PDF",
     type: "boolean",
   },
   {
     key: "hasMultiLanguage",
-    label: "Multilenguaje en Carta Digital",
-    description: "Carta traducida automáticamente a inglés y otros idiomas",
+    label: "Multilenguaje en Tienda",
+    description: "Catálogo traducido automáticamente a otros idiomas",
     type: "boolean",
   },
   {
@@ -100,21 +88,15 @@ const FEATURE_DEFINITIONS: FeatureDef[] = [
     type: "boolean",
   },
   {
-    key: "maxTables",
-    label: "Límite Máximo de Mesas",
-    description: "Número de mesas con QR (-1 = ilimitadas)",
-    type: "number",
-  },
-  {
     key: "maxMenuItems",
-    label: "Límite Máximo de Productos en Carta",
-    description: "Número de platos y bebidas permitidos (-1 = ilimitados)",
+    label: "Límite Máximo de Productos",
+    description: "Número de productos permitidos en el catálogo (-1 = ilimitados)",
     type: "number",
   },
   {
     key: "maxStaff",
-    label: "Límite de Cuentas de Personal",
-    description: "Usuarios meseros/cocina que pueden ingresar al sistema (-1 = ilimitados)",
+    label: "Límite de Cuentas del Equipo",
+    description: "Usuarios que pueden administrar la tienda (-1 = ilimitados)",
     type: "number",
   },
 ];
@@ -250,7 +232,7 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
     const res = await toggleTenantStatusAction({
       tenantId: tenant.id,
       isActive: nextStatus,
-      reason: nextStatus ? "Restaurante reactivado por admin" : "Suspensión administrativa",
+      reason: nextStatus ? "Tienda reactivada por admin" : "Suspensión administrativa",
     });
     setLoadingAction(null);
 
@@ -267,7 +249,7 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Gestión Integral del Restaurante & Permisos"
+      title="Gestión Integral de la Tienda & Permisos"
       size="lg"
       isLoading={loadingAction !== null}
     >
@@ -416,26 +398,13 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
         {activeTab === "capabilities" && (
           <div className={styles.tabBody}>
             <p className={styles.tabDesc}>
-              Ajusta cómo pueden los clientes ordenar comida en este restaurante:
+              Ajusta las modalidades de entrega y pedidos disponibles en esta tienda:
             </p>
 
             <div className={styles.toggleRow}>
               <div>
-                <strong>Comer en el local (Dine in)</strong>
-                <p>Permite a los comensales pedir en mesa con código QR</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={allowDineIn}
-                onChange={(e) => setAllowDineIn(e.target.checked)}
-                className={styles.checkbox}
-              />
-            </div>
-
-            <div className={styles.toggleRow}>
-              <div>
-                <strong>Para recoger (Takeout)</strong>
-                <p>Permite pedidos para recoger en el establecimiento</p>
+                <strong>Para recoger en tienda</strong>
+                <p>Permite que el cliente recoja su pedido directamente en el punto</p>
               </div>
               <input
                 type="checkbox"
@@ -447,8 +416,8 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
 
             <div className={styles.toggleRow}>
               <div>
-                <strong>Domicilio (Delivery)</strong>
-                <p>Permite entregas directas a domicilio</p>
+                <strong>Domicilio / Envío</strong>
+                <p>Habilita entregas a domicilio con dirección en el carrito</p>
               </div>
               <input
                 type="checkbox"
@@ -460,8 +429,8 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
 
             <div className={styles.toggleRow}>
               <div>
-                <strong>Modo solo carta digital (isMenuOnly)</strong>
-                <p>Oculta el carrito y los pedidos; sirve únicamente como visor de la carta</p>
+                <strong>Modo solo catálogo (sin carrito)</strong>
+                <p>Oculta el botón de pedido y muestra únicamente el catálogo</p>
               </div>
               <input
                 type="checkbox"
@@ -473,8 +442,8 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
 
             <div className={styles.toggleRow}>
               <div>
-                <strong>Pedidos por WhatsApp (allowWhatsAppOrdering)</strong>
-                <p>Envía la comanda formateada al WhatsApp del restaurante</p>
+                <strong>Pedidos por WhatsApp</strong>
+                <p>Envía el pedido formateado directamente al WhatsApp de la tienda</p>
               </div>
               <input
                 type="checkbox"
@@ -514,7 +483,7 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
               <div className={styles.statusText}>
                 <strong>Estado actual: {isActive ? "Activo" : "Suspendido"}</strong>
                 <p>
-                  Si suspendes este restaurante, su carta pública mostrará un mensaje de no disponible
+                  Si suspendes esta tienda, su catálogo público mostrará un mensaje de no disponible
                   y no se podrán recibir nuevos pedidos.
                 </p>
               </div>
@@ -523,7 +492,7 @@ export function TenantPermissionsModal({ tenant, isOpen, onClose, onSuccess }: P
                 loading={loadingAction === "status"}
                 onClick={handleToggleStatus}
               >
-                {isActive ? "Suspender Restaurante" : "Reactivar Restaurante"}
+                {isActive ? "Suspender Tienda" : "Reactivar Tienda"}
               </Button>
             </div>
           </div>

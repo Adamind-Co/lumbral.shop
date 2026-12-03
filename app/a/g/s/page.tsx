@@ -5,11 +5,12 @@ import { subscriptionAdminRepository } from "@/lib/repositories/subscription-adm
 import { platformAdminRepository } from "@/lib/repositories/platform-admin.repository";
 import { marketResearchRepository } from "@/lib/repositories/market-research.repository";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
+import { prospectRepository } from "@/lib/repositories/prospect.repository";
 import { MasterControlHub } from "@/components/admin/MasterControlHub";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Master Control — Restro Core",
+  title: "Master Control — Luma Core",
   robots: {
     index: false,
     follow: false,
@@ -25,12 +26,13 @@ export default async function ObfuscatedAdminDashboardPage() {
   }
 
   // Fetch all tenant data, accounts, global platform metrics, and market research report concurrently
-  const [tenants, accounts, metrics, marketReport, templatePreviewImages] = await Promise.all([
+  const [tenants, accounts, metrics, marketReport, templatePreviewImages, prospects] = await Promise.all([
     subscriptionAdminRepository.listAllTenants(),
     platformAdminRepository.getAllAccounts(),
     platformAdminRepository.getGlobalMetrics(),
     marketResearchRepository.getMarketResearchReport(),
     templateAssetRepository.getAllMap(),
+    prospectRepository.listAll().catch(() => []),
   ]);
 
   return (
@@ -41,6 +43,7 @@ export default async function ObfuscatedAdminDashboardPage() {
       marketReport={marketReport}
       adminEmail={session.email}
       templatePreviewImages={templatePreviewImages}
+      prospects={prospects}
     />
   );
 }

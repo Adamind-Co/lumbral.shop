@@ -12,6 +12,7 @@ interface ModalProps {
   size?: "sm" | "md" | "lg" | "xl";
   showClose?: boolean;
   isLoading?: boolean;
+  closeOnBackdropClick?: boolean;
 }
 
 export function Modal({
@@ -22,6 +23,7 @@ export function Modal({
   size = "md",
   showClose = true,
   isLoading = false,
+  closeOnBackdropClick = false,
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +53,7 @@ export function Modal({
       ref={overlayRef}
       className={styles.overlay}
       onClick={(e) => {
-        if (e.target === overlayRef.current && !isLoading) onClose();
+        if (closeOnBackdropClick && e.target === overlayRef.current && !isLoading) onClose();
       }}
       role="dialog"
       aria-modal="true"

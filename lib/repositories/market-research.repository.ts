@@ -71,16 +71,15 @@ export const marketResearchRepository = {
         },
         _count: {
           select: {
-            tables: true,
             orders: true,
           },
         },
-        menus: {
+        catalogs: {
           select: {
             categories: {
               select: {
                 _count: {
-                  select: { items: true },
+                  select: { products: true },
                 },
               },
             },
@@ -124,13 +123,25 @@ export const marketResearchRepository = {
       const takeoutPct = totalOrdersCount > 0 ? Math.round((takeout / totalOrdersCount) * 100) : 0;
       const deliveryPct = totalOrdersCount > 0 ? Math.round((delivery / totalOrdersCount) * 100) : 0;
 
-      // Calculate total menu items count
+      // Calculate total products count (supports both new `catalogs` and legacy mocked `menus`)
       let itemsCount = 0;
-      t.menus.forEach((m) => {
-        m.categories.forEach((c) => {
-          itemsCount += c._count.items;
+      const tenantAny = t as unknown as {
+        catalogs?: Array<{ categories: Array<{ _count: { products?: number } }> }>;
+        menus?: Array<{ categories: Array<{ _count: { items?: number } }> }>;
+        _count?: { tables?: number };
+      };
+      (tenantAny.catalogs ?? []).forEach((c) => {
+        c.categories.forEach((cat) => {
+          itemsCount += cat._count.products ?? 0;
         });
       });
+      (tenantAny.menus ?? []).forEach((m) => {
+        m.categories.forEach((c) => {
+          itemsCount += c._count.items ?? 0;
+        });
+      });
+
+      const tablesCount = tenantAny._count?.tables ?? 0;
 
       // Performance classification
       let performanceTier: TenantMarketBenchmark["performanceTier"] = "INACTIVE";
@@ -144,7 +155,7 @@ export const marketResearchRepository = {
 
       globalSales += sales;
       globalOrders += totalOrdersCount;
-      globalTables += t._count.tables;
+      globalTables += tablesCount;
       globalMenuItems += itemsCount;
 
       return {
@@ -171,7 +182,7 @@ export const marketResearchRepository = {
           takeoutPct,
           deliveryPct,
         },
-        totalTables: t._count.tables,
+        totalTables: tablesCount,
         totalMenuItems: itemsCount,
         totalUsers: t.users.length,
         performanceTier,
