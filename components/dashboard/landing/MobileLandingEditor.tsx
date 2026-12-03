@@ -21,14 +21,25 @@ import {
   Lock,
 } from "lucide-react";
 import { toast } from "sonner";
-import { LUMA_TEMPLATES, type TemplateDefinition } from "@/lib/templates/registry";
+import {
+  getTemplateById,
+  LUMA_TEMPLATES,
+  resolveTemplateParams,
+  type TemplateDefinition,
+} from "@/lib/templates/registry";
 import {
   ALLOW_DASHBOARD_SECTION_EDITING,
   type HeroCtaType,
   type HeroLayout,
   type LandingPayload,
   type LandingSlide,
+  type TemplateParamValue,
 } from "@/lib/types/landing";
+import { TemplateParamsPanel } from "./TemplateParamsPanel";
+import {
+  CategoryCoversPanel,
+  type LandingCategoryItem,
+} from "./CategoryCoversPanel";
 import { compressImageForUpload } from "@/lib/client-image";
 import { uploadImageAction } from "@/app/actions/storage";
 import {
@@ -38,7 +49,13 @@ import {
 } from "@/app/actions/landing";
 import styles from "./MobileLandingEditor.module.css";
 
-export type EditorTab = "template" | "theme" | "hero" | "slides" | "popup";
+export type EditorTab =
+  | "template"
+  | "theme"
+  | "hero"
+  | "categories"
+  | "slides"
+  | "popup";
 
 interface MobileLandingEditorProps {
   tenantSlug: string;
@@ -49,6 +66,8 @@ interface MobileLandingEditorProps {
   initialHasDraft: boolean;
   initialTab?: EditorTab;
   templatePreviewImages?: Record<string, string>;
+  disabledTemplateIds?: string[];
+  initialCategories?: LandingCategoryItem[];
 }
 
 const PRESET_COLORS = [
@@ -131,8 +150,11 @@ export function MobileLandingEditor({
   initialHasDraft,
   initialTab = "template",
   templatePreviewImages = {},
+  disabledTemplateIds = [],
+  initialCategories = [],
 }: MobileLandingEditorProps) {
   const [payload, setPayload] = useState<LandingPayload>(initialPayload);
+  const [categories, setCategories] = useState<LandingCategoryItem[]>(initialCategories);
   const [savedSnapshot, setSavedSnapshot] = useState<LandingPayload>(initialPayload);
   const [hasDraft, setHasDraft] = useState(initialHasDraft);
   const [activeTab, setActiveTab] = useState<EditorTab>(initialTab);
@@ -148,9 +170,33 @@ export function MobileLandingEditor({
   const slideFileRef = useRef<HTMLInputElement>(null);
   const popupFileRef = useRef<HTMLInputElement>(null);
 
+  const activeTemplate = getTemplateById(payload.templateId);
+  const caps = activeTemplate.capabilities;
+  const hasHeroTab =
+    caps.heroBannerImage || caps.heroHeadline || caps.heroSubheadline || caps.heroCta;
+  const resolvedTemplateParams = resolveTemplateParams(
+    payload.templateId,
+    payload.themeConfig.templateParams
+  );
+
   const isDirty = JSON.stringify(payload) !== JSON.stringify(savedSnapshot);
 
   const handleSelectTemplate = (tpl: TemplateDefinition) => {
+    const nextHasHero =
+      tpl.capabilities.heroBannerImage ||
+      tpl.capabilities.heroHeadline ||
+      tpl.capabilities.heroSubheadline ||
+      tpl.capabilities.heroCta;
+
+    if (
+      (activeTab === "slides" && !tpl.capabilities.slides) ||
+      (activeTab === "hero" && !nextHasHero) ||
+      (activeTab === "categories" && !tpl.capabilities.categoryCovers) ||
+      (activeTab === "popup" && !tpl.capabilities.popup)
+    ) {
+      setActiveTab("template");
+    }
+
     setPayload((prev) => ({
       ...prev,
       templateId: tpl.id,
@@ -163,9 +209,23 @@ export function MobileLandingEditor({
         primaryColor: tpl.previewAccent,
         surfaceTone: tpl.surfaceTone,
         borderRadius: tpl.borderRadius,
+        templateParams: resolveTemplateParams(tpl.id, prev.themeConfig.templateParams),
       },
     }));
     toast.success(`Diseño "${tpl.name}" aplicado`);
+  };
+
+  const handleTemplateParamChange = (key: string, value: TemplateParamValue) => {
+    setPayload((prev) => ({
+      ...prev,
+      themeConfig: {
+        ...prev.themeConfig,
+        templateParams: {
+          ...resolveTemplateParams(prev.templateId, prev.themeConfig.templateParams),
+          [key]: value,
+        },
+      },
+    }));
   };
 
   const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -453,42 +513,62 @@ export function MobileLandingEditor({
             <LayoutTemplate size={17} />
             <span>Diseño</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "hero"}
-            className={`${styles.tabBtn} ${
-              activeTab === "hero" ? styles["tabBtn--active"] : ""
-            }`}
-            onClick={() => setActiveTab("hero")}
-          >
-            <Sparkles size={17} />
-            <span>Portada</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "slides"}
-            className={`${styles.tabBtn} ${
-              activeTab === "slides" ? styles["tabBtn--active"] : ""
-            }`}
-            onClick={() => setActiveTab("slides")}
-          >
-            <Images size={17} />
-            <span>Carrusel ({payload.slidesConfig.length})</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "popup"}
-            className={`${styles.tabBtn} ${
-              activeTab === "popup" ? styles["tabBtn--active"] : ""
-            }`}
-            onClick={() => setActiveTab("popup")}
-          >
-            <Megaphone size={17} />
-            <span>Anuncio</span>
-          </button>
+          {hasHeroTab && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "hero"}
+              className={`${styles.tabBtn} ${
+                activeTab === "hero" ? styles["tabBtn--active"] : ""
+              }`}
+              onClick={() => setActiveTab("hero")}
+            >
+              <Sparkles size={17} />
+              <span>Portada</span>
+            </button>
+          )}
+          {caps.categoryCovers && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "categories"}
+              className={`${styles.tabBtn} ${
+                activeTab === "categories" ? styles["tabBtn--active"] : ""
+              }`}
+              onClick={() => setActiveTab("categories")}
+            >
+              <Images size={17} />
+              <span>Categorías ({categories.length})</span>
+            </button>
+          )}
+          {caps.slides && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "slides"}
+              className={`${styles.tabBtn} ${
+                activeTab === "slides" ? styles["tabBtn--active"] : ""
+              }`}
+              onClick={() => setActiveTab("slides")}
+            >
+              <Images size={17} />
+              <span>Carrusel ({payload.slidesConfig.length})</span>
+            </button>
+          )}
+          {caps.popup && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "popup"}
+              className={`${styles.tabBtn} ${
+                activeTab === "popup" ? styles["tabBtn--active"] : ""
+              }`}
+              onClick={() => setActiveTab("popup")}
+            >
+              <Megaphone size={17} />
+              <span>Anuncio</span>
+            </button>
+          )}
           <button
             type="button"
             role="tab"
@@ -514,8 +594,11 @@ export function MobileLandingEditor({
             </div>
 
             <div className={styles.templateGrid}>
-              {LUMA_TEMPLATES.map((tpl) => {
+              {LUMA_TEMPLATES.filter(
+                (tpl) => !disabledTemplateIds.includes(tpl.id) || payload.templateId === tpl.id
+              ).map((tpl) => {
                 const selected = payload.templateId === tpl.id;
+                const isDisabled = disabledTemplateIds.includes(tpl.id);
                 const imgSrc = templatePreviewImages[tpl.id] || tpl.previewImage;
                 const imgFailed = Boolean(failedPreviews[tpl.id]);
 
@@ -523,7 +606,9 @@ export function MobileLandingEditor({
                   <button
                     key={tpl.id}
                     type="button"
-                    onClick={() => handleSelectTemplate(tpl)}
+                    onClick={() => {
+                      if (!isDisabled) handleSelectTemplate(tpl);
+                    }}
                     className={`${styles.templateCard} ${
                       selected ? styles["templateCard--active"] : ""
                     }`}
@@ -542,7 +627,9 @@ export function MobileLandingEditor({
                       ) : (
                         <TemplateWireframe tpl={tpl} />
                       )}
-                      <span className={styles.templateBadge}>{tpl.name}</span>
+                      <span className={styles.templateBadge}>
+                        {isDisabled ? `${tpl.name} · Deshabilitada` : tpl.name}
+                      </span>
                     </div>
 
                     <div className={styles.templateInfo}>
@@ -558,50 +645,65 @@ export function MobileLandingEditor({
               })}
             </div>
 
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>Color predominante del negocio</label>
-              <div className={styles.colorRow}>
-                {PRESET_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    aria-label={`Color ${color}`}
-                    className={`${styles.colorDot} ${
-                      payload.themeConfig.primaryColor === color
-                        ? styles["colorDot--active"]
-                        : ""
-                    }`}
-                    style={{ background: color }}
-                    onClick={() =>
+            {caps.primaryColorPicker ? (
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>Color predominante del negocio</label>
+                <div className={styles.colorRow}>
+                  {PRESET_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`Color ${color}`}
+                      className={`${styles.colorDot} ${
+                        payload.themeConfig.primaryColor === color
+                          ? styles["colorDot--active"]
+                          : ""
+                      }`}
+                      style={{ background: color }}
+                      onClick={() =>
+                        setPayload((prev) => ({
+                          ...prev,
+                          themeConfig: { ...prev.themeConfig, primaryColor: color },
+                        }))
+                      }
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    aria-label="Color personalizado"
+                    value={payload.themeConfig.primaryColor}
+                    onChange={(e) =>
                       setPayload((prev) => ({
                         ...prev,
-                        themeConfig: { ...prev.themeConfig, primaryColor: color },
+                        themeConfig: { ...prev.themeConfig, primaryColor: e.target.value },
                       }))
                     }
+                    style={{
+                      width: 36,
+                      height: 36,
+                      padding: 0,
+                      border: "1px solid #E5DDD0",
+                      borderRadius: 9999,
+                      cursor: "pointer",
+                      background: "none",
+                    }}
                   />
-                ))}
-                <input
-                  type="color"
-                  aria-label="Color personalizado"
-                  value={payload.themeConfig.primaryColor}
-                  onChange={(e) =>
-                    setPayload((prev) => ({
-                      ...prev,
-                      themeConfig: { ...prev.themeConfig, primaryColor: e.target.value },
-                    }))
-                  }
-                  style={{
-                    width: 36,
-                    height: 36,
-                    padding: 0,
-                    border: "1px solid #E5DDD0",
-                    borderRadius: 9999,
-                    cursor: "pointer",
-                    background: "none",
-                  }}
-                />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  background: "#F5F5F4",
+                  border: "1px solid #E5DDD0",
+                  fontSize: "0.8rem",
+                  color: "#475569",
+                }}
+              >
+                <strong>{activeTemplate.name}</strong> usa una paleta fija de alto contraste para mantener su estética editorial.
+              </div>
+            )}
 
             {ALLOW_DASHBOARD_SECTION_EDITING ? (
               <div className={styles.fieldGroup}>
@@ -678,9 +780,18 @@ export function MobileLandingEditor({
           </div>
         )}
 
-        {/* Panel: Effects & Motion */}
+        {/* Panel: Template-Specific Params + Effects & Motion */}
         {activeTab === "theme" && (
-          <div className={styles.panel}>
+          <>
+            <TemplateParamsPanel
+              templateName={activeTemplate.name}
+              schema={activeTemplate.paramSchema}
+              values={resolvedTemplateParams}
+              onChange={handleTemplateParamChange}
+            />
+
+            {caps.ambientEffects && (
+              <div className={styles.panel}>
             <div>
               <h2 className={styles.panelTitle}>Efectos y Animaciones</h2>
               <p className={styles.panelHint}>
@@ -778,15 +889,30 @@ export function MobileLandingEditor({
                 })}
               </div>
             </div>
-          </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Panel: Category Covers */}
+        {activeTab === "categories" && caps.categoryCovers && (
+          <CategoryCoversPanel
+            categories={categories}
+            onUpdated={(catId, imageUrl) =>
+              setCategories((prev) =>
+                prev.map((c) => (c.id === catId ? { ...c, imageUrl } : c))
+              )
+            }
+          />
         )}
 
         {/* Panel: Hero */}
-        {activeTab === "hero" && (
+        {activeTab === "hero" && hasHeroTab && (
           <div className={styles.panel}>
             <h2 className={styles.panelTitle}>Personaliza tu portada</h2>
 
-            <div className={styles.fieldGroup}>
+            {caps.heroBannerImage && (
+              <div className={styles.fieldGroup}>
               <label className={styles.label}>Imagen de portada</label>
               <input
                 ref={heroFileRef}
@@ -829,7 +955,8 @@ export function MobileLandingEditor({
                   </button>
                 )}
               </div>
-            </div>
+              </div>
+            )}
 
             {ALLOW_DASHBOARD_SECTION_EDITING && (
               <div className={styles.fieldGroup}>
@@ -864,47 +991,53 @@ export function MobileLandingEditor({
               </div>
             )}
 
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="hero-headline">
-                Título principal
-              </label>
-              <input
-                id="hero-headline"
-                type="text"
-                maxLength={80}
-                className={styles.input}
-                value={payload.heroConfig.headline}
-                onChange={(e) =>
-                  setPayload((prev) => ({
-                    ...prev,
-                    heroConfig: { ...prev.heroConfig, headline: e.target.value },
-                  }))
-                }
-                placeholder="Ej. Nueva colección urbana"
-              />
-            </div>
+            {caps.heroHeadline && (
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="hero-headline">
+                  Título principal
+                </label>
+                <input
+                  id="hero-headline"
+                  type="text"
+                  maxLength={80}
+                  className={styles.input}
+                  value={payload.heroConfig.headline}
+                  onChange={(e) =>
+                    setPayload((prev) => ({
+                      ...prev,
+                      heroConfig: { ...prev.heroConfig, headline: e.target.value },
+                    }))
+                  }
+                  placeholder="Ej. Nueva colección urbana"
+                />
+              </div>
+            )}
 
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="hero-subheadline">
-                Subtítulo
-              </label>
-              <textarea
-                id="hero-subheadline"
-                rows={2}
-                maxLength={160}
-                className={styles.textarea}
-                value={payload.heroConfig.subheadline}
-                onChange={(e) =>
-                  setPayload((prev) => ({
-                    ...prev,
-                    heroConfig: { ...prev.heroConfig, subheadline: e.target.value },
-                  }))
-                }
-                placeholder="Describe tu propuesta de valor en una frase corta"
-              />
-            </div>
+            {caps.heroSubheadline && (
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="hero-subheadline">
+                  Subtítulo
+                </label>
+                <textarea
+                  id="hero-subheadline"
+                  rows={2}
+                  maxLength={160}
+                  className={styles.textarea}
+                  value={payload.heroConfig.subheadline}
+                  onChange={(e) =>
+                    setPayload((prev) => ({
+                      ...prev,
+                      heroConfig: { ...prev.heroConfig, subheadline: e.target.value },
+                    }))
+                  }
+                  placeholder="Describe tu propuesta de valor en una frase corta"
+                />
+              </div>
+            )}
 
-            <div className={styles.twoCol}>
+            {caps.heroCta && (
+              <>
+                <div className={styles.twoCol}>
               <div className={styles.fieldGroup}>
                 <label className={styles.label} htmlFor="hero-cta-label">
                   Texto del botón
@@ -968,6 +1101,8 @@ export function MobileLandingEditor({
                   placeholder="https://..."
                 />
               </div>
+            )}
+              </>
             )}
           </div>
         )}

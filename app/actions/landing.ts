@@ -3,6 +3,7 @@
 import { getSession } from "@/lib/session";
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
+import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 import { revalidateLandingCache } from "@/lib/cache";
 import { getTemplateById } from "@/lib/templates/registry";
 import {
@@ -11,6 +12,21 @@ import {
   type LandingPayload,
 } from "@/lib/types/landing";
 import { validateAndSanitizeLandingPayload } from "@/lib/storefront/core/landing-schema";
+
+async function validateTemplateSelection(
+  tenantId: string,
+  requestedTemplateId: string
+): Promise<string | null> {
+  const isEnabled = await templateAssetRepository.isTemplateEnabled(requestedTemplateId);
+  if (isEnabled) return null;
+
+  const current = await landingRepository.getEditorLanding(tenantId);
+  if (current.payload.templateId === requestedTemplateId) {
+    return null;
+  }
+
+  return "Esta plantilla está deshabilitada y no puede seleccionarse.";
+}
 
 function enforceSectionPolicy(payload: LandingPayload): LandingPayload {
   const validated = validateAndSanitizeLandingPayload(payload);
@@ -35,7 +51,16 @@ export async function saveLandingDraftAction(payload: LandingPayload) {
       return { success: false, message: "Sesión no válida" };
     }
 
-    await landingRepository.saveDraft(session.tenantId, enforceSectionPolicy(payload));
+    const sanitized = enforceSectionPolicy(payload);
+    const templateError = await validateTemplateSelection(
+      session.tenantId,
+      sanitized.templateId
+    );
+    if (templateError) {
+      return { success: false, message: templateError };
+    }
+
+    await landingRepository.saveDraft(session.tenantId, sanitized);
     return { success: true, message: "Borrador guardado" };
   } catch (error) {
     console.error("Error saving landing draft:", error);
@@ -55,7 +80,16 @@ export async function publishLandingAction(payload: LandingPayload) {
       return { success: false, message: "Negocio no encontrado" };
     }
 
-    await landingRepository.publishLanding(session.tenantId, enforceSectionPolicy(payload));
+    const sanitized = enforceSectionPolicy(payload);
+    const templateError = await validateTemplateSelection(
+      session.tenantId,
+      sanitized.templateId
+    );
+    if (templateError) {
+      return { success: false, message: templateError };
+    }
+
+    await landingRepository.publishLanding(session.tenantId, sanitized);
     revalidateLandingCache(session.tenantId, tenant.slug);
 
     return { success: true, message: "Landing publicada en vivo" };

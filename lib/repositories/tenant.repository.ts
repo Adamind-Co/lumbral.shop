@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { getEnv } from "@/lib/config/env";
 import type { Prisma } from "../../generated/prisma/client";
 import { buildDefaultLandingPayload } from "@/lib/types/landing";
+import { LUMA_TEMPLATES } from "@/lib/templates/registry";
+import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 
 /** Shared include to always load subscription → plan + overrides */
 const TENANT_INCLUDE = {
@@ -74,6 +76,9 @@ export const tenantRepository = {
       });
 
       // Initialize default landing configuration (template, hero, slides, theme)
+      const disabledIds = await templateAssetRepository.getDisabledTemplateIds();
+      const defaultTemplate =
+        LUMA_TEMPLATES.find((t) => !disabledIds.includes(t.id)) ?? LUMA_TEMPLATES[0];
       const defaultLanding = buildDefaultLandingPayload(
         tenant.name,
         tenant.brandColor,
@@ -82,10 +87,17 @@ export const tenantRepository = {
       await tx.landingConfig.create({
         data: {
           tenantId: tenant.id,
-          templateId: defaultLanding.templateId,
-          heroConfig: defaultLanding.heroConfig as unknown as Prisma.InputJsonValue,
+          templateId: defaultTemplate.id,
+          heroConfig: {
+            ...defaultLanding.heroConfig,
+            layout: defaultTemplate.heroLayout,
+          } as unknown as Prisma.InputJsonValue,
           slidesConfig: defaultLanding.slidesConfig as unknown as Prisma.InputJsonValue,
-          themeConfig: defaultLanding.themeConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: {
+            ...defaultLanding.themeConfig,
+            surfaceTone: defaultTemplate.surfaceTone,
+            borderRadius: defaultTemplate.borderRadius,
+          } as unknown as Prisma.InputJsonValue,
           sectionsConfig: defaultLanding.sectionsConfig as unknown as Prisma.InputJsonValue,
           isPublished: true,
           publishedAt: new Date(),
