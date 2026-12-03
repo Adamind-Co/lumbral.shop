@@ -20,6 +20,10 @@ const PRODUCT_DETAIL_LOADERS: Record<TemplateId, () => Promise<LumaProductDetail
     import("./catalog-express/components/CatalogExpressProductDetail").then(
       (m) => m.CatalogExpressProductDetail
     ),
+  "urban-catalog": () =>
+    import("./urban-catalog/components/UrbanCatalogProductDetail").then(
+      (m) => m.UrbanCatalogProductDetail
+    ),
 };
 
 /**
