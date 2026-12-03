@@ -73,7 +73,8 @@ export const ModelName = {
   TenantFeatureOverride: 'TenantFeatureOverride',
   SupportTicket: 'SupportTicket',
   TemplateAsset: 'TemplateAsset',
-  Prospect: 'Prospect'
+  Prospect: 'Prospect',
+  MediaAsset: 'MediaAsset'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -522,6 +523,22 @@ export const ProspectScalarFieldEnum = {
 } as const
 
 export type ProspectScalarFieldEnum = (typeof ProspectScalarFieldEnum)[keyof typeof ProspectScalarFieldEnum]
+
+
+export const MediaAssetScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  url: 'url',
+  key: 'key',
+  folder: 'folder',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
 
 
 export const SortOrder = {

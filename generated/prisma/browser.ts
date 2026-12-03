@@ -132,3 +132,8 @@ export type TemplateAsset = Prisma.TemplateAssetModel
  * 
  */
 export type Prospect = Prisma.ProspectModel
+/**
+ * Model MediaAsset
+ * 
+ */
+export type MediaAsset = Prisma.MediaAssetModel

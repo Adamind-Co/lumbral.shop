@@ -6,15 +6,35 @@ import { ShoppingBag } from "lucide-react";
 import { reconcileCartWithCatalog, useCartStore } from "@/lib/storefront/core/cart-store";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
 import { isStoreOpenNow } from "@/lib/utils";
-import type { LumaBusinessHour, LumaCatalogItem } from "../../contracts";
+import type { TemplateId } from "@/lib/types/landing";
+import type {
+  LumaBusinessHour,
+  LumaCartDrawerComponent,
+  LumaCatalogItem,
+} from "../../contracts";
 
 const LazyCartDrawer = dynamic(
   () => import("@/components/public/CartDrawer").then((mod) => mod.CartDrawer),
   { ssr: false }
 );
 
+/**
+ * Registro opcional de CartDrawer personalizado por plantilla.
+ * Si una plantilla no tiene entrada aquí, se usa LazyCartDrawer (por defecto).
+ */
+const TEMPLATE_CART_DRAWERS: Partial<Record<TemplateId, LumaCartDrawerComponent>> = {
+  "urban-catalog": dynamic(
+    () =>
+      import("../../urban-catalog/components/UrbanCartDrawer").then(
+        (mod) => mod.UrbanCartDrawer
+      ),
+    { ssr: false }
+  ),
+};
+
 interface CartIslandProps {
   tenantId: string;
+  templateId?: TemplateId;
   brandColor: string;
   buttonTextColor?: string;
   isStoreOpenFallback: boolean;
@@ -40,6 +60,7 @@ interface CartIslandProps {
  */
 export function CartIsland({
   tenantId,
+  templateId,
   brandColor,
   buttonTextColor = "#FFFFFF",
   isStoreOpenFallback,
@@ -79,6 +100,9 @@ export function CartIsland({
 
   if (isPreview) return null;
 
+  const ActiveCartDrawer =
+    (templateId && TEMPLATE_CART_DRAWERS[templateId]) || LazyCartDrawer;
+
   return (
     <>
       {showHeaderPill && (
@@ -107,7 +131,7 @@ export function CartIsland({
       )}
 
       {isCartOpen && (
-        <LazyCartDrawer
+        <ActiveCartDrawer
           tenantId={tenantId}
           isOpen={isCartOpen}
           onClose={() => setIsCartOpen(false)}

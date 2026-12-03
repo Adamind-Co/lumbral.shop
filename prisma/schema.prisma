@@ -108,6 +108,7 @@ model Tenant {
   featureOverrides TenantFeatureOverride[]
   businessHours    BusinessHour[]
   supportTickets   SupportTicket[]
+  mediaAssets      MediaAsset[]
 }
 
 // ─── LANDING & TEMPLATES (LUMA) ───────────────────────────────────────────────
@@ -568,4 +569,25 @@ model Prospect {
 
   @@index([status])
   @@index([createdAt])
+}
+
+// ─── MEDIA LIBRARY (GALLERY) ──────────────────────────────────────────────────
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  tenantId  String
+  url       String
+  key       String
+  folder    String   @default("catalogo")
+  fileName  String?
+  mimeType  String?
+  sizeBytes Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, url])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, folder])
 }

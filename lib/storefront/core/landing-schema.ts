@@ -1,3 +1,4 @@
+import { LUMA_TEMPLATES } from "@/lib/templates/registry";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_POPUP_CONFIG,
@@ -14,12 +15,7 @@ import {
 type SurfaceTone = ThemeConfig["surfaceTone"];
 type BorderRadiusPreset = ThemeConfig["borderRadius"];
 
-const VALID_TEMPLATES = new Set<TemplateId>([
-  "editorial-clean",
-  "boutique-minimal",
-  "local-warm",
-  "catalog-express",
-]);
+const VALID_TEMPLATES = new Set<TemplateId>(LUMA_TEMPLATES.map((t) => t.id));
 
 const VALID_HERO_LAYOUTS = new Set<HeroLayout>(["full-bleed", "split", "card"]);
 const VALID_CTA_TYPES = new Set(["catalog", "whatsapp", "external"]);

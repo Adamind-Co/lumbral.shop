@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useTransition } from "react";
+import React, { useEffect, useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Check,
   Crop,
+  FolderOpen,
   Loader2,
   Plus,
   Star,
@@ -39,7 +40,12 @@ import {
 } from "@/lib/types/product";
 import type { SerializedModifierGroup } from "@/lib/catalog/catalog-data";
 import { ProductImageCropperModal } from "./ProductImageCropperModal";
+import { MediaPickerModal } from "../media/MediaPickerModal";
 import styles from "./ProductEditorPage.module.css";
+
+type DraftGalleryImage =
+  | { kind: "remote"; url: string }
+  | { kind: "local"; previewUrl: string; file: File };
 
 interface CategoryOption {
   id: string;
@@ -171,19 +177,54 @@ export function ProductEditorPage({
       ? subcategoryId
       : rootCategoryId;
 
-  // ── Gallery & Cropper ────────────────────────────────────────
-  const [galleryImages, setGalleryImages] = useState<string[]>(() => {
-    if (initialItem?.images && initialItem.images.length > 0) return initialItem.images;
-    if (initialItem?.imageUrl) return [initialItem.imageUrl];
-    return [];
+  // ── Gallery & Cropper (Deferred Upload + Cloud Gallery) ───────
+  const [galleryItems, setGalleryItems] = useState<DraftGalleryImage[]>(() => {
+    const raw =
+      initialItem?.images && initialItem.images.length > 0
+        ? initialItem.images
+        : initialItem?.imageUrl
+        ? [initialItem.imageUrl]
+        : [];
+    const seen = new Set<string>();
+    const unique: DraftGalleryImage[] = [];
+    for (const url of raw) {
+      const normalized = url.trim();
+      if (!normalized || seen.has(normalized)) continue;
+      seen.add(normalized);
+      unique.push({ kind: "remote", url: normalized });
+    }
+    return unique;
   });
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const [cropTarget, setCropTarget] = useState<{
     index: number | null; // null = new upload, number = replacing existing gallery index
     srcUrl: string;
     fileName: string;
+    revokeOnClose?: boolean;
   } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const remoteGalleryUrls = useMemo(
+    () =>
+      galleryItems
+        .filter((item): item is Extract<DraftGalleryImage, { kind: "remote" }> => item.kind === "remote")
+        .map((item) => item.url),
+    [galleryItems]
+  );
+
+  // Revoke any remaining local object URLs on unmount
+  const galleryItemsRef = React.useRef(galleryItems);
+  useEffect(() => {
+    galleryItemsRef.current = galleryItems;
+  }, [galleryItems]);
+  useEffect(() => {
+    return () => {
+      for (const item of galleryItemsRef.current) {
+        if (item.kind === "local") {
+          URL.revokeObjectURL(item.previewUrl);
+        }
+      }
+    };
+  }, []);
 
   // ── Pricing & Discount ───────────────────────────────────────
   const initialRegularPrice = useMemo(() => {
@@ -263,7 +304,7 @@ export function ProductEditorPage({
     (initialItem?.details?.recommendations?.length ?? 0) > 0
   );
 
-  // ── Gallery Handlers ─────────────────────────────────────────
+  // ── Gallery Handlers (Deferred Upload + Cloud Deduplication) ─
   async function uploadFileToCatalog(file: File): Promise<string | null> {
     const compressed = await compressImageForUpload(file, {
       maxWidth: 1400,
@@ -279,18 +320,14 @@ export function ProductEditorPage({
     return res.publicUrl;
   }
 
-  async function handleFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (files.length === 0) return;
-
-    const remaining = MAX_PRODUCT_IMAGES - galleryImages.length;
+  function handleLocalFilesSelected(files: File[]) {
+    const remaining = MAX_PRODUCT_IMAGES - galleryItems.length;
     if (remaining <= 0) {
       toast.error(`Máximo ${MAX_PRODUCT_IMAGES} fotos por producto`);
       return;
     }
 
-    // If uploading 1 image, open the comfortable cropper right away
+    // If selecting 1 image, open the comfortable cropper right away (kept local until Save)
     if (files.length === 1) {
       const file = files[0];
       if (!file.type.startsWith("image/")) {
@@ -298,50 +335,87 @@ export function ProductEditorPage({
         return;
       }
       const objectUrl = URL.createObjectURL(file);
-      setCropTarget({ index: null, srcUrl: objectUrl, fileName: file.name });
+      setCropTarget({
+        index: null,
+        srcUrl: objectUrl,
+        fileName: file.name,
+        revokeOnClose: true,
+      });
       return;
     }
 
-    // Multiple files: upload directly (up to remaining slots), and user can crop any individually
-    setIsUploadingPhoto(true);
-    try {
-      const batch = files.slice(0, remaining);
-      const uploaded: string[] = [];
-      for (const file of batch) {
-        if (!file.type.startsWith("image/")) continue;
-        const url = await uploadFileToCatalog(file);
-        if (url) uploaded.push(url);
+    // Multiple files: stage locally for preview (uploaded only when saving)
+    const batch = files.slice(0, remaining).filter((f) => f.type.startsWith("image/"));
+    if (batch.length === 0) return;
+
+    const staged: DraftGalleryImage[] = batch.map((file) => ({
+      kind: "local",
+      previewUrl: URL.createObjectURL(file),
+      file,
+    }));
+
+    setGalleryItems((prev) => [...prev, ...staged].slice(0, MAX_PRODUCT_IMAGES));
+    toast.success(
+      staged.length === 1
+        ? "Foto lista para guardar"
+        : `${staged.length} fotos listas para guardar`
+    );
+  }
+
+  function handleCloudUrlsSelected(urls: string[]) {
+    setGalleryItems((prev) => {
+      const existingSet = new Set(
+        prev
+          .filter((item): item is Extract<DraftGalleryImage, { kind: "remote" }> => item.kind === "remote")
+          .map((item) => item.url.trim())
+      );
+
+      const nextItems: DraftGalleryImage[] = [];
+      for (const rawUrl of urls) {
+        const normalized = rawUrl.trim();
+        if (!normalized || existingSet.has(normalized)) continue;
+        existingSet.add(normalized);
+        nextItems.push({ kind: "remote", url: normalized });
       }
-      if (uploaded.length > 0) {
-        setGalleryImages((prev) => [...prev, ...uploaded].slice(0, MAX_PRODUCT_IMAGES));
-        toast.success(
-          uploaded.length === 1
-            ? "Foto agregada a la galería"
-            : `${uploaded.length} fotos agregadas a la galería`
-        );
-      }
-    } finally {
-      setIsUploadingPhoto(false);
-    }
+
+      if (nextItems.length === 0) return prev;
+      const combined = [...prev, ...nextItems].slice(0, MAX_PRODUCT_IMAGES);
+      toast.success(
+        nextItems.length === 1
+          ? "Imagen agregada desde tu galería"
+          : `${nextItems.length} imágenes agregadas desde tu galería`
+      );
+      return combined;
+    });
   }
 
   async function handleConfirmCrop(croppedFile: File) {
-    const url = await uploadFileToCatalog(croppedFile);
-    if (!url) return;
+    const previewUrl = URL.createObjectURL(croppedFile);
+    const nextItem: DraftGalleryImage = {
+      kind: "local",
+      previewUrl,
+      file: croppedFile,
+    };
 
     if (cropTarget?.index !== null && cropTarget?.index !== undefined) {
       const idx = cropTarget.index;
-      setGalleryImages((prev) => prev.map((item, i) => (i === idx ? url : item)));
-      toast.success("Encuadre actualizado");
+      setGalleryItems((prev) =>
+        prev.map((item, i) => {
+          if (i !== idx) return item;
+          if (item.kind === "local") URL.revokeObjectURL(item.previewUrl);
+          return nextItem;
+        })
+      );
+      toast.success("Encuadre actualizado (se subirá al guardar)");
     } else {
-      setGalleryImages((prev) => [...prev, url].slice(0, MAX_PRODUCT_IMAGES));
-      toast.success("Foto agregada correctamente");
+      setGalleryItems((prev) => [...prev, nextItem].slice(0, MAX_PRODUCT_IMAGES));
+      toast.success("Foto lista (se subirá al guardar)");
     }
   }
 
   function handleSetPrimary(index: number) {
     if (index === 0) return;
-    setGalleryImages((prev) => {
+    setGalleryItems((prev) => {
       const target = prev[index];
       if (!target) return prev;
       return [target, ...prev.filter((_, i) => i !== index)];
@@ -350,7 +424,13 @@ export function ProductEditorPage({
   }
 
   function handleRemovePhoto(index: number) {
-    setGalleryImages((prev) => prev.filter((_, i) => i !== index));
+    setGalleryItems((prev) => {
+      const target = prev[index];
+      if (target?.kind === "local") {
+        URL.revokeObjectURL(target.previewUrl);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   // ── Variant Group Handlers ───────────────────────────────────
@@ -515,6 +595,30 @@ export function ProductEditorPage({
         : null;
 
     startTransition(async () => {
+      // Upload any pending local photos only at save time (prevents orphan cloud files)
+      const resolvedUrls: string[] = [];
+      const seenUrls = new Set<string>();
+
+      for (const item of galleryItems) {
+        if (item.kind === "remote") {
+          const normalized = item.url.trim();
+          if (normalized && !seenUrls.has(normalized)) {
+            seenUrls.add(normalized);
+            resolvedUrls.push(normalized);
+          }
+        } else {
+          const uploadedUrl = await uploadFileToCatalog(item.file);
+          if (!uploadedUrl) {
+            return;
+          }
+          const normalized = uploadedUrl.trim();
+          if (normalized && !seenUrls.has(normalized)) {
+            seenUrls.add(normalized);
+            resolvedUrls.push(normalized);
+          }
+        }
+      }
+
       if (isEditing && initialItem) {
         const res = await updateItemAction({
           itemId: initialItem.id,
@@ -524,8 +628,8 @@ export function ProductEditorPage({
           price: finalPrice,
           compareAtPrice: finalCompareAt,
           description: description.trim(),
-          imageUrl: galleryImages[0] ?? "",
-          images: galleryImages,
+          imageUrl: resolvedUrls[0] ?? "",
+          images: resolvedUrls,
           discount: cleanDiscount,
           details: cleanDetails,
           modifierGroups: cleanGroups,
@@ -551,8 +655,8 @@ export function ProductEditorPage({
           price: finalPrice,
           compareAtPrice: finalCompareAt,
           description: description.trim(),
-          imageUrl: galleryImages[0] ?? "",
-          images: galleryImages,
+          imageUrl: resolvedUrls[0] ?? "",
+          images: resolvedUrls,
           discount: cleanDiscount,
           details: cleanDetails,
           modifierGroups: cleanGroups,
@@ -634,112 +738,109 @@ export function ProductEditorPage({
             </div>
           </section>
 
-          {/* 2. Galería de fotos (espaciosa + ajuste en TODAS las fotos) */}
+          {/* 2. Galería de fotos (subida diferida + galería en la nube) */}
           <section className={styles.card}>
             <div className={styles.cardHeaderRow}>
               <div>
                 <h2 className={styles.cardTitle}>Galería de fotos</h2>
                 <p className={styles.cardHint}>
-                  Sube hasta {MAX_PRODUCT_IMAGES} fotos. Puedes ajustar el encuadre de cualquiera de ellas.
+                  Sube hasta {MAX_PRODUCT_IMAGES} fotos o reutiliza imágenes de tu galería. Solo se suben al guardar.
                 </p>
               </div>
               <span className={styles.countBadge}>
-                {galleryImages.length} / {MAX_PRODUCT_IMAGES}
+                {galleryItems.length} / {MAX_PRODUCT_IMAGES}
               </span>
             </div>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              multiple
-              onChange={handleFilesSelected}
-              className={styles.hiddenInput}
-            />
-
-            {galleryImages.length > 0 && (
+            {galleryItems.length > 0 && (
               <div className={styles.galleryGrid}>
-                {galleryImages.map((url, idx) => (
-                  <div
-                    key={`${url}-${idx}`}
-                    className={`${styles.galleryItem} ${
-                      idx === 0 ? styles.galleryItemPrimary : ""
-                    }`}
-                  >
-                    <div className={styles.galleryThumbWrap}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={url}
-                        alt={`Foto ${idx + 1} del producto`}
-                        className={styles.galleryThumb}
-                      />
-                      {idx === 0 && <span className={styles.primaryBadge}>Principal</span>}
-                    </div>
+                {galleryItems.map((item, idx) => {
+                  const displayUrl = item.kind === "remote" ? item.url : item.previewUrl;
+                  return (
+                    <div
+                      key={`${displayUrl}-${idx}`}
+                      className={`${styles.galleryItem} ${
+                        idx === 0 ? styles.galleryItemPrimary : ""
+                      }`}
+                    >
+                      <div className={styles.galleryThumbWrap}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={displayUrl}
+                          alt={`Foto ${idx + 1} del producto`}
+                          className={styles.galleryThumb}
+                        />
+                        {idx === 0 && <span className={styles.primaryBadge}>Principal</span>}
+                        {item.kind === "local" && (
+                          <span className={styles.localBadge}>Por subir</span>
+                        )}
+                      </div>
 
-                    <div className={styles.galleryItemActions}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCropTarget({
-                            index: idx,
-                            srcUrl: url,
-                            fileName: `producto-${idx + 1}.jpg`,
-                          })
-                        }
-                        className={styles.galleryActionBtn}
-                        title="Ajustar encuadre de esta foto"
-                      >
-                        <Crop size={14} />
-                        <span>Ajustar</span>
-                      </button>
-
-                      {idx !== 0 && (
+                      <div className={styles.galleryItemActions}>
                         <button
                           type="button"
-                          onClick={() => handleSetPrimary(idx)}
+                          onClick={() =>
+                            setCropTarget({
+                              index: idx,
+                              srcUrl: displayUrl,
+                              fileName:
+                                item.kind === "local"
+                                  ? item.file.name
+                                  : `producto-${idx + 1}.jpg`,
+                            })
+                          }
                           className={styles.galleryActionBtn}
-                          title="Usar como foto principal"
+                          title="Ajustar encuadre de esta foto"
                         >
-                          <Star size={14} />
-                          <span>Principal</span>
+                          <Crop size={14} />
+                          <span>Ajustar</span>
                         </button>
-                      )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleRemovePhoto(idx)}
-                        className={styles.galleryActionBtnDanger}
-                        aria-label={`Eliminar foto ${idx + 1}`}
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                        {idx !== 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleSetPrimary(idx)}
+                            className={styles.galleryActionBtn}
+                            title="Usar como foto principal"
+                          >
+                            <Star size={14} />
+                            <span>Principal</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePhoto(idx)}
+                          className={styles.galleryActionBtnDanger}
+                          aria-label={`Eliminar foto ${idx + 1}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
-            {galleryImages.length < MAX_PRODUCT_IMAGES && (
+            {galleryItems.length < MAX_PRODUCT_IMAGES && (
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploadingPhoto}
+                onClick={() => setIsMediaPickerOpen(true)}
+                disabled={isPending}
                 className={styles.uploadZone}
               >
-                {isUploadingPhoto ? (
-                  <Loader2 size={22} className={styles.spin} />
-                ) : (
-                  <Upload size={22} />
-                )}
+                <div className={styles.uploadZoneIcons}>
+                  <Upload size={20} />
+                  <FolderOpen size={20} />
+                </div>
                 <span className={styles.uploadZoneTitle}>
-                  {isUploadingPhoto
-                    ? "Subiendo fotos..."
-                    : galleryImages.length === 0
-                    ? "Subir fotos del producto"
+                  {galleryItems.length === 0
+                    ? "Agregar fotos del producto"
                     : "Agregar más fotos"}
                 </span>
                 <span className={styles.uploadZoneHint}>
-                  PNG, JPG o WEBP. Si subes 1 foto podrás ajustar el encuadre al instante.
+                  Sube desde tu dispositivo o elige de tu galería en la nube.
                 </span>
               </button>
             )}
@@ -1279,10 +1380,25 @@ export function ProductEditorPage({
         <ProductImageCropperModal
           srcUrl={cropTarget.srcUrl}
           fileName={cropTarget.fileName}
-          onClose={() => setCropTarget(null)}
+          onClose={() => {
+            if (cropTarget.revokeOnClose) {
+              URL.revokeObjectURL(cropTarget.srcUrl);
+            }
+            setCropTarget(null);
+          }}
           onConfirmUpload={handleConfirmCrop}
         />
       )}
+
+      <MediaPickerModal
+        open={isMediaPickerOpen}
+        onClose={() => setIsMediaPickerOpen(false)}
+        existingUrls={remoteGalleryUrls}
+        maxSelectable={Math.max(1, MAX_PRODUCT_IMAGES - galleryItems.length)}
+        folder="all"
+        onSelectLocalFiles={handleLocalFilesSelected}
+        onSelectCloudUrls={handleCloudUrlsSelected}
+      />
     </form>
   );
 }
