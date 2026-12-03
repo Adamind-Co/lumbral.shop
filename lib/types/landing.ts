@@ -10,7 +10,8 @@ export type TemplateId =
   | "editorial-clean"
   | "boutique-minimal"
   | "local-warm"
-  | "catalog-express";
+  | "catalog-express"
+  | "urban-catalog";
 
 export type HeroLayout = "full-bleed" | "split" | "card";
 export type HeroCtaType = "catalog" | "whatsapp" | "external";

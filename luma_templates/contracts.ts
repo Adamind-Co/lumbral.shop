@@ -1,5 +1,6 @@
 import type { LandingPayload, TemplateId } from "@/lib/types/landing";
 import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
+import type { StorefrontCartItem } from "@/lib/storefront/core/types";
 
 export interface LumaBusinessHour {
   dayOfWeek: number;
@@ -113,3 +114,24 @@ export interface LumaProductDetailProps {
 export type LumaProductDetailComponent = React.ComponentType<LumaProductDetailProps>;
 
 export type LumaProductDetailComponentMap = Record<TemplateId, LumaProductDetailComponent>;
+
+/**
+ * Contrato opcional para que una plantilla defina su propio CartDrawer estilizado.
+ * Si una plantilla no registra uno, CartIsland usa el CartDrawer por defecto.
+ */
+export interface LumaCartDrawerProps {
+  tenantId: string;
+  isOpen: boolean;
+  onClose: () => void;
+  cart: StorefrontCartItem[];
+  setCart: React.Dispatch<React.SetStateAction<StorefrontCartItem[]>>;
+  brandColor?: string;
+  buttonTextColor?: string;
+  isStoreOpen?: boolean;
+  allowTakeout?: boolean;
+  allowDelivery?: boolean;
+  allowWhatsAppOrdering?: boolean;
+  whatsappNumber?: string | null;
+}
+
+export type LumaCartDrawerComponent = React.ComponentType<LumaCartDrawerProps>;

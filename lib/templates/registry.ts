@@ -57,6 +57,17 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
     previewAccent: "#1D4ED8",
     previewImage: "/images/templates/catalog-express.png",
   },
+  {
+    id: "urban-catalog",
+    name: "Urban Catalog",
+    tagline: "Catálogo de alto contraste con menú lateral por categorías, tallas en grilla y notas desplegables.",
+    recommendedFor: "Calzado, moda urbana, deportes y accesorios",
+    heroLayout: "split",
+    surfaceTone: "light",
+    borderRadius: "sharp",
+    previewAccent: "#111111",
+    previewImage: "/images/templates/urban-catalog.png",
+  },
 ];
 
 export interface ThemePreset {
