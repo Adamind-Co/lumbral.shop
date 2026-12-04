@@ -3,6 +3,11 @@
 import React, { useState } from "react";
 import { QrCode, Copy, Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import {
+  buildCatalogFullUrl,
+  CATALOG_BASE_DOMAIN,
+  CATALOG_PATH_PREFIX,
+} from "@/lib/config/catalog-url";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 
 interface SlugCardProps {
@@ -11,10 +16,7 @@ interface SlugCardProps {
 
 export function SlugCard({ slug }: SlugCardProps) {
   const [copied, setCopied] = useState(false);
-  const fullUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/${slug}`
-      : `https://luma.co/${slug}`;
+  const fullUrl = buildCatalogFullUrl(slug);
 
   const handleCopy = async () => {
     try {
@@ -63,7 +65,8 @@ export function SlugCard({ slug }: SlugCardProps) {
               wordBreak: "break-all",
             }}
           >
-            luma.co/<strong>{slug}</strong>
+            {CATALOG_BASE_DOMAIN}
+            {CATALOG_PATH_PREFIX}/<strong>{slug}</strong>
           </code>
 
           <div style={{ display: "flex", gap: 8 }}>

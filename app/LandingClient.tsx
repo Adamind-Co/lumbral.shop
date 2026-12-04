@@ -26,6 +26,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
+import { buildCatalogDisplayUrl } from "@/lib/config/catalog-url";
 import styles from "./page.module.css";
 
 if (typeof window !== "undefined") {
@@ -33,19 +34,9 @@ if (typeof window !== "undefined") {
 }
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573000000000";
-const CATALOG_BASE_DOMAIN = (
-  process.env.NEXT_PUBLIC_CATALOG_BASE_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "luma.adamind.cloud"
-)
-  .replace(/^https?:\/\//, "")
-  .replace(/\/+$/, "");
-const CATALOG_PATH_PREFIX = (
-  process.env.NEXT_PUBLIC_CATALOG_PATH_PREFIX ?? ""
-).replace(/\/+$/, "");
 
 function buildCatalogPreviewUrl(slug: string) {
-  return `${CATALOG_BASE_DOMAIN}${CATALOG_PATH_PREFIX}/${slug}`;
+  return buildCatalogDisplayUrl(slug);
 }
 
 function buildWhatsAppUrl(message: string) {
