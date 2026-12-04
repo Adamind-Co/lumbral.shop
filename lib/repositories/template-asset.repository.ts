@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
+export interface TemplateAssetSettings {
+  previewImages: Record<string, string>;
+  disabledIds: string[];
+}
+
 export const templateAssetRepository = {
   /**
    * Returns a map of `templateId -> previewImageUrl` for custom preview images uploaded by superadmin.
@@ -22,6 +27,56 @@ export const templateAssetRepository = {
     }
   },
 
+  /**
+   * Returns both custom preview image URLs and disabled template IDs in a single query.
+   * Falls back gracefully if `isEnabled` or `TemplateAsset` is not yet migrated.
+   */
+  async getAllSettings(): Promise<TemplateAssetSettings> {
+    try {
+      const rows = await prisma.templateAsset.findMany({
+        select: { templateId: true, previewImageUrl: true, isEnabled: true },
+      });
+      const previewImages: Record<string, string> = {};
+      const disabledIds: string[] = [];
+      for (const row of rows) {
+        if (row.previewImageUrl && row.previewImageUrl.trim()) {
+          previewImages[row.templateId] = row.previewImageUrl.trim();
+        }
+        if (row.isEnabled === false) {
+          disabledIds.push(row.templateId);
+        }
+      }
+      return { previewImages, disabledIds };
+    } catch {
+      const previewImages = await this.getAllMap();
+      return { previewImages, disabledIds: [] };
+    }
+  },
+
+  async getDisabledTemplateIds(): Promise<string[]> {
+    try {
+      const rows = await prisma.templateAsset.findMany({
+        where: { isEnabled: false },
+        select: { templateId: true },
+      });
+      return rows.map((r) => r.templateId);
+    } catch {
+      return [];
+    }
+  },
+
+  async isTemplateEnabled(templateId: string): Promise<boolean> {
+    try {
+      const row = await prisma.templateAsset.findUnique({
+        where: { templateId },
+        select: { isEnabled: true },
+      });
+      return row ? row.isEnabled : true;
+    } catch {
+      return true;
+    }
+  },
+
   async upsertPreviewImage(templateId: string, previewImageUrl: string | null) {
     return prisma.templateAsset.upsert({
       where: { templateId },
@@ -31,6 +86,19 @@ export const templateAssetRepository = {
       },
       update: {
         previewImageUrl: previewImageUrl?.trim() || null,
+      },
+    });
+  },
+
+  async setTemplateEnabled(templateId: string, isEnabled: boolean) {
+    return prisma.templateAsset.upsert({
+      where: { templateId },
+      create: {
+        templateId,
+        isEnabled,
+      },
+      update: {
+        isEnabled,
       },
     });
   },

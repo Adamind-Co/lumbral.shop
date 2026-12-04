@@ -104,6 +104,28 @@ export async function updateCategoryAction(
   return { success: true, message: `Categoría actualizada a "${name.trim()}"` };
 }
 
+export async function updateCategoryCoverAction(
+  categoryId: string,
+  imageUrl: string | null
+): Promise<MenuActionResult> {
+  const session = await getSession();
+  if (!session?.tenantId) return { success: false, message: "Sesión expirada" };
+  if (!categoryId) return { success: false, message: "Categoría inválida" };
+
+  const menu = await menuRepository.getFullMenu(session.tenantId);
+  const owned = menu?.categories.some((c) => c.id === categoryId && !c.parentId);
+  if (!owned) return { success: false, message: "Categoría raíz no encontrada" };
+
+  await menuRepository.updateCategory(categoryId, { imageUrl });
+  await triggerMenuRevalidation(session.tenantId);
+  revalidatePath("/landing");
+  revalidatePath("/catalogo");
+  return {
+    success: true,
+    message: imageUrl ? "Portada de categoría actualizada" : "Portada de categoría eliminada",
+  };
+}
+
 export async function deleteCategoryAction(
   categoryId: string
 ): Promise<MenuActionResult> {

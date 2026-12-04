@@ -56,10 +56,21 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.2.0`)
+## 4. Línea Base Actual (`0.3.0`)
+
+- **Versión anterior:** `0.2.0`
+- **Versión actual:** `0.3.0`
+- **Hitos incluidos en `0.3.0`:**
+  - **Administración de plantillas (`TemplateAsset.isEnabled`):**
+    - Posibilidad de habilitar y deshabilitar plantillas desde el dashboard de administración (`/a/g/s` → **Plantillas**), con migración aditiva `20261203053000_add_template_is_enabled`.
+    - Filtrado en el editor de clientes (`/landing`), selector de creación de clientes y validación en acciones de servidor (`saveLandingDraftAction`, `publishLandingAction`) y creación de nuevas tiendas (`tenantRepository`).
+  - **Storefront, metadatos y plantillas:**
+    - Metadatos dinámicos por tienda (`lib/storefront/metadata.ts`), favicons y manifiesto web en `public/`.
+    - Mejoras en `urban-catalog`, soporte de parámetros de plantilla (`TemplateParamsPanel`) y portadas de categorías (`CategoryCoversPanel`).
+
+### Versión `0.2.0`
 
 - **Versión anterior:** `0.1.0`
-- **Versión actual:** `0.2.0`
 - **Hitos incluidos en `0.2.0`:**
   - **Motor de plantillas (`luma_templates/`):**
     - Nueva plantilla `urban-catalog` (portada, menú lateral de categorías/subcategorías, tarjetas con descuentos, vista de detalle con variantes en grilla y acordeón de notas, y footer con datos reales de `Tenant`).

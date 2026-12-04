@@ -53,6 +53,7 @@ interface Props {
   marketReport: PlatformMarketReport;
   adminEmail?: string;
   templatePreviewImages?: Record<string, string>;
+  disabledTemplateIds?: string[];
   prospects?: ProspectRecord[];
 }
 
@@ -63,6 +64,7 @@ export function MasterControlHub({
   marketReport,
   adminEmail = "admin@luma.internal",
   templatePreviewImages = {},
+  disabledTemplateIds = [],
   prospects = [],
 }: Props) {
   const router = useRouter();
@@ -438,7 +440,10 @@ export function MasterControlHub({
           )}
 
           {activeSection === "templates" && (
-            <TemplatePreviewsManager initialPreviewImages={templatePreviewImages} />
+            <TemplatePreviewsManager
+              initialPreviewImages={templatePreviewImages}
+              initialDisabledIds={disabledTemplateIds}
+            />
           )}
         </div>
       </main>
@@ -509,6 +514,7 @@ export function MasterControlHub({
       <CreateClientModal
         isOpen={isCreateClientOpen}
         initialValues={createClientInitial}
+        disabledTemplateIds={disabledTemplateIds}
         onClose={() => {
           setIsCreateClientOpen(false);
           setCreateClientInitial(null);

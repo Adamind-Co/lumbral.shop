@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Images, Plus, Sparkles } from "lucide-react";
 import { flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
+import { resolveTemplateParams } from "@/lib/templates/registry";
 import type { LumaCatalogItem, LumaTemplateProps } from "../../contracts";
 import { isSectionVisible } from "../../shared/themeVars";
 import { AmbientEffectsOverlay } from "../../shared/AmbientEffectsOverlay";
@@ -41,6 +42,15 @@ export function UrbanCatalogTemplate({
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
   const ambientEffect = landing.themeConfig.ambientEffect ?? "none";
 
+  const tplParams = resolveTemplateParams(
+    "urban-catalog",
+    landing.themeConfig.templateParams
+  );
+  const showAnnouncementBar = Boolean(tplParams.showAnnouncementBar);
+  const showCategoryStrip = Boolean(tplParams.showCategoryStrip);
+  const desktopColumns = tplParams.desktopColumns === "3" ? "3" : "4";
+  const isPillDiscount = tplParams.discountBadgeStyle === "pill";
+
   const showHero = isSectionVisible(landing.sectionsConfig, "hero");
   const showSlides = isSectionVisible(landing.sectionsConfig, "slides");
   const showCatalog = isSectionVisible(landing.sectionsConfig, "catalog");
@@ -68,12 +78,14 @@ export function UrbanCatalogTemplate({
       />
 
       {/* Top Announcement Bar */}
-      <div className={styles.announcementBar}>
-        <span className={styles.announcementText}>{announcementText}</span>
-        <span className={styles.announcementStatus}>
-          {tenant.isStoreOpen ? "ABIERTO" : "CERRADO"}
-        </span>
-      </div>
+      {showAnnouncementBar && (
+        <div className={styles.announcementBar}>
+          <span className={styles.announcementText}>{announcementText}</span>
+          <span className={styles.announcementStatus}>
+            {tenant.isStoreOpen ? "ABIERTO" : "CERRADO"}
+          </span>
+        </div>
+      )}
 
       {/* Main Header: Hamburger + Brand + Cart */}
       <header className={styles.topNav}>
@@ -155,11 +167,13 @@ export function UrbanCatalogTemplate({
           </div>
         )}
 
-        <UrbanCategoryStrip
-          tenantKey={tenantKey}
-          categories={categories}
-          isPreview={isPreview}
-        />
+        {showCategoryStrip && (
+          <UrbanCategoryStrip
+            tenantKey={tenantKey}
+            categories={categories}
+            isPreview={isPreview}
+          />
+        )}
       </section>
 
       {/* Optional Horizontal Promo Slides */}
@@ -252,7 +266,7 @@ export function UrbanCatalogTemplate({
               No hay artículos disponibles en este catálogo todavía.
             </div>
           ) : (
-            <div className={styles.grid}>
+            <div className={styles.grid} data-cols={desktopColumns}>
               {allItems.map((item: LumaCatalogItem) => {
                 const pricing = getEffectiveItemPrice(item);
                 const photoCount = getItemPhotoCount(item);
@@ -263,7 +277,13 @@ export function UrbanCatalogTemplate({
                   <>
                     <div className={styles.cardMedia}>
                       {pricing.hasDiscount && pricing.badgeText && (
-                        <span className={styles.discountBadge}>{pricing.badgeText}</span>
+                        <span
+                          className={`${styles.discountBadge} ${
+                            isPillDiscount ? styles.discountBadgePill : ""
+                          }`}
+                        >
+                          {pricing.badgeText}
+                        </span>
                       )}
                       {item.isHighlighted && !pricing.hasDiscount && (
                         <span className={styles.highlightBadge}>

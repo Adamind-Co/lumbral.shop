@@ -27,18 +27,21 @@ export type AggregateTemplateAsset = {
 export type TemplateAssetMinAggregateOutputType = {
   templateId: string | null
   previewImageUrl: string | null
+  isEnabled: boolean | null
   updatedAt: Date | null
 }
 
 export type TemplateAssetMaxAggregateOutputType = {
   templateId: string | null
   previewImageUrl: string | null
+  isEnabled: boolean | null
   updatedAt: Date | null
 }
 
 export type TemplateAssetCountAggregateOutputType = {
   templateId: number
   previewImageUrl: number
+  isEnabled: number
   updatedAt: number
   _all: number
 }
@@ -47,18 +50,21 @@ export type TemplateAssetCountAggregateOutputType = {
 export type TemplateAssetMinAggregateInputType = {
   templateId?: true
   previewImageUrl?: true
+  isEnabled?: true
   updatedAt?: true
 }
 
 export type TemplateAssetMaxAggregateInputType = {
   templateId?: true
   previewImageUrl?: true
+  isEnabled?: true
   updatedAt?: true
 }
 
 export type TemplateAssetCountAggregateInputType = {
   templateId?: true
   previewImageUrl?: true
+  isEnabled?: true
   updatedAt?: true
   _all?: true
 }
@@ -138,6 +144,7 @@ export type TemplateAssetGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type TemplateAssetGroupByOutputType = {
   templateId: string
   previewImageUrl: string | null
+  isEnabled: boolean
   updatedAt: Date
   _count: TemplateAssetCountAggregateOutputType | null
   _min: TemplateAssetMinAggregateOutputType | null
@@ -165,12 +172,14 @@ export type TemplateAssetWhereInput = {
   NOT?: Prisma.TemplateAssetWhereInput | Prisma.TemplateAssetWhereInput[]
   templateId?: Prisma.StringFilter<"TemplateAsset"> | string
   previewImageUrl?: Prisma.StringNullableFilter<"TemplateAsset"> | string | null
+  isEnabled?: Prisma.BoolFilter<"TemplateAsset"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"TemplateAsset"> | Date | string
 }
 
 export type TemplateAssetOrderByWithRelationInput = {
   templateId?: Prisma.SortOrder
   previewImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -180,12 +189,14 @@ export type TemplateAssetWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TemplateAssetWhereInput[]
   NOT?: Prisma.TemplateAssetWhereInput | Prisma.TemplateAssetWhereInput[]
   previewImageUrl?: Prisma.StringNullableFilter<"TemplateAsset"> | string | null
+  isEnabled?: Prisma.BoolFilter<"TemplateAsset"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"TemplateAsset"> | Date | string
 }, "templateId">
 
 export type TemplateAssetOrderByWithAggregationInput = {
   templateId?: Prisma.SortOrder
   previewImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TemplateAssetCountOrderByAggregateInput
   _max?: Prisma.TemplateAssetMaxOrderByAggregateInput
@@ -198,66 +209,77 @@ export type TemplateAssetScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TemplateAssetScalarWhereWithAggregatesInput | Prisma.TemplateAssetScalarWhereWithAggregatesInput[]
   templateId?: Prisma.StringWithAggregatesFilter<"TemplateAsset"> | string
   previewImageUrl?: Prisma.StringNullableWithAggregatesFilter<"TemplateAsset"> | string | null
+  isEnabled?: Prisma.BoolWithAggregatesFilter<"TemplateAsset"> | boolean
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"TemplateAsset"> | Date | string
 }
 
 export type TemplateAssetCreateInput = {
   templateId: string
   previewImageUrl?: string | null
+  isEnabled?: boolean
   updatedAt?: Date | string
 }
 
 export type TemplateAssetUncheckedCreateInput = {
   templateId: string
   previewImageUrl?: string | null
+  isEnabled?: boolean
   updatedAt?: Date | string
 }
 
 export type TemplateAssetUpdateInput = {
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
   previewImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TemplateAssetUncheckedUpdateInput = {
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
   previewImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TemplateAssetCreateManyInput = {
   templateId: string
   previewImageUrl?: string | null
+  isEnabled?: boolean
   updatedAt?: Date | string
 }
 
 export type TemplateAssetUpdateManyMutationInput = {
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
   previewImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TemplateAssetUncheckedUpdateManyInput = {
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
   previewImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TemplateAssetCountOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   previewImageUrl?: Prisma.SortOrder
+  isEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type TemplateAssetMaxOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   previewImageUrl?: Prisma.SortOrder
+  isEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type TemplateAssetMinOrderByAggregateInput = {
   templateId?: Prisma.SortOrder
   previewImageUrl?: Prisma.SortOrder
+  isEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -266,28 +288,32 @@ export type TemplateAssetMinOrderByAggregateInput = {
 export type TemplateAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   templateId?: boolean
   previewImageUrl?: boolean
+  isEnabled?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["templateAsset"]>
 
 export type TemplateAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   templateId?: boolean
   previewImageUrl?: boolean
+  isEnabled?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["templateAsset"]>
 
 export type TemplateAssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   templateId?: boolean
   previewImageUrl?: boolean
+  isEnabled?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["templateAsset"]>
 
 export type TemplateAssetSelectScalar = {
   templateId?: boolean
   previewImageUrl?: boolean
+  isEnabled?: boolean
   updatedAt?: boolean
 }
 
-export type TemplateAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"templateId" | "previewImageUrl" | "updatedAt", ExtArgs["result"]["templateAsset"]>
+export type TemplateAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"templateId" | "previewImageUrl" | "isEnabled" | "updatedAt", ExtArgs["result"]["templateAsset"]>
 
 export type $TemplateAssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TemplateAsset"
@@ -295,6 +321,7 @@ export type $TemplateAssetPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     templateId: string
     previewImageUrl: string | null
+    isEnabled: boolean
     updatedAt: Date
   }, ExtArgs["result"]["templateAsset"]>
   composites: {}
@@ -721,6 +748,7 @@ export interface Prisma__TemplateAssetClient<T, Null = never, ExtArgs extends ru
 export interface TemplateAssetFieldRefs {
   readonly templateId: Prisma.FieldRef<"TemplateAsset", 'String'>
   readonly previewImageUrl: Prisma.FieldRef<"TemplateAsset", 'String'>
+  readonly isEnabled: Prisma.FieldRef<"TemplateAsset", 'Boolean'>
   readonly updatedAt: Prisma.FieldRef<"TemplateAsset", 'DateTime'>
 }
     

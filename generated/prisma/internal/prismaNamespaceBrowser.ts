@@ -495,6 +495,7 @@ export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)
 export const TemplateAssetScalarFieldEnum = {
   templateId: 'templateId',
   previewImageUrl: 'previewImageUrl',
+  isEnabled: 'isEnabled',
   updatedAt: 'updatedAt'
 } as const
 

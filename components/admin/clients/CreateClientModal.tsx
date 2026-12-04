@@ -27,6 +27,7 @@ interface CreateClientModalProps {
   onClose: () => void;
   onSuccess: (created?: { tenantId: string; prospectId?: string }) => void;
   initialValues?: CreateClientInitialValues | null;
+  disabledTemplateIds?: string[];
 }
 
 const PHONE_COUNTRIES = [
@@ -63,7 +64,14 @@ export function CreateClientModal({
   onClose,
   onSuccess,
   initialValues,
+  disabledTemplateIds = [],
 }: CreateClientModalProps) {
+  const availableTemplates = LUMA_TEMPLATES.filter(
+    (tpl) => !disabledTemplateIds.includes(tpl.id)
+  );
+  const selectableTemplates =
+    availableTemplates.length > 0 ? availableTemplates : LUMA_TEMPLATES;
+  const defaultTemplateId = selectableTemplates[0].id;
   const [businessName, setBusinessName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -80,7 +88,7 @@ export function CreateClientModal({
   const [ownerPassword, setOwnerPassword] = useState("");
 
   const [planKey, setPlanKey] = useState<PlanKey>("EMPRENDEDOR");
-  const [templateId, setTemplateId] = useState<TemplateId>("editorial-clean");
+  const [templateId, setTemplateId] = useState<TemplateId>(defaultTemplateId);
   const [subscriptionStatus, setSubscriptionStatus] = useState<"ACTIVE" | "TRIAL">("ACTIVE");
   const [initialPaymentCop, setInitialPaymentCop] = useState("20000");
 
@@ -444,10 +452,14 @@ export function CreateClientModal({
 
           <FloatingSelect
             label="Plantilla inicial"
-            value={templateId}
+            value={
+              selectableTemplates.some((t) => t.id === templateId)
+                ? templateId
+                : defaultTemplateId
+            }
             onChange={(e) => setTemplateId(e.target.value as TemplateId)}
           >
-            {LUMA_TEMPLATES.map((tpl) => (
+            {selectableTemplates.map((tpl) => (
               <option key={tpl.id} value={tpl.id}>
                 {tpl.name}
               </option>

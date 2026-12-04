@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -10,6 +11,21 @@ import { MobileDashboardNav } from "@/components/layout/MobileDashboardNav";
 import { SubscriptionGraceBanner } from "@/components/dashboard/SubscriptionGraceBanner";
 import { Toaster } from "sonner";
 import styles from "./layout.module.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const session = await getSession();
+  if (!session?.tenantId) return {};
+  const tenant = await tenantRepository.findById(session.tenantId);
+  const logoUrl = tenant?.logoUrl?.trim();
+  if (!logoUrl) return {};
+  return {
+    icons: {
+      icon: [{ url: logoUrl }],
+      shortcut: [logoUrl],
+      apple: [{ url: logoUrl }],
+    },
+  };
+}
 
 export default async function DashboardLayout({
   children,

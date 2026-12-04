@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronDown,
   ChevronRight,
@@ -80,14 +81,16 @@ export function UrbanCategoryDrawer({
         <Menu size={20} strokeWidth={1.75} />
       </button>
 
-      {open && (
-        <div
-          className={styles.drawerBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Menú de ${tenant.name}`}
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={styles.drawerBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Menú de ${tenant.name}`}
+            onClick={() => setOpen(false)}
+          >
           <aside
             className={styles.drawerPanel}
             onClick={(e) => e.stopPropagation()}
@@ -264,8 +267,9 @@ export function UrbanCategoryDrawer({
               )}
             </div>
           </aside>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }
