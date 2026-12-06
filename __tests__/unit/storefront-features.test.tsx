@@ -242,6 +242,7 @@ describe("Storefront Search, Pop-up Store Isolation, Per-Template Product Detail
       "boutique-minimal",
       "local-warm",
       "catalog-express",
+      "floral-catalog",
     ];
 
     for (const templateId of templateIds) {
@@ -285,6 +286,7 @@ describe("Storefront Search, Pop-up Store Isolation, Per-Template Product Detail
       "boutique-minimal",
       "local-warm",
       "catalog-express",
+      "floral-catalog",
     ];
 
     for (const templateId of templateIds) {
