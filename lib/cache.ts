@@ -9,6 +9,7 @@ export const CACHE_TAGS = {
   landingTenantId: (tenantId: string) => `landing:${tenantId}`,
   analyticsTenantId: (tenantId: string) => `analytics:${tenantId}`,
   plans: "saas-plans",
+  paymentMethods: "platform-payment-methods",
 };
 
 /**
@@ -77,6 +78,19 @@ export function revalidatePlansCache() {
     revalidateTag(CACHE_TAGS.plans, "default");
   } catch (error) {
     console.error("Failed to revalidate plans cache", error);
+  }
+}
+
+/**
+ * Revalidate global payment methods catalog cache across storefronts and editor
+ */
+export function revalidatePaymentMethodsCache() {
+  try {
+    revalidateTag(CACHE_TAGS.paymentMethods, "default");
+    revalidatePath("/a/g/s", "page");
+    revalidatePath("/landing", "page");
+  } catch (error) {
+    console.error("Failed to revalidate payment methods cache", error);
   }
 }
 

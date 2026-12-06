@@ -73,6 +73,7 @@ export const ModelName = {
   TenantFeatureOverride: 'TenantFeatureOverride',
   SupportTicket: 'SupportTicket',
   TemplateAsset: 'TemplateAsset',
+  PaymentMethodAsset: 'PaymentMethodAsset',
   Prospect: 'Prospect',
   MediaAsset: 'MediaAsset'
 } as const
@@ -500,6 +501,20 @@ export const TemplateAssetScalarFieldEnum = {
 } as const
 
 export type TemplateAssetScalarFieldEnum = (typeof TemplateAssetScalarFieldEnum)[keyof typeof TemplateAssetScalarFieldEnum]
+
+
+export const PaymentMethodAssetScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  logoUrl: 'logoUrl',
+  isActive: 'isActive',
+  isSystem: 'isSystem',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentMethodAssetScalarFieldEnum = (typeof PaymentMethodAssetScalarFieldEnum)[keyof typeof PaymentMethodAssetScalarFieldEnum]
 
 
 export const ProspectScalarFieldEnum = {

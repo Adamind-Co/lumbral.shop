@@ -5,6 +5,7 @@ import {
   getCachedPublicMenu,
   getCachedTenantBySlug,
 } from "@/lib/repositories/cached-data";
+import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
 import { buildDefaultLandingPayload, type LandingPayload } from "@/lib/types/landing";
 import {
   buildCatalogCategoriesFromMenu,
@@ -117,13 +118,14 @@ export const getStorefrontData = cache(
     const categories = projectLightCategories(fullCategories);
     const tenantContext = buildLumaTenantContext(tenant);
 
-    const resolvedLanding =
+    const resolvedLanding = await paymentMethodRepository.enrichLandingPayload(
       landing ??
-      buildDefaultLandingPayload(
-        tenant.name,
-        tenant.brandColor ?? "#4F46E5",
-        tenant.accentColor ?? "#0D9488"
-      );
+        buildDefaultLandingPayload(
+          tenant.name,
+          tenant.brandColor ?? "#4F46E5",
+          tenant.accentColor ?? "#0D9488"
+        )
+    );
 
     return {
       tenant: tenantContext,
@@ -162,13 +164,14 @@ export const getStorefrontProductData = cache(
       .slice(0, 4)
       .map(projectLightItem);
 
-    const resolvedLanding =
+    const resolvedLanding = await paymentMethodRepository.enrichLandingPayload(
       landing ??
-      buildDefaultLandingPayload(
-        tenant.name,
-        tenant.brandColor ?? "#4F46E5",
-        tenant.accentColor ?? "#0D9488"
-      );
+        buildDefaultLandingPayload(
+          tenant.name,
+          tenant.brandColor ?? "#4F46E5",
+          tenant.accentColor ?? "#0D9488"
+        )
+    );
 
     return {
       tenant: buildLumaTenantContext(tenant),
