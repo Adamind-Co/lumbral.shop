@@ -56,7 +56,21 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.3.0`)
+## 4. Línea Base Actual (`0.4.0`)
+
+- **Versión anterior:** `0.3.0`
+- **Versión actual:** `0.4.0`
+- **Hitos incluidos en `0.4.0`:**
+  - **Plantilla `floral-catalog` ("Floristería"):**
+    - Nueva plantilla por ocasiones con grilla responsiva (2/3/4 cols), chips de confianza, filtros sticky, bandas promocionales hacia WhatsApp, acordeones de cuidados/entrega y `FloralCartDrawer` dedicado.
+  - **Gestor de Planes SuperAdmin (`/a/g/s`):**
+    - CRUD de planes en base de datos (`PlansManager`, `planRepository`, `admin-plans.ts`) y selección 100% dinámica de planes activos en creación y cambio de plan de clientes, más corrección de superposición de placeholder en `FloatingField`.
+  - **Rediseño de «Mi Página» y Gobernanza de Plantillas:**
+    - Nueva segmentación semántica en 5 pestañas (`Plantilla`, `Apariencia`, `Portada`, `Catálogo y Pie`, `Pop-up`), vista previa en tiempo real sin guardar, preservación de parámetros por plantilla (`templateParamsById`), barra centralizada obligatoria `LumaCopyrightBar` y suite `template-governance.test.tsx`.
+  - **Catálogo Global de Medios de Pago (`PaymentMethodAsset`):**
+    - Modelo y migración `20261205232500_add_payment_method_assets`, gestor en `/a/g/s` (`PaymentMethodsManager`) y bloque `LumaPaymentMethodsBar` / `PaymentMethodLogo` (soporte PNG/WEBP/JPG/JPEG/SVG con fallback `generic.png`) en las 6 plantillas.
+
+### Versión `0.3.0`
 
 - **Versión anterior:** `0.2.0`
 - **Versión actual:** `0.3.0`
