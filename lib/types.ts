@@ -1,7 +1,12 @@
 // ─── PLAN TYPES ───────────────────────────────────────────────────────────────
 
-/** Keys used in the Plan.key column */
-export type PlanKey = "EMPRENDEDOR" | "CRECIMIENTO" | "NEGOCIO_PRO" | "A_MEDIDA";
+/** Keys used in the Plan.key column (supports admin-defined plans in DB) */
+export type PlanKey =
+  | "EMPRENDEDOR"
+  | "CRECIMIENTO"
+  | "NEGOCIO_PRO"
+  | "A_MEDIDA"
+  | (string & {});
 
 /** Shape of a Plan record from the database */
 export interface PlanRecord {
@@ -170,6 +175,13 @@ export const PLAN_LIMITS = {
     tag: "ACCESO TOTAL",
   },
 } as const;
+
+export function getFallbackPlanLimits(planKey?: string | null): PlanLimits {
+  if (planKey && planKey in PLAN_LIMITS) {
+    return PLAN_LIMITS[planKey as keyof typeof PLAN_LIMITS];
+  }
+  return PLAN_LIMITS.EMPRENDEDOR;
+}
 
 /**
  * Luma opera con plan único de acceso total: ningún módulo del dashboard está bloqueado.

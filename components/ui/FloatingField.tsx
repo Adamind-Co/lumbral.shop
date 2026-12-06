@@ -31,9 +31,9 @@ export function FloatingInput({
         <input
           id={inputId}
           value={value}
-          placeholder=" "
           className={`${styles.control} ${rightSlot ? styles.controlWithRight : ""} ${className}`}
           {...props}
+          placeholder=" "
         />
         <label htmlFor={inputId} className={styles.label}>
           {label}
@@ -114,9 +114,9 @@ export function FloatingTextarea({
         <textarea
           id={textareaId}
           value={value}
-          placeholder=" "
           className={`${styles.control} ${styles.textarea} ${className}`}
           {...props}
+          placeholder=" "
         />
         <label htmlFor={textareaId} className={styles.label}>
           {label}

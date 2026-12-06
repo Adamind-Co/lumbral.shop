@@ -24,6 +24,8 @@ export default async function SettingsPlanPage() {
     <div className={styles.subpageContent}>
       <SubscriptionPlansCard
         currentPlan={currentPlan}
+        planLabel={planRecord?.label}
+        priceMonthly={planRecord?.priceMonthly}
         restaurantName={tenant.name}
         tenantSlug={tenant.slug}
       />

@@ -2,7 +2,7 @@ import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getSanitizedCatalogForTenant } from "@/lib/catalog/catalog-data";
 import { planRepository } from "@/lib/repositories/plan.repository";
-import { PLAN_LIMITS, type PlanKey } from "@/lib/types";
+import { getFallbackPlanLimits, type PlanKey } from "@/lib/types";
 import { MenuPageClient } from "@/components/dashboard/menu/MenuPageClient";
 import type { Metadata } from "next";
 
@@ -18,7 +18,7 @@ export default async function MenuPage() {
   ]);
 
   const plan = (planInfo?.plan.key ?? session.plan ?? "EMPRENDEDOR") as PlanKey;
-  const limits = planInfo?.limits ?? PLAN_LIMITS[plan];
+  const limits = planInfo?.limits ?? getFallbackPlanLimits(plan);
 
   return (
     <MenuPageClient

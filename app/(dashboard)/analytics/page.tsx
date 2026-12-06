@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { orderRepository } from "@/lib/repositories/order.repository";
 import { planRepository } from "@/lib/repositories/plan.repository";
-import { PLAN_LIMITS, getPlanLimits, isDashboardModuleLocked } from "@/lib/types";
+import { getFallbackPlanLimits, getPlanLimits, isDashboardModuleLocked } from "@/lib/types";
 import type { PlanKey, PlanRecord } from "@/lib/types";
 import { PlanUpsellView } from "@/components/dashboard/PlanUpsellView";
 import { BarChart3 } from "lucide-react";
@@ -25,7 +25,7 @@ export default async function AnalyticsPage() {
 
   const planRecord = (planInfo?.plan ?? tenant.subscription?.plan) as PlanRecord | undefined;
   const plan = (planRecord?.key ?? "EMPRENDEDOR") as PlanKey;
-  const limits = planInfo?.limits ?? (planRecord ? getPlanLimits(planRecord) : PLAN_LIMITS[plan]);
+  const limits = planInfo?.limits ?? (planRecord ? getPlanLimits(planRecord) : getFallbackPlanLimits(plan));
 
   if (isDashboardModuleLocked(plan, "/analytics", limits)) {
     return (

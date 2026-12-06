@@ -48,13 +48,20 @@ export const tenantRepository = {
     monthlyOrders?: string;
   }) {
     return prisma.$transaction(async (tx) => {
-      // Find the EMPRENDEDOR plan
-      const starterPlan = await tx.plan.findUnique({
-        where: { key: "EMPRENDEDOR" },
-      });
+      // Find default EMPRENDEDOR active plan, or fall back to the lowest-priced active plan in DB
+      const starterPlan =
+        (await tx.plan.findFirst({
+          where: { key: "EMPRENDEDOR", isActive: true },
+        })) ??
+        (await tx.plan.findFirst({
+          where: { isActive: true },
+          orderBy: [{ priceMonthly: "asc" }, { sortOrder: "asc" }],
+        }));
 
       if (!starterPlan) {
-        throw new Error("Plan EMPRENDEDOR not found in database. Run seed first.");
+        throw new Error(
+          "No hay ningún plan activo en la base de datos. Crea y activa un plan en el Gestor de Planes."
+        );
       }
 
       // Create tenant (no plan field — source of truth is subscription)
