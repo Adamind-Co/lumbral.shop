@@ -67,7 +67,7 @@ export const landingRepository = {
       return {
         payload: normalizeLandingPayload({
           ...draftObj,
-          settingsConfig: draftObj.popupConfig ? undefined : config.settingsConfig,
+          settingsConfig: config.settingsConfig,
         }),
         hasDraft: true,
         publishedAt: config.publishedAt,
@@ -85,7 +85,14 @@ export const landingRepository = {
    * Saves changes to the mobile draft buffer without affecting the live storefront.
    */
   async saveDraft(tenantId: string, payload: LandingPayload) {
-    const normalized = normalizeLandingPayload(payload);
+    const rawNormalized = normalizeLandingPayload(payload);
+    const normalized: LandingPayload = {
+      ...rawNormalized,
+      footerConfig: {
+        showPaymentMethods: rawNormalized.footerConfig.showPaymentMethods,
+        paymentMethods: rawNormalized.footerConfig.paymentMethods,
+      },
+    };
     const existing = await prisma.landingConfig.findUnique({
       where: { tenantId },
       select: { settingsConfig: true },
@@ -109,6 +116,7 @@ export const landingRepository = {
         settingsConfig: {
           ...prevSettings,
           popupConfig: normalized.popupConfig,
+          footerConfig: normalized.footerConfig,
         } as unknown as Prisma.InputJsonValue,
         draftConfig: normalized as unknown as Prisma.InputJsonValue,
         isPublished: false,
@@ -123,7 +131,14 @@ export const landingRepository = {
    * Atomically publishes the landing configuration and clears the draft buffer.
    */
   async publishLanding(tenantId: string, payload: LandingPayload) {
-    const normalized = normalizeLandingPayload(payload);
+    const rawNormalized = normalizeLandingPayload(payload);
+    const normalized: LandingPayload = {
+      ...rawNormalized,
+      footerConfig: {
+        showPaymentMethods: rawNormalized.footerConfig.showPaymentMethods,
+        paymentMethods: rawNormalized.footerConfig.paymentMethods,
+      },
+    };
     const now = new Date();
     const existing = await prisma.landingConfig.findUnique({
       where: { tenantId },
@@ -138,6 +153,7 @@ export const landingRepository = {
     const nextSettings = {
       ...prevSettings,
       popupConfig: normalized.popupConfig,
+      footerConfig: normalized.footerConfig,
     };
 
     return prisma.landingConfig.upsert({

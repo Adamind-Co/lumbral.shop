@@ -1,21 +1,32 @@
 import React from "react";
 import { MapPin, MessageCircle } from "lucide-react";
+import type { FooterConfig } from "@/lib/types/landing";
 import type { LumaTenantContext } from "../contracts";
+import { LumaCopyrightBar } from "./LumaCopyrightBar";
+import { LumaPaymentMethodsBar } from "./LumaPaymentMethodsBar";
 
 interface LumaStoreFooterProps {
   tenant: LumaTenantContext;
   accentColor?: string;
+  footerConfig?: FooterConfig | null;
+  surfaceTone?: "light" | "warm" | "soft" | "dark";
 }
 
 /**
- * Footer estándar obligatorio para todas las plantillas de Luma:
+ * Footer estándar compartido por las plantillas de Luma:
  * - Logo y nombre del cliente
  * - Descripción del negocio
  * - Atención y contacto (WhatsApp, IG, Facebook, TikTok)
  * - Dirección si tiene tienda física
- * - Crédito inferior a Lumbral by Adamind Labs
+ * - Medios de pago colombianos activables (`LumaPaymentMethodsBar`)
+ * - Barra inferior centralizada de copyright y promoción de Lumbral (`LumaCopyrightBar`)
  */
-export function LumaStoreFooter({ tenant, accentColor = "#4F46E5" }: LumaStoreFooterProps) {
+export function LumaStoreFooter({
+  tenant,
+  accentColor = "#4F46E5",
+  footerConfig,
+  surfaceTone = "light",
+}: LumaStoreFooterProps) {
   const socialLinks = [
     tenant.instagramUrl ? { label: "Instagram", href: tenant.instagramUrl } : null,
     tenant.facebookUrl ? { label: "Facebook", href: tenant.facebookUrl } : null,
@@ -23,14 +34,18 @@ export function LumaStoreFooter({ tenant, accentColor = "#4F46E5" }: LumaStoreFo
   ].filter(Boolean) as Array<{ label: string; href: string }>;
 
   const fullAddress = [tenant.address, tenant.city].filter(Boolean).join(", ");
+  const isDark = surfaceTone === "dark";
+  const paymentTone = isDark ? "dark" : surfaceTone === "warm" ? "warm" : "light";
 
   return (
     <footer
       style={{
         marginTop: 32,
         padding: "28px 16px 24px",
-        borderTop: "1px solid rgba(148, 163, 184, 0.22)",
-        background: "rgba(15, 23, 42, 0.025)",
+        borderTop: isDark
+          ? "1px solid rgba(255, 255, 255, 0.12)"
+          : "1px solid rgba(148, 163, 184, 0.22)",
+        background: isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(15, 23, 42, 0.025)",
         fontSize: "0.875rem",
       }}
     >
@@ -106,7 +121,15 @@ export function LumaStoreFooter({ tenant, accentColor = "#4F46E5" }: LumaStoreFo
           )}
 
           {fullAddress && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, opacity: 0.8, fontSize: "0.8125rem" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                opacity: 0.8,
+                fontSize: "0.8125rem",
+              }}
+            >
               <MapPin size={14} />
               <span>{fullAddress}</span>
             </span>
@@ -135,35 +158,11 @@ export function LumaStoreFooter({ tenant, accentColor = "#4F46E5" }: LumaStoreFo
           )}
         </div>
 
-        {/* Lumbral by Adamind Labs Credit */}
-        <div
-          style={{
-            paddingTop: 14,
-            borderTop: "1px solid rgba(148, 163, 184, 0.18)",
-            fontSize: "0.75rem",
-            opacity: 0.7,
-            textAlign: "center",
-          }}
-        >
-          Desarrollado por{" "}
-          <a
-            href="https://lumbral.store"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}
-          >
-            Lumbral
-          </a>{" "}
-          by{" "}
-          <a
-            href="https://adamind.cloud"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}
-          >
-            Adamind Labs
-          </a>
-        </div>
+        {/* Optional Colombian Payment Methods */}
+        <LumaPaymentMethodsBar footerConfig={footerConfig} tone={paymentTone} />
+
+        {/* Mandatory Centralized Copyright & Lumbral Credit */}
+        <LumaCopyrightBar tenant={tenant} tone={isDark ? "dark" : "auto"} />
       </div>
     </footer>
   );

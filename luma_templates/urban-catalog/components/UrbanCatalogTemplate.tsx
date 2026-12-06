@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Images, Plus, Sparkles } from "lucide-react";
 import { flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
-import { resolveTemplateParams } from "@/lib/templates/registry";
+import { resolveStoredTemplateParams } from "@/lib/templates/registry";
 import type { LumaCatalogItem, LumaTemplateProps } from "../../contracts";
 import { isSectionVisible } from "../../shared/themeVars";
 import { AmbientEffectsOverlay } from "../../shared/AmbientEffectsOverlay";
@@ -38,14 +38,12 @@ export function UrbanCatalogTemplate({
   categories,
   isPreview = false,
 }: LumaTemplateProps) {
-  const primaryColor = landing.themeConfig.primaryColor || tenant.brandColor || "#111111";
+  // Urban Catalog utiliza paleta monocromática fija de estudio (colorMode: "fixed")
+  const primaryColor = "#111111";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
   const ambientEffect = landing.themeConfig.ambientEffect ?? "none";
 
-  const tplParams = resolveTemplateParams(
-    "urban-catalog",
-    landing.themeConfig.templateParams
-  );
+  const tplParams = resolveStoredTemplateParams("urban-catalog", landing.themeConfig);
   const showAnnouncementBar = Boolean(tplParams.showAnnouncementBar);
   const showCategoryStrip = Boolean(tplParams.showCategoryStrip);
   const desktopColumns = tplParams.desktopColumns === "3" ? "3" : "4";
@@ -60,7 +58,8 @@ export function UrbanCatalogTemplate({
   const tenantKey = tenant.id || tenant.slug;
 
   const announcementText =
-    landing.heroConfig.subheadline ||
+    String(tplParams.announcementText ?? "").trim() ||
+    landing.heroConfig.subheadline?.trim() ||
     (tenant.allowDelivery
       ? `${tenant.name} · Envíos disponibles`
       : `${tenant.name} · Catálogo oficial`);
@@ -383,6 +382,7 @@ export function UrbanCatalogTemplate({
             tenant={tenant}
             categories={categories}
             primaryColor={primaryColor}
+            footerConfig={landing.footerConfig}
           />
           <LumaSocialDock
             tenantId={tenant.id}

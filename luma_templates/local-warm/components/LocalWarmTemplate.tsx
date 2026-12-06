@@ -17,6 +17,7 @@ import {
 } from "../../shared/islands/CatalogFilterIsland";
 import { StoreOpenBadge } from "../../shared/islands/StorefrontActionIslands";
 import { flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
+import { resolveStoredTemplateParams } from "@/lib/templates/registry";
 import styles from "./LocalWarmTemplate.module.css";
 
 export function LocalWarmTemplate({
@@ -28,6 +29,8 @@ export function LocalWarmTemplate({
   const primaryColor = landing.themeConfig.primaryColor || "#0D9488";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
   const ambientEffect = landing.themeConfig.ambientEffect ?? "none";
+  const tplParams = resolveStoredTemplateParams("local-warm", landing.themeConfig);
+  const showOpenStatus = Boolean(tplParams.showOpenStatus);
 
   const showHero = isSectionVisible(landing.sectionsConfig, "hero");
   const showCatalog = isSectionVisible(landing.sectionsConfig, "catalog");
@@ -108,11 +111,13 @@ export function LocalWarmTemplate({
               )}
               <div>
                 <h1 className={styles.bizName}>{tenant.name}</h1>
-                <StoreOpenBadge
-                  businessHours={tenant.businessHours}
-                  fallbackOpen={tenant.isStoreOpen}
-                  className={styles.statusLine}
-                />
+                {showOpenStatus && (
+                  <StoreOpenBadge
+                    businessHours={tenant.businessHours}
+                    fallbackOpen={tenant.isStoreOpen}
+                    className={styles.statusLine}
+                  />
+                )}
               </div>
             </div>
 
@@ -282,7 +287,12 @@ export function LocalWarmTemplate({
 
       {!isPreview && (
         <>
-          <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+          <LumaStoreFooter
+            tenant={tenant}
+            accentColor={primaryColor}
+            footerConfig={landing.footerConfig}
+            surfaceTone="warm"
+          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}

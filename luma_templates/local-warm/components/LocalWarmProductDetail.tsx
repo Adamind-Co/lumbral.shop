@@ -473,7 +473,12 @@ export function LocalWarmProductDetail({
         </button>
       )}
 
-      <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+      <LumaStoreFooter
+        tenant={tenant}
+        accentColor={primaryColor}
+        footerConfig={landing.footerConfig}
+        surfaceTone="warm"
+      />
       <LumaSocialDock
         tenantId={tenant.id}
         instagramUrl={tenant.instagramUrl}

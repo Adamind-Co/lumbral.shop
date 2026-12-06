@@ -74,6 +74,7 @@ interface BoutiqueHeroCarouselProps {
   slides: LandingSlide[];
   fallbackImage: string | null;
   fallbackHeadline: string;
+  showHeroBadge?: boolean;
   heroBadge: string;
   primaryColor: string;
 }
@@ -82,6 +83,7 @@ export function BoutiqueHeroCarousel({
   slides,
   fallbackImage,
   fallbackHeadline,
+  showHeroBadge = true,
   heroBadge,
   primaryColor,
 }: BoutiqueHeroCarouselProps) {
@@ -113,7 +115,9 @@ export function BoutiqueHeroCarousel({
         )}
 
         <div className={styles.heroScrim}>
-          <span className={styles.heroPill}>{heroBadge}</span>
+          {showHeroBadge && heroBadge.trim() && (
+            <span className={styles.heroPill}>{heroBadge}</span>
+          )}
           <h2 className={styles.heroHeadline}>{heroHeadline}</h2>
         </div>
 
