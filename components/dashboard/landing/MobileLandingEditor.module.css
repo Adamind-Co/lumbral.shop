@@ -1,10 +1,33 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   padding-bottom: 92px;
-  max-width: 960px;
+  max-width: 1220px;
   margin: 0 auto;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1120px) {
+  .workspace--withPreview {
+    grid-template-columns: minmax(0, 1fr) 390px;
+  }
+
+  .previewShell {
+    order: 2;
+    position: sticky;
+    top: 20px;
+  }
+
+  .editorArea {
+    order: 1;
+  }
 }
 
 .topBar {
@@ -41,6 +64,28 @@
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease-out, border-color 150ms ease-out, transform 80ms ease-out;
+}
+
+.viewStoreBtn:hover {
+  background: var(--neutral-50);
+  border-color: var(--neutral-300);
+}
+
+.viewStoreBtn:active {
+  transform: scale(0.98);
+}
+
+.viewStoreBtn:focus-visible {
+  outline: 2px solid var(--primary-600);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1119px) {
+  .desktopPreviewToggle {
+    display: none;
+  }
 }
 
 .previewShell {
@@ -54,15 +99,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .previewLabel {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--neutral-500);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--neutral-600);
 }
 
 .draftBadge {
@@ -124,13 +168,13 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1120px) {
   .mobileModeSwitch {
     display: none;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1119px) {
   .previewShell--hiddenMobile {
     display: none;
   }
@@ -144,7 +188,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 8px 10px;
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-color);
@@ -154,6 +198,21 @@
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
+  transition: background 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 80ms ease-out;
+}
+
+.tabBtn:hover {
+  background: var(--neutral-50);
+  color: var(--neutral-900);
+}
+
+.tabBtn:active {
+  transform: scale(0.98);
+}
+
+.tabBtn:focus-visible {
+  outline: 2px solid var(--primary-600);
+  outline-offset: 2px;
 }
 
 .tabBtn--active {

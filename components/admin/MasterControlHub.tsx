@@ -386,7 +386,7 @@ export function MasterControlHub({
 
           {/* Footer Actions: Ir al Panel & Cerrar Sesión */}
           <div className={styles.footerActions}>
-            <Link href="/overview" className={styles.restaurantLink}>
+            <Link href="/dashboard/inicio" className={styles.restaurantLink}>
               <Store size={15} />
               <span>Ir al Panel</span>
             </Link>

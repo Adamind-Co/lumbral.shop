@@ -88,7 +88,8 @@ export function revalidatePaymentMethodsCache() {
   try {
     revalidateTag(CACHE_TAGS.paymentMethods, "default");
     revalidatePath("/a/g/s", "page");
-    revalidatePath("/landing", "page");
+    revalidatePath("/dashboard/tienda/diseno", "page");
+  revalidatePath("/landing", "page");
   } catch (error) {
     console.error("Failed to revalidate payment methods cache", error);
   }
@@ -100,7 +101,8 @@ export function revalidatePaymentMethodsCache() {
 export function revalidateAnalyticsCache(tenantId: string) {
   try {
     revalidateTag(CACHE_TAGS.analyticsTenantId(tenantId), "default");
-    revalidatePath("/analytics", "page");
+    revalidatePath("/dashboard/analitica", "page");
+  revalidatePath("/analytics", "page");
   } catch (error) {
     if (process.env.NODE_ENV !== "test") {
       console.error(`Failed to revalidate analytics cache for tenantId: ${tenantId}`, error);

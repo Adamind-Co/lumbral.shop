@@ -307,8 +307,8 @@ export function ProductEditorPage({
   // ── Gallery Handlers (Deferred Upload + Cloud Deduplication) ─
   async function uploadFileToCatalog(file: File): Promise<string | null> {
     const compressed = await compressImageForUpload(file, {
-      maxWidth: 1400,
-      quality: 0.85,
+      maxWidth: 2200,
+      quality: 0.92,
     });
     const fd = new FormData();
     fd.append("file", compressed);
@@ -645,7 +645,7 @@ export function ProductEditorPage({
         }
 
         toast.success("Producto actualizado correctamente");
-        router.push("/catalogo");
+        router.push("/dashboard/catalogo");
         router.refresh();
       } else {
         const res = await addItemAction({
@@ -668,7 +668,7 @@ export function ProductEditorPage({
         }
 
         toast.success("Producto creado y publicado en tu catálogo");
-        router.push("/catalogo");
+        router.push("/dashboard/catalogo");
         router.refresh();
       }
     });
@@ -679,7 +679,7 @@ export function ProductEditorPage({
       {/* ── Sticky Top Bar (Shopify-style) ──────────────────────── */}
       <header className={styles.topBar}>
         <div className={styles.topBarLeft}>
-          <Link href="/catalogo" className={styles.backLink}>
+          <Link href="/dashboard/catalogo" className={styles.backLink}>
             <ArrowLeft size={18} />
             <span>Catálogo</span>
           </Link>
@@ -689,7 +689,7 @@ export function ProductEditorPage({
         </div>
 
         <div className={styles.topBarActions}>
-          <Link href="/catalogo" className={styles.secondaryBtn}>
+          <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
             Cancelar
           </Link>
           <button type="submit" disabled={isPending} className={styles.primaryBtn}>
@@ -1367,7 +1367,7 @@ export function ProductEditorPage({
 
       {/* ── Mobile Bottom Sticky Save Bar ───────────────────────── */}
       <div className={styles.mobileBottomBar}>
-        <Link href="/catalogo" className={styles.secondaryBtn}>
+        <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
           Cancelar
         </Link>
         <button type="submit" disabled={isPending} className={styles.primaryBtn}>

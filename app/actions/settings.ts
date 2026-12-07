@@ -59,8 +59,11 @@ export async function updateLocalDataAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/configuraciones");
-  revalidatePath("/overview");
+  revalidatePath("/dashboard/tienda/configuraciones/general");
+  revalidatePath("/dashboard/tienda/configuraciones/contacto");
+  revalidatePath("/dashboard/tienda/configuraciones/enlace");
+  revalidatePath("/dashboard/tienda/configuraciones/horarios");
+  revalidatePath("/dashboard/inicio");
 
   return { success: true, message: "¡Datos del negocio actualizados correctamente!" };
 }
@@ -95,8 +98,11 @@ export async function updateCommercialProfileAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/configuraciones");
-  revalidatePath("/overview");
+  revalidatePath("/dashboard/tienda/configuraciones/general");
+  revalidatePath("/dashboard/tienda/configuraciones/contacto");
+  revalidatePath("/dashboard/tienda/configuraciones/enlace");
+  revalidatePath("/dashboard/tienda/configuraciones/horarios");
+  revalidatePath("/dashboard/inicio");
 
   return { success: true, message: "¡Perfil comercial actualizado correctamente!" };
 }
@@ -132,8 +138,11 @@ export async function updateOrderSettingsAction(
     revalidateMenuCache(session.tenantId, tenant.slug);
   }
 
-  revalidatePath("/configuraciones");
-  revalidatePath("/overview");
+  revalidatePath("/dashboard/tienda/configuraciones/general");
+  revalidatePath("/dashboard/tienda/configuraciones/contacto");
+  revalidatePath("/dashboard/tienda/configuraciones/enlace");
+  revalidatePath("/dashboard/tienda/configuraciones/horarios");
+  revalidatePath("/dashboard/inicio");
 
   return { success: true, message: "Ajustes de pedidos actualizados correctamente" };
 }
@@ -153,11 +162,90 @@ export async function updateBusinessHoursAction(
       revalidateMenuCache(session.tenantId, tenant.slug);
     }
 
-    revalidatePath("/configuraciones");
-    revalidatePath("/overview");
+    revalidatePath("/dashboard/tienda/configuraciones/horarios");
+    revalidatePath("/dashboard/inicio");
     return { success: true, message: "Horarios de atención actualizados" };
   } catch (error) {
     console.error("Failed to update business hours:", error);
     return { success: false, message: "No se pudieron actualizar los horarios" };
   }
+}
+
+async function revalidateStorefrontAndSettings(tenantId: string) {
+  const tenant = await tenantRepository.findById(tenantId);
+  if (tenant?.slug) {
+    revalidateTenantCache(tenant.slug);
+    revalidateMenuCache(tenantId, tenant.slug);
+  }
+  revalidatePath("/dashboard/tienda/configuraciones/general");
+  revalidatePath("/dashboard/tienda/configuraciones/contacto");
+  revalidatePath("/dashboard/tienda/configuraciones/enlace");
+  revalidatePath("/dashboard/tienda/configuraciones/horarios");
+  revalidatePath("/dashboard/inicio");
+}
+
+export async function updateStoreGeneralAction(input: {
+  name: string;
+  description: string;
+  logoUrl: string;
+}): Promise<SettingsActionResult> {
+  const session = await getSession();
+  if (!session) return { success: false, message: "Sesión expirada" };
+
+  if (!input.name?.trim()) {
+    return { success: false, message: "El nombre del negocio es requerido" };
+  }
+
+  await tenantRepository.updateSettings(session.tenantId, {
+    name: input.name.trim(),
+    description: input.description?.trim() || null,
+    logoUrl: input.logoUrl?.trim() || null,
+  });
+
+  await revalidateStorefrontAndSettings(session.tenantId);
+  return { success: true, message: "Información general guardada" };
+}
+
+export async function updateStoreContactAction(input: {
+  whatsappNumber: string;
+  phone: string;
+  city: string;
+  address: string;
+  allowDelivery: boolean;
+  allowTakeout: boolean;
+}): Promise<SettingsActionResult> {
+  const session = await getSession();
+  if (!session) return { success: false, message: "Sesión expirada" };
+
+  await tenantRepository.updateSettings(session.tenantId, {
+    whatsappNumber: input.whatsappNumber?.trim() || null,
+    phone: input.phone?.trim() || null,
+    city: input.city?.trim() || null,
+    address: input.address?.trim() || null,
+    allowDelivery: Boolean(input.allowDelivery),
+    allowTakeout: Boolean(input.allowTakeout),
+  });
+
+  await revalidateStorefrontAndSettings(session.tenantId);
+  return { success: true, message: "Contacto y entregas actualizados" };
+}
+
+export async function updateStoreLinksAction(input: {
+  instagramUrl: string;
+  facebookUrl: string;
+  tiktokUrl: string;
+  websiteUrl: string;
+}): Promise<SettingsActionResult> {
+  const session = await getSession();
+  if (!session) return { success: false, message: "Sesión expirada" };
+
+  await tenantRepository.updateSettings(session.tenantId, {
+    instagramUrl: input.instagramUrl?.trim() || null,
+    facebookUrl: input.facebookUrl?.trim() || null,
+    tiktokUrl: input.tiktokUrl?.trim() || null,
+    websiteUrl: input.websiteUrl?.trim() || null,
+  });
+
+  await revalidateStorefrontAndSettings(session.tenantId);
+  return { success: true, message: "Redes y enlaces guardados" };
 }

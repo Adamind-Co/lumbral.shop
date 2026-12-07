@@ -47,7 +47,7 @@ export async function loginAction(
     });
 
     revalidateUserSession(result.user.id);
-    return { success: true, redirectUrl: "/overview" };
+    return { success: true, redirectUrl: "/dashboard/inicio" };
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
       return { message: DB_UNAVAILABLE_MESSAGE };

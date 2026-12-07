@@ -134,6 +134,7 @@ describe("Admin Template Enable / Disable", () => {
 
     vi.mocked(landingRepository.getEditorLanding).mockResolvedValue({
       payload: currentPayload,
+      publishedPayload: currentPayload,
       hasDraft: false,
       publishedAt: null,
     });

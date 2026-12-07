@@ -10,9 +10,8 @@ import {
   Pencil,
   Trash2,
   Settings,
-  Lock,
-  ArrowUpRight,
   Bookmark,
+  ChevronRight,
 } from "lucide-react";
 import {
   createDefaultMenuAction,
@@ -33,6 +32,7 @@ import styles from "@/app/(dashboard)/catalogo/page.module.css";
 
 import { ManageCategoriesModal } from "./ManageCategoriesModal";
 import { ManageReusableGroupsModal } from "./ManageReusableGroupsModal";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 
 export interface ModifierOptionData {
   id: string;
@@ -100,6 +100,7 @@ export function MenuPageClient({
   // Modals state
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isReusableModalOpen, setIsReusableModalOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; name: string } | null>(null);
   
   const [isPending, startTransition] = useTransition();
 
@@ -143,6 +144,30 @@ export function MenuPageClient({
     });
     return flatItems;
   }, [initialMenu, categoryNameById]);
+
+  const countsByRootCategory = useMemo(() => {
+    const counts: Record<string, number> = {};
+    allItems.forEach((item) => {
+      counts[item.rootCategoryId] = (counts[item.rootCategoryId] || 0) + 1;
+    });
+    return counts;
+  }, [allItems]);
+
+  const countsByCategoryId = useMemo(() => {
+    const counts: Record<string, number> = {};
+    allItems.forEach((item) => {
+      counts[item.categoryId] = (counts[item.categoryId] || 0) + 1;
+    });
+    return counts;
+  }, [allItems]);
+
+  const selectedRootCategory = useMemo(
+    () =>
+      selectedCategoryFilter === "All"
+        ? null
+        : rootCategories.find((c) => c.id === selectedCategoryFilter) ?? null,
+    [rootCategories, selectedCategoryFilter]
+  );
 
   // Combine saved reusable modifier groups with any unique modifier groups already created on dishes
   const reusableGroups = useMemo(() => {
@@ -217,12 +242,13 @@ export function MenuPageClient({
     });
   };
 
-  const handleDeleteItem = (itemId: string) => {
-    if (!confirm("¿Seguro que deseas eliminar este producto?")) return;
+  const confirmDeleteItem = () => {
+    if (!itemToDelete) return;
     startTransition(async () => {
-      const res = await deleteItemAction(itemId);
+      const res = await deleteItemAction(itemToDelete.id);
       if (res.success) {
         toast.success(res.message);
+        setItemToDelete(null);
       } else {
         toast.error(res.message);
       }
@@ -280,33 +306,71 @@ export function MenuPageClient({
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Catálogo de Productos</h1>
-          <p className={styles.subtitle}>Administra las categorías, productos, fotos y precios de tu tienda.</p>
+          <p className={styles.subtitle}>
+            {allItems.length === 0
+              ? "Agrega productos, fotos y precios para tu tienda."
+              : `${allItems.length} ${allItems.length === 1 ? "producto" : "productos"} en ${rootCategories.length} ${rootCategories.length === 1 ? "categoría" : "categorías"}.`}
+          </p>
         </div>
+
+        <Link
+          href="/dashboard/catalogo/nuevo"
+          className={styles.primaryCreateBtn}
+          title="Agrega un nuevo producto a tu catálogo"
+        >
+          <Plus size={17} />
+          <span>Nuevo producto</span>
+        </Link>
       </div>
 
-      <div className={styles.filtersBar}>
-        <div className={styles.searchWrapper}>
-          <Search size={18} color="#94a3b8" />
-          <Input 
-            placeholder="Buscar productos..." 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={styles.searchInput}
-          />
+      <div className={styles.filtersCard}>
+        <div className={styles.filtersTopRow}>
+          <div className={styles.searchWrapper}>
+            <Search size={17} color="#94a3b8" />
+            <Input
+              placeholder="Buscar productos por nombre..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className={styles.searchInput}
+            />
+          </div>
+
+          <div className={styles.filterTools}>
+            <button
+              type="button"
+              className={styles.manageCatsBtn}
+              onClick={() => setIsCategoryModalOpen(true)}
+              title="Gestionar Categorías y Subcategorías"
+            >
+              <Settings size={14} /> Categorías
+            </button>
+            <button
+              type="button"
+              className={styles.manageCatsBtn}
+              onClick={() => setIsReusableModalOpen(true)}
+              title="Gestionar Opciones Reutilizables"
+            >
+              <Bookmark size={14} /> Opciones ({reusableGroups.length})
+            </button>
+          </div>
         </div>
-        
-        <div className={styles.categoryChips}>
-          <button 
+
+        {/* Nivel 1: Categorías principales */}
+        <div className={styles.categoryChips} role="group" aria-label="Filtrar por categoría">
+          <button
+            type="button"
             className={`${styles.chip} ${selectedCategoryFilter === "All" ? styles.chipActive : ""}`}
             onClick={() => {
               setSelectedCategoryFilter("All");
               setSelectedSubcategoryFilter("All");
             }}
           >
-            Todos
+            <span>Todos</span>
+            <span className={styles.chipCount}>{allItems.length}</span>
           </button>
-          {rootCategories.map(cat => (
+          {rootCategories.map((cat) => (
             <button
+              type="button"
               key={cat.id}
               className={`${styles.chip} ${selectedCategoryFilter === cat.id ? styles.chipActive : ""}`}
               onClick={() => {
@@ -314,58 +378,51 @@ export function MenuPageClient({
                 setSelectedSubcategoryFilter("All");
               }}
             >
-              {cat.name}
+              <span>{cat.name}</span>
+              <span className={styles.chipCount}>{countsByRootCategory[cat.id] ?? 0}</span>
             </button>
           ))}
-          {activeSubcategories.map((sub) => (
-            <button
-              key={sub.id}
-              className={`${styles.chip} ${selectedSubcategoryFilter === sub.id ? styles.chipActive : ""}`}
-              onClick={() =>
-                setSelectedSubcategoryFilter((prev) => (prev === sub.id ? "All" : sub.id))
-              }
-              style={{ fontSize: 12.5, opacity: 0.92 }}
-            >
-              ↳ {sub.name}
-            </button>
-          ))}
-          <button 
-            className={styles.manageCatsBtn} 
-            onClick={() => setIsCategoryModalOpen(true)}
-            title="Gestionar Categorías y Subcategorías"
-          >
-            <Settings size={14} /> Categorías y Subcategorías
-          </button>
-          <button 
-            className={styles.manageCatsBtn} 
-            onClick={() => setIsReusableModalOpen(true)}
-            title="Gestionar Opciones Reutilizables"
-          >
-            <Bookmark size={14} /> Opciones ({reusableGroups.length})
-          </button>
         </div>
 
-        <Link
-          href="/catalogo/nuevo"
-          title="Agrega un nuevo producto a tu catálogo"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "6px",
-            minHeight: "44px",
-            padding: "0 18px",
-            borderRadius: "10px",
-            backgroundColor: "#4F46E5",
-            color: "#FFFFFF",
-            fontWeight: 600,
-            fontSize: "0.9rem",
-            textDecoration: "none",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <Plus size={16} /> Nuevo producto
-        </Link>
+        {/* Nivel 2: Subcategorías contextuales (solo si la categoría seleccionada tiene hijas) */}
+        {activeSubcategories.length > 0 && selectedRootCategory && (
+          <div
+            className={styles.subcategoryBar}
+            role="group"
+            aria-label={`Subcategorías de ${selectedRootCategory.name}`}
+          >
+            <span className={styles.subcategoryLabel}>
+              Subcategorías de {selectedRootCategory.name}:
+            </span>
+            <button
+              type="button"
+              className={`${styles.subChip} ${
+                selectedSubcategoryFilter === "All" ? styles.subChipActive : ""
+              }`}
+              onClick={() => setSelectedSubcategoryFilter("All")}
+            >
+              <span>Todas</span>
+              <span className={styles.chipCount}>
+                {countsByRootCategory[selectedRootCategory.id] ?? 0}
+              </span>
+            </button>
+            {activeSubcategories.map((sub) => (
+              <button
+                type="button"
+                key={sub.id}
+                className={`${styles.subChip} ${
+                  selectedSubcategoryFilter === sub.id ? styles.subChipActive : ""
+                }`}
+                onClick={() =>
+                  setSelectedSubcategoryFilter((prev) => (prev === sub.id ? "All" : sub.id))
+                }
+              >
+                <span>{sub.name}</span>
+                <span className={styles.chipCount}>{countsByCategoryId[sub.id] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={styles.tableContainer}>
@@ -418,11 +475,15 @@ export function MenuPageClient({
                     </div>
                   </td>
                   <td>
-                    <span className={styles.catBadge}>
-                      {item.subcategoryName
-                        ? `${item.categoryName} › ${item.subcategoryName}`
-                        : item.categoryName}
-                    </span>
+                    <div className={styles.catCell}>
+                      <span className={styles.catBadge}>{item.categoryName}</span>
+                      {item.subcategoryName && (
+                        <>
+                          <ChevronRight size={13} color="#94a3b8" aria-hidden="true" />
+                          <span className={styles.subCatBadge}>{item.subcategoryName}</span>
+                        </>
+                      )}
+                    </div>
                   </td>
                   <td className={styles.itemPrice}>
                     {(() => {
@@ -458,7 +519,7 @@ export function MenuPageClient({
                   <td>
                     <div className={styles.actionsBox}>
                       <Link
-                        href={`/catalogo/${item.id}`}
+                        href={`/dashboard/catalogo/${item.id}`}
                         className={styles.actionBtn}
                         title="Editar producto"
                         style={{ textDecoration: "none" }}
@@ -466,8 +527,9 @@ export function MenuPageClient({
                         <Pencil size={16} /> Editar
                       </Link>
                       <button
+                        type="button"
                         className={styles.actionBtnDanger}
-                        onClick={() => handleDeleteItem(item.id)}
+                        onClick={() => setItemToDelete({ id: item.id, name: item.name })}
                         title="Eliminar"
                       >
                         <Trash2 size={16} /> Eliminar
@@ -502,6 +564,22 @@ export function MenuPageClient({
           onDeleteReusableGroup={(groupId) => deleteReusableModifierGroupAction(groupId)}
         />
       )}
+
+      <ConfirmationModal
+        isOpen={Boolean(itemToDelete)}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={confirmDeleteItem}
+        title="¿Eliminar este producto?"
+        message={
+          itemToDelete
+            ? `El producto «${itemToDelete.name}» se eliminará de tu catálogo y dejará de verse en tu tienda.`
+            : ""
+        }
+        confirmText="Eliminar producto"
+        cancelText="Cancelar"
+        variant="danger"
+        isLoading={isPending}
+      />
     </div>
   );
 }

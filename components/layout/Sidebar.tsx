@@ -1,16 +1,24 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   LayoutTemplate,
   BookOpen,
-  Settings,
+  Store,
   ChevronLeft,
+  ChevronDown,
   ExternalLink,
   LifeBuoy,
+  CreditCard,
+  SlidersHorizontal,
+  Phone,
+  Globe,
+  Clock,
+  Wallet,
+  LogOut,
 } from "lucide-react";
 import {
   Tooltip,
@@ -18,6 +26,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/shadcn/tooltip";
+import { logoutAction } from "@/app/actions/settings";
 import styles from "./Sidebar.module.css";
 
 interface NavItem {
@@ -26,11 +35,23 @@ interface NavItem {
   icon: React.ReactNode;
 }
 
-const navItems: NavItem[] = [
-  { href: "/overview",        label: "Inicio",        icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
-  { href: "/landing",         label: "Mi Página",     icon: <LayoutTemplate  size={19} strokeWidth={1.8} /> },
-  { href: "/catalogo",        label: "Catálogo",      icon: <BookOpen        size={19} strokeWidth={1.8} /> },
-  { href: "/configuraciones", label: "Configuración", icon: <Settings        size={19} strokeWidth={1.8} /> },
+const primaryNavItems: NavItem[] = [
+  { href: "/dashboard/inicio", label: "Inicio", icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/catalogo", label: "Catálogo", icon: <BookOpen size={19} strokeWidth={1.8} /> },
+];
+
+const storeDesignItem: NavItem = {
+  href: "/dashboard/tienda/diseno",
+  label: "Diseño de página",
+  icon: <LayoutTemplate size={15} strokeWidth={1.8} />,
+};
+
+const storeConfigItems: NavItem[] = [
+  { href: "/dashboard/tienda/configuraciones/general", label: "General", icon: <SlidersHorizontal size={15} strokeWidth={1.8} /> },
+  { href: "/dashboard/tienda/configuraciones/contacto", label: "Contacto y ubicación", icon: <Phone size={15} strokeWidth={1.8} /> },
+  { href: "/dashboard/tienda/configuraciones/enlace", label: "Enlace y redes", icon: <Globe size={15} strokeWidth={1.8} /> },
+  { href: "/dashboard/tienda/configuraciones/horarios", label: "Horarios", icon: <Clock size={15} strokeWidth={1.8} /> },
+  { href: "/dashboard/tienda/configuraciones/pagos", label: "Medios de pago", icon: <Wallet size={15} strokeWidth={1.8} /> },
 ];
 
 interface SidebarProps {
@@ -48,12 +69,18 @@ export function Sidebar({
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [isLoggingOut, startLogout] = useTransition();
+
+  const isInsideStore = pathname.startsWith("/dashboard/tienda");
+  const [storeOpen, setStoreOpen] = useState(isInsideStore);
 
   useEffect(() => {
     setPendingPath(null);
+    if (pathname.startsWith("/dashboard/tienda")) {
+      setStoreOpen(true);
+    }
   }, [pathname]);
 
-  // Evita spinners de navegación eternos si una transición falla o se demora
   useEffect(() => {
     if (!pendingPath) return;
     const timer = setTimeout(() => setPendingPath(null), 4000);
@@ -61,16 +88,27 @@ export function Sidebar({
   }, [pendingPath]);
 
   useEffect(() => {
-    router.prefetch("/overview");
-    router.prefetch("/landing");
-    router.prefetch("/catalogo");
+    router.prefetch("/dashboard/inicio");
+    router.prefetch("/dashboard/catalogo");
+    router.prefetch("/dashboard/tienda/diseno");
+    router.prefetch("/dashboard/tienda/configuraciones/general");
   }, [router]);
+
+  const checkRouteActive = (href: string, exact = false) => {
+    const isCurrent = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    const isPend =
+      pendingPath !== null &&
+      (exact ? pendingPath === href : pendingPath === href || pendingPath.startsWith(`${href}/`));
+    return {
+      isPending: isPend,
+      isActive: isPend || (pendingPath === null && isCurrent),
+    };
+  };
 
   return (
     <TooltipProvider delayDuration={100}>
       <aside className={`${styles.sidebar} ${collapsed ? styles["sidebar--collapsed"] : ""}`}>
-
-        {/* ── Logo ─────────────────────────────────────────── */}
+        {/* Logo */}
         <div className={styles.logo}>
           <div className={styles.logoIcon}>
             <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -87,15 +125,11 @@ export function Sidebar({
           {!collapsed && <span className={styles.logoText}>Luma</span>}
         </div>
 
-        {/* ── Business chip ────────────────────────────────── */}
+        {/* Business chip */}
         {!collapsed && (
           <div className={styles.restaurant}>
             {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={restaurantName}
-                className={styles.restaurantAvatarImg}
-              />
+              <img src={logoUrl} alt={restaurantName} className={styles.restaurantAvatarImg} />
             ) : (
               <div className={styles.restaurantAvatar}>
                 {restaurantName.charAt(0).toUpperCase()}
@@ -111,22 +145,12 @@ export function Sidebar({
           </div>
         )}
 
-        {/* ── Divider ─────────────────────────────────────── */}
         <div className={styles.divider} />
 
-        {/* ── Navigation ──────────────────────────────────── */}
+        {/* Navigation */}
         <nav className={styles.nav} aria-label="Menú principal">
-          {navItems.map((item) => {
-            const isCurrentRoute =
-              pathname === item.href ||
-              (item.href !== "/overview" && pathname.startsWith(item.href));
-
-            const isPending =
-              pendingPath !== null &&
-              (pendingPath === item.href ||
-                (item.href !== "/overview" && pendingPath.startsWith(item.href)));
-
-            const isActive = isPending || (pendingPath === null && isCurrentRoute);
+          {primaryNavItems.map((item) => {
+            const { isPending, isActive } = checkRouteActive(item.href);
 
             const link = (
               <Link
@@ -135,12 +159,8 @@ export function Sidebar({
                 prefetch={true}
                 aria-current={isActive ? "page" : undefined}
                 onMouseEnter={() => router.prefetch(item.href)}
-                onTouchStart={() => router.prefetch(item.href)}
-                onFocus={() => router.prefetch(item.href)}
                 onClick={() => {
-                  if (pathname !== item.href) {
-                    setPendingPath(item.href);
-                  }
+                  if (pathname !== item.href) setPendingPath(item.href);
                 }}
                 className={`${styles.navItem} ${
                   isPending
@@ -176,16 +196,107 @@ export function Sidebar({
 
             return link;
           })}
+
+          {/* Collapsible "Mi Tienda" group (Shopify Admin style) */}
+          {collapsed ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/dashboard/tienda/diseno"
+                  className={`${styles.navItem} ${isInsideStore ? styles["navItem--active"] : ""}`}
+                  aria-label="Mi Tienda"
+                >
+                  <span className={styles.navIcon}>
+                    <Store size={19} strokeWidth={1.8} />
+                  </span>
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={12}>
+                Mi Tienda
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <div>
+              <button
+                type="button"
+                aria-expanded={storeOpen}
+                onClick={() => setStoreOpen((prev) => !prev)}
+                className={`${styles.navItem} ${styles.groupTrigger} ${
+                  isInsideStore && !storeOpen ? styles["navItem--active"] : ""
+                }`}
+              >
+                <span className={styles.navIcon}>
+                  <Store size={19} strokeWidth={1.8} />
+                </span>
+                <span className={styles.navLabel}>Mi Tienda</span>
+                <span className={`${styles.groupChevron} ${storeOpen ? styles["groupChevron--open"] : ""}`}>
+                  <ChevronDown size={15} strokeWidth={2} />
+                </span>
+              </button>
+
+              {storeOpen && (
+                <div className={styles.subNavList}>
+                  {(() => {
+                    const { isActive } = checkRouteActive(storeDesignItem.href);
+                    return (
+                      <Link
+                        href={storeDesignItem.href}
+                        prefetch={true}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => {
+                          if (pathname !== storeDesignItem.href) setPendingPath(storeDesignItem.href);
+                        }}
+                        className={`${styles.subNavItem} ${isActive ? styles["subNavItem--active"] : ""}`}
+                      >
+                        <span className={styles.subNavIcon}>{storeDesignItem.icon}</span>
+                        <span className={styles.subNavLabel}>{storeDesignItem.label}</span>
+                      </Link>
+                    );
+                  })()}
+
+                  <div className={styles.subGroupLabel}>Configuraciones</div>
+
+                  {storeConfigItems.map((sub) => {
+                    const { isActive } = checkRouteActive(sub.href, true);
+                    return (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        prefetch={true}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => {
+                          if (pathname !== sub.href) setPendingPath(sub.href);
+                        }}
+                        className={`${styles.subNavItem} ${isActive ? styles["subNavItem--active"] : ""}`}
+                      >
+                        <span className={styles.subNavIcon}>{sub.icon}</span>
+                        <span className={styles.subNavLabel}>{sub.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
-        {/* ── Footer ──────────────────────────────────────── */}
+        {/* Footer */}
         <div className={styles.footer}>
           {!collapsed ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
               <Link
-                href="/configuraciones/support"
+                href="/dashboard/plan"
                 className={`${styles.viewMenu} ${
-                  pathname.startsWith("/configuraciones/support") ? styles["viewMenu--active"] : ""
+                  pathname.startsWith("/dashboard/plan") ? styles["viewMenu--active"] : ""
+                }`}
+              >
+                <CreditCard size={16} strokeWidth={1.8} />
+                Mi Plan
+              </Link>
+              <Link
+                href="/dashboard/soporte"
+                className={`${styles.viewMenu} ${
+                  pathname.startsWith("/dashboard/soporte") ? styles["viewMenu--active"] : ""
                 }`}
               >
                 <LifeBuoy size={16} strokeWidth={1.8} />
@@ -198,15 +309,40 @@ export function Sidebar({
                 className={styles.viewMenuPrimary}
               >
                 <ExternalLink size={16} strokeWidth={1.8} />
-                Ver mi página
+                Ver mi tienda
               </Link>
+              <button
+                type="button"
+                disabled={isLoggingOut}
+                onClick={() => startLogout(() => logoutAction())}
+                className={styles.logoutBtn}
+              >
+                <LogOut size={15} strokeWidth={1.8} />
+                <span>{isLoggingOut ? "Cerrando sesión..." : "Cerrar sesión"}</span>
+              </button>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
-                    href="/configuraciones/support"
+                    href="/dashboard/plan"
+                    aria-label="Mi Plan"
+                    className={styles.viewMenu}
+                    style={{ justifyContent: "center" }}
+                  >
+                    <CreditCard size={16} strokeWidth={1.8} />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={12}>
+                  Mi Plan
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    href="/dashboard/soporte"
                     aria-label="Soporte y Ayuda"
                     className={styles.viewMenu}
                     style={{ justifyContent: "center" }}
@@ -225,7 +361,7 @@ export function Sidebar({
                     href={`/${restaurantSlug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Ver mi página"
+                    aria-label="Ver mi tienda"
                     className={styles.viewMenuPrimary}
                     style={{ justifyContent: "center" }}
                   >
@@ -233,7 +369,7 @@ export function Sidebar({
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={12}>
-                  Ver mi página
+                  Ver mi tienda
                 </TooltipContent>
               </Tooltip>
             </div>

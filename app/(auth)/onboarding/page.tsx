@@ -233,7 +233,7 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            <Link href="/overview" style={{ width: "100%" }}>
+            <Link href="/dashboard/inicio" style={{ width: "100%" }}>
               <Button variant="primary" size="lg" fullWidth>
                 Ir a mi Dashboard de Gestión
               </Button>

@@ -65,8 +65,8 @@ export function PaymentMethodsManager({
     setIsUploadingNew(true);
     try {
       const compressed = await compressImageForUpload(rawFile, {
-        maxWidth: 600,
-        quality: 0.9,
+        maxWidth: 1000,
+        quality: 0.92,
       });
       const fd = new FormData();
       fd.append("file", compressed);
@@ -125,8 +125,8 @@ export function PaymentMethodsManager({
     setBusyId(id);
     try {
       const compressed = await compressImageForUpload(rawFile, {
-        maxWidth: 600,
-        quality: 0.9,
+        maxWidth: 1000,
+        quality: 0.92,
       });
       const fd = new FormData();
       fd.append("file", compressed);

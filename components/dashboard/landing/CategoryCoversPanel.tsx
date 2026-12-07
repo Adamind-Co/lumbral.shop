@@ -43,7 +43,7 @@ export function CategoryCoversPanel({
 
     setBusyId(catId);
     try {
-      const file = await compressImageForUpload(rawFile, { maxWidth: 1200, quality: 0.84 });
+      const file = await compressImageForUpload(rawFile, { maxWidth: 2000, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", file);
 

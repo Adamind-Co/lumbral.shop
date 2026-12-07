@@ -20,7 +20,7 @@ export async function updateTemplatePreviewImageAction(
     }
 
     await templateAssetRepository.upsertPreviewImage(templateId.trim(), previewImageUrl);
-    revalidatePath("/landing");
+    revalidatePath("/dashboard/tienda/diseno");
     revalidatePath("/a/g/s");
 
     return {
@@ -67,8 +67,8 @@ export async function toggleTemplateEnabledAction(
     }
 
     await templateAssetRepository.setTemplateEnabled(cleanId, isEnabled);
-    revalidatePath("/landing");
-    revalidatePath("/overview");
+    revalidatePath("/dashboard/tienda/diseno");
+    revalidatePath("/dashboard/inicio");
     revalidatePath("/a/g/s");
 
     return {

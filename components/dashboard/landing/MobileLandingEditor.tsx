@@ -32,7 +32,6 @@ import {
 } from "@/lib/templates/registry";
 import {
   ALLOW_DASHBOARD_SECTION_EDITING,
-  type FooterConfig,
   type HeroCtaType,
   type HeroLayout,
   type LandingPayload,
@@ -42,11 +41,15 @@ import {
   type ThemeConfig,
 } from "@/lib/types/landing";
 import { TemplateSectionFields } from "./TemplateParamsPanel";
-import { PaymentMethodsPanel } from "./PaymentMethodsPanel";
 import {
   CategoryCoversPanel,
   type LandingCategoryItem,
 } from "./CategoryCoversPanel";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import {
+  areLandingPayloadsEqual,
+  diffLandingChanges,
+} from "@/lib/storefront/core/landing-diff";
 import { compressImageForUpload } from "@/lib/client-image";
 import { uploadImageAction } from "@/app/actions/storage";
 import {
@@ -70,6 +73,7 @@ interface MobileLandingEditorProps {
   logoUrl: string | null;
   whatsappUrl?: string;
   initialPayload: LandingPayload;
+  initialPublishedPayload?: LandingPayload | null;
   initialHasDraft: boolean;
   initialTab?: EditorTab;
   templatePreviewImages?: Record<string, string>;
@@ -158,22 +162,26 @@ export function MobileLandingEditor({
   businessName,
   city,
   initialPayload,
+  initialPublishedPayload = null,
   initialHasDraft,
   initialTab = "template",
   templatePreviewImages = {},
   disabledTemplateIds = [],
   initialCategories = [],
-  availablePaymentMethods,
 }: MobileLandingEditorProps) {
   const [payload, setPayload] = useState<LandingPayload>(initialPayload);
   const [debouncedPayload, setDebouncedPayload] = useState<LandingPayload>(initialPayload);
   const [previewRev, setPreviewRev] = useState(0);
   const [categories, setCategories] = useState<LandingCategoryItem[]>(initialCategories);
   const [savedSnapshot, setSavedSnapshot] = useState<LandingPayload>(initialPayload);
+  const [publishedSnapshot, setPublishedSnapshot] = useState<LandingPayload | null>(
+    initialPublishedPayload
+  );
   const [hasDraft, setHasDraft] = useState(initialHasDraft);
+  const [showPublishConfirm, setShowPublishConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>(initialTab);
   const [mobileMode, setMobileMode] = useState<"edit" | "preview">("edit");
-  const [showLivePreview, setShowLivePreview] = useState(false);
+  const [showLivePreview, setShowLivePreview] = useState(true);
   const [failedPreviews, setFailedPreviews] = useState<Record<string, boolean>>({});
   const [isUploadingHero, setIsUploadingHero] = useState(false);
   const [isUploadingSlide, setIsUploadingSlide] = useState(false);
@@ -238,7 +246,12 @@ export function MobileLandingEditor({
     (payload.templateId !== "urban-catalog" ||
       resolvedTemplateParams.showCategoryStrip !== false);
 
-  const isDirty = JSON.stringify(payload) !== JSON.stringify(savedSnapshot);
+  const isDirty = !areLandingPayloadsEqual(payload, savedSnapshot);
+  const hasPublishableChanges =
+    publishedSnapshot === null || !areLandingPayloadsEqual(payload, publishedSnapshot);
+  const pendingPublishChanges = showPublishConfirm
+    ? diffLandingChanges(publishedSnapshot, payload)
+    : [];
 
   const handleSelectTemplate = (tpl: TemplateDefinition) => {
     setPayload((prev) => {
@@ -297,13 +310,6 @@ export function MobileLandingEditor({
     });
   };
 
-  const handleFooterChange = (nextFooter: FooterConfig) => {
-    setPayload((prev) => ({
-      ...prev,
-      footerConfig: nextFooter,
-    }));
-  };
-
   const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawFile = e.target.files?.[0];
     if (!rawFile) return;
@@ -311,7 +317,7 @@ export function MobileLandingEditor({
 
     setIsUploadingHero(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1600, quality: 0.82 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2400, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -338,7 +344,7 @@ export function MobileLandingEditor({
 
     setIsUploadingPopup(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1200, quality: 0.84 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2000, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -370,7 +376,7 @@ export function MobileLandingEditor({
 
     setIsUploadingSlide(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1600, quality: 0.82 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2400, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -450,7 +456,9 @@ export function MobileLandingEditor({
       const res = await publishLandingAction(payload);
       if (res.success) {
         setSavedSnapshot(payload);
+        setPublishedSnapshot(payload);
         setHasDraft(false);
+        setShowPublishConfirm(false);
         setPreviewRev((r) => r + 1);
         toast.success(res.message);
       } else {
@@ -506,15 +514,15 @@ export function MobileLandingEditor({
       {/* Top Bar */}
       <div className={styles.topBar}>
         <div>
-          <h1 className={styles.title}>Mi Página</h1>
+          <h1 className={styles.title}>Diseño de Tienda</h1>
           <p className={styles.subtitle}>
-            Personaliza la plantilla, apariencia, portada, catálogo, medios de pago y avisos de tu tienda.
+            Personaliza la plantilla, apariencia, portada, catálogo y aviso de bienvenida de tu tienda.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             type="button"
-            className={styles.viewStoreBtn}
+            className={`${styles.viewStoreBtn} ${styles.desktopPreviewToggle}`}
             onClick={() => {
               setDebouncedPayload(payload);
               setShowLivePreview((prev) => !prev);
@@ -523,6 +531,15 @@ export function MobileLandingEditor({
             {showLivePreview ? <EyeOff size={16} /> : <Eye size={16} />}
             <span>{showLivePreview ? "Ocultar vista previa" : "Vista previa en vivo"}</span>
           </button>
+          <Link
+            href={`/${tenantSlug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.viewStoreBtn}
+          >
+            <ExternalLink size={15} />
+            <span>Ver tienda</span>
+          </Link>
         </div>
       </div>
 
@@ -554,44 +571,51 @@ export function MobileLandingEditor({
         </button>
       </div>
 
-      {/* Live Preview Synced with Unsaved Editor State */}
-      {previewVisible && (
-        <div
-          className={`${styles.previewShell} ${
-            mobileMode !== "preview" ? styles["previewShell--hiddenMobile"] : ""
-          }`}
-        >
-          <div className={styles.previewBadgeRow}>
-            <span className={styles.previewLabel}>
-              Vista previa en tiempo real · {activeTemplate.name}
-            </span>
-            {(isDirty || hasDraft) && (
-              <span className={styles.draftBadge}>
-                {isDirty ? "Cambios sin guardar" : "Borrador sin publicar"}
-              </span>
-            )}
-          </div>
-          <div className={styles.previewFrame}>
-            <iframe
-              src={previewSrc}
-              title={`Vista previa de ${businessName}`}
-              style={{
-                width: "100%",
-                height: 640,
-                border: "none",
-                borderRadius: 20,
-                background: "#FFFFFF",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-      )}
-
+      {/* Split Workspace: Editor (Left) + Sticky Live Preview (Right on Desktop) */}
       <div
-        className={mobileMode !== "edit" ? styles["editorArea--hiddenMobile"] : ""}
-        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        className={`${styles.workspace} ${
+          showLivePreview ? styles["workspace--withPreview"] : ""
+        }`}
       >
+        {previewVisible && (
+          <div
+            className={`${styles.previewShell} ${
+              mobileMode !== "preview" ? styles["previewShell--hiddenMobile"] : ""
+            }`}
+          >
+            <div className={styles.previewBadgeRow}>
+              <span className={styles.previewLabel}>
+                Vista previa · {activeTemplate.name}
+              </span>
+              {(isDirty || hasDraft) && (
+                <span className={styles.draftBadge}>
+                  {isDirty ? "Sin guardar" : "Borrador"}
+                </span>
+              )}
+            </div>
+            <div className={styles.previewFrame}>
+              <iframe
+                src={previewSrc}
+                title={`Vista previa de ${businessName}`}
+                style={{
+                  width: "100%",
+                  height: 620,
+                  border: "none",
+                  borderRadius: 20,
+                  background: "#FFFFFF",
+                  display: "block",
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          className={`${styles.editorArea} ${
+            mobileMode !== "edit" ? styles["editorArea--hiddenMobile"] : ""
+          }`}
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
         {/* 5 Semantic Merchant-First Tabs */}
         <div className={styles.tabs} role="tablist">
           <button
@@ -617,7 +641,7 @@ export function MobileLandingEditor({
             onClick={() => setActiveTab("appearance")}
           >
             <Palette size={17} />
-            <span>Apariencia</span>
+            <span>Colores</span>
           </button>
 
           <button
@@ -643,7 +667,7 @@ export function MobileLandingEditor({
             onClick={() => setActiveTab("catalog")}
           >
             <ShoppingBag size={17} />
-            <span>Catálogo y Pie</span>
+            <span>Catálogo</span>
           </button>
 
           <button
@@ -656,7 +680,7 @@ export function MobileLandingEditor({
             onClick={() => setActiveTab("popup")}
           >
             <Megaphone size={17} />
-            <span>Pop-up</span>
+            <span>Aviso</span>
           </button>
         </div>
 
@@ -724,21 +748,6 @@ export function MobileLandingEditor({
                   </button>
                 );
               })}
-            </div>
-
-            {/* Bridge to Master Business Settings */}
-            <div className={styles.bizBridgeCard}>
-              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <Store size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
-                <span>
-                  <strong>{businessName}</strong>
-                  {city ? ` · ${city}` : ""} — tu logo, horarios, dirección, WhatsApp y redes se toman automáticamente de los datos maestros de tu tienda.
-                </span>
-              </div>
-              <Link href="/configuraciones" className={styles.bizBridgeLink}>
-                <span>Editar Mi Negocio</span>
-                <ExternalLink size={13} />
-              </Link>
             </div>
 
             {ALLOW_DASHBOARD_SECTION_EDITING ? (
@@ -1425,9 +1434,22 @@ export function MobileLandingEditor({
           </>
         )}
 
-        {/* 4. TAB: CATÁLOGO Y PIE */}
+        {/* 4. TAB: CATÁLOGO */}
         {activeTab === "catalog" && (
           <>
+            <div className={styles.bizBridgeCard}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <span>
+                  ¿Quieres agregar productos, fotos o cambiar precios?
+                </span>
+              </div>
+              <Link href="/dashboard/catalogo" className={styles.bizBridgeLink}>
+                <span>Administrar productos</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
+
             {catalogFields.length > 0 && (
               <div className={styles.panel}>
                 <div>
@@ -1476,25 +1498,47 @@ export function MobileLandingEditor({
               </div>
             )}
 
-            <PaymentMethodsPanel
-              footerConfig={payload.footerConfig}
-              availableMethods={availablePaymentMethods}
-              onChangeFooter={handleFooterChange}
-              footerSchemaFields={footerFields}
-              paramValues={resolvedTemplateParams}
-              onChangeParam={handleTemplateParamChange}
-            />
+            {footerFields.length > 0 && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Pie de página</h2>
+                  <p className={styles.panelHint}>
+                    Personaliza la información visible en la parte inferior de tu tienda.
+                  </p>
+                </div>
+
+                <TemplateSectionFields
+                  schema={footerFields}
+                  section="footer"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            )}
+
+            <div className={styles.bizBridgeCard}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <span>
+                  Los medios de pago aceptados se administran de forma independiente en Configuraciones.
+                </span>
+              </div>
+              <Link href="/dashboard/tienda/configuraciones/pagos" className={styles.bizBridgeLink}>
+                <span>Configurar medios de pago</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
           </>
         )}
 
-        {/* 5. TAB: POP-UP */}
+        {/* 5. TAB: AVISO DE BIENVENIDA */}
         {activeTab === "popup" && (
           <div className={styles.panel}>
             <div className={styles.panelHeaderRow}>
               <div>
-                <h2 className={styles.panelTitle}>Pop-up de Inicio</h2>
+                <h2 className={styles.panelTitle}>Aviso de bienvenida</h2>
                 <p className={styles.panelHint}>
-                  Muestra un anuncio promocional o aviso importante al entrar a tu tienda. Se muestra solo una vez por sesión.
+                  Muestra un anuncio promocional o mensaje importante cuando alguien entra a tu tienda.
                 </p>
               </div>
               <label
@@ -1527,7 +1571,7 @@ export function MobileLandingEditor({
             </div>
 
             <div className={styles.fieldGroup}>
-              <label className={styles.label}>Imagen del pop-up (ej. banner de descuento)</label>
+              <label className={styles.label}>Imagen del aviso (ej. banner de descuento)</label>
               <input
                 ref={popupFileRef}
                 type="file"
@@ -1700,6 +1744,7 @@ export function MobileLandingEditor({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Sticky Action Bar */}
@@ -1725,13 +1770,36 @@ export function MobileLandingEditor({
         <button
           type="button"
           className={styles.publishBtn}
-          disabled={isPending}
-          onClick={handlePublish}
+          disabled={isPending || !hasPublishableChanges}
+          onClick={() => setShowPublishConfirm(true)}
         >
           {isPending ? <Loader2 size={16} className={styles.spin} /> : <Check size={16} />}
           <span>Publicar</span>
         </button>
       </div>
+
+      <ConfirmationModal
+        isOpen={showPublishConfirm}
+        onClose={() => setShowPublishConfirm(false)}
+        onConfirm={handlePublish}
+        title="¿Publicar estos cambios en tu tienda?"
+        confirmText="Confirmar y publicar"
+        cancelText="Seguir editando"
+        variant="primary"
+        isLoading={isPending}
+        message={
+          <div>
+            <p style={{ margin: "0 0 10px 0" }}>
+              Tus clientes verán de inmediato las siguientes actualizaciones en tu tienda:
+            </p>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
+              {pendingPublishChanges.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        }
+      />
     </div>
   );
 }

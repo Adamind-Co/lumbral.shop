@@ -3,9 +3,12 @@
 import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
 import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
-import { revalidatePaymentMethodsCache } from "@/lib/cache";
+import { landingRepository } from "@/lib/repositories/landing.repository";
+import { tenantRepository } from "@/lib/repositories/tenant.repository";
+import { revalidateLandingCache, revalidatePaymentMethodsCache } from "@/lib/cache";
+import { revalidatePath } from "next/cache";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
-import type { PaymentMethodDefinition } from "@/lib/types/landing";
+import type { FooterConfig, PaymentMethodDefinition } from "@/lib/types/landing";
 
 async function requireSuperAdmin() {
   const session = await getSession();
@@ -102,5 +105,37 @@ export async function deletePaymentMethodAction(id: string): Promise<{
   } catch (error) {
     console.error("Error deleting payment method:", error);
     return { success: false, message: "No se pudo eliminar el medio de pago." };
+  }
+}
+
+export async function updateStorePaymentMethodsAction(
+  footerConfig: FooterConfig
+): Promise<{ success: boolean; message: string }> {
+  const session = await getSession();
+  if (!session?.tenantId) {
+    return { success: false, message: "Sesión expirada." };
+  }
+
+  try {
+    const cleanConfig: FooterConfig = {
+      showPaymentMethods: Boolean(footerConfig.showPaymentMethods),
+      paymentMethods: Array.isArray(footerConfig.paymentMethods)
+        ? footerConfig.paymentMethods
+        : [],
+    };
+
+    await landingRepository.updatePaymentMethods(session.tenantId, cleanConfig);
+
+    const tenant = await tenantRepository.findById(session.tenantId);
+    if (tenant?.slug) {
+      revalidateLandingCache(session.tenantId, tenant.slug);
+    }
+    revalidatePath("/dashboard/tienda/configuraciones/pagos");
+    revalidatePath("/dashboard/tienda/diseno");
+
+    return { success: true, message: "Medios de pago actualizados" };
+  } catch (error) {
+    console.error("Error updating store payment methods:", error);
+    return { success: false, message: "No se pudieron guardar los medios de pago." };
   }
 }
