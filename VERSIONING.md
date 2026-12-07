@@ -56,7 +56,21 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.4.0`)
+## 4. Línea Base Actual (`0.5.0`)
+
+- **Versión anterior:** `0.4.0`
+- **Versión actual:** `0.5.0`
+- **Hitos incluidos en `0.5.0`:**
+  - **Migración de Dashboard a `/dashboard/*`:**
+    - Nueva jerarquía de rutas (`/dashboard/inicio`, `/dashboard/catalogo`, `/dashboard/analitica`, `/dashboard/plan`, `/dashboard/soporte`, `/dashboard/tienda/diseno`, `/dashboard/tienda/configuraciones/*`) con redirecciones desde rutas legacy y actualización de `proxy.ts`, `Sidebar`, `MobileDashboardNav` y revalidaciones de caché.
+    - Modularización de configuraciones de tienda (`StoreGeneralCard`, `StoreContactCard`, `StoreLinksCard`, `StorePaymentMethodsCard`) y acción `updateStorePaymentMethodsAction`.
+  - **Rediseño de Landing Page con Showcase 3D:**
+    - Nuevo componente interactivo `ShoeShowcase3D` con Three.js (`three`, `@types/three`) y rediseño visual de `LandingClient` / `page.module.css`.
+  - **Optimización de Imágenes en Servidor y Gobernanza Legal:**
+    - Pipeline de optimización server-side con `sharp` (`lib/server-image.ts` + `server-image.test.ts`), mejoras en recorte/compresión cliente y almacenamiento.
+    - Barra legal obligatoria `LumaLegalBar` integrada en `LumaCopyrightBar` (`LumaFooterProps`), más detección de cambios parciales `landing-diff` (`lib/storefront/core/landing-diff.ts` + `landing-diff.test.ts`).
+
+### Versión `0.4.0`
 
 - **Versión anterior:** `0.3.0`
 - **Versión actual:** `0.4.0`
