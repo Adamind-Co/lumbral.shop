@@ -37,6 +37,7 @@ export const landingRepository = {
    */
   async getEditorLanding(tenantId: string): Promise<{
     payload: LandingPayload;
+    publishedPayload: LandingPayload | null;
     hasDraft: boolean;
     publishedAt: Date | null;
   }> {
@@ -50,6 +51,7 @@ export const landingRepository = {
         sectionsConfig: true,
         settingsConfig: true,
         draftConfig: true,
+        isPublished: true,
         publishedAt: true,
       },
     });
@@ -57,10 +59,15 @@ export const landingRepository = {
     if (!config) {
       return {
         payload: buildDefaultLandingPayload(),
+        publishedPayload: null,
         hasDraft: false,
         publishedAt: null,
       };
     }
+
+    const publishedPayload = config.isPublished
+      ? normalizeLandingPayload(config)
+      : null;
 
     if (config.draftConfig && typeof config.draftConfig === "object") {
       const draftObj = config.draftConfig as Partial<LandingPayload>;
@@ -69,6 +76,7 @@ export const landingRepository = {
           ...draftObj,
           settingsConfig: config.settingsConfig,
         }),
+        publishedPayload,
         hasDraft: true,
         publishedAt: config.publishedAt,
       };
@@ -76,6 +84,7 @@ export const landingRepository = {
 
     return {
       payload: normalizeLandingPayload(config),
+      publishedPayload,
       hasDraft: false,
       publishedAt: config.publishedAt,
     };
@@ -103,6 +112,10 @@ export const landingRepository = {
       !Array.isArray(existing.settingsConfig)
         ? (existing.settingsConfig as Record<string, unknown>)
         : {};
+    const preservedFooter =
+      prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
+        ? prevSettings.footerConfig
+        : normalized.footerConfig;
 
     return prisma.landingConfig.upsert({
       where: { tenantId },
@@ -116,7 +129,7 @@ export const landingRepository = {
         settingsConfig: {
           ...prevSettings,
           popupConfig: normalized.popupConfig,
-          footerConfig: normalized.footerConfig,
+          footerConfig: preservedFooter,
         } as unknown as Prisma.InputJsonValue,
         draftConfig: normalized as unknown as Prisma.InputJsonValue,
         isPublished: false,
@@ -150,10 +163,14 @@ export const landingRepository = {
       !Array.isArray(existing.settingsConfig)
         ? (existing.settingsConfig as Record<string, unknown>)
         : {};
+    const preservedFooter =
+      prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
+        ? prevSettings.footerConfig
+        : normalized.footerConfig;
     const nextSettings = {
       ...prevSettings,
       popupConfig: normalized.popupConfig,
-      footerConfig: normalized.footerConfig,
+      footerConfig: preservedFooter,
     };
 
     return prisma.landingConfig.upsert({
@@ -192,6 +209,71 @@ export const landingRepository = {
       where: { tenantId },
       data: {
         draftConfig: null as unknown as Prisma.NullableJsonNullValueInput,
+      },
+    });
+  },
+
+  /**
+   * Updates payment methods independently from the visual design draft.
+   * Syncs both live settingsConfig.footerConfig and draftConfig.footerConfig (if present).
+   */
+  async updatePaymentMethods(
+    tenantId: string,
+    footerConfig: LandingPayload["footerConfig"]
+  ) {
+    const existing = await prisma.landingConfig.findUnique({
+      where: { tenantId },
+      select: { settingsConfig: true, draftConfig: true },
+    });
+
+    const prevSettings =
+      existing?.settingsConfig &&
+      typeof existing.settingsConfig === "object" &&
+      !Array.isArray(existing.settingsConfig)
+        ? (existing.settingsConfig as Record<string, unknown>)
+        : {};
+
+    const nextSettings = {
+      ...prevSettings,
+      footerConfig,
+    };
+
+    const nextDraft =
+      existing?.draftConfig &&
+      typeof existing.draftConfig === "object" &&
+      !Array.isArray(existing.draftConfig)
+        ? {
+            ...(existing.draftConfig as Record<string, unknown>),
+            footerConfig,
+          }
+        : undefined;
+
+    if (!existing) {
+      const defaults = buildDefaultLandingPayload();
+      return prisma.landingConfig.create({
+        data: {
+          tenantId,
+          templateId: defaults.templateId,
+          heroConfig: defaults.heroConfig as unknown as Prisma.InputJsonValue,
+          slidesConfig: defaults.slidesConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: defaults.themeConfig as unknown as Prisma.InputJsonValue,
+          sectionsConfig: defaults.sectionsConfig as unknown as Prisma.InputJsonValue,
+          settingsConfig: {
+            popupConfig: defaults.popupConfig,
+            footerConfig,
+          } as unknown as Prisma.InputJsonValue,
+          isPublished: false,
+        },
+      });
+    }
+
+    return prisma.landingConfig.update({
+      where: { tenantId },
+      data: {
+        settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
+        ...(nextDraft
+          ? { draftConfig: nextDraft as unknown as Prisma.InputJsonValue }
+          : {}),
       },
     });
   },

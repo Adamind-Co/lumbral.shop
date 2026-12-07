@@ -219,6 +219,14 @@ describe("Template Governance, Segmentation, Payment Methods & Centralized Lumbr
       expect(homeCopyright, `Home of ${tpl.id} must render LumaCopyrightBar`).not.toBeNull();
       expect(homeCopyright?.textContent).toContain("Lumbral");
 
+      const homeLegalBar = homeRender.container.querySelector('[data-luma-legal-bar="true"]');
+      expect(homeLegalBar, `Home of ${tpl.id} must render LumaLegalBar`).not.toBeNull();
+      expect(homeLegalBar?.querySelector('[data-luma-legal-trigger="privacy"]')).not.toBeNull();
+      expect(homeLegalBar?.querySelector('[data-luma-legal-trigger="terms"]')).not.toBeNull();
+      expect(homeLegalBar?.querySelector('[data-luma-legal-trigger="cookies"]')).toBeNull();
+      expect(homeLegalBar?.querySelector('[data-luma-legal-trigger="consumer"]')).toBeNull();
+      expect(homeLegalBar?.querySelector('a[href="https://www.sic.gov.co"]')).toBeNull();
+
       const homePayments = homeRender.container.querySelector(
         '[data-luma-payment-methods="true"]'
       );
@@ -251,6 +259,10 @@ describe("Template Governance, Segmentation, Payment Methods & Centralized Lumbr
       expect(
         detailRender.container.querySelector('[data-luma-copyright="true"]'),
         `ProductDetail of ${tpl.id} must render LumaCopyrightBar`
+      ).not.toBeNull();
+      expect(
+        detailRender.container.querySelector('[data-luma-legal-bar="true"]'),
+        `ProductDetail of ${tpl.id} must render LumaLegalBar`
       ).not.toBeNull();
       expect(
         detailRender.container.querySelector('[data-luma-payment-methods="true"]'),
@@ -377,5 +389,36 @@ describe("Template Governance, Segmentation, Payment Methods & Centralized Lumbr
     expect(container.querySelector('[data-payment-method="pse"]')).not.toBeNull();
     const pseImg = getByAltText("PSE") as HTMLImageElement;
     expect(pseImg.getAttribute("src")).toBe("https://cdn.example.com/pse-logo.webp");
+  });
+
+  it("opens Colombian legal documents modal personalized with the registered store name", async () => {
+    const landing = {
+      ...buildDefaultLandingPayload(SAMPLE_TENANT.name, "#0F3D24", "#F25C19"),
+      templateId: "editorial-clean" as const,
+    };
+
+    const element = await TemplateRenderer({
+      tenant: SAMPLE_TENANT,
+      landing,
+      categories: SAMPLE_CATEGORIES,
+      isPreview: false,
+    });
+    const { container } = render(element);
+
+    const privacyBtn = container.querySelector(
+      '[data-luma-legal-trigger="privacy"]'
+    ) as HTMLButtonElement;
+    expect(privacyBtn).not.toBeNull();
+    fireEvent.click(privacyBtn);
+
+    const modal = container.querySelector('[data-luma-legal-modal="true"]');
+    expect(modal).not.toBeNull();
+    expect(modal?.textContent).toContain(SAMPLE_TENANT.name);
+    expect(modal?.textContent).toContain("Ley 1581 de 2012");
+
+    const termsTab = modal?.querySelector('[role="tab"]:nth-child(2)') as HTMLButtonElement;
+    fireEvent.click(termsTab);
+    expect(modal?.textContent).toContain("Ley 1480 de 2011");
+    expect(modal?.textContent).toContain(SAMPLE_TENANT.name);
   });
 });

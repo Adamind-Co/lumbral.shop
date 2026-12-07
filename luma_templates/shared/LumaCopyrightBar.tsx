@@ -1,8 +1,9 @@
 import React from "react";
 import type { LumaTenantContext } from "../contracts";
+import { LumaLegalBar, type LumaLegalTenantInfo } from "./LumaLegalBar";
 
 interface LumaCopyrightBarProps {
-  tenant: Pick<LumaTenantContext, "name" | "city">;
+  tenant: LumaLegalTenantInfo | Pick<LumaTenantContext, "name" | "city">;
   tone?: "auto" | "dark";
 }
 
@@ -14,10 +15,27 @@ interface LumaCopyrightBarProps {
 export function LumaCopyrightBar({ tenant, tone = "auto" }: LumaCopyrightBarProps) {
   const currentYear = new Date().getFullYear();
   const isDark = tone === "dark";
+  const legalTenant: LumaLegalTenantInfo = {
+    name: tenant.name,
+    city: tenant.city,
+    address: "address" in tenant ? tenant.address : null,
+    phone: "phone" in tenant ? tenant.phone : null,
+    whatsappNumber: "whatsappNumber" in tenant ? tenant.whatsappNumber : null,
+    whatsappUrl: "whatsappUrl" in tenant ? tenant.whatsappUrl : undefined,
+    allowDelivery: "allowDelivery" in tenant ? tenant.allowDelivery : true,
+    allowTakeout: "allowTakeout" in tenant ? tenant.allowTakeout : true,
+    allowWhatsAppOrdering:
+      "allowWhatsAppOrdering" in tenant ? tenant.allowWhatsAppOrdering : true,
+    isMenuOnly: "isMenuOnly" in tenant ? tenant.isMenuOnly : false,
+    websiteUrl: "websiteUrl" in tenant ? tenant.websiteUrl : null,
+  };
 
   return (
-    <div
-      data-luma-copyright="true"
+    <>
+      <LumaLegalBar tenant={legalTenant} tone={tone} />
+
+      <div
+        data-luma-copyright="true"
       style={{
         marginTop: 16,
         paddingTop: 16,
@@ -102,5 +120,6 @@ export function LumaCopyrightBar({ tenant, tone = "auto" }: LumaCopyrightBarProp
         </a>
       </div>
     </div>
+    </>
   );
 }

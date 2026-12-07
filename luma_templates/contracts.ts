@@ -1,4 +1,4 @@
-import type { LandingPayload, TemplateId } from "@/lib/types/landing";
+import type { FooterConfig, LandingPayload, TemplateId } from "@/lib/types/landing";
 import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 import type { StorefrontCartItem } from "@/lib/storefront/core/types";
 
@@ -135,3 +135,15 @@ export interface LumaCartDrawerProps {
 }
 
 export type LumaCartDrawerComponent = React.ComponentType<LumaCartDrawerProps>;
+
+/**
+ * Contrato mínimo que todo footer de plantilla Lumbral debe cumplir:
+ * - Recibe `tenant` y opcionalmente `footerConfig` (medios de pago colombianos).
+ * - Debe montar `LumaCopyrightBar`, el cual incluye obligatoriamente `LumaLegalBar`
+ *   (Política de Privacidad Ley 1581/2012 y Términos y Condiciones Ley 1480/2011)
+ *   personalizado con `tenant.name`.
+ */
+export interface LumaFooterProps {
+  tenant: LumaTenantContext;
+  footerConfig?: FooterConfig | null;
+}
