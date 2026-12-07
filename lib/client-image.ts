@@ -1,20 +1,20 @@
 /**
- * Compresses and resizes an image file in the browser before uploading.
- * Ideal for mobile camera photos (5-12MB) to ensure fast uploads on 4G.
+ * Applies a lightweight browser-side safety resize only for large images (>1.5MB)
+ * before upload, leaving final Lanczos3 resizing and WebP encoding to the server.
  */
 export async function compressImageForUpload(
   file: File,
   options: { maxWidth?: number; quality?: number } = {}
 ): Promise<File> {
-  const { maxWidth = 1600, quality = 0.82 } = options;
+  const { maxWidth = 2400, quality = 0.92 } = options;
 
   // Skip SVGs or GIFs to preserve vector/animation integrity
   if (file.type === "image/svg+xml" || file.type === "image/gif") {
     return file;
   }
 
-  // Skip already small files (< 350KB)
-  if (file.size <= 350 * 1024) {
+  // Let the server-side sharp pipeline handle files already within a fast upload size
+  if (file.size <= 1.5 * 1024 * 1024) {
     return file;
   }
 
@@ -41,6 +41,8 @@ export async function compressImageForUpload(
         return;
       }
 
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, width, height);
 
       canvas.toBlob(

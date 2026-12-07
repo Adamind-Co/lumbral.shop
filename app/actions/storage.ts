@@ -2,6 +2,7 @@
 
 import { getEnv } from "@/lib/config/env";
 import { prisma } from "@/lib/prisma";
+import { optimizeImageBuffer } from "@/lib/server-image";
 import { getSession } from "@/lib/session";
 import { getStorageProvider } from "@/lib/storage";
 import { v4 as uuidv4 } from "uuid";
@@ -170,17 +171,26 @@ export async function uploadImageAction(formData: FormData, folder: string) {
     const session = await getSession();
     const tenantPrefix = session?.tenantId ? `${session.tenantId}/` : "";
     const safeFolder = folder.replace(/^\/+|\/+$/g, "") || "catalogo";
-    const fileName = `${uuidv4()}.${fileExt || "png"}`;
-    const key = `${tenantPrefix}${safeFolder}/${fileName}`;
 
     const arrayBuffer = await file.arrayBuffer();
-    const body = Buffer.from(arrayBuffer);
+    const rawBody = Buffer.from(arrayBuffer);
+
+    const processed = await optimizeImageBuffer({
+      body: rawBody,
+      mimeType: mimeType || "image/jpeg",
+      ext: fileExt || "png",
+      fileName: file.name || "image",
+      folder: safeFolder,
+    });
+
+    const fileName = `${uuidv4()}.${processed.ext || "webp"}`;
+    const key = `${tenantPrefix}${safeFolder}/${fileName}`;
 
     const provider = getStorageProvider();
     const result = await provider.upload({
       key,
-      body,
-      contentType: mimeType || "image/jpeg",
+      body: processed.body,
+      contentType: processed.mimeType,
       cacheControl: "3600",
     });
 
@@ -191,9 +201,9 @@ export async function uploadImageAction(formData: FormData, folder: string) {
           url: result.publicUrl,
           key: result.key,
           folder: safeFolder,
-          fileName: file.name || fileName,
-          mimeType: mimeType || "image/jpeg",
-          sizeBytes: file.size,
+          fileName: processed.fileName || fileName,
+          mimeType: processed.mimeType,
+          sizeBytes: processed.sizeBytes,
         });
       } catch (dbErr) {
         console.error("Failed to register MediaAsset:", dbErr);
