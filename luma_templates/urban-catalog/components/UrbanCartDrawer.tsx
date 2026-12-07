@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bike, ChevronDown, MessageSquare, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatCOP, getCartItemModifiersText } from "@/lib/storefront/core/whatsapp-message";
 import type { LumaCartDrawerProps } from "../../contracts";
@@ -54,11 +55,11 @@ export function UrbanCartDrawer({
     whatsappNumber,
   });
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
-  return (
+  return createPortal(
     <div
       className={styles.overlay}
       role="dialog"
@@ -333,6 +334,7 @@ export function UrbanCartDrawer({
           </footer>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }

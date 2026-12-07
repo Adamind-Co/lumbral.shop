@@ -1,14 +1,20 @@
-import { LUMA_TEMPLATES } from "@/lib/templates/registry";
+import { getTemplateById, LUMA_TEMPLATES } from "@/lib/templates/registry";
 import {
+  buildPaymentMethodDefinition,
+  DEFAULT_FOOTER_CONFIG,
   DEFAULT_HERO_CONFIG,
   DEFAULT_POPUP_CONFIG,
   DEFAULT_SECTIONS_CONFIG,
   DEFAULT_THEME_CONFIG,
+  isValidPaymentMethodId,
   type AmbientEffect,
   type HeroLayout,
   type LandingPayload,
   type MotionLevel,
+  type PaymentMethodDefinition,
+  type PaymentMethodId,
   type TemplateId,
+  type TemplateParamValue,
   type ThemeConfig,
 } from "@/lib/types/landing";
 
@@ -144,7 +150,67 @@ export function validateAndSanitizeLandingPayload(
       ? (raw.themeConfig as Record<string, unknown>)
       : {};
 
-  const themeConfig = {
+  const rawTemplateParams =
+    rawTheme.templateParams &&
+    typeof rawTheme.templateParams === "object" &&
+    !Array.isArray(rawTheme.templateParams)
+      ? (rawTheme.templateParams as Record<string, unknown>)
+      : {};
+
+  const rawById =
+    rawTheme.templateParamsById &&
+    typeof rawTheme.templateParamsById === "object" &&
+    !Array.isArray(rawTheme.templateParamsById)
+      ? (rawTheme.templateParamsById as Record<string, unknown>)
+      : {};
+
+  function sanitizeParamsForTemplate(
+    tplId: TemplateId,
+    source: Record<string, unknown>
+  ): Record<string, TemplateParamValue> {
+    const def = getTemplateById(tplId);
+    const out: Record<string, TemplateParamValue> = {};
+    for (const field of def.paramSchema) {
+      const val = source[field.key];
+      if (field.type === "boolean") {
+        out[field.key] =
+          typeof val === "boolean" ? val : Boolean(field.defaultValue);
+      } else if (field.type === "select") {
+        const valid = field.options?.some((o) => o.value === val);
+        out[field.key] =
+          typeof val === "string" && valid ? val : String(field.defaultValue);
+      } else {
+        out[field.key] =
+          typeof val === "string"
+            ? val.trim().slice(0, field.maxLength ?? 120)
+            : String(field.defaultValue);
+      }
+    }
+    return out;
+  }
+
+  const templateParamsById: Partial<Record<TemplateId, Record<string, TemplateParamValue>>> = {};
+  for (const tpl of LUMA_TEMPLATES) {
+    const candidate = rawById[tpl.id];
+    if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+      templateParamsById[tpl.id] = sanitizeParamsForTemplate(
+        tpl.id,
+        candidate as Record<string, unknown>
+      );
+    }
+  }
+
+  const activeSource =
+    rawById[templateId] &&
+    typeof rawById[templateId] === "object" &&
+    !Array.isArray(rawById[templateId])
+      ? { ...(rawById[templateId] as Record<string, unknown>), ...rawTemplateParams }
+      : rawTemplateParams;
+
+  const templateParams = sanitizeParamsForTemplate(templateId, activeSource);
+  templateParamsById[templateId] = templateParams;
+
+  const themeConfig: ThemeConfig = {
     primaryColor: sanitizeHexColor(rawTheme.primaryColor, DEFAULT_THEME_CONFIG.primaryColor),
     accentColor: sanitizeHexColor(rawTheme.accentColor, DEFAULT_THEME_CONFIG.accentColor),
     surfaceTone:
@@ -167,6 +233,8 @@ export function validateAndSanitizeLandingPayload(
       VALID_AMBIENT.has(rawTheme.ambientEffect as AmbientEffect)
         ? (rawTheme.ambientEffect as AmbientEffect)
         : DEFAULT_THEME_CONFIG.ambientEffect,
+    templateParams,
+    templateParamsById,
   };
 
   const rawSections = Array.isArray(raw.sectionsConfig)
@@ -203,6 +271,58 @@ export function validateAndSanitizeLandingPayload(
         : DEFAULT_POPUP_CONFIG.delayMs,
   };
 
+  const rawFooter =
+    raw.footerConfig && typeof raw.footerConfig === "object"
+      ? (raw.footerConfig as Record<string, unknown>)
+      : {};
+
+  const sanitizedPaymentMethods = Array.isArray(rawFooter.paymentMethods)
+    ? Array.from(
+        new Set(
+          rawFooter.paymentMethods
+            .map((id) => (typeof id === "string" ? id.trim().toLowerCase() : ""))
+            .filter((id): id is PaymentMethodId => isValidPaymentMethodId(id))
+        )
+      ).slice(0, 30)
+    : [...DEFAULT_FOOTER_CONFIG.paymentMethods];
+
+  const sanitizedSnapshot: PaymentMethodDefinition[] | undefined = Array.isArray(
+    rawFooter.catalogSnapshot
+  )
+    ? rawFooter.catalogSnapshot
+        .filter(
+          (m): m is Record<string, unknown> =>
+            Boolean(
+              m &&
+                typeof m === "object" &&
+                isValidPaymentMethodId((m as Record<string, unknown>).id) &&
+                typeof (m as Record<string, unknown>).label === "string"
+            )
+        )
+        .slice(0, 40)
+        .map((m, idx) =>
+          buildPaymentMethodDefinition({
+            id: String(m.id),
+            slug: typeof m.slug === "string" ? clampString(m.slug, 48) : undefined,
+            label: clampString(m.label, 60, String(m.id)),
+            shortLabel:
+              typeof m.shortLabel === "string"
+                ? clampString(m.shortLabel, 60)
+                : undefined,
+            logoUrl: sanitizeSafeUrl(m.logoUrl),
+            isSystem: Boolean(m.isSystem),
+            isActive: typeof m.isActive === "boolean" ? m.isActive : true,
+            sortOrder: typeof m.sortOrder === "number" ? m.sortOrder : idx,
+          })
+        )
+    : undefined;
+
+  const footerConfig = {
+    showPaymentMethods: Boolean(rawFooter.showPaymentMethods),
+    paymentMethods: sanitizedPaymentMethods,
+    ...(sanitizedSnapshot ? { catalogSnapshot: sanitizedSnapshot } : {}),
+  };
+
   return {
     templateId,
     heroConfig,
@@ -210,5 +330,6 @@ export function validateAndSanitizeLandingPayload(
     themeConfig,
     sectionsConfig: sectionsConfig.length > 0 ? sectionsConfig : DEFAULT_SECTIONS_CONFIG,
     popupConfig,
+    footerConfig,
   };
 }

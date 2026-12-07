@@ -542,7 +542,23 @@ model SupportTicket {
 model TemplateAsset {
   templateId      String   @id
   previewImageUrl String?
+  isEnabled       Boolean  @default(true)
   updatedAt       DateTime @updatedAt
+}
+
+// ─── PAYMENT METHOD ASSETS (GLOBAL CATALOG) ───────────────────────────────────
+
+model PaymentMethodAsset {
+  id        String   @id
+  label     String
+  logoUrl   String?
+  isActive  Boolean  @default(true)
+  isSystem  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
 }
 
 // ─── PILOTS & PROSPECTS CRM ───────────────────────────────────────────────────

@@ -153,80 +153,71 @@ export function GlobalPlatformMetrics({ metrics }: Props) {
         </div>
 
         {/* Subscription Plan Distribution */}
-        <div className={styles.detailCard}>
-          <div className={styles.detailCardHeader}>
-            <div className={styles.detailHeaderTitle}>
-              <PieChart size={18} className={styles.detailIcon} />
-              <h3>Distribución de Planes SaaS</h3>
-            </div>
-            <span className={styles.totalBadge}>4 Planes</span>
-          </div>
-          <div className={styles.planBars}>
-            <div className={styles.planBarRow}>
-              <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Emprendedor ($19.900+)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.EMPRENDEDOR} negocios</span>
-              </div>
-              <div className={styles.barTrack}>
-                <div
-                  className={styles.barFill}
-                  style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.EMPRENDEDOR / metrics.totalTenants) * 100 : 0}%`,
-                    backgroundColor: "#64748B",
-                  }}
-                />
-              </div>
-            </div>
+        {(() => {
+          const BAR_COLORS = ["#64748B", "#16A34A", "#7C3AED", "#EA580C", "#2563EB"];
+          const planItems =
+            metrics.planBreakdown && metrics.planBreakdown.length > 0
+              ? metrics.planBreakdown
+              : Object.entries(metrics.planDistribution ?? {}).map(([key, count]) => ({
+                  id: key,
+                  key,
+                  label: key,
+                  priceMonthly: null as number | null,
+                  count,
+                }));
 
-            <div className={styles.planBarRow}>
-              <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Crecimiento ($29.900+)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.CRECIMIENTO} negocios</span>
+          return (
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <div className={styles.detailHeaderTitle}>
+                  <PieChart size={18} className={styles.detailIcon} />
+                  <h3>Distribución de Planes SaaS</h3>
+                </div>
+                <span className={styles.totalBadge}>
+                  {planItems.length} {planItems.length === 1 ? "Plan" : "Planes"}
+                </span>
               </div>
-              <div className={styles.barTrack}>
-                <div
-                  className={styles.barFill}
-                  style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.CRECIMIENTO / metrics.totalTenants) * 100 : 0}%`,
-                    backgroundColor: "#16A34A",
-                  }}
-                />
+              <div className={styles.planBars}>
+                {planItems.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: "0.8125rem", color: "#64748B" }}>
+                    No hay planes registrados en la base de datos.
+                  </p>
+                ) : (
+                  planItems.map((item, idx) => (
+                    <div key={item.id} className={styles.planBarRow}>
+                      <div className={styles.planBarHeader}>
+                        <span className={styles.planBarName}>
+                          {item.label}
+                          {typeof item.priceMonthly === "number"
+                            ? item.priceMonthly === 0
+                              ? " (Gratis)"
+                              : ` (${formatCurrencyCOP(item.priceMonthly)}/m)`
+                            : ""}
+                        </span>
+                        <span className={styles.planBarCount}>
+                          {item.count} {item.count === 1 ? "negocio" : "negocios"}
+                        </span>
+                      </div>
+                      <div className={styles.barTrack}>
+                        <div
+                          className={styles.barFill}
+                          style={{
+                            width: `${
+                              metrics.totalTenants > 0
+                                ? (item.count / metrics.totalTenants) * 100
+                                : 0
+                            }%`,
+                            backgroundColor: BAR_COLORS[idx % BAR_COLORS.length],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
-
-            <div className={styles.planBarRow}>
-              <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>Negocio Pro ($49.900+)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.NEGOCIO_PRO} negocios</span>
-              </div>
-              <div className={styles.barTrack}>
-                <div
-                  className={styles.barFill}
-                  style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.NEGOCIO_PRO / metrics.totalTenants) * 100 : 0}%`,
-                    backgroundColor: "#7C3AED",
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className={styles.planBarRow}>
-              <div className={styles.planBarHeader}>
-                <span className={styles.planBarName}>A Medida ($99.900+)</span>
-                <span className={styles.planBarCount}>{metrics.planDistribution.A_MEDIDA} negocios</span>
-              </div>
-              <div className={styles.barTrack}>
-                <div
-                  className={styles.barFill}
-                  style={{
-                    width: `${metrics.totalTenants > 0 ? (metrics.planDistribution.A_MEDIDA / metrics.totalTenants) * 100 : 0}%`,
-                    backgroundColor: "#EA580C",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+          );
+        })()}
       </div>
     </div>
   );

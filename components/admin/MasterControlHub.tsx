@@ -15,6 +15,8 @@ import {
   X,
   LayoutTemplate,
   Rocket,
+  Layers,
+  CreditCard,
 } from "lucide-react";
 import { CommandCenterOverview } from "./overview/CommandCenterOverview";
 import { SubscriptionsDashboardClient } from "./subscriptions/SubscriptionsDashboardClient";
@@ -23,6 +25,8 @@ import { ProspectsDirectory } from "./prospects/ProspectsDirectory";
 import { TicketsManager } from "./tickets/TicketsManager";
 import { MarketResearchBI } from "./market-research/MarketResearchBI";
 import { TemplatePreviewsManager } from "./templates/TemplatePreviewsManager";
+import { PaymentMethodsManager } from "./payments/PaymentMethodsManager";
+import { PlansManager } from "./plans/PlansManager";
 import { RestaurantDetailDrawer } from "./clients/RestaurantDetailDrawer";
 import {
   CreateClientModal,
@@ -44,6 +48,8 @@ import type {
   UserAccountSummary,
 } from "@/lib/repositories/platform-admin.repository";
 import type { PlatformMarketReport } from "@/lib/repositories/market-research.repository";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
+import type { PaymentMethodDefinition } from "@/lib/types/landing";
 import styles from "./MasterControlHub.module.css";
 
 interface Props {
@@ -53,7 +59,10 @@ interface Props {
   marketReport: PlatformMarketReport;
   adminEmail?: string;
   templatePreviewImages?: Record<string, string>;
+  disabledTemplateIds?: string[];
   prospects?: ProspectRecord[];
+  plans?: AdminPlanSummary[];
+  paymentMethods?: PaymentMethodDefinition[];
 }
 
 export function MasterControlHub({
@@ -63,12 +72,23 @@ export function MasterControlHub({
   marketReport,
   adminEmail = "admin@luma.internal",
   templatePreviewImages = {},
+  disabledTemplateIds = [],
   prospects = [],
+  plans = [],
+  paymentMethods = [],
 }: Props) {
   const router = useRouter();
 
   const [activeSection, setActiveSection] = useState<
-    "overview" | "subscriptions" | "clients" | "prospects" | "tickets" | "bi" | "templates"
+    | "overview"
+    | "subscriptions"
+    | "clients"
+    | "prospects"
+    | "plans"
+    | "tickets"
+    | "bi"
+    | "templates"
+    | "payments"
   >("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -262,6 +282,23 @@ export function MasterControlHub({
             <span className={styles.counterBadge}>{prospects.length}</span>
           </button>
 
+          {/* 3c. Gestor de Planes */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${
+              activeSection === "plans" ? styles["navItem--active"] : ""
+            }`}
+            onClick={() => handleSwitch("plans")}
+          >
+            <div className={styles.navItemInner}>
+              <Layers size={18} />
+              <span className={styles.navItemText}>Gestor de Planes</span>
+            </div>
+            <span className={styles.counterBadge}>
+              {plans.filter((p) => p.isActive).length}
+            </span>
+          </button>
+
           {/* 4. Gestor de Tickets & Novedades */}
           <button
             type="button"
@@ -313,6 +350,23 @@ export function MasterControlHub({
               <span className={styles.navItemText}>Plantillas</span>
             </div>
           </button>
+
+          {/* 7. Medios de Pago */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${
+              activeSection === "payments" ? styles["navItem--active"] : ""
+            }`}
+            onClick={() => handleSwitch("payments")}
+          >
+            <div className={styles.navItemInner}>
+              <CreditCard size={18} />
+              <span className={styles.navItemText}>Medios de Pago</span>
+            </div>
+            <span className={styles.counterBadge}>
+              {paymentMethods.filter((m) => m.isActive !== false).length}
+            </span>
+          </button>
         </nav>
 
         {/* Sidebar Footer */}
@@ -332,7 +386,7 @@ export function MasterControlHub({
 
           {/* Footer Actions: Ir al Panel & Cerrar Sesión */}
           <div className={styles.footerActions}>
-            <Link href="/overview" className={styles.restaurantLink}>
+            <Link href="/dashboard/inicio" className={styles.restaurantLink}>
               <Store size={15} />
               <span>Ir al Panel</span>
             </Link>
@@ -372,6 +426,7 @@ export function MasterControlHub({
             <CommandCenterOverview
               tenants={tenants}
               metrics={metrics}
+              plans={plans}
               onNavigate={(sec) => handleSwitch(sec)}
               onExtend={(t) => {
                 setSelectedTenantForModal(t);
@@ -388,6 +443,7 @@ export function MasterControlHub({
           {activeSection === "subscriptions" && (
             <SubscriptionsDashboardClient
               tenants={tenants}
+              plans={plans}
               onOpenDetail={handleOpenDetail}
             />
           )}
@@ -423,6 +479,8 @@ export function MasterControlHub({
             />
           )}
 
+          {activeSection === "plans" && <PlansManager plans={plans} />}
+
           {activeSection === "tickets" && (
             <TicketsManager
               tenants={tenants}
@@ -433,12 +491,20 @@ export function MasterControlHub({
           {activeSection === "bi" && (
             <MarketResearchBI
               report={marketReport}
+              plans={plans}
               onOpenDetail={handleOpenDetailById}
             />
           )}
 
           {activeSection === "templates" && (
-            <TemplatePreviewsManager initialPreviewImages={templatePreviewImages} />
+            <TemplatePreviewsManager
+              initialPreviewImages={templatePreviewImages}
+              initialDisabledIds={disabledTemplateIds}
+            />
+          )}
+
+          {activeSection === "payments" && (
+            <PaymentMethodsManager initialMethods={paymentMethods} />
           )}
         </div>
       </main>
@@ -495,6 +561,7 @@ export function MasterControlHub({
 
       <ChangePlanModal
         tenant={selectedTenantForModal}
+        plans={plans}
         isOpen={isChangePlanOpen}
         onClose={() => setIsChangePlanOpen(false)}
         onSuccess={handleRefresh}
@@ -509,6 +576,13 @@ export function MasterControlHub({
       <CreateClientModal
         isOpen={isCreateClientOpen}
         initialValues={createClientInitial}
+        disabledTemplateIds={disabledTemplateIds}
+        plans={plans}
+        onGoToPlans={() => {
+          setIsCreateClientOpen(false);
+          setCreateClientInitial(null);
+          handleSwitch("plans");
+        }}
         onClose={() => {
           setIsCreateClientOpen(false);
           setCreateClientInitial(null);

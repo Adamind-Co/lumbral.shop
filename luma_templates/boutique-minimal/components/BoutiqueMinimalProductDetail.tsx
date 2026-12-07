@@ -498,7 +498,12 @@ export function BoutiqueMinimalProductDetail({
         </a>
       )}
 
-      <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+      <LumaStoreFooter
+        tenant={tenant}
+        accentColor={primaryColor}
+        footerConfig={landing.footerConfig}
+        surfaceTone="soft"
+      />
       <LumaSocialDock
         tenantId={tenant.id}
         instagramUrl={tenant.instagramUrl}

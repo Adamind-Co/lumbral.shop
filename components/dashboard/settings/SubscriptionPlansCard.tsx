@@ -3,6 +3,7 @@
 import React from "react";
 import { MessageCircle, CheckCircle2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { formatCurrencyCOP } from "@/lib/subscription-utils";
 import type { PlanKey } from "@/lib/types";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 
@@ -11,11 +12,26 @@ const LUMA_WHATSAPP_NUMBER =
 
 interface Props {
   currentPlan: PlanKey;
+  planLabel?: string;
+  priceMonthly?: number;
   restaurantName?: string;
   tenantSlug?: string;
 }
 
-export function SubscriptionPlansCard({ restaurantName, tenantSlug }: Props) {
+export function SubscriptionPlansCard({
+  planLabel,
+  priceMonthly,
+  restaurantName,
+  tenantSlug,
+}: Props) {
+  const displayTitle = planLabel ? `Plan ${planLabel}` : "Plan Lumbral Emprendedor — Acceso Total";
+  const displayPrice =
+    typeof priceMonthly === "number"
+      ? priceMonthly === 0
+        ? "Gratis ($0 COP / mes)"
+        : `${formatCurrencyCOP(priceMonthly)} COP / mes`
+      : "$20.000 COP / mes";
+
   const businessInfo = restaurantName
     ? `${restaurantName}${tenantSlug ? ` (${tenantSlug})` : ""}`
     : "mi negocio";
@@ -28,10 +44,10 @@ export function SubscriptionPlansCard({ restaurantName, tenantSlug }: Props) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "8px" }}>
         <div>
           <h2 className={styles.cardTitle} style={{ margin: 0 }}>
-            Plan Lumbral Emprendedor — Acceso Total
+            {displayTitle}
           </h2>
           <p style={{ margin: "4px 0 0", fontSize: "14px", fontWeight: 700, color: "#4338CA" }}>
-            $20.000 COP / mes
+            {displayPrice}
           </p>
         </div>
         <span

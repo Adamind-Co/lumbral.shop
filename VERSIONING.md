@@ -56,10 +56,49 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.2.0`)
+## 4. Línea Base Actual (`0.5.0`)
+
+- **Versión anterior:** `0.4.0`
+- **Versión actual:** `0.5.0`
+- **Hitos incluidos en `0.5.0`:**
+  - **Migración de Dashboard a `/dashboard/*`:**
+    - Nueva jerarquía de rutas (`/dashboard/inicio`, `/dashboard/catalogo`, `/dashboard/analitica`, `/dashboard/plan`, `/dashboard/soporte`, `/dashboard/tienda/diseno`, `/dashboard/tienda/configuraciones/*`) con redirecciones desde rutas legacy y actualización de `proxy.ts`, `Sidebar`, `MobileDashboardNav` y revalidaciones de caché.
+    - Modularización de configuraciones de tienda (`StoreGeneralCard`, `StoreContactCard`, `StoreLinksCard`, `StorePaymentMethodsCard`) y acción `updateStorePaymentMethodsAction`.
+  - **Rediseño de Landing Page con Showcase 3D:**
+    - Nuevo componente interactivo `ShoeShowcase3D` con Three.js (`three`, `@types/three`) y rediseño visual de `LandingClient` / `page.module.css`.
+  - **Optimización de Imágenes en Servidor y Gobernanza Legal:**
+    - Pipeline de optimización server-side con `sharp` (`lib/server-image.ts` + `server-image.test.ts`), mejoras en recorte/compresión cliente y almacenamiento.
+    - Barra legal obligatoria `LumaLegalBar` integrada en `LumaCopyrightBar` (`LumaFooterProps`), más detección de cambios parciales `landing-diff` (`lib/storefront/core/landing-diff.ts` + `landing-diff.test.ts`).
+
+### Versión `0.4.0`
+
+- **Versión anterior:** `0.3.0`
+- **Versión actual:** `0.4.0`
+- **Hitos incluidos en `0.4.0`:**
+  - **Plantilla `floral-catalog` ("Floristería"):**
+    - Nueva plantilla por ocasiones con grilla responsiva (2/3/4 cols), chips de confianza, filtros sticky, bandas promocionales hacia WhatsApp, acordeones de cuidados/entrega y `FloralCartDrawer` dedicado.
+  - **Gestor de Planes SuperAdmin (`/a/g/s`):**
+    - CRUD de planes en base de datos (`PlansManager`, `planRepository`, `admin-plans.ts`) y selección 100% dinámica de planes activos en creación y cambio de plan de clientes, más corrección de superposición de placeholder en `FloatingField`.
+  - **Rediseño de «Mi Página» y Gobernanza de Plantillas:**
+    - Nueva segmentación semántica en 5 pestañas (`Plantilla`, `Apariencia`, `Portada`, `Catálogo y Pie`, `Pop-up`), vista previa en tiempo real sin guardar, preservación de parámetros por plantilla (`templateParamsById`), barra centralizada obligatoria `LumaCopyrightBar` y suite `template-governance.test.tsx`.
+  - **Catálogo Global de Medios de Pago (`PaymentMethodAsset`):**
+    - Modelo y migración `20261205232500_add_payment_method_assets`, gestor en `/a/g/s` (`PaymentMethodsManager`) y bloque `LumaPaymentMethodsBar` / `PaymentMethodLogo` (soporte PNG/WEBP/JPG/JPEG/SVG con fallback `generic.png`) en las 6 plantillas.
+
+### Versión `0.3.0`
+
+- **Versión anterior:** `0.2.0`
+- **Versión actual:** `0.3.0`
+- **Hitos incluidos en `0.3.0`:**
+  - **Administración de plantillas (`TemplateAsset.isEnabled`):**
+    - Posibilidad de habilitar y deshabilitar plantillas desde el dashboard de administración (`/a/g/s` → **Plantillas**), con migración aditiva `20261203053000_add_template_is_enabled`.
+    - Filtrado en el editor de clientes (`/landing`), selector de creación de clientes y validación en acciones de servidor (`saveLandingDraftAction`, `publishLandingAction`) y creación de nuevas tiendas (`tenantRepository`).
+  - **Storefront, metadatos y plantillas:**
+    - Metadatos dinámicos por tienda (`lib/storefront/metadata.ts`), favicons y manifiesto web en `public/`.
+    - Mejoras en `urban-catalog`, soporte de parámetros de plantilla (`TemplateParamsPanel`) y portadas de categorías (`CategoryCoversPanel`).
+
+### Versión `0.2.0`
 
 - **Versión anterior:** `0.1.0`
-- **Versión actual:** `0.2.0`
 - **Hitos incluidos en `0.2.0`:**
   - **Motor de plantillas (`luma_templates/`):**
     - Nueva plantilla `urban-catalog` (portada, menú lateral de categorías/subcategorías, tarjetas con descuentos, vista de detalle con variantes en grilla y acordeón de notas, y footer con datos reales de `Tenant`).

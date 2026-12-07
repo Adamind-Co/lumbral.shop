@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function SupportRedirect() {
-  redirect("/configuraciones/support");
+export default function LegacySupportRedirect() {
+  redirect("/dashboard/soporte");
 }

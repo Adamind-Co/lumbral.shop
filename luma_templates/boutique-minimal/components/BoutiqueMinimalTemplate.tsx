@@ -9,6 +9,7 @@ import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { formatCOP, getEffectiveItemPrice, getItemPhotoCount } from "../../shared/catalogHelpers";
 import { countCategoryItems, flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
+import { resolveStoredTemplateParams } from "@/lib/templates/registry";
 import { AddToCartButton } from "../../shared/islands/AddToCartButton";
 import { CartIsland } from "../../shared/islands/CartIsland";
 import {
@@ -48,7 +49,17 @@ export function BoutiqueMinimalTemplate({
   const allItems = flattenCatalogItems(categories);
   const tenantKey = tenant.id || tenant.slug;
 
-  const heroBadge = landing.heroConfig.ctaLabel || "NEW DROP";
+  const tplParams = resolveStoredTemplateParams("boutique-minimal", landing.themeConfig);
+  const showAnnouncementBar = Boolean(tplParams.showAnnouncementBar);
+  const announcementText =
+    String(tplParams.announcementText ?? "").trim() ||
+    landing.heroConfig.subheadline?.trim() ||
+    "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN";
+  const showEditorialBadge = Boolean(tplParams.showEditorialBadge);
+  const heroBadge =
+    String(tplParams.editorialBadgeText ?? "").trim() ||
+    landing.heroConfig.ctaLabel?.trim() ||
+    "NEW DROP";
 
   return (
     <div
@@ -63,9 +74,9 @@ export function BoutiqueMinimalTemplate({
       />
 
       {/* Top Announcement Bar */}
-      <div className={styles.announceBar}>
-        {landing.heroConfig.subheadline || "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN"}
-      </div>
+      {showAnnouncementBar && (
+        <div className={styles.announceBar}>{announcementText}</div>
+      )}
 
       {/* Editorial Header with Brand Logo */}
       <header className={styles.header} style={{ flexWrap: "wrap" }}>
@@ -114,6 +125,7 @@ export function BoutiqueMinimalTemplate({
           slides={activeSlides}
           fallbackImage={landing.heroConfig.imageUrl}
           fallbackHeadline={landing.heroConfig.headline || tenant.name}
+          showHeroBadge={showEditorialBadge}
           heroBadge={heroBadge}
           primaryColor={primaryColor}
         />
@@ -328,7 +340,12 @@ export function BoutiqueMinimalTemplate({
 
       {!isPreview && (
         <>
-          <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+          <LumaStoreFooter
+            tenant={tenant}
+            accentColor={primaryColor}
+            footerConfig={landing.footerConfig}
+            surfaceTone="soft"
+          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}

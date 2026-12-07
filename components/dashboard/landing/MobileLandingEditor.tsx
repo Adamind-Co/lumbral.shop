@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useRef, useState, useTransition } from "react";
+import React, { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import {
   LayoutTemplate,
   Sparkles,
-  Images,
   Palette,
   Eye,
   SlidersHorizontal,
@@ -19,16 +19,37 @@ import {
   Save,
   Megaphone,
   Lock,
+  ShoppingBag,
+  ExternalLink,
+  Store,
 } from "lucide-react";
 import { toast } from "sonner";
-import { LUMA_TEMPLATES, type TemplateDefinition } from "@/lib/templates/registry";
+import {
+  getTemplateById,
+  LUMA_TEMPLATES,
+  resolveStoredTemplateParams,
+  type TemplateDefinition,
+} from "@/lib/templates/registry";
 import {
   ALLOW_DASHBOARD_SECTION_EDITING,
   type HeroCtaType,
   type HeroLayout,
   type LandingPayload,
   type LandingSlide,
+  type PaymentMethodDefinition,
+  type TemplateParamValue,
+  type ThemeConfig,
 } from "@/lib/types/landing";
+import { TemplateSectionFields } from "./TemplateParamsPanel";
+import {
+  CategoryCoversPanel,
+  type LandingCategoryItem,
+} from "./CategoryCoversPanel";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import {
+  areLandingPayloadsEqual,
+  diffLandingChanges,
+} from "@/lib/storefront/core/landing-diff";
 import { compressImageForUpload } from "@/lib/client-image";
 import { uploadImageAction } from "@/app/actions/storage";
 import {
@@ -38,17 +59,27 @@ import {
 } from "@/app/actions/landing";
 import styles from "./MobileLandingEditor.module.css";
 
-export type EditorTab = "template" | "theme" | "hero" | "slides" | "popup";
+export type EditorTab =
+  | "template"
+  | "appearance"
+  | "hero"
+  | "catalog"
+  | "popup";
 
 interface MobileLandingEditorProps {
   tenantSlug: string;
   businessName: string;
+  city?: string | null;
   logoUrl: string | null;
   whatsappUrl?: string;
   initialPayload: LandingPayload;
+  initialPublishedPayload?: LandingPayload | null;
   initialHasDraft: boolean;
   initialTab?: EditorTab;
   templatePreviewImages?: Record<string, string>;
+  disabledTemplateIds?: string[];
+  initialCategories?: LandingCategoryItem[];
+  availablePaymentMethods?: PaymentMethodDefinition[];
 }
 
 const PRESET_COLORS = [
@@ -109,7 +140,11 @@ function TemplateWireframe({ tpl }: { tpl: TemplateDefinition }) {
         className={styles.wireframeGrid}
         style={{
           gridTemplateColumns:
-            tpl.id === "local-warm" ? "1fr" : tpl.id === "boutique-minimal" ? "1fr 1fr" : "1fr 1fr 1fr",
+            tpl.id === "local-warm"
+              ? "1fr"
+              : tpl.id === "boutique-minimal"
+              ? "1fr 1fr"
+              : "1fr 1fr 1fr",
         }}
       >
         <div className={styles.wireframeCard} />
@@ -125,19 +160,28 @@ function TemplateWireframe({ tpl }: { tpl: TemplateDefinition }) {
 export function MobileLandingEditor({
   tenantSlug,
   businessName,
-  logoUrl,
-  whatsappUrl,
+  city,
   initialPayload,
+  initialPublishedPayload = null,
   initialHasDraft,
   initialTab = "template",
   templatePreviewImages = {},
+  disabledTemplateIds = [],
+  initialCategories = [],
 }: MobileLandingEditorProps) {
   const [payload, setPayload] = useState<LandingPayload>(initialPayload);
+  const [debouncedPayload, setDebouncedPayload] = useState<LandingPayload>(initialPayload);
+  const [previewRev, setPreviewRev] = useState(0);
+  const [categories, setCategories] = useState<LandingCategoryItem[]>(initialCategories);
   const [savedSnapshot, setSavedSnapshot] = useState<LandingPayload>(initialPayload);
+  const [publishedSnapshot, setPublishedSnapshot] = useState<LandingPayload | null>(
+    initialPublishedPayload
+  );
   const [hasDraft, setHasDraft] = useState(initialHasDraft);
+  const [showPublishConfirm, setShowPublishConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>(initialTab);
   const [mobileMode, setMobileMode] = useState<"edit" | "preview">("edit");
-  const [showLivePreview, setShowLivePreview] = useState(false);
+  const [showLivePreview, setShowLivePreview] = useState(true);
   const [failedPreviews, setFailedPreviews] = useState<Record<string, boolean>>({});
   const [isUploadingHero, setIsUploadingHero] = useState(false);
   const [isUploadingSlide, setIsUploadingSlide] = useState(false);
@@ -148,24 +192,122 @@ export function MobileLandingEditor({
   const slideFileRef = useRef<HTMLInputElement>(null);
   const popupFileRef = useRef<HTMLInputElement>(null);
 
-  const isDirty = JSON.stringify(payload) !== JSON.stringify(savedSnapshot);
+  const previewVisible = showLivePreview || mobileMode === "preview";
+
+  useEffect(() => {
+    if (!previewVisible) return;
+    const timer = window.setTimeout(() => {
+      setDebouncedPayload(payload);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [payload, previewVisible]);
+
+  const activeTemplate = getTemplateById(payload.templateId);
+  const caps = activeTemplate.capabilities;
+  const slidesSupport = activeTemplate.slidesSupport ?? {
+    title: true,
+    subtitle: true,
+    mode: "standalone" as const,
+  };
+
+  const resolvedTemplateParams = resolveStoredTemplateParams(
+    payload.templateId,
+    payload.themeConfig
+  );
+
+  const appearanceFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "appearance"
+  );
+  const headerFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "header"
+  );
+  const heroExtraFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "hero"
+  );
+  const catalogFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "catalog"
+  );
+  const productFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "product"
+  );
+  const footerFields = activeTemplate.paramSchema.filter(
+    (f) => f.section === "footer"
+  );
+
+  const hasHeroCoreFields =
+    caps.heroBannerImage ||
+    caps.heroHeadline ||
+    caps.heroSubheadline ||
+    caps.heroCta ||
+    heroExtraFields.length > 0;
+
+  const showCategoryCoversBlock =
+    caps.categoryCovers &&
+    (payload.templateId !== "urban-catalog" ||
+      resolvedTemplateParams.showCategoryStrip !== false);
+
+  const isDirty = !areLandingPayloadsEqual(payload, savedSnapshot);
+  const hasPublishableChanges =
+    publishedSnapshot === null || !areLandingPayloadsEqual(payload, publishedSnapshot);
+  const pendingPublishChanges = showPublishConfirm
+    ? diffLandingChanges(publishedSnapshot, payload)
+    : [];
 
   const handleSelectTemplate = (tpl: TemplateDefinition) => {
-    setPayload((prev) => ({
-      ...prev,
-      templateId: tpl.id,
-      heroConfig: {
-        ...prev.heroConfig,
-        layout: tpl.heroLayout,
-      },
-      themeConfig: {
-        ...prev.themeConfig,
-        primaryColor: tpl.previewAccent,
-        surfaceTone: tpl.surfaceTone,
-        borderRadius: tpl.borderRadius,
-      },
-    }));
-    toast.success(`Diseño "${tpl.name}" aplicado`);
+    setPayload((prev) => {
+      const currentParams = resolveStoredTemplateParams(
+        prev.templateId,
+        prev.themeConfig
+      );
+      const nextMap = {
+        ...(prev.themeConfig.templateParamsById ?? {}),
+        [prev.templateId]: currentParams,
+      };
+      const targetParams = resolveStoredTemplateParams(tpl.id, {
+        templateParams: nextMap[tpl.id],
+        templateParamsById: nextMap,
+      });
+      nextMap[tpl.id] = targetParams;
+
+      return {
+        ...prev,
+        templateId: tpl.id,
+        heroConfig: {
+          ...prev.heroConfig,
+          layout: tpl.heroLayout,
+        },
+        themeConfig: {
+          ...prev.themeConfig,
+          primaryColor:
+            tpl.colorMode === "picker" && prev.themeConfig.primaryColor
+              ? prev.themeConfig.primaryColor
+              : tpl.previewAccent,
+          surfaceTone: tpl.surfaceTone,
+          borderRadius: tpl.borderRadius,
+          templateParams: targetParams,
+          templateParamsById: nextMap,
+        },
+      };
+    });
+    toast.success(`Diseño "${tpl.name}" seleccionado`);
+  };
+
+  const handleTemplateParamChange = (key: string, value: TemplateParamValue) => {
+    setPayload((prev) => {
+      const base = resolveStoredTemplateParams(prev.templateId, prev.themeConfig);
+      const updated = { ...base, [key]: value };
+      return {
+        ...prev,
+        themeConfig: {
+          ...prev.themeConfig,
+          templateParams: updated,
+          templateParamsById: {
+            ...(prev.themeConfig.templateParamsById ?? {}),
+            [prev.templateId]: updated,
+          },
+        },
+      };
+    });
   };
 
   const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +317,7 @@ export function MobileLandingEditor({
 
     setIsUploadingHero(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1600, quality: 0.82 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2400, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -202,7 +344,7 @@ export function MobileLandingEditor({
 
     setIsUploadingPopup(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1200, quality: 0.84 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2000, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -234,7 +376,7 @@ export function MobileLandingEditor({
 
     setIsUploadingSlide(true);
     try {
-      const compressed = await compressImageForUpload(rawFile, { maxWidth: 1600, quality: 0.82 });
+      const compressed = await compressImageForUpload(rawFile, { maxWidth: 2400, quality: 0.92 });
       const fd = new FormData();
       fd.append("file", compressed);
 
@@ -301,6 +443,7 @@ export function MobileLandingEditor({
       if (res.success) {
         setSavedSnapshot(payload);
         setHasDraft(true);
+        setPreviewRev((r) => r + 1);
         toast.success(res.message);
       } else {
         toast.error(res.message);
@@ -313,7 +456,10 @@ export function MobileLandingEditor({
       const res = await publishLandingAction(payload);
       if (res.success) {
         setSavedSnapshot(payload);
+        setPublishedSnapshot(payload);
         setHasDraft(false);
+        setShowPublishConfirm(false);
+        setPreviewRev((r) => r + 1);
         toast.success(res.message);
       } else {
         toast.error(res.message);
@@ -352,30 +498,48 @@ export function MobileLandingEditor({
         await discardLandingDraftAction();
       }
       setPayload(savedSnapshot);
+      setDebouncedPayload(savedSnapshot);
       setHasDraft(false);
+      setPreviewRev((r) => r + 1);
       toast.info("Cambios descartados");
     });
   };
+
+  const previewSrc = `/preview/${encodeURIComponent(
+    tenantSlug
+  )}?draftState=${encodeURIComponent(JSON.stringify(debouncedPayload))}&rev=${previewRev}`;
 
   return (
     <div className={styles.page}>
       {/* Top Bar */}
       <div className={styles.topBar}>
         <div>
-          <h1 className={styles.title}>Mi Página</h1>
+          <h1 className={styles.title}>Diseño de Tienda</h1>
           <p className={styles.subtitle}>
-            Elige el diseño de tu tienda, ajusta tu portada, carrusel y anuncio inicial.
+            Personaliza la plantilla, apariencia, portada, catálogo y aviso de bienvenida de tu tienda.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             type="button"
-            className={styles.viewStoreBtn}
-            onClick={() => setShowLivePreview((prev) => !prev)}
+            className={`${styles.viewStoreBtn} ${styles.desktopPreviewToggle}`}
+            onClick={() => {
+              setDebouncedPayload(payload);
+              setShowLivePreview((prev) => !prev);
+            }}
           >
             {showLivePreview ? <EyeOff size={16} /> : <Eye size={16} />}
-            <span>{showLivePreview ? "Ocultar vista previa" : "Vista previa interactiva"}</span>
+            <span>{showLivePreview ? "Ocultar vista previa" : "Vista previa en vivo"}</span>
           </button>
+          <Link
+            href={`/${tenantSlug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.viewStoreBtn}
+          >
+            <ExternalLink size={15} />
+            <span>Ver tienda</span>
+          </Link>
         </div>
       </div>
 
@@ -397,6 +561,7 @@ export function MobileLandingEditor({
             mobileMode === "preview" ? styles["mobileModeBtn--active"] : ""
           }`}
           onClick={() => {
+            setDebouncedPayload(payload);
             setMobileMode("preview");
             setShowLivePreview(true);
           }}
@@ -406,40 +571,52 @@ export function MobileLandingEditor({
         </button>
       </div>
 
-      {/* Optional Live Preview (hidden by default so template images do the heavy lifting) */}
-      {(showLivePreview || mobileMode === "preview") && (
-        <div
-          className={`${styles.previewShell} ${
-            mobileMode !== "preview" ? styles["previewShell--hiddenMobile"] : ""
-          }`}
-        >
-          <div className={styles.previewBadgeRow}>
-            <span className={styles.previewLabel}>Vista previa en vivo</span>
-            {hasDraft && <span className={styles.draftBadge}>Borrador sin publicar</span>}
-          </div>
-          <div className={styles.previewFrame}>
-            <iframe
-              key={`${payload.templateId}-${hasDraft ? "draft" : "live"}`}
-              src={`/preview/${encodeURIComponent(tenantSlug)}?templateId=${encodeURIComponent(payload.templateId)}`}
-              title={`Vista previa de ${businessName}`}
-              style={{
-                width: "100%",
-                height: 640,
-                border: "none",
-                borderRadius: 20,
-                background: "#FFFFFF",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-      )}
-
+      {/* Split Workspace: Editor (Left) + Sticky Live Preview (Right on Desktop) */}
       <div
-        className={mobileMode !== "edit" ? styles["editorArea--hiddenMobile"] : ""}
-        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        className={`${styles.workspace} ${
+          showLivePreview ? styles["workspace--withPreview"] : ""
+        }`}
       >
-        {/* Mobile-first Editor Tabs */}
+        {previewVisible && (
+          <div
+            className={`${styles.previewShell} ${
+              mobileMode !== "preview" ? styles["previewShell--hiddenMobile"] : ""
+            }`}
+          >
+            <div className={styles.previewBadgeRow}>
+              <span className={styles.previewLabel}>
+                Vista previa · {activeTemplate.name}
+              </span>
+              {(isDirty || hasDraft) && (
+                <span className={styles.draftBadge}>
+                  {isDirty ? "Sin guardar" : "Borrador"}
+                </span>
+              )}
+            </div>
+            <div className={styles.previewFrame}>
+              <iframe
+                src={previewSrc}
+                title={`Vista previa de ${businessName}`}
+                style={{
+                  width: "100%",
+                  height: 620,
+                  border: "none",
+                  borderRadius: 20,
+                  background: "#FFFFFF",
+                  display: "block",
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          className={`${styles.editorArea} ${
+            mobileMode !== "edit" ? styles["editorArea--hiddenMobile"] : ""
+          }`}
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+        {/* 5 Semantic Merchant-First Tabs */}
         <div className={styles.tabs} role="tablist">
           <button
             type="button"
@@ -451,8 +628,22 @@ export function MobileLandingEditor({
             onClick={() => setActiveTab("template")}
           >
             <LayoutTemplate size={17} />
-            <span>Diseño</span>
+            <span>Plantilla</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "appearance"}
+            className={`${styles.tabBtn} ${
+              activeTab === "appearance" ? styles["tabBtn--active"] : ""
+            }`}
+            onClick={() => setActiveTab("appearance")}
+          >
+            <Palette size={17} />
+            <span>Colores</span>
+          </button>
+
           <button
             type="button"
             role="tab"
@@ -465,18 +656,20 @@ export function MobileLandingEditor({
             <Sparkles size={17} />
             <span>Portada</span>
           </button>
+
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === "slides"}
+            aria-selected={activeTab === "catalog"}
             className={`${styles.tabBtn} ${
-              activeTab === "slides" ? styles["tabBtn--active"] : ""
+              activeTab === "catalog" ? styles["tabBtn--active"] : ""
             }`}
-            onClick={() => setActiveTab("slides")}
+            onClick={() => setActiveTab("catalog")}
           >
-            <Images size={17} />
-            <span>Carrusel ({payload.slidesConfig.length})</span>
+            <ShoppingBag size={17} />
+            <span>Catálogo</span>
           </button>
+
           <button
             type="button"
             role="tab"
@@ -487,35 +680,26 @@ export function MobileLandingEditor({
             onClick={() => setActiveTab("popup")}
           >
             <Megaphone size={17} />
-            <span>Anuncio</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "theme"}
-            className={`${styles.tabBtn} ${
-              activeTab === "theme" ? styles["tabBtn--active"] : ""
-            }`}
-            onClick={() => setActiveTab("theme")}
-          >
-            <Palette size={17} />
-            <span>Colores y estilo</span>
+            <span>Aviso</span>
           </button>
         </div>
 
-        {/* Panel: Template & Locked Sections Policy */}
+        {/* 1. TAB: PLANTILLA */}
         {activeTab === "template" && (
           <div className={styles.panel}>
             <div>
-              <h2 className={styles.panelTitle}>Elige una plantilla</h2>
+              <h2 className={styles.panelTitle}>Elige tu plantilla</h2>
               <p className={styles.panelHint}>
-                Cada plantilla define automáticamente la estructura de tu tienda con buscador, categorías y fichas de producto.
+                Puedes explorar distintos diseños sin perder tus textos ni ajustes guardados en cada plantilla.
               </p>
             </div>
 
             <div className={styles.templateGrid}>
-              {LUMA_TEMPLATES.map((tpl) => {
+              {LUMA_TEMPLATES.filter(
+                (tpl) => !disabledTemplateIds.includes(tpl.id) || payload.templateId === tpl.id
+              ).map((tpl) => {
                 const selected = payload.templateId === tpl.id;
+                const isDisabled = disabledTemplateIds.includes(tpl.id);
                 const imgSrc = templatePreviewImages[tpl.id] || tpl.previewImage;
                 const imgFailed = Boolean(failedPreviews[tpl.id]);
 
@@ -523,7 +707,9 @@ export function MobileLandingEditor({
                   <button
                     key={tpl.id}
                     type="button"
-                    onClick={() => handleSelectTemplate(tpl)}
+                    onClick={() => {
+                      if (!isDisabled) handleSelectTemplate(tpl);
+                    }}
                     className={`${styles.templateCard} ${
                       selected ? styles["templateCard--active"] : ""
                     }`}
@@ -542,7 +728,13 @@ export function MobileLandingEditor({
                       ) : (
                         <TemplateWireframe tpl={tpl} />
                       )}
-                      <span className={styles.templateBadge}>{tpl.name}</span>
+                      <span className={styles.templateBadge}>
+                        {isDisabled
+                          ? `${tpl.name} · Deshabilitada`
+                          : selected
+                          ? `${tpl.name} · Activa`
+                          : tpl.name}
+                      </span>
                     </div>
 
                     <div className={styles.templateInfo}>
@@ -556,51 +748,6 @@ export function MobileLandingEditor({
                   </button>
                 );
               })}
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>Color predominante del negocio</label>
-              <div className={styles.colorRow}>
-                {PRESET_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    aria-label={`Color ${color}`}
-                    className={`${styles.colorDot} ${
-                      payload.themeConfig.primaryColor === color
-                        ? styles["colorDot--active"]
-                        : ""
-                    }`}
-                    style={{ background: color }}
-                    onClick={() =>
-                      setPayload((prev) => ({
-                        ...prev,
-                        themeConfig: { ...prev.themeConfig, primaryColor: color },
-                      }))
-                    }
-                  />
-                ))}
-                <input
-                  type="color"
-                  aria-label="Color personalizado"
-                  value={payload.themeConfig.primaryColor}
-                  onChange={(e) =>
-                    setPayload((prev) => ({
-                      ...prev,
-                      themeConfig: { ...prev.themeConfig, primaryColor: e.target.value },
-                    }))
-                  }
-                  style={{
-                    width: 36,
-                    height: 36,
-                    padding: 0,
-                    border: "1px solid #E5DDD0",
-                    borderRadius: 9999,
-                    cursor: "pointer",
-                    background: "none",
-                  }}
-                />
-              </div>
             </div>
 
             {ALLOW_DASHBOARD_SECTION_EDITING ? (
@@ -671,414 +818,727 @@ export function MobileLandingEditor({
               <div className={styles.lockedLayoutNotice}>
                 <Lock size={16} style={{ flexShrink: 0, marginTop: 2, color: "#0F3D24" }} />
                 <div>
-                  <strong>Disposición optimizada por la plantilla:</strong> el orden y visibilidad de las secciones se administran automáticamente según el diseño elegido para garantizar una mejor conversión.
+                  <strong>Estructura optimizada por {activeTemplate.name}:</strong> las demás pestañas se adaptan automáticamente para mostrarte únicamente las opciones reales que utiliza este diseño.
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Panel: Effects & Motion */}
-        {activeTab === "theme" && (
-          <div className={styles.panel}>
-            <div>
-              <h2 className={styles.panelTitle}>Efectos y Animaciones</h2>
-              <p className={styles.panelHint}>
-                Activa efectos estacionales livianos o ajusta la intensidad de movimiento de tu página.
-              </p>
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>Efecto estacional / ambiental</label>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-                  gap: 8,
-                }}
-              >
-                {(
-                  [
-                    { id: "none", label: "Ninguno" },
-                    { id: "snow", label: "Nieve ❄️" },
-                    { id: "sparkles", label: "Destellos ✨" },
-                    { id: "confetti", label: "Confeti 🎉" },
-                  ] as const
-                ).map((ef) => {
-                  const active = (payload.themeConfig.ambientEffect ?? "none") === ef.id;
-                  return (
-                    <button
-                      key={ef.id}
-                      type="button"
-                      onClick={() =>
-                        setPayload((prev) => ({
-                          ...prev,
-                          themeConfig: { ...prev.themeConfig, ambientEffect: ef.id },
-                        }))
-                      }
-                      style={{
-                        minHeight: 40,
-                        borderRadius: 10,
-                        border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
-                        background: active ? "#DCF7C8" : "#FFFFFF",
-                        color: active ? "#0F3D24" : "#111512",
-                        fontSize: "0.8rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {ef.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>Nivel de animaciones</label>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                  gap: 8,
-                }}
-              >
-                {(
-                  [
-                    { id: "none", label: "Cero" },
-                    { id: "subtle", label: "Sutil" },
-                    { id: "expressive", label: "Animada" },
-                  ] as const
-                ).map((mot) => {
-                  const active = (payload.themeConfig.motionLevel ?? "subtle") === mot.id;
-                  return (
-                    <button
-                      key={mot.id}
-                      type="button"
-                      onClick={() =>
-                        setPayload((prev) => ({
-                          ...prev,
-                          themeConfig: { ...prev.themeConfig, motionLevel: mot.id },
-                        }))
-                      }
-                      style={{
-                        minHeight: 40,
-                        borderRadius: 10,
-                        border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
-                        background: active ? "#DCF7C8" : "#FFFFFF",
-                        color: active ? "#0F3D24" : "#111512",
-                        fontSize: "0.8125rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {mot.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Panel: Hero */}
-        {activeTab === "hero" && (
-          <div className={styles.panel}>
-            <h2 className={styles.panelTitle}>Personaliza tu portada</h2>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>Imagen de portada</label>
-              <input
-                ref={heroFileRef}
-                type="file"
-                accept="image/*"
-                className={styles.hiddenInput}
-                onChange={handleHeroImageUpload}
-              />
-              <div className={styles.uploadRow}>
-                <button
-                  type="button"
-                  className={styles.uploadBtn}
-                  onClick={() => heroFileRef.current?.click()}
-                  disabled={isUploadingHero}
-                >
-                  {isUploadingHero ? (
-                    <Loader2 size={18} className={styles.spin} />
-                  ) : (
-                    <Upload size={18} />
-                  )}
-                  <span>
-                    {payload.heroConfig.imageUrl
-                      ? "Cambiar foto"
-                      : "Subir desde celular / PC"}
-                  </span>
-                </button>
-                {payload.heroConfig.imageUrl && (
-                  <button
-                    type="button"
-                    className={styles.dangerIconBtn}
-                    aria-label="Quitar imagen de portada"
-                    onClick={() =>
-                      setPayload((prev) => ({
-                        ...prev,
-                        heroConfig: { ...prev.heroConfig, imageUrl: null },
-                      }))
-                    }
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {ALLOW_DASHBOARD_SECTION_EDITING && (
-              <div className={styles.fieldGroup}>
-                <label className={styles.label}>Diseño del Hero</label>
-                <div className={styles.segmented}>
-                  {(
-                    [
-                      { value: "full-bleed", label: "Fondo completo" },
-                      { value: "split", label: "Dividido" },
-                      { value: "card", label: "Compacto" },
-                    ] as { value: HeroLayout; label: string }[]
-                  ).map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      className={`${styles.segBtn} ${
-                        payload.heroConfig.layout === opt.value
-                          ? styles["segBtn--active"]
-                          : ""
-                      }`}
-                      onClick={() =>
-                        setPayload((prev) => ({
-                          ...prev,
-                          heroConfig: { ...prev.heroConfig, layout: opt.value },
-                        }))
-                      }
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="hero-headline">
-                Título principal
-              </label>
-              <input
-                id="hero-headline"
-                type="text"
-                maxLength={80}
-                className={styles.input}
-                value={payload.heroConfig.headline}
-                onChange={(e) =>
-                  setPayload((prev) => ({
-                    ...prev,
-                    heroConfig: { ...prev.heroConfig, headline: e.target.value },
-                  }))
-                }
-                placeholder="Ej. Nueva colección urbana"
-              />
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="hero-subheadline">
-                Subtítulo
-              </label>
-              <textarea
-                id="hero-subheadline"
-                rows={2}
-                maxLength={160}
-                className={styles.textarea}
-                value={payload.heroConfig.subheadline}
-                onChange={(e) =>
-                  setPayload((prev) => ({
-                    ...prev,
-                    heroConfig: { ...prev.heroConfig, subheadline: e.target.value },
-                  }))
-                }
-                placeholder="Describe tu propuesta de valor en una frase corta"
-              />
-            </div>
-
-            <div className={styles.twoCol}>
-              <div className={styles.fieldGroup}>
-                <label className={styles.label} htmlFor="hero-cta-label">
-                  Texto del botón
-                </label>
-                <input
-                  id="hero-cta-label"
-                  type="text"
-                  maxLength={32}
-                  className={styles.input}
-                  value={payload.heroConfig.ctaLabel}
-                  onChange={(e) =>
-                    setPayload((prev) => ({
-                      ...prev,
-                      heroConfig: { ...prev.heroConfig, ctaLabel: e.target.value },
-                    }))
-                  }
-                />
-              </div>
-
-              <div className={styles.fieldGroup}>
-                <label className={styles.label} htmlFor="hero-cta-type">
-                  Acción del botón
-                </label>
-                <select
-                  id="hero-cta-type"
-                  className={styles.input}
-                  value={payload.heroConfig.ctaType}
-                  onChange={(e) =>
-                    setPayload((prev) => ({
-                      ...prev,
-                      heroConfig: {
-                        ...prev.heroConfig,
-                        ctaType: e.target.value as HeroCtaType,
-                      },
-                    }))
-                  }
-                >
-                  <option value="catalog">Ir al catálogo</option>
-                  <option value="whatsapp">Abrir WhatsApp</option>
-                  <option value="external">Enlace externo</option>
-                </select>
-              </div>
-            </div>
-
-            {payload.heroConfig.ctaType === "external" && (
-              <div className={styles.fieldGroup}>
-                <label className={styles.label} htmlFor="hero-cta-url">
-                  URL de destino
-                </label>
-                <input
-                  id="hero-cta-url"
-                  type="url"
-                  className={styles.input}
-                  value={payload.heroConfig.ctaUrl ?? ""}
-                  onChange={(e) =>
-                    setPayload((prev) => ({
-                      ...prev,
-                      heroConfig: { ...prev.heroConfig, ctaUrl: e.target.value },
-                    }))
-                  }
-                  placeholder="https://..."
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Panel: Slides */}
-        {activeTab === "slides" && (
-          <div className={styles.panel}>
-            <div className={styles.panelHeaderRow}>
+        {/* 2. TAB: APARIENCIA */}
+        {activeTab === "appearance" && (
+          <>
+            <div className={styles.panel}>
               <div>
-                <h2 className={styles.panelTitle}>Carrusel de Slides</h2>
+                <h2 className={styles.panelTitle}>Colores y presentación</h2>
                 <p className={styles.panelHint}>
-                  Sube hasta 6 imágenes promocionales. Las fotos se comprimen automáticamente desde tu celular.
+                  Define la paleta visual y las proporciones de tarjetas de {activeTemplate.name}.
                 </p>
               </div>
-              <input
-                ref={slideFileRef}
-                type="file"
-                accept="image/*"
-                className={styles.hiddenInput}
-                onChange={handleAddSlideUpload}
-              />
-              <button
-                type="button"
-                className={styles.uploadBtn}
-                onClick={() => slideFileRef.current?.click()}
-                disabled={isUploadingSlide || payload.slidesConfig.length >= 6}
-              >
-                {isUploadingSlide ? (
-                  <Loader2 size={18} className={styles.spin} />
-                ) : (
-                  <Upload size={18} />
-                )}
-                <span>Agregar slide</span>
-              </button>
-            </div>
 
-            {payload.slidesConfig.length === 0 ? (
-              <div className={styles.emptySlides}>
-                Aún no tienes slides. Toca <strong>Agregar slide</strong> para subir fotos desde tu galería o cámara.
-              </div>
-            ) : (
-              <div className={styles.slidesList}>
-                {payload.slidesConfig.map((slide, idx) => (
-                  <div key={slide.id} className={styles.slideEditorCard}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={slide.imageUrl}
-                      alt={slide.title || `Slide ${idx + 1}`}
-                      className={styles.slideThumb}
+              {activeTemplate.colorMode === "picker" && (
+                <div className={styles.fieldGroup}>
+                  <label className={styles.label}>Color principal de marca</label>
+                  <div className={styles.colorRow}>
+                    {PRESET_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        aria-label={`Color ${color}`}
+                        className={`${styles.colorDot} ${
+                          payload.themeConfig.primaryColor === color
+                            ? styles["colorDot--active"]
+                            : ""
+                        }`}
+                        style={{ background: color }}
+                        onClick={() =>
+                          setPayload((prev) => ({
+                            ...prev,
+                            themeConfig: { ...prev.themeConfig, primaryColor: color },
+                          }))
+                        }
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      aria-label="Color personalizado"
+                      value={payload.themeConfig.primaryColor}
+                      onChange={(e) =>
+                        setPayload((prev) => ({
+                          ...prev,
+                          themeConfig: { ...prev.themeConfig, primaryColor: e.target.value },
+                        }))
+                      }
+                      style={{
+                        width: 36,
+                        height: 36,
+                        padding: 0,
+                        border: "1px solid #E5DDD0",
+                        borderRadius: 9999,
+                        cursor: "pointer",
+                        background: "none",
+                      }}
                     />
-                    <div className={styles.slideFields}>
-                      <input
-                        type="text"
-                        className={styles.input}
-                        placeholder="Título del slide (opcional)"
-                        value={slide.title}
-                        maxLength={60}
-                        onChange={(e) => updateSlide(slide.id, { title: e.target.value })}
-                      />
-                      <input
-                        type="text"
-                        className={styles.input}
-                        placeholder="Subtítulo o promo (opcional)"
-                        value={slide.subtitle}
-                        maxLength={100}
-                        onChange={(e) => updateSlide(slide.id, { subtitle: e.target.value })}
-                      />
-                    </div>
-                    <div className={styles.slideActions}>
-                      <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label="Subir slide"
-                        disabled={idx === 0}
-                        onClick={() => moveSlide(idx, -1)}
-                      >
-                        <ArrowUp size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label="Bajar slide"
-                        disabled={idx === payload.slidesConfig.length - 1}
-                        onClick={() => moveSlide(idx, 1)}
-                      >
-                        <ArrowDown size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.dangerIconBtn}
-                        aria-label="Eliminar slide"
-                        onClick={() => removeSlide(slide.id)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTemplate.colorMode === "fixed" && (
+                <div className={styles.lockedLayoutNotice}>
+                  <Palette size={16} style={{ flexShrink: 0, marginTop: 2, color: "#111512" }} />
+                  <div>
+                    <strong>Estética monocromática de estudio:</strong> {activeTemplate.name} utiliza lienzo blanco puro y negro editorial (`#111111`) para que resalten tus fotografías de producto y etiquetas de oferta.
+                  </div>
+                </div>
+              )}
+
+              {caps.surfaceAndRadius && (
+                <div className={styles.twoCol}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label}>Tono de fondo</label>
+                    <div
+                      className={styles.segmented}
+                      style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}
+                    >
+                      {(
+                        [
+                          { value: "light", label: "Claro" },
+                          { value: "soft", label: "Suave" },
+                          { value: "warm", label: "Cálido" },
+                          { value: "dark", label: "Oscuro" },
+                        ] as Array<{ value: ThemeConfig["surfaceTone"]; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`${styles.segBtn} ${
+                            payload.themeConfig.surfaceTone === opt.value
+                              ? styles["segBtn--active"]
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              themeConfig: { ...prev.themeConfig, surfaceTone: opt.value },
+                            }))
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                ))}
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label}>Bordes de tarjetas y botones</label>
+                    <div
+                      className={styles.segmented}
+                      style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}
+                    >
+                      {(
+                        [
+                          { value: "sharp", label: "Rectos" },
+                          { value: "rounded", label: "Redondeados" },
+                          { value: "pill", label: "Suaves" },
+                        ] as Array<{ value: ThemeConfig["borderRadius"]; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`${styles.segBtn} ${
+                            payload.themeConfig.borderRadius === opt.value
+                              ? styles["segBtn--active"]
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              themeConfig: { ...prev.themeConfig, borderRadius: opt.value },
+                            }))
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {appearanceFields.length > 0 && (
+                <TemplateSectionFields
+                  schema={appearanceFields}
+                  section="appearance"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              )}
+            </div>
+
+            <div className={styles.panel}>
+              <div>
+                <h2 className={styles.panelTitle}>Movimiento y Efectos</h2>
+                <p className={styles.panelHint}>
+                  Controla las micro-interacciones de la tienda{caps.ambientEffects ? " y efectos de temporada" : ""}.
+                </p>
               </div>
-            )}
-          </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>Intensidad de animaciones</label>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    gap: 8,
+                  }}
+                >
+                  {(
+                    [
+                      { id: "none", label: "Cero" },
+                      { id: "subtle", label: "Sutil" },
+                      { id: "expressive", label: "Animada" },
+                    ] as const
+                  ).map((mot) => {
+                    const active = (payload.themeConfig.motionLevel ?? "subtle") === mot.id;
+                    return (
+                      <button
+                        key={mot.id}
+                        type="button"
+                        onClick={() =>
+                          setPayload((prev) => ({
+                            ...prev,
+                            themeConfig: { ...prev.themeConfig, motionLevel: mot.id },
+                          }))
+                        }
+                        style={{
+                          minHeight: 40,
+                          borderRadius: 10,
+                          border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
+                          background: active ? "#DCF7C8" : "#FFFFFF",
+                          color: active ? "#0F3D24" : "#111512",
+                          fontSize: "0.8125rem",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {mot.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {caps.ambientEffects && (
+                <div className={styles.fieldGroup}>
+                  <label className={styles.label}>Efecto estacional sobre pantalla</label>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                      gap: 8,
+                    }}
+                  >
+                    {(
+                      [
+                        { id: "none", label: "Ninguno" },
+                        { id: "snow", label: "Nieve ❄️" },
+                        { id: "sparkles", label: "Destellos ✨" },
+                        { id: "confetti", label: "Confeti 🎉" },
+                      ] as const
+                    ).map((ef) => {
+                      const active = (payload.themeConfig.ambientEffect ?? "none") === ef.id;
+                      return (
+                        <button
+                          key={ef.id}
+                          type="button"
+                          onClick={() =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              themeConfig: { ...prev.themeConfig, ambientEffect: ef.id },
+                            }))
+                          }
+                          style={{
+                            minHeight: 40,
+                            borderRadius: 10,
+                            border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
+                            background: active ? "#DCF7C8" : "#FFFFFF",
+                            color: active ? "#0F3D24" : "#111512",
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {ef.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
-        {/* Panel: Welcome Pop-up */}
+        {/* 3. TAB: ENCABEZADO Y PORTADA */}
+        {activeTab === "hero" && (
+          <>
+            {headerFields.length > 0 && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Barra superior y confianza</h2>
+                  <p className={styles.panelHint}>
+                    Información rápida que ve el comprador justo en la cabecera de tu tienda.
+                  </p>
+                </div>
+
+                <TemplateSectionFields
+                  schema={headerFields}
+                  section="header"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            )}
+
+            {hasHeroCoreFields && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Portada principal</h2>
+                  <p className={styles.panelHint}>
+                    Personaliza el mensaje e imagen de bienvenida de {activeTemplate.name}.
+                  </p>
+                </div>
+
+                {caps.heroBannerImage && (
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label}>Imagen de portada</label>
+                    <input
+                      ref={heroFileRef}
+                      type="file"
+                      accept="image/*"
+                      className={styles.hiddenInput}
+                      onChange={handleHeroImageUpload}
+                    />
+                    <div className={styles.uploadRow}>
+                      <button
+                        type="button"
+                        className={styles.uploadBtn}
+                        onClick={() => heroFileRef.current?.click()}
+                        disabled={isUploadingHero}
+                      >
+                        {isUploadingHero ? (
+                          <Loader2 size={18} className={styles.spin} />
+                        ) : (
+                          <Upload size={18} />
+                        )}
+                        <span>
+                          {payload.heroConfig.imageUrl
+                            ? "Cambiar foto"
+                            : "Subir desde celular / PC"}
+                        </span>
+                      </button>
+                      {payload.heroConfig.imageUrl && (
+                        <button
+                          type="button"
+                          className={styles.dangerIconBtn}
+                          aria-label="Quitar imagen de portada"
+                          onClick={() =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              heroConfig: { ...prev.heroConfig, imageUrl: null },
+                            }))
+                          }
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {ALLOW_DASHBOARD_SECTION_EDITING && (
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label}>Diseño del Hero</label>
+                    <div className={styles.segmented}>
+                      {(
+                        [
+                          { value: "full-bleed", label: "Fondo completo" },
+                          { value: "split", label: "Dividido" },
+                          { value: "card", label: "Compacto" },
+                        ] as { value: HeroLayout; label: string }[]
+                      ).map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`${styles.segBtn} ${
+                            payload.heroConfig.layout === opt.value
+                              ? styles["segBtn--active"]
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              heroConfig: { ...prev.heroConfig, layout: opt.value },
+                            }))
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {caps.heroHeadline && (
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="hero-headline">
+                      Título principal
+                    </label>
+                    <input
+                      id="hero-headline"
+                      type="text"
+                      maxLength={80}
+                      className={styles.input}
+                      value={payload.heroConfig.headline}
+                      onChange={(e) =>
+                        setPayload((prev) => ({
+                          ...prev,
+                          heroConfig: { ...prev.heroConfig, headline: e.target.value },
+                        }))
+                      }
+                      placeholder={`Ej. Bienvenido a ${businessName}`}
+                    />
+                  </div>
+                )}
+
+                {caps.heroSubheadline && (
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="hero-subheadline">
+                      Subtítulo de bienvenida
+                    </label>
+                    <textarea
+                      id="hero-subheadline"
+                      rows={2}
+                      maxLength={160}
+                      className={styles.textarea}
+                      value={payload.heroConfig.subheadline}
+                      onChange={(e) =>
+                        setPayload((prev) => ({
+                          ...prev,
+                          heroConfig: { ...prev.heroConfig, subheadline: e.target.value },
+                        }))
+                      }
+                      placeholder="Describe tu propuesta de valor en una frase corta"
+                    />
+                  </div>
+                )}
+
+                {caps.heroCta && (
+                  <>
+                    <div className={styles.twoCol}>
+                      <div className={styles.fieldGroup}>
+                        <label className={styles.label} htmlFor="hero-cta-label">
+                          Texto del botón
+                        </label>
+                        <input
+                          id="hero-cta-label"
+                          type="text"
+                          maxLength={32}
+                          className={styles.input}
+                          value={payload.heroConfig.ctaLabel}
+                          onChange={(e) =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              heroConfig: { ...prev.heroConfig, ctaLabel: e.target.value },
+                            }))
+                          }
+                        />
+                      </div>
+
+                      <div className={styles.fieldGroup}>
+                        <label className={styles.label} htmlFor="hero-cta-type">
+                          Acción del botón
+                        </label>
+                        <select
+                          id="hero-cta-type"
+                          className={styles.input}
+                          value={payload.heroConfig.ctaType}
+                          onChange={(e) =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              heroConfig: {
+                                ...prev.heroConfig,
+                                ctaType: e.target.value as HeroCtaType,
+                              },
+                            }))
+                          }
+                        >
+                          <option value="catalog">Ir al catálogo</option>
+                          <option value="whatsapp">Abrir WhatsApp</option>
+                          <option value="external">Enlace externo</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {payload.heroConfig.ctaType === "external" && (
+                      <div className={styles.fieldGroup}>
+                        <label className={styles.label} htmlFor="hero-cta-url">
+                          URL de destino
+                        </label>
+                        <input
+                          id="hero-cta-url"
+                          type="url"
+                          className={styles.input}
+                          value={payload.heroConfig.ctaUrl ?? ""}
+                          onChange={(e) =>
+                            setPayload((prev) => ({
+                              ...prev,
+                              heroConfig: { ...prev.heroConfig, ctaUrl: e.target.value },
+                            }))
+                          }
+                          placeholder="https://..."
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {heroExtraFields.length > 0 && (
+                  <TemplateSectionFields
+                    schema={heroExtraFields}
+                    section="hero"
+                    values={resolvedTemplateParams}
+                    onChange={handleTemplateParamChange}
+                  />
+                )}
+              </div>
+            )}
+
+            {caps.slides && (
+              <div className={styles.panel}>
+                <div className={styles.panelHeaderRow}>
+                  <div>
+                    <h2 className={styles.panelTitle}>
+                      Carrusel de imágenes ({payload.slidesConfig.length}/6)
+                    </h2>
+                    <p className={styles.panelHint}>
+                      {slidesSupport.mode === "hero-carousel"
+                        ? "Cuando subes slides, tu portada principal se convierte automáticamente en un carrusel interactivo."
+                        : "Muestra hasta 6 banners promocionales horizontales bajo tu portada."}
+                    </p>
+                  </div>
+                  <input
+                    ref={slideFileRef}
+                    type="file"
+                    accept="image/*"
+                    className={styles.hiddenInput}
+                    onChange={handleAddSlideUpload}
+                  />
+                  <button
+                    type="button"
+                    className={styles.uploadBtn}
+                    onClick={() => slideFileRef.current?.click()}
+                    disabled={isUploadingSlide || payload.slidesConfig.length >= 6}
+                  >
+                    {isUploadingSlide ? (
+                      <Loader2 size={18} className={styles.spin} />
+                    ) : (
+                      <Upload size={18} />
+                    )}
+                    <span>Agregar slide</span>
+                  </button>
+                </div>
+
+                {payload.slidesConfig.length === 0 ? (
+                  <div className={styles.emptySlides}>
+                    Aún no tienes slides. Toca <strong>Agregar slide</strong> para subir fotos promocionales.
+                  </div>
+                ) : (
+                  <div className={styles.slidesList}>
+                    {payload.slidesConfig.map((slide, idx) => (
+                      <div key={slide.id} className={styles.slideEditorCard}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={slide.imageUrl}
+                          alt={slide.title || `Slide ${idx + 1}`}
+                          className={styles.slideThumb}
+                        />
+                        <div className={styles.slideFields}>
+                          {slidesSupport.title || slidesSupport.subtitle ? (
+                            <>
+                              {slidesSupport.title && (
+                                <input
+                                  type="text"
+                                  className={styles.input}
+                                  placeholder="Título sobre el slide (opcional)"
+                                  value={slide.title}
+                                  maxLength={60}
+                                  onChange={(e) =>
+                                    updateSlide(slide.id, { title: e.target.value })
+                                  }
+                                />
+                              )}
+                              {slidesSupport.subtitle && (
+                                <input
+                                  type="text"
+                                  className={styles.input}
+                                  placeholder="Subtítulo o promo (opcional)"
+                                  value={slide.subtitle}
+                                  maxLength={100}
+                                  onChange={(e) =>
+                                    updateSlide(slide.id, { subtitle: e.target.value })
+                                  }
+                                />
+                              )}
+                            </>
+                          ) : (
+                            <span className={styles.panelHint}>
+                              Banner visual #{idx + 1} (esta plantilla muestra la fotografía limpia sin texto superpuesto).
+                            </span>
+                          )}
+                        </div>
+                        <div className={styles.slideActions}>
+                          <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label="Subir slide"
+                            disabled={idx === 0}
+                            onClick={() => moveSlide(idx, -1)}
+                          >
+                            <ArrowUp size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label="Bajar slide"
+                            disabled={idx === payload.slidesConfig.length - 1}
+                            onClick={() => moveSlide(idx, 1)}
+                          >
+                            <ArrowDown size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.dangerIconBtn}
+                            aria-label="Eliminar slide"
+                            onClick={() => removeSlide(slide.id)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* 4. TAB: CATÁLOGO */}
+        {activeTab === "catalog" && (
+          <>
+            <div className={styles.bizBridgeCard}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <span>
+                  ¿Quieres agregar productos, fotos o cambiar precios?
+                </span>
+              </div>
+              <Link href="/dashboard/catalogo" className={styles.bizBridgeLink}>
+                <span>Administrar productos</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
+
+            {catalogFields.length > 0 && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Organización del catálogo</h2>
+                  <p className={styles.panelHint}>
+                    Configura cómo se agrupan y exploran tus productos en {activeTemplate.name}.
+                  </p>
+                </div>
+
+                <TemplateSectionFields
+                  schema={catalogFields}
+                  section="catalog"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            )}
+
+            {showCategoryCoversBlock && (
+              <CategoryCoversPanel
+                categories={categories}
+                onUpdated={(catId, imageUrl) => {
+                  setCategories((prev) =>
+                    prev.map((c) => (c.id === catId ? { ...c, imageUrl } : c))
+                  );
+                  setPreviewRev((r) => r + 1);
+                }}
+              />
+            )}
+
+            {productFields.length > 0 && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Ficha de producto</h2>
+                  <p className={styles.panelHint}>
+                    Información complementaria visible al abrir el detalle de un artículo.
+                  </p>
+                </div>
+
+                <TemplateSectionFields
+                  schema={productFields}
+                  section="product"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            )}
+
+            {footerFields.length > 0 && (
+              <div className={styles.panel}>
+                <div>
+                  <h2 className={styles.panelTitle}>Pie de página</h2>
+                  <p className={styles.panelHint}>
+                    Personaliza la información visible en la parte inferior de tu tienda.
+                  </p>
+                </div>
+
+                <TemplateSectionFields
+                  schema={footerFields}
+                  section="footer"
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            )}
+
+            <div className={styles.bizBridgeCard}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <span>
+                  Los medios de pago aceptados se administran de forma independiente en Configuraciones.
+                </span>
+              </div>
+              <Link href="/dashboard/tienda/configuraciones/pagos" className={styles.bizBridgeLink}>
+                <span>Configurar medios de pago</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
+          </>
+        )}
+
+        {/* 5. TAB: AVISO DE BIENVENIDA */}
         {activeTab === "popup" && (
           <div className={styles.panel}>
             <div className={styles.panelHeaderRow}>
               <div>
-                <h2 className={styles.panelTitle}>Pop-up de Inicio</h2>
+                <h2 className={styles.panelTitle}>Aviso de bienvenida</h2>
                 <p className={styles.panelHint}>
-                  Muestra un anuncio promocional o aviso importante al entrar a tu tienda. Se muestra solo una vez por sesión del navegador.
+                  Muestra un anuncio promocional o mensaje importante cuando alguien entra a tu tienda.
                 </p>
               </div>
               <label
@@ -1111,7 +1571,7 @@ export function MobileLandingEditor({
             </div>
 
             <div className={styles.fieldGroup}>
-              <label className={styles.label}>Imagen del pop-up (ej. banner de descuento)</label>
+              <label className={styles.label}>Imagen del aviso (ej. banner de descuento)</label>
               <input
                 ref={popupFileRef}
                 type="file"
@@ -1284,6 +1744,7 @@ export function MobileLandingEditor({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Sticky Action Bar */}
@@ -1309,13 +1770,36 @@ export function MobileLandingEditor({
         <button
           type="button"
           className={styles.publishBtn}
-          disabled={isPending}
-          onClick={handlePublish}
+          disabled={isPending || !hasPublishableChanges}
+          onClick={() => setShowPublishConfirm(true)}
         >
           {isPending ? <Loader2 size={16} className={styles.spin} /> : <Check size={16} />}
           <span>Publicar</span>
         </button>
       </div>
+
+      <ConfirmationModal
+        isOpen={showPublishConfirm}
+        onClose={() => setShowPublishConfirm(false)}
+        onConfirm={handlePublish}
+        title="¿Publicar estos cambios en tu tienda?"
+        confirmText="Confirmar y publicar"
+        cancelText="Seguir editando"
+        variant="primary"
+        isLoading={isPending}
+        message={
+          <div>
+            <p style={{ margin: "0 0 10px 0" }}>
+              Tus clientes verán de inmediato las siguientes actualizaciones en tu tienda:
+            </p>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
+              {pendingPublishChanges.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        }
+      />
     </div>
   );
 }

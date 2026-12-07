@@ -25,6 +25,10 @@ const TEMPLATE_LOADERS: Record<TemplateId, () => Promise<LumaTemplateComponent>>
     import("./urban-catalog/components/UrbanCatalogTemplate").then(
       (m) => m.UrbanCatalogTemplate
     ),
+  "floral-catalog": () =>
+    import("./floral-catalog/components/FloralCatalogTemplate").then(
+      (m) => m.FloralCatalogTemplate
+    ),
 };
 
 /**

@@ -9,6 +9,7 @@ import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { formatCOP, getEffectiveItemPrice, getItemPhotoCount } from "../../shared/catalogHelpers";
 import { flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
+import { resolveStoredTemplateParams } from "@/lib/templates/registry";
 import { AddToCartButton } from "../../shared/islands/AddToCartButton";
 import { CartIsland } from "../../shared/islands/CartIsland";
 import {
@@ -28,6 +29,17 @@ export function EditorialCleanTemplate({
   const primaryColor = landing.themeConfig.primaryColor || "#2563EB";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
   const ambientEffect = landing.themeConfig.ambientEffect ?? "none";
+  const tplParams = resolveStoredTemplateParams("editorial-clean", landing.themeConfig);
+  const heroContrast =
+    tplParams.heroContrast === "soft" || tplParams.heroContrast === "strong"
+      ? tplParams.heroContrast
+      : "medium";
+  const heroOverlayBg =
+    heroContrast === "soft"
+      ? "linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.5) 100%)"
+      : heroContrast === "strong"
+      ? "linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.88) 100%)"
+      : "linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 100%)";
 
   const showHero = isSectionVisible(landing.sectionsConfig, "hero");
   const showSlides = isSectionVisible(landing.sectionsConfig, "slides");
@@ -99,7 +111,7 @@ export function EditorialCleanTemplate({
               }}
             />
           )}
-          <div className={styles.heroOverlay}>
+          <div className={styles.heroOverlay} style={{ background: heroOverlayBg }}>
             <h1 className={styles.heroTitle}>{landing.heroConfig.headline || tenant.name}</h1>
             {landing.heroConfig.subheadline && (
               <p className={styles.heroSub}>{landing.heroConfig.subheadline}</p>
@@ -269,7 +281,11 @@ export function EditorialCleanTemplate({
 
       {!isPreview && (
         <>
-          <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+          <LumaStoreFooter
+            tenant={tenant}
+            accentColor={primaryColor}
+            footerConfig={landing.footerConfig}
+          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}

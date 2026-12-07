@@ -246,7 +246,12 @@ export function DefaultStorefrontShell({
 
       {!isPreview && (
         <>
-          <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+          <LumaStoreFooter
+            tenant={tenant}
+            accentColor={primaryColor}
+            footerConfig={landing.footerConfig}
+            surfaceTone={landing.themeConfig.surfaceTone}
+          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}

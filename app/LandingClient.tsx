@@ -2,50 +2,48 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
   Clock,
-  Coffee,
-  Flame,
+  Footprints,
   ImagePlus,
-  Layers,
   Menu,
   MessageCircle,
   Pencil,
   Plus,
-  Share2,
   ShoppingBag,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
-  TrendingUp,
+  Tag,
   X,
 } from "lucide-react";
+import { buildCatalogDisplayUrl } from "@/lib/config/catalog-url";
 import styles from "./page.module.css";
+
+import type { ShoeVariant } from "@/components/landing/ShoeShowcase3D";
+
+const ShoeShowcase3D = dynamic(
+  () => import("@/components/landing/ShoeShowcase3D"),
+  { ssr: false }
+);
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573000000000";
-const CATALOG_BASE_DOMAIN = (
-  process.env.NEXT_PUBLIC_CATALOG_BASE_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "luma.adamind.cloud"
-)
-  .replace(/^https?:\/\//, "")
-  .replace(/\/+$/, "");
-const CATALOG_PATH_PREFIX = (
-  process.env.NEXT_PUBLIC_CATALOG_PATH_PREFIX ?? ""
-).replace(/\/+$/, "");
+const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573000000000";
 
 function buildCatalogPreviewUrl(slug: string) {
-  return `${CATALOG_BASE_DOMAIN}${CATALOG_PATH_PREFIX}/${slug}`;
+  return buildCatalogDisplayUrl(slug);
 }
 
 function buildWhatsAppUrl(message: string) {
@@ -66,12 +64,14 @@ function slugifyBusinessName(value: string) {
 
 const CTA_MESSAGES = {
   hero: "Hola Luma! Quiero crear mi catálogo en un solo enlace para recibir pedidos por WhatsApp.",
-  productChip: "Hola Luma! Vi la demo de Luma y quiero un catálogo así para mis productos.",
-  showcase: "Hola Luma! Quiero ahorrar tiempo enviando catálogos largos y tener un catálogo flexible.",
+  productChip:
+    "Hola Luma! Vi la demo de Tenis Urbano Arena y quiero un catálogo así para mis productos.",
+  showcase:
+    "Hola Luma! Quiero ahorrar tiempo enviando catálogos largos y tener un catálogo flexible.",
   final: "Hola Luma! Quiero activar mi catálogo online por WhatsApp.",
 };
 
-type DemoCategory = "Todos" | "Más vendidos" | "Nuevos" | "Ofertas";
+type DemoCategory = "Todos" | "Calzado" | "Accesorios" | "Ofertas";
 
 interface DemoProduct {
   id: string;
@@ -86,39 +86,82 @@ interface DemoProduct {
 const INITIAL_DEMO_PRODUCTS: DemoProduct[] = [
   {
     id: "p1",
-    name: "Taza Naranja Artesanal",
-    category: "Más vendidos",
-    price: "$38.000",
-    tag: "Top ventas",
+    name: "Tenis Urbano Arena",
+    category: "Calzado",
+    price: "$185.000",
+    tag: "Más vendido",
     available: true,
-    accent: "#F25C19",
+    accent: "#D94E1F",
   },
   {
     id: "p2",
     name: "Bolso Minimalista Lino",
-    category: "Nuevos",
+    category: "Accesorios",
     price: "$125.000",
     tag: "Nueva colección",
     available: true,
-    accent: "#0F3D24",
+    accent: "#0B3B2E",
   },
   {
     id: "p3",
-    name: "Termo Térmico 750ml",
+    name: "Tenis Trail Terracota",
     category: "Ofertas",
-    price: "$54.000",
-    tag: "-20% hoy",
+    price: "$162.000",
+    tag: "15% descuento",
     available: true,
     accent: "#D97706",
   },
   {
     id: "p4",
-    name: "Vela Cerámica Vainilla",
-    category: "Más vendidos",
-    price: "$42.000",
+    name: "Gorra Sarga Grafito",
+    category: "Accesorios",
+    price: "$48.000",
     tag: "Edición limitada",
     available: false,
-    accent: "#111512",
+    accent: "#0F172A",
+  },
+];
+
+interface AssemblyStage {
+  id: number;
+  title: string;
+  partLabel: string;
+  description: string;
+  catalogStatus: string;
+}
+
+const ASSEMBLY_STAGES: AssemblyStage[] = [
+  {
+    id: 0,
+    title: "Sube tus productos sin complicarte",
+    partLabel: "Paso 1 · Carga rápida desde el celular",
+    description:
+      "Empieza por lo esencial: agrega nombre, fotos o vista de producto y precio base en minutos, sin saber de diseño ni programación.",
+    catalogStatus: "Producto creado",
+  },
+  {
+    id: 1,
+    title: "Organiza tallas, variantes y categorías",
+    partLabel: "Paso 2 · Variantes claras para tu cliente",
+    description:
+      "Muestra tallas disponibles y categorías ordenadas para que tu cliente elija lo que busca sin preguntarte uno por uno en el chat.",
+    catalogStatus: "Tallas 37 a 42 activas",
+  },
+  {
+    id: 2,
+    title: "Actualiza precios y stock al instante",
+    partLabel: "Paso 3 · Control total sin reenviar PDF",
+    description:
+      "Si lanzas una promoción o se agota una talla, actualizas en segundos. El enlace que ya compartiste en tus redes refleja el cambio solo.",
+    catalogStatus: "Precio y stock en vivo",
+  },
+  {
+    id: 3,
+    title: "Comparte un enlace y vende por WhatsApp",
+    partLabel: "Paso 4 · Pedidos listos para despachar",
+    description:
+      "Pon tu enlace en Instagram, estados o chats y recibe cada pedido resumido y ordenado directo en tu WhatsApp.",
+    catalogStatus: "Publicado en vivo",
   },
 ];
 
@@ -159,25 +202,32 @@ function LumaLogoMark({ size = 32 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="9" fill="#111512" />
+      <rect width="36" height="36" rx="8" fill="#0F172A" />
       <path
         d="M11 10.5C11 9.67157 11.6716 9 12.5 9H15.5C16.3284 9 17 9.67157 17 10.5V21H24.5C25.3284 21 26 21.6716 26 22.5V25.5C26 26.3284 25.3284 27 24.5 27H12.5C11.6716 27 11 26.3284 11 25.5V10.5Z"
-        fill="#FAF6F0"
+        fill="#FFFFFF"
       />
-      <circle cx="23.5" cy="12.5" r="4" fill="#F25C19" />
+      <circle cx="23.5" cy="12.5" r="4" fill="#D94E1F" />
     </svg>
   );
 }
 
 export default function LandingClient() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const assemblySectionRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroImgMissing, setHeroImgMissing] = useState(false);
   const [heroAdded, setHeroAdded] = useState(false);
   const [businessName, setBusinessName] = useState("");
+  const [activeAssemblyStep, setActiveAssemblyStep] = useState(0);
+  const [selectedShoeSize, setSelectedShoeSize] = useState("40");
+  const [selectedVariant, setSelectedVariant] = useState<ShoeVariant>("arena");
+  const [showcaseInStock, setShowcaseInStock] = useState(true);
   const [activeCategory, setActiveCategory] = useState<DemoCategory>("Todos");
   const [quickEditMode, setQuickEditMode] = useState(false);
-  const [demoProducts, setDemoProducts] = useState<DemoProduct[]>(INITIAL_DEMO_PRODUCTS);
+  const [demoProducts, setDemoProducts] = useState<DemoProduct[]>(
+    INITIAL_DEMO_PRODUCTS
+  );
   const [demoCartIds, setDemoCartIds] = useState<string[]>(["p1"]);
 
   const toggleProductAvailability = (id: string) => {
@@ -195,13 +245,13 @@ export default function LandingClient() {
   const renderDemoIcon = (id: string) => {
     switch (id) {
       case "p1":
-        return <Coffee size={20} />;
+        return <Footprints size={19} />;
       case "p2":
-        return <ShoppingBag size={20} />;
+        return <ShoppingBag size={19} />;
       case "p3":
-        return <Sparkles size={20} />;
+        return <Tag size={19} />;
       default:
-        return <Flame size={20} />;
+        return <Sparkles size={19} />;
     }
   };
 
@@ -214,7 +264,11 @@ export default function LandingClient() {
 
   const handleHeroBuilderSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    window.open(buildWhatsAppUrl(heroWhatsAppMessage), "_blank", "noopener,noreferrer");
+    window.open(
+      buildWhatsAppUrl(heroWhatsAppMessage),
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   const visibleDemoProducts =
@@ -224,43 +278,106 @@ export default function LandingClient() {
 
   useGSAP(
     () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return;
-      }
+      const mm = gsap.matchMedia();
 
-      gsap.fromTo(
-        ".hero-stagger",
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.65, stagger: 0.07, ease: "power3.out" }
+      mm.add(
+        {
+          isDesktop: "(min-width: 960px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {};
+
+          // Navbar scroll state
+          ScrollTrigger.create({
+            start: "top -40",
+            end: 99999,
+            toggleClass: {
+              className: styles.navScrolled,
+              targets: `.${styles.nav}`,
+            },
+          });
+
+          if (reduceMotion) {
+            setActiveAssemblyStep(3);
+            return;
+          }
+
+          // Cohesive Hero Entrance Timeline (single orchestrated moment)
+          const heroTl = gsap.timeline({
+            defaults: { ease: "power3.out", duration: 0.6 },
+          });
+          heroTl
+            .fromTo(
+              ".hero-stagger",
+              { y: 20, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, stagger: 0.08 }
+            )
+            .fromTo(
+              ".hero-chip",
+              { y: 14, autoAlpha: 0, scale: 0.96 },
+              { y: 0, autoAlpha: 1, scale: 1, stagger: 0.1, duration: 0.45 },
+              "-=0.25"
+            );
+
+          // Scroll-driven catalog & 3D Shoe progression synced to each benefit card
+          if (isDesktop && assemblySectionRef.current) {
+            const stepEls = gsap.utils.toArray<HTMLElement>(
+              ".assembly-step-trigger"
+            );
+            stepEls.forEach((stepEl, idx) => {
+              ScrollTrigger.create({
+                trigger: stepEl,
+                start: "top 58%",
+                end: "bottom 58%",
+                onEnter: () => setActiveAssemblyStep(idx),
+                onEnterBack: () => setActiveAssemblyStep(idx),
+              });
+            });
+          }
+
+          // Restrained entrance for interactive comparison & demo containers
+          gsap.fromTo(
+            ".compare-panel",
+            { y: 22, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.55,
+              stagger: 0.12,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: `.${styles.comparisonGrid}`,
+                start: "top 82%",
+                once: true,
+              },
+            }
+          );
+
+          gsap.fromTo(
+            ".phone-demo-anim",
+            { y: 24, autoAlpha: 0 },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: 0.6,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: `.${styles.demoInner}`,
+                start: "top 82%",
+                once: true,
+              },
+            }
+          );
+        }
       );
 
-      ScrollTrigger.create({
-        start: "top -50",
-        end: 99999,
-        toggleClass: { className: styles.navScrolled, targets: `.${styles.nav}` },
-      });
-
-      const revealElements = gsap.utils.toArray<HTMLElement>(".reveal-up");
-      revealElements.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 32, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
-      });
+      return () => mm.revert();
     },
     { scope: containerRef }
   );
+
+  const currentStage = ASSEMBLY_STAGES[activeAssemblyStep] ?? ASSEMBLY_STAGES[0];
 
   return (
     <div className={styles.page} ref={containerRef}>
@@ -268,7 +385,7 @@ export default function LandingClient() {
       <nav className={styles.nav}>
         <div className={styles.navInner}>
           <Link href="/" className={styles.navLogo} aria-label="Luma Inicio">
-            <LumaLogoMark size={32} />
+            <LumaLogoMark size={30} />
             <span className={styles.navLogoText}>Luma</span>
           </Link>
 
@@ -279,8 +396,13 @@ export default function LandingClient() {
               </a>
             </li>
             <li>
+              <a href="#beneficios" className={styles.navLink}>
+                Beneficios
+              </a>
+            </li>
+            <li>
               <a href="#ver-demo" className={styles.navLink}>
-                Ver demo
+                Demo interactiva
               </a>
             </li>
           </ul>
@@ -288,7 +410,7 @@ export default function LandingClient() {
           <div className={styles.navActions}>
             <Link href="/login" className={styles.navLoginLink}>
               <span>Iniciar sesión</span>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={15} />
             </Link>
           </div>
 
@@ -299,7 +421,7 @@ export default function LandingClient() {
             aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 
@@ -314,18 +436,18 @@ export default function LandingClient() {
               Cómo funciona
             </a>
             <a
-              href="#ver-demo"
-              className={styles.mobileNavLink}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Ver demo
-            </a>
-            <a
               href="#beneficios"
               className={styles.mobileNavLink}
               onClick={() => setMobileMenuOpen(false)}
             >
               Beneficios
+            </a>
+            <a
+              href="#ver-demo"
+              className={styles.mobileNavLink}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Demo interactiva
             </a>
             <a
               href="#faq"
@@ -347,7 +469,7 @@ export default function LandingClient() {
               href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.btnForestFull}
+              className={styles.btnPrimaryFull}
               onClick={() => setMobileMenuOpen(false)}
             >
               <MessageCircle size={18} />
@@ -357,25 +479,22 @@ export default function LandingClient() {
         )}
       </nav>
 
-      {/* ── HERO (REFERENCE LAYOUT) ── */}
+      {/* ── HERO ── */}
       <header className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroTextCol}>
-            <p className={`${styles.heroEyebrow} hero-stagger`}>
-              Pensado para emprendimientos · Desde $19.900/mes
+            <p className={`${styles.heroTrustTag} hero-stagger`}>
+              Planes desde $19.900/mes sin comisiones por venta
             </p>
 
             <h1 className={`${styles.heroTitle} hero-stagger`}>
-              Tu catálogo en{" "}
-              <span className={styles.heroTitleAccent}>
-                un solo enlace.
-              </span>
+              Tu catálogo en un solo enlace.
             </h1>
 
             <p className={`${styles.heroSub} hero-stagger`}>
-              Digitaliza tu negocio con calidad profesional sin pagar costos de
-              agencia. Comparte tus productos, actualiza precios desde el celular
-              y recibe pedidos por WhatsApp sin comisiones por venta.
+              Presenta tus productos con imagen profesional sin pagar costos de
+              agencia. Actualiza precios o tallas desde tu celular y recibe
+              pedidos ordenados por WhatsApp.
             </p>
 
             {/* Interactive Link Preview + WhatsApp Trigger */}
@@ -383,7 +502,10 @@ export default function LandingClient() {
               onSubmit={handleHeroBuilderSubmit}
               className={`${styles.heroBuilderForm} hero-stagger`}
             >
-              <label htmlFor="hero-business-name" className={styles.heroBuilderLabel}>
+              <label
+                htmlFor="hero-business-name"
+                className={styles.heroBuilderLabel}
+              >
                 ¿Cómo se llama tu negocio? Mira cómo quedaría tu enlace:
               </label>
               <div className={styles.heroBuilderRow}>
@@ -392,18 +514,18 @@ export default function LandingClient() {
                   type="text"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="Ej: Cerámica Sol"
+                  placeholder="Ej: Calzado Arena"
                   className={styles.heroBuilderInput}
                   maxLength={48}
                 />
-                <button type="submit" className={styles.btnForestLg}>
-                  <MessageCircle size={19} />
+                <button type="submit" className={styles.btnPrimaryLg}>
+                  <MessageCircle size={18} />
                   <span>Crear mi catálogo</span>
                 </button>
               </div>
               <div className={styles.heroLinkPreview}>
                 <span className={styles.heroLinkDot} aria-hidden="true" />
-                <span>Tu catálogo:</span>
+                <span>Tu enlace:</span>
                 <strong className={styles.heroLinkSlug}>
                   {previewCatalogUrl}
                 </strong>
@@ -411,28 +533,23 @@ export default function LandingClient() {
             </form>
 
             <div className={`${styles.heroSecondaryRow} hero-stagger`}>
-              <a href="#ver-demo" className={styles.heroDemoLink}>
-                <span>Ver catálogo demo</span>
+              <a href="#como-funciona" className={styles.heroDemoLink}>
+                <span>Ver cómo se arma tu catálogo</span>
                 <ArrowUpRight size={16} />
               </a>
               <span className={styles.heroHelperNote}>
-                · Sin comisiones por venta · Planes ajustados a tu negocio
+                Funciona directo en el navegador, sin instalar apps.
               </span>
             </div>
           </div>
 
-          {/* Right Column: Manual Photo Slot + Floating Product & WhatsApp Chips */}
+          {/* Right Column: Real Sneaker Photo + Coherent Product & WhatsApp Chips */}
           <div className={`${styles.heroMediaCol} hero-stagger`}>
             <div className={styles.heroPhotoCard}>
-              {/*
-                Para colocar tu foto manualmente:
-                Guarda la imagen en public/images/luma/hero-product.jpg
-                (o cambia la ruta src abajo).
-              */}
               {!heroImgMissing ? (
                 <img
                   src="/images/luma/hero-product.jpg"
-                  alt="Producto destacado en catálogo Luma"
+                  alt="Tenis Urbano Arena exhibido en catálogo Luma"
                   className={styles.heroPhotoImg}
                   onError={() => setHeroImgMissing(true)}
                 />
@@ -446,14 +563,19 @@ export default function LandingClient() {
                 </div>
               )}
 
-              {/* Floating Product Price Chip (Bottom Left) */}
-              <div className={styles.floatingProductCard}>
+              {/* Floating Product Price Chip */}
+              <div className={`${styles.floatingProductCard} hero-chip`}>
                 <div className={styles.floatingProductMeta}>
                   <div className={styles.floatingProductTitleRow}>
-                    <span className={styles.floatingProductDot} aria-hidden="true" />
-                    <span className={styles.floatingProductName}>Taza Naranja</span>
+                    <span
+                      className={styles.floatingProductDot}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.floatingProductName}>
+                      Tenis Urbano Arena
+                    </span>
                   </div>
-                  <span className={styles.floatingProductPrice}>$38.000</span>
+                  <span className={styles.floatingProductPrice}>$185.000</span>
                 </div>
                 <button
                   type="button"
@@ -463,35 +585,37 @@ export default function LandingClient() {
                   }`}
                   aria-label={
                     heroAdded
-                      ? "Quitar Taza Naranja del pedido de muestra"
-                      : "Probar agregar Taza Naranja al pedido"
+                      ? "Quitar Tenis Urbano Arena del pedido de muestra"
+                      : "Probar agregar Tenis Urbano Arena al pedido"
                   }
                   aria-pressed={heroAdded}
                 >
                   {heroAdded ? (
-                    <Check size={17} strokeWidth={2.75} />
+                    <Check size={16} strokeWidth={2.75} />
                   ) : (
-                    <Plus size={18} strokeWidth={2.5} />
+                    <Plus size={17} strokeWidth={2.5} />
                   )}
                 </button>
               </div>
 
-              {/* Floating WhatsApp Speech Bubble (Bottom Right) */}
+              {/* Floating WhatsApp Speech Bubble */}
               <a
                 href={buildWhatsAppUrl(CTA_MESSAGES.productChip)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.floatingWaBubble}
+                className={`${styles.floatingWaBubble} hero-chip`}
               >
                 <MessageCircle size={17} />
                 <div className={styles.floatingWaTextWrap}>
                   <span>
                     {heroAdded
-                      ? "¡Hola! Quiero 1x Taza Naranja"
-                      : "¡Quiero esta taza!"}
+                      ? "¡Hola! Quiero 1x Tenis Urbano Arena"
+                      : "¡Quiero este par!"}
                   </span>
                   <span className={styles.floatingWaTime}>
-                    {heroAdded ? "Listo para enviar · 11:04 ✓✓" : "Toca para pedir · 11:04 ✓✓"}
+                    {heroAdded
+                      ? "Listo para enviar · 11:04"
+                      : "Toca para pedir · 11:04"}
                   </span>
                 </div>
               </a>
@@ -500,33 +624,289 @@ export default function LandingClient() {
         </div>
       </header>
 
-      {/* ── AUDIENCE STRIP ── */}
-      <section className={styles.audienceBar}>
-        <div className={styles.audienceInner}>
-          <p className={styles.audienceLabel}>
-            Creado para emprendimientos y negocios que venden por chat
-          </p>
-          <div className={styles.audiencePills}>
-            {[
-              "Emprendimientos Locales",
-              "Moda & Calzado",
-              "Belleza & Cosmética",
-              "Alimentos & Repostería",
-              "Cerámica & Hogar",
-              "Tiendas & Accesorios",
-            ].map((item) => (
-              <span key={item} className={styles.audiencePill}>
-                {item}
-              </span>
-            ))}
+      {/* ── 3D SNEAKER ASSEMBLY SHOWCASE (HOW IT WORKS) ── */}
+      <section
+        className={styles.assemblySection}
+        id="como-funciona"
+        ref={assemblySectionRef}
+      >
+        <div className={styles.assemblyContainer}>
+          <div className={styles.sectionHeaderLeft}>
+            <span className={styles.sectionTag}>
+              Vista de producto en vivo
+            </span>
+            <h2 className={styles.sectionTitleLeft}>
+              Así ve tu cliente cada producto al tocarlo en tu catálogo
+            </h2>
+            <p className={styles.sectionSub}>
+              Explora la ficha de producto haciendo scroll o tocando las
+              tarjetas. Puedes girar el tenis en 3D, cambiar color y talla, y
+              ver cómo el pedido llega listo a tu WhatsApp.
+            </p>
+          </div>
+
+          <div className={styles.assemblyGrid}>
+            {/* Sticky Product Detail View (what customers see after clicking an item) */}
+            <div className={styles.stageStickyWrap}>
+              <div className={styles.stageCard}>
+                {/* Product Detail Top Bar */}
+                <div className={styles.stageTopBar}>
+                  <span className={styles.stageBackBtn}>
+                    <ArrowLeft size={14} />
+                    <span>Volver al catálogo</span>
+                  </span>
+                  <div className={styles.stageTopMeta}>
+                    <span className={styles.stageProductLabel}>
+                      {buildCatalogPreviewUrl("calzado-arena")}
+                    </span>
+                    <span className={styles.stageCartPill} aria-hidden="true">
+                      <ShoppingBag size={13} />
+                      <span>1</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3D Product Hero Viewport */}
+                <div
+                  className={`${styles.canvasBox} ${
+                    activeAssemblyStep === 0 ? styles.detailSectionFocused : ""
+                  }`}
+                >
+                  <span className={styles.canvasBadge3D}>
+                    Vista 3D · Arrastra para girar
+                  </span>
+                  <ShoeShowcase3D
+                    activeStep={activeAssemblyStep}
+                    variant={selectedVariant}
+                    inStock={activeAssemblyStep === 2 ? showcaseInStock : true}
+                    className={styles.canvasBox}
+                  />
+                </div>
+
+                {/* Full Product Detail Body */}
+                <div className={styles.stageCatalogBody}>
+                  {/* Category, Title, Description & Price */}
+                  <div
+                    className={`${styles.detailBlock} ${
+                      activeAssemblyStep === 0 || activeAssemblyStep === 2
+                        ? styles.detailBlockFocused
+                        : ""
+                    }`}
+                  >
+                    <div className={styles.detailMetaRow}>
+                      <span className={styles.detailCategoryPill}>Calzado</span>
+                      <span
+                        className={`${styles.detailStockPill} ${
+                          activeAssemblyStep === 2 && !showcaseInStock
+                            ? styles.detailStockPillOut
+                            : ""
+                        }`}
+                      >
+                        {activeAssemblyStep === 2 && !showcaseInStock
+                          ? "Agotado"
+                          : "12 disponibles"}
+                      </span>
+                    </div>
+
+                    <div className={styles.stageProductHeader}>
+                      <span className={styles.stageProductTitle}>
+                        Tenis Urbano Arena
+                      </span>
+                      <div className={styles.stagePriceRow}>
+                        {activeAssemblyStep === 2 ? (
+                          <>
+                            <span className={styles.stagePriceOld}>$185.000</span>
+                            <span className={styles.stagePriceCurrent}>
+                              $169.000
+                            </span>
+                          </>
+                        ) : (
+                          <span className={styles.stagePriceCurrent}>
+                            $185.000
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className={styles.detailDescription}>
+                      Capellada en malla transpirable con refuerzos en gamuza y
+                      suela de caucho antideslizante para uso diario.
+                    </p>
+
+                    {activeAssemblyStep === 2 && (
+                      <div className={styles.stageStockRow}>
+                        <span>
+                          {showcaseInStock
+                            ? "Precio promocional y stock activos"
+                            : "Referencia pausada en tu enlace"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowcaseInStock((prev) => !prev)}
+                          className={styles.stageStockToggleBtn}
+                        >
+                          {showcaseInStock ? "Simular agotado" : "Reactivar stock"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Color & Size Variants (always visible like a real Product Detail) */}
+                  <div
+                    className={`${styles.stageDynamicPanel} ${
+                      activeAssemblyStep === 1 ? styles.detailBlockFocused : ""
+                    }`}
+                  >
+                    <span className={styles.stagePanelLabel}>
+                      Color:{" "}
+                      <strong>
+                        {selectedVariant === "arena"
+                          ? "Arena"
+                          : selectedVariant === "bosque"
+                            ? "Bosque"
+                            : "Grafito"}
+                      </strong>{" "}
+                      · Talla: <strong>{selectedShoeSize}</strong>
+                    </span>
+                    <div className={styles.stageVariantRow}>
+                      {(
+                        [
+                          { id: "arena", label: "Arena", color: "#D94E1F" },
+                          { id: "bosque", label: "Bosque", color: "#0B3B2E" },
+                          { id: "grafito", label: "Grafito", color: "#334155" },
+                        ] as const
+                      ).map((v) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => setSelectedVariant(v.id)}
+                          aria-pressed={selectedVariant === v.id}
+                          className={`${styles.stageVariantBtn} ${
+                            selectedVariant === v.id
+                              ? styles.stageVariantBtnActive
+                              : ""
+                          }`}
+                        >
+                          <span
+                            className={styles.stageVariantSwatch}
+                            style={{ backgroundColor: v.color }}
+                            aria-hidden="true"
+                          />
+                          <span>{v.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className={styles.stageSizeRow}>
+                      {["37", "38", "39", "40", "41", "42"].map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setSelectedShoeSize(size)}
+                          aria-pressed={selectedShoeSize === size}
+                          className={`${styles.stageSizeChip} ${
+                            selectedShoeSize === size
+                              ? styles.stageSizeChipActive
+                              : ""
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Product Detail Primary Action + Live WhatsApp Summary */}
+                  <div
+                    className={`${styles.detailCtaWrap} ${
+                      activeAssemblyStep === 3 ? styles.detailBlockFocused : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveAssemblyStep(3)}
+                      className={styles.detailWhatsappBtn}
+                    >
+                      <MessageCircle size={16} />
+                      <span>
+                        Pedir por WhatsApp ·{" "}
+                        {activeAssemblyStep === 2 ? "$169.000" : "$185.000"}
+                      </span>
+                    </button>
+
+                    {activeAssemblyStep === 3 && (
+                      <div className={styles.stageWaPreview}>
+                        <MessageCircle size={15} />
+                        <span>
+                          &ldquo;¡Hola! Quiero pedir: Tenis Urbano (
+                          {selectedVariant === "arena"
+                            ? "Arena"
+                            : selectedVariant === "bosque"
+                              ? "Bosque"
+                              : "Grafito"}{" "}
+                          · Talla {selectedShoeSize}) · $185.000&rdquo;
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className={styles.stageFooter}>
+                  <span>Ficha de producto · {currentStage.catalogStatus}</span>
+                  <div
+                    className={styles.stageDots}
+                    role="tablist"
+                    aria-label="Vistas de la ficha de producto"
+                  >
+                    {ASSEMBLY_STAGES.map((stage) => (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeAssemblyStep === stage.id}
+                        aria-label={stage.title}
+                        onClick={() => setActiveAssemblyStep(stage.id)}
+                        className={`${styles.stageDot} ${
+                          activeAssemblyStep === stage.id
+                            ? styles.stageDotActive
+                            : ""
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Clean Benefit Cards (without step numbering or step name) */}
+            <div className={styles.assemblyStepsCol}>
+              {ASSEMBLY_STAGES.map((stage) => {
+                const isActive = activeAssemblyStep === stage.id;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() => setActiveAssemblyStep(stage.id)}
+                    aria-pressed={isActive}
+                    className={`assembly-step-trigger ${styles.assemblyStepBtn} ${
+                      isActive ? styles.assemblyStepBtnActive : ""
+                    }`}
+                  >
+                    <div className={styles.assemblyStepBody}>
+                      <h3>{stage.title}</h3>
+                      <p>{stage.description}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── PROBLEM VS SOLUTION (AHORRA TIEMPO) ── */}
+      {/* ── PROBLEM VS SOLUTION ── */}
       <section className={styles.comparisonSection} id="beneficios">
-        <div className={`${styles.sectionHeader} reveal-up`}>
-          <span className={styles.sectionLabel}>Ahorra tiempo cada día</span>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTag}>Ahorra tiempo cada día</span>
           <h2 className={styles.sectionTitle}>
             Deja atrás los catálogos largos en PDF
           </h2>
@@ -536,29 +916,35 @@ export default function LandingClient() {
           </p>
         </div>
 
-        <div className={`${styles.comparisonGrid} reveal-up`}>
-          <article className={styles.cardBefore}>
+        <div className={styles.comparisonGrid}>
+          <article className={`${styles.cardBefore} compare-panel`}>
             <div className={styles.cardHeaderRow}>
               <span className={styles.badgeBefore}>Sin Luma</span>
               <h3>Lo que pasa hoy por chat</h3>
             </div>
             <ul className={styles.compareList}>
               <li>
-                <span className={styles.crossMark} aria-hidden="true">–</span>
+                <span className={styles.crossMark} aria-hidden="true">
+                  –
+                </span>
                 <span>
                   Enviar 25 fotos sueltas o un PDF pesado que se pierde en la
                   conversación.
                 </span>
               </li>
               <li>
-                <span className={styles.crossMark} aria-hidden="true">–</span>
+                <span className={styles.crossMark} aria-hidden="true">
+                  –
+                </span>
                 <span>
                   Rehacer y reenviar el archivo cada semana cuando cambia un
-                  precio o se agota algo.
+                  precio o se agota una talla.
                 </span>
               </li>
               <li>
-                <span className={styles.crossMark} aria-hidden="true">–</span>
+                <span className={styles.crossMark} aria-hidden="true">
+                  –
+                </span>
                 <span>
                   Responder uno por uno{" "}
                   <em>&ldquo;¿qué precio tiene?&rdquo;</em> y{" "}
@@ -568,7 +954,7 @@ export default function LandingClient() {
             </ul>
           </article>
 
-          <article className={styles.cardAfter}>
+          <article className={`${styles.cardAfter} compare-panel`}>
             <div className={styles.cardHeaderRow}>
               <span className={styles.badgeAfter}>Con Luma</span>
               <h3>Tu catálogo vivo, sin enredos</h3>
@@ -603,10 +989,12 @@ export default function LandingClient() {
               </li>
             </ul>
             <div className={styles.compareWaPreview}>
-              <span className={styles.compareWaLabel}>Así llega a tu WhatsApp</span>
+              <span className={styles.compareWaLabel}>
+                Así llega a tu WhatsApp
+              </span>
               <p className={styles.compareWaText}>
-                &ldquo;¡Hola! Quiero pedir: 1x Taza Naranja ($38.000) · Total:
-                $38.000&rdquo;
+                &ldquo;¡Hola! Quiero pedir: 1x Tenis Urbano Arena ($185.000) ·
+                Total: $185.000&rdquo;
               </p>
             </div>
           </article>
@@ -615,9 +1003,9 @@ export default function LandingClient() {
 
       {/* ── INTERACTIVE FLEXIBILITY DEMO ── */}
       <section className={styles.demoSection} id="ver-demo">
-        <div className={`${styles.demoInner} reveal-up`}>
+        <div className={styles.demoInner}>
           <div className={styles.demoTextCol}>
-            <span className={styles.sectionLabel}>Flexibilidad en vivo</span>
+            <span className={styles.sectionTag}>Flexibilidad en vivo</span>
             <h2 className={styles.sectionTitleLeft}>
               Prueba lo fácil que es adaptar tu catálogo
             </h2>
@@ -633,7 +1021,10 @@ export default function LandingClient() {
                 <span>Ahorra horas enviando un solo link por chat o bio</span>
               </div>
               <div className={styles.demoFeatureItem}>
-                <SlidersHorizontal size={18} className={styles.demoFeatureIcon} />
+                <SlidersHorizontal
+                  size={18}
+                  className={styles.demoFeatureIcon}
+                />
                 <span>Edita precios y stock sin perder el mismo enlace</span>
               </div>
               <div className={styles.demoFeatureItem}>
@@ -646,20 +1037,20 @@ export default function LandingClient() {
               href={buildWhatsAppUrl(CTA_MESSAGES.showcase)}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.btnForestLg}
+              className={styles.btnPrimaryLg}
             >
-              <MessageCircle size={19} />
+              <MessageCircle size={18} />
               <span>Quiero mi catálogo así</span>
             </a>
           </div>
 
-          <div className={styles.demoPhoneCol}>
+          <div className={`${styles.demoPhoneCol} phone-demo-anim`}>
             <div className={styles.phoneFrame}>
               <div className={styles.phoneNotch} aria-hidden="true" />
               <div className={styles.phoneHeader}>
                 <div>
                   <span className={styles.phoneBrandTag}>
-                    {buildCatalogPreviewUrl("tu-negocio")}
+                    {buildCatalogPreviewUrl("calzado-arena")}
                   </span>
                   <h3 className={styles.phoneStoreName}>Catálogo Flexible</h3>
                 </div>
@@ -686,22 +1077,22 @@ export default function LandingClient() {
                 role="tablist"
                 aria-label="Categorías de demo"
               >
-                {(["Todos", "Más vendidos", "Nuevos", "Ofertas"] as DemoCategory[]).map(
-                  (cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeCategory === cat}
-                      onClick={() => setActiveCategory(cat)}
-                      className={`${styles.phoneCatBtn} ${
-                        activeCategory === cat ? styles.phoneCatBtnActive : ""
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  )
-                )}
+                {(
+                  ["Todos", "Calzado", "Accesorios", "Ofertas"] as DemoCategory[]
+                ).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCategory === cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`${styles.phoneCatBtn} ${
+                      activeCategory === cat ? styles.phoneCatBtnActive : ""
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
 
               <div className={styles.phoneProductList}>
@@ -717,7 +1108,10 @@ export default function LandingClient() {
                         if (quickEditMode) toggleProductAvailability(product.id);
                       }}
                       onKeyDown={(e) => {
-                        if (quickEditMode && (e.key === "Enter" || e.key === " ")) {
+                        if (
+                          quickEditMode &&
+                          (e.key === "Enter" || e.key === " ")
+                        ) {
                           e.preventDefault();
                           toggleProductAvailability(product.id);
                         }
@@ -729,7 +1123,7 @@ export default function LandingClient() {
                       <div
                         className={styles.phoneProductThumb}
                         style={{
-                          backgroundColor: `${product.accent}18`,
+                          backgroundColor: `${product.accent}14`,
                           color: product.accent,
                         }}
                       >
@@ -737,13 +1131,19 @@ export default function LandingClient() {
                       </div>
                       <div className={styles.phoneProductInfo}>
                         <div className={styles.phoneProductTop}>
-                          <span className={styles.phoneProductTag}>{product.tag}</span>
+                          <span className={styles.phoneProductTag}>
+                            {product.tag}
+                          </span>
                           {!product.available && (
-                            <span className={styles.phoneOutOfStock}>Pausado</span>
+                            <span className={styles.phoneOutOfStock}>
+                              Pausado
+                            </span>
                           )}
                         </div>
                         <p className={styles.phoneProductName}>{product.name}</p>
-                        <p className={styles.phoneProductPrice}>{product.price}</p>
+                        <p className={styles.phoneProductPrice}>
+                          {product.price}
+                        </p>
                       </div>
                       {quickEditMode ? (
                         <span className={styles.phoneToggleBadge}>
@@ -755,7 +1155,9 @@ export default function LandingClient() {
                           disabled={!product.available}
                           onClick={() => toggleDemoCartItem(product.id)}
                           className={`${styles.phoneAddChip} ${
-                            inCart && product.available ? styles.phoneAddChipActive : ""
+                            inCart && product.available
+                              ? styles.phoneAddChipActive
+                              : ""
                           }`}
                           aria-label={
                             inCart
@@ -793,79 +1195,20 @@ export default function LandingClient() {
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
-      <section className={styles.stepsSection} id="como-funciona">
-        <div className={`${styles.sectionHeader} reveal-up`}>
-          <span className={styles.sectionLabel}>Cómo funciona</span>
-          <h2 className={styles.sectionTitle}>Tu catálogo listo en 3 pasos</h2>
-        </div>
-
-        <div className={`${styles.stepsGrid} reveal-up`}>
-          <div className={styles.stepCard}>
-            <span className={styles.stepNumber}>01</span>
-            <div className={styles.stepIconWrap}>
-              <MessageCircle size={20} />
-            </div>
-            <h3>Cuéntanos de tu negocio</h3>
-            <p>
-              Escríbenos por WhatsApp y activamos tu catálogo con un plan acorde
-              al tamaño de tu emprendimiento, desde $19.900/mes.
-            </p>
-          </div>
-
-          <div className={styles.stepCard}>
-            <span className={styles.stepNumber}>02</span>
-            <div className={styles.stepIconWrap}>
-              <Layers size={20} />
-            </div>
-            <h3>Carga y organiza a tu ritmo</h3>
-            <p>
-              Sube tus productos, crea categorías y cambia precios o stock cada
-              vez que lo necesites.
-            </p>
-          </div>
-
-          <div className={styles.stepCard}>
-            <span className={styles.stepNumber}>03</span>
-            <div className={styles.stepIconWrap}>
-              <Share2 size={20} />
-            </div>
-            <h3>Comparte tu enlace y vende</h3>
-            <p>
-              Ponlo en tu bio de Instagram, estados y chats. Recibe pedidos
-              claros directo en tu WhatsApp.
-            </p>
-          </div>
-        </div>
-
-        <div className={`${styles.stepsCtaWrap} reveal-up`}>
-          <a
-            href={buildWhatsAppUrl(CTA_MESSAGES.hero)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.btnForestLg}
-          >
-            <TrendingUp size={18} />
-            <span>Crear mi catálogo por WhatsApp</span>
-            <ArrowRight size={18} />
-          </a>
-        </div>
-      </section>
-
       {/* ── FAQ ── */}
       <section className={styles.faqSection} id="faq">
-        <div className={`${styles.sectionHeader} reveal-up`}>
-          <span className={styles.sectionLabel}>Dudas frecuentes</span>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTag}>Dudas frecuentes</span>
           <h2 className={styles.sectionTitle}>Todo lo que necesitas saber</h2>
         </div>
 
-        <div className={`${styles.faqList} reveal-up`}>
+        <div className={styles.faqList}>
           {faqs.map((faq, i) => (
             <details key={i} className={styles.faqItem}>
               <summary className={styles.faqQuestion}>
                 <span>{faq.q}</span>
                 <span className={styles.faqPlus} aria-hidden="true">
-                  <Plus size={18} strokeWidth={2.25} />
+                  <Plus size={17} strokeWidth={2.25} />
                 </span>
               </summary>
               <p className={styles.faqAnswer}>{faq.a}</p>
@@ -876,9 +1219,9 @@ export default function LandingClient() {
 
       {/* ── FINAL CTA ── */}
       <section className={styles.ctaSection}>
-        <div className={`${styles.ctaCard} reveal-up`}>
+        <div className={styles.ctaCard}>
           <p className={styles.ctaEyebrow}>
-            Digitaliza tu negocio desde $19.900/mes · Sin comisiones por venta
+            Digitaliza tu negocio desde $19.900/mes sin comisiones por venta
           </p>
           <h2 className={styles.ctaTitle}>
             Haz crecer tu emprendimiento con un catálogo de calidad
@@ -894,9 +1237,9 @@ export default function LandingClient() {
               rel="noopener noreferrer"
               className={styles.btnWaLightLg}
             >
-              <MessageCircle size={20} />
+              <MessageCircle size={19} />
               <span>Hablar por WhatsApp ahora</span>
-              <ArrowRight size={18} />
+              <ArrowRight size={17} />
             </a>
           </div>
         </div>
@@ -925,18 +1268,18 @@ export default function LandingClient() {
                 </a>
               </li>
               <li>
-                <a href="#ver-demo" className={styles.footerLink}>
-                  Ver demo
-                </a>
-              </li>
-              <li>
                 <a href="#beneficios" className={styles.footerLink}>
                   Beneficios
                 </a>
               </li>
               <li>
+                <a href="#ver-demo" className={styles.footerLink}>
+                  Demo interactiva
+                </a>
+              </li>
+              <li>
                 <a href="#faq" className={styles.footerLink}>
-                  FAQ
+                  Preguntas frecuentes
                 </a>
               </li>
             </ul>
@@ -966,7 +1309,7 @@ export default function LandingClient() {
 
         <div className={styles.footerBottom}>
           <p className={styles.footerCopy}>
-            © {new Date().getFullYear()} Luma · Un producto de Adamind Labs
+            © {new Date().getFullYear()} Luma — Un producto de Adamind Labs
           </p>
           <div className={styles.footerLegal}>
             <Link href="/privacy" className={styles.footerCopyLink}>
@@ -987,7 +1330,7 @@ export default function LandingClient() {
           rel="noopener noreferrer"
           className={styles.stickyMobileBtn}
         >
-          <MessageCircle size={19} />
+          <MessageCircle size={18} />
           <span>Crear mi catálogo</span>
         </a>
       </div>

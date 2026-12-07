@@ -30,14 +30,16 @@ import type {
   PlatformMarketReport,
   TenantMarketBenchmark,
 } from "@/lib/repositories/market-research.repository";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import styles from "./MarketResearchBI.module.css";
 
 interface Props {
   report: PlatformMarketReport;
+  plans?: AdminPlanSummary[];
   onOpenDetail?: (tenantId: string) => void;
 }
 
-export function MarketResearchBI({ report, onOpenDetail }: Props) {
+export function MarketResearchBI({ report, plans = [], onOpenDetail }: Props) {
   // Internal Sub-View Switcher
   const [activeView, setActiveView] = useState<
     "overview" | "comparative" | "segmentation" | "channels" | "associative"
@@ -573,10 +575,16 @@ export function MarketResearchBI({ report, onOpenDetail }: Props) {
                 onChange={(e) => setPlanFilter(e.target.value)}
               >
                 <option value="ALL">Todos los Planes</option>
-                <option value="EMPRENDEDOR">Emprendedor</option>
-                <option value="CRECIMIENTO">Crecimiento</option>
-                <option value="NEGOCIO_PRO">Negocio Pro</option>
-                <option value="A_MEDIDA">A Medida</option>
+                {(plans.length > 0
+                  ? plans.map((p) => ({ key: p.key, label: p.label }))
+                  : Array.from(
+                      new Set(report.tenants.map((t) => t.planKey).filter(Boolean))
+                    ).map((key) => ({ key, label: key }))
+                ).map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
+                  </option>
+                ))}
               </select>
 
               <select

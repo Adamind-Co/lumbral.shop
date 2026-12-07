@@ -35,7 +35,7 @@ export async function createDefaultMenuAction(): Promise<MenuActionResult> {
 
   await menuRepository.createDefaultMenu(session.tenantId);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Catálogo creado" };
 }
 
@@ -48,7 +48,7 @@ export async function toggleAvailabilityAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Disponibilidad actualizada" };
 }
 
@@ -71,7 +71,7 @@ export async function addCategoryAction(
       description: description?.trim() || undefined,
     });
     await triggerMenuRevalidation(session.tenantId);
-    revalidatePath("/catalogo");
+    revalidatePath("/dashboard/catalogo");
     return {
       success: true,
       message: parentId
@@ -100,8 +100,30 @@ export async function updateCategoryAction(
     ...(description !== undefined ? { description: description?.trim() || null } : {}),
   });
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Categoría actualizada a "${name.trim()}"` };
+}
+
+export async function updateCategoryCoverAction(
+  categoryId: string,
+  imageUrl: string | null
+): Promise<MenuActionResult> {
+  const session = await getSession();
+  if (!session?.tenantId) return { success: false, message: "Sesión expirada" };
+  if (!categoryId) return { success: false, message: "Categoría inválida" };
+
+  const menu = await menuRepository.getFullMenu(session.tenantId);
+  const owned = menu?.categories.some((c) => c.id === categoryId && !c.parentId);
+  if (!owned) return { success: false, message: "Categoría raíz no encontrada" };
+
+  await menuRepository.updateCategory(categoryId, { imageUrl });
+  await triggerMenuRevalidation(session.tenantId);
+  revalidatePath("/dashboard/tienda/diseno");
+  revalidatePath("/dashboard/catalogo");
+  return {
+    success: true,
+    message: imageUrl ? "Portada de categoría actualizada" : "Portada de categoría eliminada",
+  };
 }
 
 export async function deleteCategoryAction(
@@ -113,7 +135,7 @@ export async function deleteCategoryAction(
 
   await menuRepository.deleteCategory(categoryId);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Categoría eliminada correctamente" };
 }
 
@@ -151,7 +173,7 @@ export async function addItemAction(data: {
     modifierGroups: data.modifierGroups,
   });
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Artículo "${data.name}" creado` };
 }
 
@@ -191,7 +213,7 @@ export async function updateItemAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Artículo "${data.name}" actualizado` };
 }
 
@@ -204,7 +226,7 @@ export async function deleteItemAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Artículo eliminado correctamente" };
 }
 
@@ -228,7 +250,7 @@ export async function createModifierGroupAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Grupo "${data.name}" agregado` };
 }
 
@@ -250,7 +272,7 @@ export async function updateModifierGroupAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Grupo actualizado` };
 }
 
@@ -263,7 +285,7 @@ export async function deleteModifierGroupAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Grupo eliminado" };
 }
 
@@ -281,7 +303,7 @@ export async function createModifierOptionAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Opción "${data.name}" agregada` };
 }
 
@@ -301,7 +323,7 @@ export async function updateModifierOptionAction(data: {
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: `Opción actualizada` };
 }
 
@@ -314,7 +336,7 @@ export async function deleteModifierOptionAction(
   if (session?.tenantId) {
     await triggerMenuRevalidation(session.tenantId);
   }
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Opción eliminada" };
 }
 
@@ -332,7 +354,7 @@ export async function saveReusableModifierGroupAction(
 
   await menuRepository.upsertReusableModifierGroup(menu.id, group);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return {
     success: true,
     message: `Grupo "${group.name.trim()}" guardado y actualizado en todos los platos`,
@@ -348,7 +370,7 @@ export async function deleteReusableModifierGroupAction(
 
   await menuRepository.deleteReusableModifierGroup(groupId);
   await triggerMenuRevalidation(session.tenantId);
-  revalidatePath("/catalogo");
+  revalidatePath("/dashboard/catalogo");
   return { success: true, message: "Grupo reutilizable eliminado" };
 }
 

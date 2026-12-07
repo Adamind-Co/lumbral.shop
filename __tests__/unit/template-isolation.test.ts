@@ -9,6 +9,8 @@ const TEMPLATE_IDS = [
   "boutique-minimal",
   "local-warm",
   "catalog-express",
+  "urban-catalog",
+  "floral-catalog",
 ];
 
 function walkFiles(dir: string): string[] {
@@ -47,6 +49,8 @@ describe("Template Isolation Architecture Rules", () => {
       path.join(TEMPLATES_DIR, "editorial-clean/components/EditorialCleanTemplate.module.css"),
       path.join(TEMPLATES_DIR, "boutique-minimal/components/BoutiqueMinimalTemplate.module.css"),
       path.join(TEMPLATES_DIR, "local-warm/components/LocalWarmTemplate.module.css"),
+      path.join(TEMPLATES_DIR, "urban-catalog/components/UrbanCatalogTemplate.module.css"),
+      path.join(TEMPLATES_DIR, "floral-catalog/components/FloralCatalogTemplate.module.css"),
     ];
 
     for (const file of rootCssFiles) {

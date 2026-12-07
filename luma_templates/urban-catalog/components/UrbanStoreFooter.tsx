@@ -1,7 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import { Clock, Globe, MapPin, MessageCircle, Phone, Truck, Store } from "lucide-react";
+import type { FooterConfig } from "@/lib/types/landing";
 import type { LumaCatalogCategory, LumaTenantContext } from "../../contracts";
+import { LumaCopyrightBar } from "../../shared/LumaCopyrightBar";
+import { LumaPaymentMethodsBar } from "../../shared/LumaPaymentMethodsBar";
 import { formatBusinessHoursList } from "../utils/formatHours";
 import styles from "./UrbanCatalogTemplate.module.css";
 
@@ -9,16 +12,18 @@ interface UrbanStoreFooterProps {
   tenant: LumaTenantContext;
   categories?: LumaCatalogCategory[];
   primaryColor?: string;
+  footerConfig?: FooterConfig | null;
 }
 
 /**
  * Footer arquitectónico de alto contraste que consume los datos reales de la tienda
- * (nombre, descripción, horarios, dirección, teléfono, modalidades de entrega y redes).
+ * (nombre, descripción, horarios, dirección, teléfono, modalidades de entrega, medios de pago y redes).
  */
 export function UrbanStoreFooter({
   tenant,
   categories = [],
   primaryColor = "#111111",
+  footerConfig,
 }: UrbanStoreFooterProps) {
   const fullAddress = [tenant.address, tenant.city].filter(Boolean).join(", ");
   const hoursRows = formatBusinessHoursList(tenant.businessHours);
@@ -29,7 +34,6 @@ export function UrbanStoreFooter({
   ].filter(Boolean) as Array<{ label: string; href: string }>;
 
   const topCategories = categories.slice(0, 6);
-  const currentYear = new Date().getFullYear();
 
   return (
     <footer className={styles.footerRoot}>
@@ -183,32 +187,11 @@ export function UrbanStoreFooter({
           )}
         </div>
 
-        <div className={styles.footerBottomBar}>
-          <div className={styles.footerLegalCopy}>
-            © {currentYear} {tenant.name}
-            {tenant.city ? ` · ${tenant.city}` : ""}
-          </div>
-          <div className={styles.footerLumaCredit}>
-            Desarrollado por{" "}
-            <a
-              href="https://lumbral.store"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerCreditLink}
-            >
-              Lumbral
-            </a>{" "}
-            by{" "}
-            <a
-              href="https://adamind.cloud"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerCreditLink}
-            >
-              Adamind Labs
-            </a>
-          </div>
+        <div style={{ marginTop: 22 }}>
+          <LumaPaymentMethodsBar footerConfig={footerConfig} tone="dark" />
         </div>
+
+        <LumaCopyrightBar tenant={tenant} tone="dark" />
       </div>
     </footer>
   );

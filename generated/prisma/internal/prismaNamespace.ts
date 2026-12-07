@@ -419,6 +419,7 @@ export const ModelName = {
   TenantFeatureOverride: 'TenantFeatureOverride',
   SupportTicket: 'SupportTicket',
   TemplateAsset: 'TemplateAsset',
+  PaymentMethodAsset: 'PaymentMethodAsset',
   Prospect: 'Prospect',
   MediaAsset: 'MediaAsset'
 } as const
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "tenant" | "landingConfig" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "order" | "orderItem" | "subscription" | "billingEvent" | "tenantFeatureOverride" | "supportTicket" | "templateAsset" | "prospect" | "mediaAsset"
+    modelProps: "plan" | "tenant" | "landingConfig" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "order" | "orderItem" | "subscription" | "billingEvent" | "tenantFeatureOverride" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2068,6 +2069,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PaymentMethodAsset: {
+      payload: Prisma.$PaymentMethodAssetPayload<ExtArgs>
+      fields: Prisma.PaymentMethodAssetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentMethodAssetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentMethodAssetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentMethodAssetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentMethodAssetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentMethodAssetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentMethodAssetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentMethodAssetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentMethodAssetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentMethodAssetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        update: {
+          args: Prisma.PaymentMethodAssetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentMethodAssetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentMethodAssetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentMethodAssetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentMethodAssetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodAssetPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentMethodAssetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentMethodAsset>
+        }
+        groupBy: {
+          args: Prisma.PaymentMethodAssetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentMethodAssetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentMethodAssetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentMethodAssetCountAggregateOutputType> | number
+        }
+      }
+    }
     Prospect: {
       payload: Prisma.$ProspectPayload<ExtArgs>
       fields: Prisma.ProspectFieldRefs
@@ -2657,10 +2732,25 @@ export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)
 export const TemplateAssetScalarFieldEnum = {
   templateId: 'templateId',
   previewImageUrl: 'previewImageUrl',
+  isEnabled: 'isEnabled',
   updatedAt: 'updatedAt'
 } as const
 
 export type TemplateAssetScalarFieldEnum = (typeof TemplateAssetScalarFieldEnum)[keyof typeof TemplateAssetScalarFieldEnum]
+
+
+export const PaymentMethodAssetScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  logoUrl: 'logoUrl',
+  isActive: 'isActive',
+  isSystem: 'isSystem',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentMethodAssetScalarFieldEnum = (typeof PaymentMethodAssetScalarFieldEnum)[keyof typeof PaymentMethodAssetScalarFieldEnum]
 
 
 export const ProspectScalarFieldEnum = {
@@ -3006,6 +3096,7 @@ export type GlobalOmitConfig = {
   tenantFeatureOverride?: Prisma.TenantFeatureOverrideOmit
   supportTicket?: Prisma.SupportTicketOmit
   templateAsset?: Prisma.TemplateAssetOmit
+  paymentMethodAsset?: Prisma.PaymentMethodAssetOmit
   prospect?: Prisma.ProspectOmit
   mediaAsset?: Prisma.MediaAssetOmit
 }

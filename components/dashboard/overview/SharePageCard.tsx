@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import QRCode from "qrcode";
 import { Copy, Check, Share2, QrCode, ExternalLink, Download, X } from "lucide-react";
 import { toast } from "sonner";
+import { buildCatalogFullUrl } from "@/lib/config/catalog-url";
 
 interface SharePageCardProps {
   slug: string;
@@ -15,12 +16,7 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(false);
 
-  const getPublicUrl = () => {
-    if (typeof window !== "undefined") {
-      return `${window.location.origin}/${slug}`;
-    }
-    return `https://luma.co/${slug}`;
-  };
+  const getPublicUrl = () => buildCatalogFullUrl(slug);
 
   const handleCopy = async () => {
     try {

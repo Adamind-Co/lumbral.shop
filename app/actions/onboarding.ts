@@ -43,9 +43,9 @@ export async function saveOnboardingAction(data: {
       }
     }
 
-    revalidatePath("/overview");
-    revalidatePath("/catalogo");
-    revalidatePath("/configuraciones");
+    revalidatePath("/dashboard/inicio");
+    revalidatePath("/dashboard/catalogo");
+    revalidatePath("/dashboard/tienda/configuraciones/general");
 
     return { success: true, message: "Configuración guardada correctamente" };
   } catch (error: any) {

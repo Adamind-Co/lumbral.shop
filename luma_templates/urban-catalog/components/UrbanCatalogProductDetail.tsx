@@ -38,7 +38,7 @@ export function UrbanCatalogProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
-  const primaryColor = landing.themeConfig.primaryColor || tenant.brandColor || "#111111";
+  const primaryColor = "#111111";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
 
   const {
@@ -585,7 +585,11 @@ export function UrbanCatalogProductDetail({
         )}
       </main>
 
-      <UrbanStoreFooter tenant={tenant} primaryColor={primaryColor} />
+      <UrbanStoreFooter
+        tenant={tenant}
+        primaryColor={primaryColor}
+        footerConfig={landing.footerConfig}
+      />
       <LumaSocialDock
         tenantId={tenant.id}
         instagramUrl={tenant.instagramUrl}

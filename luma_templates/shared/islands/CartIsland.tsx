@@ -30,6 +30,13 @@ const TEMPLATE_CART_DRAWERS: Partial<Record<TemplateId, LumaCartDrawerComponent>
       ),
     { ssr: false }
   ),
+  "floral-catalog": dynamic(
+    () =>
+      import("../../floral-catalog/components/FloralCartDrawer").then(
+        (mod) => mod.FloralCartDrawer
+      ),
+    { ssr: false }
+  ),
 };
 
 interface CartIslandProps {
@@ -48,6 +55,8 @@ interface CartIslandProps {
   pillClassName?: string;
   pillStyle?: React.CSSProperties;
   badgeClassName?: string;
+  totalClassName?: string;
+  showPillTotal?: boolean;
   stickyClassName?: string;
   stickyStyle?: React.CSSProperties;
   showStickyBar?: boolean;
@@ -74,6 +83,8 @@ export function CartIsland({
   pillClassName,
   pillStyle,
   badgeClassName,
+  totalClassName,
+  showPillTotal = false,
   stickyClassName,
   stickyStyle,
   showStickyBar = true,
@@ -115,6 +126,9 @@ export function CartIsland({
         >
           <ShoppingBag size={15} />
           <span className={badgeClassName}>{totalCartCount}</span>
+          {showPillTotal && totalCartCount > 0 && (
+            <span className={totalClassName}>{formatCOP(totalCartPrice)}</span>
+          )}
         </button>
       )}
 

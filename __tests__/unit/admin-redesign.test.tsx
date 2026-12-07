@@ -254,7 +254,7 @@ describe("Admin Redesign — AttentionQueue & Ficha Integral", () => {
     // Verify Sidebar Footer actions
     expect(screen.getByText("admin@restro.internal")).toBeInTheDocument();
     const visitLink = screen.getByRole("link", { name: /Ir al Panel/i });
-    expect(visitLink).toHaveAttribute("href", "/overview");
+    expect(visitLink).toHaveAttribute("href", "/dashboard/inicio");
     expect(screen.getByRole("button", { name: /Cerrar Sesión/i })).toBeInTheDocument();
 
     // Switch to Gestor de Tickets

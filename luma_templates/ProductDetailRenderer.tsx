@@ -24,6 +24,10 @@ const PRODUCT_DETAIL_LOADERS: Record<TemplateId, () => Promise<LumaProductDetail
     import("./urban-catalog/components/UrbanCatalogProductDetail").then(
       (m) => m.UrbanCatalogProductDetail
     ),
+  "floral-catalog": () =>
+    import("./floral-catalog/components/FloralCatalogProductDetail").then(
+      (m) => m.FloralCatalogProductDetail
+    ),
 };
 
 /**

@@ -5,7 +5,9 @@ import { subscriptionAdminRepository } from "@/lib/repositories/subscription-adm
 import { platformAdminRepository } from "@/lib/repositories/platform-admin.repository";
 import { marketResearchRepository } from "@/lib/repositories/market-research.repository";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
+import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
 import { prospectRepository } from "@/lib/repositories/prospect.repository";
+import { planRepository } from "@/lib/repositories/plan.repository";
 import { MasterControlHub } from "@/components/admin/MasterControlHub";
 import type { Metadata } from "next";
 
@@ -25,14 +27,25 @@ export default async function ObfuscatedAdminDashboardPage() {
     notFound();
   }
 
-  // Fetch all tenant data, accounts, global platform metrics, and market research report concurrently
-  const [tenants, accounts, metrics, marketReport, templatePreviewImages, prospects] = await Promise.all([
+  // Fetch all tenant data, accounts, global platform metrics, plans, and market research report concurrently
+  const [
+    tenants,
+    accounts,
+    metrics,
+    marketReport,
+    templateSettings,
+    prospects,
+    plans,
+    paymentMethods,
+  ] = await Promise.all([
     subscriptionAdminRepository.listAllTenants(),
     platformAdminRepository.getAllAccounts(),
     platformAdminRepository.getGlobalMetrics(),
     marketResearchRepository.getMarketResearchReport(),
-    templateAssetRepository.getAllMap(),
+    templateAssetRepository.getAllSettings(),
     prospectRepository.listAll().catch(() => []),
+    planRepository.findAllAdmin(),
+    paymentMethodRepository.listAllAdmin(),
   ]);
 
   return (
@@ -42,8 +55,11 @@ export default async function ObfuscatedAdminDashboardPage() {
       metrics={metrics}
       marketReport={marketReport}
       adminEmail={session.email}
-      templatePreviewImages={templatePreviewImages}
+      templatePreviewImages={templateSettings.previewImages}
+      disabledTemplateIds={templateSettings.disabledIds}
       prospects={prospects}
+      plans={plans}
+      paymentMethods={paymentMethods}
     />
   );
 }
