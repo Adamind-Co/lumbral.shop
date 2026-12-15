@@ -49,6 +49,7 @@ export interface TemplateParamDependency {
 
 export interface TemplateParamField {
   key: string;
+  legacyKey?: string;
   section: TemplateParamSection;
   label: string;
   hint?: string;
@@ -70,9 +71,22 @@ export interface TemplateDefinition {
   previewAccent: string;
   previewImage: string;
   colorMode: TemplateColorMode;
+  themes?: TemplateThemePreset[];
   slidesSupport?: TemplateSlidesSupport;
   capabilities: TemplateCapabilities;
   paramSchema: TemplateParamField[];
+}
+
+export interface TemplateThemePreset {
+  id: string;
+  name: string;
+  description: string;
+  primaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+  textColor: string;
+  mutedColor: string;
 }
 
 export const LUMA_TEMPLATES: TemplateDefinition[] = [
@@ -130,7 +144,12 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
     borderRadius: "pill",
     previewAccent: "#9F3A52",
     previewImage: "/images/templates/boutique-minimal.png",
-    colorMode: "picker",
+    colorMode: "palettes",
+    themes: [
+      { id: "ivory-wine", name: "Marfil y vino", description: "Cálido y editorial", primaryColor: "#8B3A4A", accentColor: "#A4515C", backgroundColor: "#F7F3ED", surfaceColor: "#FFFCF7", textColor: "#27211F", mutedColor: "#706761" },
+      { id: "sand-cocoa", name: "Arena y cacao", description: "Natural y sereno", primaryColor: "#76513D", accentColor: "#9A745C", backgroundColor: "#F4F0E8", surfaceColor: "#FFFCF7", textColor: "#29241F", mutedColor: "#70675E" },
+      { id: "paper-ink", name: "Papel y tinta", description: "Limpio y contemporáneo", primaryColor: "#343331", accentColor: "#716C63", backgroundColor: "#F5F4F0", surfaceColor: "#FFFFFF", textColor: "#22211F", mutedColor: "#696761" },
+    ],
     slidesSupport: {
       title: true,
       subtitle: false,
@@ -144,11 +163,22 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
       slides: true,
       popup: true,
       categoryCovers: true,
-      primaryColorPicker: true,
+      primaryColorPicker: false,
       surfaceAndRadius: false,
       ambientEffects: true,
     },
     paramSchema: [
+      { key: "palette", legacyKey: "themePreset", section: "appearance", label: "Tema editorial", hint: "Paletas diseñadas para conservar la lectura y el carácter de la tienda.", type: "select", defaultValue: "ivory-wine", options: [
+        { value: "ivory-wine", label: "Marfil y vino", swatches: ["#F7F3ED", "#FFFCF7", "#8B3A4A"] },
+        { value: "sand-cocoa", label: "Arena y cacao", swatches: ["#F4F0E8", "#FFFCF7", "#76513D"] },
+        { value: "paper-ink", label: "Papel y tinta", swatches: ["#F5F4F0", "#FFFFFF", "#343331"] },
+      ] },
+      { key: "motionLevel", section: "appearance", label: "Intensidad", hint: "Controla el movimiento del catálogo y de la ficha, incluidas las tallas y las notas. Sin movimiento también pausa el efecto ambiental.", type: "select", defaultValue: "subtle", options: [
+        { value: "none", label: "Sin movimiento" }, { value: "subtle", label: "Sutil" }, { value: "expressive", label: "Animado" },
+      ] },
+      { key: "ambientEffect", section: "appearance", label: "Efecto ambiental", type: "select", defaultValue: "none", options: [
+        { value: "none", label: "Ninguno" }, { value: "snow", label: "Nieve" }, { value: "sparkles", label: "Destellos" }, { value: "confetti", label: "Confeti" },
+      ] },
       {
         key: "showAnnouncementBar",
         section: "header",
@@ -161,10 +191,10 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
         key: "announcementText",
         section: "header",
         label: "Mensaje de la barra superior",
-        hint: "Si lo dejas vacío, se mostrará el aviso editorial predeterminado.",
+        hint: "Déjalo vacío para ocultar la barra y evitar mensajes de muestra.",
         type: "text",
         maxLength: 90,
-        defaultValue: "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN",
+        defaultValue: "",
         dependsOn: { key: "showAnnouncementBar", equals: true },
       },
       {
@@ -173,7 +203,7 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
         label: "Insignia de colección en portada",
         hint: "Muestra un distintivo breve sobre el título de la portada.",
         type: "boolean",
-        defaultValue: true,
+        defaultValue: false,
       },
       {
         key: "editorialBadgeText",
@@ -181,7 +211,7 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
         label: "Texto de la insignia",
         type: "text",
         maxLength: 28,
-        defaultValue: "NEW DROP",
+        defaultValue: "",
         dependsOn: { key: "showEditorialBadge", equals: true },
       },
     ],
@@ -451,6 +481,334 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
       },
     ],
   },
+  {
+    id: "bakery-cakes",
+    name: "La Vitrina",
+    tagline: "Vitrina protagonista con fotos en arco, ocasiones y pedidos programados por WhatsApp.",
+    recommendedFor: "Pastelerías, tiendas de regalos, detalles y catálogos boutique",
+    heroLayout: "card",
+    surfaceTone: "warm",
+    borderRadius: "rounded",
+    previewAccent: "#6B2D26",
+    previewImage: "/images/templates/bakery-cakes.png",
+    colorMode: "palettes",
+    capabilities: {
+      heroBannerImage: false,
+      heroHeadline: true,
+      heroSubheadline: true,
+      heroCta: false,
+      slides: false,
+      popup: true,
+      categoryCovers: true,
+      primaryColorPicker: false,
+      surfaceAndRadius: false,
+      ambientEffects: true,
+    },
+    paramSchema: [
+      {
+        key: "palette",
+        section: "appearance",
+        label: "Paleta de color",
+        hint: "Paletas curadas con alto contraste para destacar tus productos.",
+        type: "select",
+        defaultValue: "cacao",
+        options: [
+          { value: "cacao", label: "Cacao", swatches: ["#FDFBF7", "#F5EAE7", "#6B2D26"] },
+          { value: "pistacho", label: "Pistacho", swatches: ["#F9FBF7", "#E9F0E6", "#3A5A40"] },
+          { value: "frambuesa", label: "Frambuesa", swatches: ["#FDF9FA", "#F8E8ED", "#9B2C4D"] },
+          { value: "vainilla", label: "Vainilla", swatches: ["#FAF7F2", "#F3ECE2", "#8C5A2B"] },
+        ],
+      },
+      {
+        key: "desktopColumns",
+        section: "appearance",
+        label: "Columnas en escritorio",
+        type: "select",
+        defaultValue: "4",
+        options: [
+          { value: "3", label: "3 columnas" },
+          { value: "4", label: "4 columnas" },
+        ],
+      },
+      {
+        key: "imageRatio",
+        section: "appearance",
+        label: "Proporción de fotos",
+        type: "select",
+        defaultValue: "4:5",
+        options: [
+          { value: "4:5", label: "Vertical (4:5)" },
+          { value: "1:1", label: "Cuadrada (1:1)" },
+        ],
+      },
+      {
+        key: "showServiceLine",
+        section: "header",
+        label: "Barra de estado y entrega",
+        hint: "Calcula apertura y disponibilidad según tus horarios y anticipación.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "minLeadHours",
+        section: "header",
+        label: "Anticipación mínima de pedido",
+        hint: "Evita prometer entrega el mismo día cuando requieres preparación previa.",
+        type: "select",
+        defaultValue: "0",
+        options: [
+          { value: "0", label: "Pedido inmediato" },
+          { value: "2", label: "2 horas" },
+          { value: "12", label: "12 horas" },
+          { value: "24", label: "24 horas" },
+          { value: "48", label: "48 horas" },
+        ],
+      },
+      {
+        key: "prepTimeChip",
+        section: "hero",
+        label: "Frase corta en portada",
+        hint: "Opcional. Déjalo vacío para no mostrarlo.",
+        type: "text",
+        maxLength: 55,
+        defaultValue: "",
+      },
+      {
+        key: "searchPlaceholder",
+        section: "catalog",
+        label: "Texto del buscador",
+        hint: "Déjalo vacío para usar «Buscar en [tu tienda]...».",
+        type: "text",
+        maxLength: 60,
+        defaultValue: "",
+      },
+      {
+        key: "showCustomOrderBand",
+        section: "catalog",
+        label: "Franja de pedido personalizado",
+        hint: "Invita a escribir por WhatsApp para pedidos especiales o a medida.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "customOrderText",
+        section: "catalog",
+        label: "Texto de pedido personalizado",
+        type: "text",
+        maxLength: 120,
+        defaultValue:
+          "¿Buscas algo personalizado o para una ocasión especial? Cotízalo por WhatsApp.",
+        dependsOn: { key: "showCustomOrderBand", equals: true },
+      },
+      {
+        key: "freshnessNote",
+        section: "product",
+        label: "Aviso de cuidado o preparación en ficha",
+        hint: "Opcional. Déjalo vacío si no aplica a tu tienda.",
+        type: "text",
+        maxLength: 140,
+        defaultValue: "",
+      },
+      {
+        key: "deliveryZonesInfo",
+        section: "footer",
+        label: "Zonas y costos de entrega",
+        hint: "Opcional. Ej. Norte $6.000 · Centro $5.000.",
+        type: "text",
+        maxLength: 140,
+        defaultValue: "",
+      },
+      {
+        key: "showWhatsappFab",
+        section: "footer",
+        label: "Botón flotante de WhatsApp",
+        hint: "Acceso directo en la esquina inferior derecha.",
+        type: "boolean",
+        defaultValue: true,
+      },
+    ],
+  },
+  {
+    id: "pet-market",
+    name: "Pet Shop & Mascotas",
+    tagline: "Tienda ágil con buscador destacado, accesos por especie y variantes de peso.",
+    recommendedFor: "Tiendas de mascotas, concentrados, snacks y veterinarias",
+    heroLayout: "card",
+    surfaceTone: "light",
+    borderRadius: "rounded",
+    previewAccent: "#0F6B4E",
+    previewImage: "/images/templates/pet-market.png",
+    colorMode: "palettes",
+    capabilities: {
+      heroBannerImage: true,
+      heroHeadline: true,
+      heroSubheadline: true,
+      heroCta: true,
+      slides: false,
+      popup: true,
+      categoryCovers: true,
+      primaryColorPicker: false,
+      surfaceAndRadius: false,
+      ambientEffects: true,
+    },
+    paramSchema: [
+      {
+        key: "palette",
+        section: "appearance",
+        label: "Paleta de color",
+        hint: "Combinaciones nítidas pensadas para lectura rápida de presentaciones y precios.",
+        type: "select",
+        defaultValue: "bosque-vivo",
+        options: [
+          { value: "bosque-vivo", label: "Bosque vivo", swatches: ["#F7F6F2", "#E6F3EC", "#0E6348"] },
+          { value: "marino-activo", label: "Marino activo", swatches: ["#F6F8FA", "#E6EFFA", "#184E9C"] },
+          { value: "ambar-vital", label: "Ámbar vital", swatches: ["#FAF7F1", "#FDEFD7", "#A14807"] },
+          { value: "grafito-pro", label: "Grafito", swatches: ["#F6F6F5", "#EBEEF2", "#1F2937"] },
+        ],
+      },
+      {
+        key: "desktopColumns",
+        section: "appearance",
+        label: "Columnas en escritorio",
+        type: "select",
+        defaultValue: "4",
+        options: [
+          { value: "3", label: "3 columnas" },
+          { value: "4", label: "4 columnas" },
+        ],
+      },
+      {
+        key: "showUtilityBar",
+        section: "header",
+        label: "Barra superior informativa",
+        hint: "Franja superior con envíos y estado del local.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "utilityBarText",
+        section: "header",
+        label: "Mensaje de barra superior",
+        type: "text",
+        maxLength: 90,
+        defaultValue: "Envíos rápidos a domicilio · Asesoría por WhatsApp",
+        dependsOn: { key: "showUtilityBar", equals: true },
+      },
+      {
+        key: "showCategoryStrip",
+        section: "catalog",
+        label: "Accesos visuales por categoría",
+        hint: "Tarjetas con foto para saltar directo a perros, gatos, snacks o accesorios.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "careNote",
+        section: "product",
+        label: "Nota de compra en ficha",
+        hint: "Información útil sobre envío, cambios o asesoría nutricional.",
+        type: "text",
+        maxLength: 140,
+        defaultValue:
+          "¿Dudas con la talla o presentación ideal? Escríbenos por WhatsApp antes de pedir.",
+      },
+    ],
+  },
+  {
+    id: "modern-market",
+    name: "Market Pro",
+    tagline: "Estándar e-commerce moderno con carrusel, buscador central y fichas de alta conversión.",
+    recommendedFor: "Tiendas generales, tecnología, hogar, regalos y multimarca",
+    heroLayout: "full-bleed",
+    surfaceTone: "light",
+    borderRadius: "rounded",
+    previewAccent: "#18181B",
+    previewImage: "/images/templates/modern-market.png",
+    colorMode: "picker",
+    slidesSupport: {
+      title: true,
+      subtitle: true,
+      mode: "hero-carousel",
+    },
+    capabilities: {
+      heroBannerImage: true,
+      heroHeadline: true,
+      heroSubheadline: true,
+      heroCta: true,
+      slides: true,
+      popup: true,
+      categoryCovers: true,
+      primaryColorPicker: true,
+      surfaceAndRadius: false,
+      ambientEffects: true,
+    },
+    paramSchema: [
+      {
+        key: "showAnnouncementBar",
+        section: "header",
+        label: "Barra superior de anuncios",
+        hint: "Franja superior con aviso de envíos, promociones o estado de atención.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "announcementText",
+        section: "header",
+        label: "Texto de barra superior",
+        type: "text",
+        maxLength: 100,
+        defaultValue: "Compra fácil y confirma tu pedido al instante por WhatsApp",
+        dependsOn: { key: "showAnnouncementBar", equals: true },
+      },
+      {
+        key: "desktopColumns",
+        section: "appearance",
+        label: "Columnas en escritorio",
+        type: "select",
+        defaultValue: "4",
+        options: [
+          { value: "3", label: "3 columnas" },
+          { value: "4", label: "4 columnas" },
+        ],
+      },
+      {
+        key: "imageRatio",
+        section: "appearance",
+        label: "Proporción de fotos",
+        type: "select",
+        defaultValue: "1:1",
+        options: [
+          { value: "1:1", label: "Cuadrada (1:1)" },
+          { value: "4:5", label: "Vertical (4:5)" },
+        ],
+      },
+      {
+        key: "showBenefitsStrip",
+        section: "hero",
+        label: "Franja de beneficios bajo portada",
+        hint: "Muestra entrega, pagos y soporte directo por WhatsApp.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "showCategoryStrip",
+        section: "catalog",
+        label: "Tira visual de categorías",
+        hint: "Tarjetas con foto de cada categoría principal sobre el catálogo.",
+        type: "boolean",
+        defaultValue: true,
+      },
+      {
+        key: "shippingNote",
+        section: "product",
+        label: "Nota de envío en ficha",
+        hint: "Texto breve de garantía o despacho en la página de cada producto.",
+        type: "text",
+        maxLength: 140,
+        defaultValue: "Despacho coordinado por WhatsApp. Paga con los medios habilitados.",
+      },
+    ],
+  },
 ];
 
 export interface ThemePreset {
@@ -531,7 +889,7 @@ export function resolveTemplateParams(
   const tpl = getTemplateById(templateId);
   const resolved: Record<string, TemplateParamValue> = {};
   for (const field of tpl.paramSchema) {
-    const candidate = rawParams?.[field.key];
+    const candidate = rawParams?.[field.key] ?? (field.legacyKey ? rawParams?.[field.legacyKey] : undefined);
     if (field.type === "boolean") {
       resolved[field.key] =
         typeof candidate === "boolean" ? candidate : field.defaultValue;

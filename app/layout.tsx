@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fredoka, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -7,6 +7,20 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--bk-font-display",
+  display: "swap",
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--pt-font-display",
   display: "swap",
 });
 
@@ -114,7 +128,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" dir="ltr" data-scroll-behavior="smooth" className={`${inter.variable} ${bebas.variable}`}>
+    <html
+      lang="es"
+      dir="ltr"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${bebas.variable} ${plusJakarta.variable} ${fredoka.variable}`}
+    >
       <body>
         {children}
       </body>

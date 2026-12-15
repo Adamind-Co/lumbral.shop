@@ -29,6 +29,18 @@ const TEMPLATE_LOADERS: Record<TemplateId, () => Promise<LumaTemplateComponent>>
     import("./floral-catalog/components/FloralCatalogTemplate").then(
       (m) => m.FloralCatalogTemplate
     ),
+  "bakery-cakes": () =>
+    import("./bakery-cakes/components/BakeryCatalogTemplate").then(
+      (m) => m.BakeryCatalogTemplate
+    ),
+  "pet-market": () =>
+    import("./pet-market/components/PetMarketTemplate").then(
+      (m) => m.PetMarketTemplate
+    ),
+  "modern-market": () =>
+    import("./modern-market/components/ModernMarketTemplate").then(
+      (m) => m.ModernMarketTemplate
+    ),
 };
 
 /**
