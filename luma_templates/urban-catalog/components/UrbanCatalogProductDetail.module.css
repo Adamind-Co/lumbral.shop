@@ -22,25 +22,29 @@
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: #111111;
-  text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
 .cartBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  background: #111111;
-  color: #ffffff;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  color: #111111;
   border: none;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -51,7 +55,7 @@
 .main {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px 16px 40px;
+  padding: 14px 16px 24px;
 }
 
 .breadcrumb {
@@ -98,15 +102,25 @@
 .mainImageBox {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: min(58svh, 460px);
+  min-height: 280px;
   background: #eceff1;
   overflow: hidden;
+  touch-action: pan-y;
+}
+
+@media (min-width: 900px) {
+  .mainImageBox {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-height: 620px;
+  }
 }
 
 .mainImage {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   cursor: zoom-in;
 }
@@ -136,10 +150,10 @@
 
 .zoomBtn {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
+  bottom: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -149,19 +163,42 @@
   cursor: pointer;
 }
 
-.galleryArrow {
+.mobileCounter {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e5e7eb;
-  color: #111111;
-  cursor: pointer;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(17, 17, 17, 0.78);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.galleryArrow {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .mobileCounter {
+    display: none;
+  }
+
+  .galleryArrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e5e7eb;
+    color: #111111;
+    cursor: pointer;
+  }
 }
 
 .galleryArrowPrev {
@@ -227,11 +264,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  min-height: 44px;
+  padding: 0 12px;
   background: #ffffff;
   border: 1px solid #d1d5db;
   color: #111111;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -252,11 +290,56 @@
   color: #000000;
 }
 
+.shortLeadWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 .shortLead {
   margin: 0;
   font-size: 0.9rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #374151;
+}
+
+.shortLeadClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.readMoreBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.descriptionSection {
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.descriptionHeading {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #111111;
 }
 
 /* Pricing */
@@ -337,6 +420,32 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 8px;
+  margin: -8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.groupBlockHighlighted {
+  border-color: #d92d20;
+  background: #fef2f2;
+}
+
+.sizeGuideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .groupHeader {
@@ -413,7 +522,8 @@
 
 .variantCellDisabled {
   background: #f5f5f5;
-  color: #9ca3af;
+  color: #71717a;
+  opacity: 0.7;
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -451,7 +561,7 @@
 }
 
 .qtyBtn {
-  width: 36px;
+  width: 44px;
   height: 46px;
   background: transparent;
   border: none;
@@ -469,22 +579,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ctaFrame {
-  position: relative;
-  flex: 1;
-}
-
-.ctaFrame::after {
-  content: "";
-  position: absolute;
-  inset: 4px -4px -4px 4px;
-  border: 1px solid #111111;
-  pointer-events: none;
-}
-
 .primaryCta {
-  position: relative;
-  z-index: 1;
+  flex: 1;
   width: 100%;
   min-height: 48px;
   padding: 12px 16px;
@@ -512,7 +608,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 16px;
+  min-height: 44px;
+  padding: 10px 16px;
   border: 1px solid #16a34a;
   color: #15803d;
   background: #ffffff;
@@ -625,37 +722,79 @@
 
 /* Related Section */
 .relatedSection {
-  margin-top: 48px;
-  padding-top: 28px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid #e5e7eb;
 }
 
 .relatedHeading {
-  margin: 0 0 18px;
-  font-size: 1.1rem;
+  margin: 0 0 14px;
+  font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-.relatedGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 10px;
+.relatedCarousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 4px;
+  scrollbar-width: none;
 }
 
-@media (min-width: 768px) {
-  .relatedGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px 14px;
-  }
+.relatedCarousel::-webkit-scrollbar {
+  display: none;
 }
 
 .relatedCard {
+  flex: 0 0 68%;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   text-decoration: none;
   color: inherit;
+}
+
+@media (min-width: 768px) {
+  .relatedCarousel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 14px;
+    overflow-x: visible;
+  }
+
+  .relatedCard {
+    flex: none;
+  }
+}
+
+.relatedSingleWrap {
+  display: flex;
+}
+
+.relatedCardSingle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  text-decoration: none;
+  color: inherit;
+}
+
+.relatedCardSingle .relatedMedia {
+  width: 88px;
+  flex-shrink: 0;
+}
+
+.relatedCardSingle .relatedBody {
+  padding: 0;
 }
 
 .relatedMedia {
@@ -732,8 +871,8 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -747,5 +886,66 @@
   max-width: 100%;
   max-height: 90vh;
   object-fit: contain;
+}
+
+.stickyPurchaseBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid #e5e7eb;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 900px) {
+  .stickyPurchaseBar {
+    display: none;
+  }
+}
+
+.stickyPriceCol {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.stickyPriceLabel {
+  font-size: 0.7rem;
+  color: #52525b;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.stickyPriceValue {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.stickyCtaBtn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.stickyCtaBtn:disabled {
+  background: #3f3f46;
+  cursor: not-allowed;
 }
 }

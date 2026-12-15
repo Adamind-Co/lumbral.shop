@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 import { Bike, ChevronDown, MessageSquare, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatCOP, getCartItemModifiersText } from "@/lib/storefront/core/whatsapp-message";
 import type { LumaCartDrawerProps } from "../../contracts";
 import { useCartDrawerState } from "../../shared/useCartDrawerState";
+import { withStorefrontMotion } from "../../shared/ViewportMotion";
 import styles from "./UrbanCartDrawer.module.css";
 
 /**
@@ -15,6 +18,7 @@ import styles from "./UrbanCartDrawer.module.css";
  */
 export function UrbanCartDrawer({
   isOpen,
+  motionLevel = "subtle",
   onClose,
   cart,
   setCart,
@@ -26,6 +30,8 @@ export function UrbanCartDrawer({
 }: LumaCartDrawerProps) {
   const formId = useId();
   const [showNotes, setShowNotes] = useState(false);
+  const overlay = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
 
   const {
     orderType,
@@ -55,19 +61,36 @@ export function UrbanCartDrawer({
     whatsappNumber,
   });
 
+  useGSAP(() => {
+    if (!isOpen || !overlay.current || !panel.current) return;
+    const backdrop = overlay.current;
+    const drawer = panel.current;
+    return withStorefrontMotion(motionLevel, () => {
+      gsap.timeline({ defaults: { ease: "power2.out" } })
+        .fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.18, clearProps: "opacity" }, 0)
+        .fromTo(drawer, { xPercent: 100 }, {
+          xPercent: 0,
+          duration: motionLevel === "expressive" ? 0.34 : 0.25,
+          clearProps: "transform",
+        }, 0);
+    });
+  }, { scope: overlay, dependencies: [isOpen, motionLevel], revertOnUpdate: true });
+
   if (!isOpen || typeof document === "undefined") return null;
 
   const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return createPortal(
     <div
+      ref={overlay}
       className={styles.overlay}
+      data-luma-motion={motionLevel}
       role="dialog"
       aria-modal="true"
       aria-label="Tu bolsa de compras"
       onClick={onClose}
     >
-      <aside className={styles.drawer} onClick={(e) => e.stopPropagation()}>
+      <aside ref={panel} className={styles.drawer} onClick={(e) => e.stopPropagation()}>
         <header className={styles.header}>
           <div className={styles.headerTitleWrap}>
             <h2 className={styles.title}>Tu bolsa</h2>

@@ -191,12 +191,26 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
     if (!clean) return tenant.whatsappUrl;
     const normalized = clean.length === 10 && clean.startsWith("3") ? `57${clean}` : clean;
     const productLink = `/${tenant.slug}/a/${item.slug}`;
+    const fullLink =
+      typeof window !== "undefined" ? `${window.location.origin}${productLink}` : productLink;
+
+    const chosenSummary = (item.modifierGroups ?? [])
+      .map((group) => {
+        const ids = selections[group.id] || [];
+        if (ids.length === 0) return null;
+        const names = ids
+          .map((id) => group.options.find((o) => o.id === id)?.name)
+          .filter(Boolean);
+        return names.length > 0 ? `${group.name}: ${names.join(", ")}` : null;
+      })
+      .filter(Boolean)
+      .join(" | ");
+
+    const optionPart = chosenSummary ? ` (${chosenSummary})` : "";
     const text = encodeURIComponent(
-      `Hola ${tenant.name}, me interesa el producto *${item.name}* (${formatCOP(
-        pricing.effectivePrice
-      )}). Link: ${
-        typeof window !== "undefined" ? `${window.location.origin}${productLink}` : productLink
-      }`
+      `Hola ${tenant.name}, me interesa *${item.name}*${optionPart} · ${formatCOP(
+        unitPrice
+      )}. Enlace: ${fullLink}`
     );
     return `https://api.whatsapp.com/send?phone=${normalized}&text=${text}`;
   }, [
@@ -207,7 +221,9 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
     tenant.slug,
     item.name,
     item.slug,
-    pricing.effectivePrice,
+    item.modifierGroups,
+    selections,
+    unitPrice,
   ]);
 
   const recommendations = item.details?.recommendations ?? [];

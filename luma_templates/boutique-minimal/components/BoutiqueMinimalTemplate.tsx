@@ -9,7 +9,7 @@ import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { formatCOP, getEffectiveItemPrice, getItemPhotoCount } from "../../shared/catalogHelpers";
 import { countCategoryItems, flattenCatalogItems } from "@/lib/storefront/catalog-serializer";
-import { resolveStoredTemplateParams } from "@/lib/templates/registry";
+import { getTemplateById, resolveStoredTemplateParams } from "@/lib/templates/registry";
 import { AddToCartButton } from "../../shared/islands/AddToCartButton";
 import { CartIsland } from "../../shared/islands/CartIsland";
 import {
@@ -19,12 +19,14 @@ import {
 } from "../../shared/islands/CatalogFilterIsland";
 import {
   BoutiqueCategoryCardButton,
+  BoutiqueCategoryCarousel,
   BoutiqueHeaderSearchToggle,
   BoutiqueHeroCarousel,
   BoutiqueProductsHeading,
 } from "./BoutiqueIslands";
 import { BOUTIQUE_MINIMAL_META } from "../utils/config";
 import styles from "./BoutiqueMinimalTemplate.module.css";
+import { ViewportMotionGrid } from "../../shared/ViewportMotion";
 
 const PREVIEW_CATEGORIES = [
   { id: "prev-1", name: "Tops", subtitle: "Diseños exclusivos", countLabel: "4 ref." },
@@ -37,9 +39,12 @@ export function BoutiqueMinimalTemplate({
   categories,
   isPreview = false,
 }: LumaTemplateProps) {
-  const primaryColor = landing.themeConfig.primaryColor || BOUTIQUE_MINIMAL_META.defaultPrimaryColor;
-  const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
-  const ambientEffect = landing.themeConfig.ambientEffect ?? "none";
+  const tplParams = resolveStoredTemplateParams("boutique-minimal", landing.themeConfig);
+  const theme = getTemplateById("boutique-minimal").themes?.find((item) => item.id === tplParams.palette)
+    ?? getTemplateById("boutique-minimal").themes?.[0];
+  const primaryColor = theme?.primaryColor ?? BOUTIQUE_MINIMAL_META.defaultPrimaryColor;
+  const motionLevel = String(tplParams.motionLevel ?? "subtle");
+  const ambientEffect = String(tplParams.ambientEffect ?? "none") as "none" | "snow" | "sparkles" | "confetti";
 
   const showHero = isSectionVisible(landing.sectionsConfig, "hero");
   const showSlides = isSectionVisible(landing.sectionsConfig, "slides");
@@ -49,24 +54,28 @@ export function BoutiqueMinimalTemplate({
   const allItems = flattenCatalogItems(categories);
   const tenantKey = tenant.id || tenant.slug;
 
-  const tplParams = resolveStoredTemplateParams("boutique-minimal", landing.themeConfig);
   const showAnnouncementBar = Boolean(tplParams.showAnnouncementBar);
-  const announcementText =
-    String(tplParams.announcementText ?? "").trim() ||
-    landing.heroConfig.subheadline?.trim() ||
-    "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN";
+  const rawAnnouncementText = String(tplParams.announcementText ?? "").trim();
+  const announcementText = rawAnnouncementText === "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN"
+    ? ""
+    : rawAnnouncementText;
   const showEditorialBadge = Boolean(tplParams.showEditorialBadge);
-  const heroBadge =
-    String(tplParams.editorialBadgeText ?? "").trim() ||
-    landing.heroConfig.ctaLabel?.trim() ||
-    "NEW DROP";
+  const rawHeroBadge = String(tplParams.editorialBadgeText ?? "").trim();
+  const heroBadge = rawHeroBadge === "NEW DROP" ? "" : rawHeroBadge;
 
   return (
     <div
       className={`${styles.root} ${isPreview ? styles.rootPreview : ""}`}
       data-template="boutique-minimal"
       data-luma-motion={motionLevel}
-      style={{ "--bm-primary": primaryColor } as React.CSSProperties}
+      style={{
+        "--bm-primary": primaryColor,
+        "--bm-accent": theme?.accentColor ?? primaryColor,
+        "--bm-bg": theme?.backgroundColor ?? "#F7F3ED",
+        "--bm-surface": theme?.surfaceColor ?? "#FFFCF7",
+        "--bm-ink": theme?.textColor ?? "#27211F",
+        "--bm-muted": theme?.mutedColor ?? "#706761",
+      } as React.CSSProperties}
     >
       <AmbientEffectsOverlay
         effect={motionLevel === "none" ? "none" : ambientEffect}
@@ -74,13 +83,15 @@ export function BoutiqueMinimalTemplate({
       />
 
       {/* Top Announcement Bar */}
-      {showAnnouncementBar && (
+      {showAnnouncementBar && announcementText && (
         <div className={styles.announceBar}>{announcementText}</div>
       )}
 
       {/* Editorial Header with Brand Logo */}
       <header className={styles.header} style={{ flexWrap: "wrap" }}>
         <BoutiqueHeaderSearchToggle
+          motionLevel={motionLevel}
+          showCatalog={showCatalog || isPreview}
           tenantKey={tenantKey}
           tenantSlug={tenant.slug}
           categories={categories}
@@ -122,6 +133,7 @@ export function BoutiqueMinimalTemplate({
       {/* Hero / Slides Banner */}
       {(showHero || (showSlides && activeSlides.length > 0)) && (
         <BoutiqueHeroCarousel
+          motionLevel={motionLevel}
           slides={activeSlides}
           fallbackImage={landing.heroConfig.imageUrl}
           fallbackHeadline={landing.heroConfig.headline || tenant.name}
@@ -141,7 +153,7 @@ export function BoutiqueMinimalTemplate({
             <span className={styles.heartLine} />
           </div>
 
-          <div className={styles.categoriesGrid}>
+          <BoutiqueCategoryCarousel motionLevel={motionLevel}>
             {isPreview && categories.length === 0
               ? PREVIEW_CATEGORIES.map((cat) => (
                   <div key={cat.id} className={styles.categoryCard}>
@@ -206,11 +218,10 @@ export function BoutiqueMinimalTemplate({
                     </BoutiqueCategoryCardButton>
                   );
                 })}
-          </div>
+          </BoutiqueCategoryCarousel>
 
           {/* Subcategory Filter & Search Bar */}
-          {!isPreview && (
-            <div id="bm-products" style={{ marginTop: 20 }}>
+            <div id="bm-products" className={styles.productsSection}>
               <div style={{ marginBottom: 12 }}>
                 <SearchBarIsland
                   tenantKey={tenantKey}
@@ -243,14 +254,13 @@ export function BoutiqueMinimalTemplate({
                   No encontramos artículos disponibles todavía.
                 </div>
               ) : (
-                <div className={styles.productsGrid}>
+                <ViewportMotionGrid className={styles.productsGrid} level={motionLevel}>
                   {allItems.map((item: LumaCatalogItem) => {
                     const pricing = getEffectiveItemPrice(item);
                     const photoCount = getItemPhotoCount(item);
                     return (
-                      <Link
+                      <article
                         key={item.id}
-                        href={`/${tenant.slug}/a/${item.slug}`}
                         className={styles.productCard}
                         data-luma-card="true"
                         data-item-id={item.id}
@@ -258,8 +268,8 @@ export function BoutiqueMinimalTemplate({
                         data-sub-id={item.subcategoryId ?? ""}
                       >
                         <div className={styles.productImgWrap}>
-                          {pricing.hasDiscount && pricing.badgeText && (
-                            <span className={styles.discountTag}>{pricing.badgeText}</span>
+                          {pricing.hasDiscount && (
+                            <span className={styles.discountTag} title={pricing.badgeText ?? undefined}>−{pricing.discountPercent}%</span>
                           )}
                           {photoCount > 1 && (
                             <span className={styles.multiPhotoTag}>
@@ -291,7 +301,13 @@ export function BoutiqueMinimalTemplate({
                           )}
                         </div>
                         <div className={styles.productBody}>
-                          <h4 className={styles.productName}>{item.name}</h4>
+                          <h3 className={styles.productName}>
+                            {isPreview ? item.name : (
+                              <Link className={styles.productLink} href={`/${tenant.slug}/a/${item.slug}`}>
+                                {item.name}
+                              </Link>
+                            )}
+                          </h3>
                           <div className={styles.productFooter}>
                             <div style={{ display: "flex", flexDirection: "column" }}>
                               <p className={styles.productPrice}>
@@ -312,18 +328,13 @@ export function BoutiqueMinimalTemplate({
                             />
                           </div>
                         </div>
-                      </Link>
+                      </article>
                     );
                   })}
-                </div>
+                </ViewportMotionGrid>
               )}
             </div>
-          )}
         </section>
-      )}
-
-      {tenant.description && (
-        <div className={styles.bottomNotice}>{tenant.description}</div>
       )}
 
       {!isPreview && tenant.whatsappUrl && (
@@ -338,14 +349,13 @@ export function BoutiqueMinimalTemplate({
         </a>
       )}
 
+      <LumaStoreFooter
+        tenant={tenant}
+        accentColor={primaryColor}
+        footerConfig={landing.footerConfig}
+        surfaceTone="soft"
+      />
       {!isPreview && (
-        <>
-          <LumaStoreFooter
-            tenant={tenant}
-            accentColor={primaryColor}
-            footerConfig={landing.footerConfig}
-            surfaceTone="soft"
-          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}
@@ -353,7 +363,6 @@ export function BoutiqueMinimalTemplate({
             tiktokUrl={tenant.tiktokUrl}
             isPreview={isPreview}
           />
-        </>
       )}
     </div>
   );

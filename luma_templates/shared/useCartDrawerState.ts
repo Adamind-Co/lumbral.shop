@@ -35,6 +35,7 @@ export function useCartDrawerState({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliverySchedule, setDeliverySchedule] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const [awaitingWhatsAppConfirm, setAwaitingWhatsAppConfirm] = useState(false);
 
@@ -93,6 +94,7 @@ export function useCartDrawerState({
       customerName,
       customerPhone,
       deliveryAddress,
+      deliverySchedule,
       orderNotes,
       items: cart,
     });
@@ -125,6 +127,8 @@ export function useCartDrawerState({
     setCustomerPhone,
     deliveryAddress,
     setDeliveryAddress,
+    deliverySchedule,
+    setDeliverySchedule,
     orderNotes,
     setOrderNotes,
     awaitingWhatsAppConfirm,

@@ -370,6 +370,34 @@
 .drawerHoursWrap {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.drawerHoursToggle {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.drawerHoursToggle:hover {
+  border-color: #111111;
+  color: #111111;
+}
+
+.hoursToggleLabel {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -842,18 +870,22 @@
 .footerInner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 40px 18px 24px;
+  padding: 24px 16px calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 .footerGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 28px;
+  gap: 20px;
 }
 
 @media (min-width: 768px) {
+  .footerInner {
+    padding: 36px 24px 28px;
+  }
+
   .footerGrid {
-    grid-template-columns: 1.4fr 1fr 1.1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1.2fr;
     gap: 32px;
   }
 }
@@ -861,7 +893,33 @@
 .footerBrandCol {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.footerBrandMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footerLegalIdentity {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+.footerServiceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.footerServiceItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #d4d4d8;
 }
 
 .footerBrandHeader {
@@ -943,9 +1001,16 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+}
+
+@media (min-width: 768px) {
+  .footerLinkList {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 
 .footerLink {
@@ -972,21 +1037,16 @@
 .footerContactList {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  font-size: 0.84rem;
+  gap: 4px;
+  font-size: 0.875rem;
   color: #d4d4d8;
-}
-
-.footerContactItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
 }
 
 .footerContactLink {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   color: #d4d4d8;
   text-decoration: none;
 }
@@ -996,26 +1056,140 @@
   text-decoration: underline;
 }
 
+.footerPhoneText {
+  font-variant-numeric: tabular-nums;
+}
+
 .footerWhatsappCta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
   background: #16a34a;
   color: #ffffff;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
-  margin-top: 4px;
-  width: fit-content;
+}
+
+@media (min-width: 768px) {
+  .footerWhatsappCta {
+    width: fit-content;
+  }
+}
+
+.footerHoursWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerHoursToggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e4e4e7;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .footerHoursToggle {
+    width: fit-content;
+    gap: 14px;
+  }
+}
+
+.hoursToggleAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #a1a1aa;
+  font-size: 0.75rem;
+}
+
+.hoursActionHint {
+  font-weight: 600;
+}
+
+.footerStatusStatic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #d4d4d8;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.statusDotOpen {
+  background: #22c55e;
+}
+
+.statusDotClosed {
+  background: #f59e0b;
 }
 
 .footerSocialRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 4px;
+}
+
+.footerSocialIconLink {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  color: #d4d4d8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.footerSocialIconLink:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.footerMerchantLegal {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.footerMerchantLegalLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.78rem;
+  color: #d4d4d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footerMerchantLegalLink:hover {
+  color: #ffffff;
 }
 
 .footerSocialPill {
