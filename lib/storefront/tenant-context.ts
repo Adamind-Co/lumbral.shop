@@ -77,6 +77,7 @@ export function buildLumaTenantContext(tenant: TenantSource): LumaTenantContext 
     allowWhatsAppOrdering: whatsappOrderingEnabled,
     whatsappNumber: tenant.whatsappNumber ?? tenant.phone ?? null,
     whatsappUrl,
+    timezone: tenant.timezone || "America/Bogota",
     isStoreOpen,
     businessHours: tenant.businessHours.map((h) => ({
       dayOfWeek: h.dayOfWeek,

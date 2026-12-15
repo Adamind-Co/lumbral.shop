@@ -87,7 +87,10 @@ export default async function StorefrontPreviewPage({
   }
 
   const sanitized = validateAndSanitizeLandingPayload(rawCandidate, tenant.name);
-  const payload = await paymentMethodRepository.enrichLandingPayload(sanitized);
+  const payload = await paymentMethodRepository.enrichLandingPayload({
+    ...sanitized,
+    footerConfig: editorState.payload.footerConfig,
+  });
   const categories = buildCatalogCategoriesFromMenu(menu);
   const tenantContext = buildLumaTenantContext(tenant);
 

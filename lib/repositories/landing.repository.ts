@@ -71,9 +71,14 @@ export const landingRepository = {
 
     if (config.draftConfig && typeof config.draftConfig === "object") {
       const draftObj = config.draftConfig as Partial<LandingPayload>;
+      const settings = config.settingsConfig;
+      const savedFooter = settings && typeof settings === "object" && !Array.isArray(settings)
+        ? settings.footerConfig
+        : undefined;
       return {
         payload: normalizeLandingPayload({
           ...draftObj,
+          footerConfig: savedFooter ?? draftObj.footerConfig,
           settingsConfig: config.settingsConfig,
         }),
         publishedPayload,

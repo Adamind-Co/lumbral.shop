@@ -32,6 +32,7 @@ import {
 } from "@/lib/templates/registry";
 import {
   ALLOW_DASHBOARD_SECTION_EDITING,
+  DEFAULT_HERO_CONFIG,
   type HeroCtaType,
   type HeroLayout,
   type LandingPayload,
@@ -215,8 +216,15 @@ export function MobileLandingEditor({
     payload.themeConfig
   );
 
+  const motionFields = activeTemplate.paramSchema.filter(
+    (field) =>
+      field.section === "appearance" &&
+      (field.key === "motionLevel" || field.key === "ambientEffect")
+  );
   const appearanceFields = activeTemplate.paramSchema.filter(
-    (f) => f.section === "appearance"
+    (field) => field.section === "appearance" &&
+      !(field.key === "palette" && activeTemplate.themes) &&
+      !motionFields.includes(field)
   );
   const headerFields = activeTemplate.paramSchema.filter(
     (f) => f.section === "header"
@@ -269,23 +277,52 @@ export function MobileLandingEditor({
       });
       nextMap[tpl.id] = targetParams;
 
+      const contentById = {
+        ...(prev.themeConfig.templateContentById ?? {}),
+        [prev.templateId]: {
+          heroConfig: prev.heroConfig,
+          slidesConfig: prev.slidesConfig,
+        },
+      };
+      const targetContent = contentById[tpl.id];
+      const presentationByTemplate = {
+        ...(prev.themeConfig.presentationByTemplate ?? {}),
+        [prev.templateId]: prev.themeConfig.presentationByTemplate?.[prev.templateId] ?? {
+          primaryColor: prev.themeConfig.primaryColor,
+          motionLevel: prev.themeConfig.motionLevel ?? "subtle",
+          ambientEffect: prev.themeConfig.ambientEffect ?? "none",
+        },
+      };
+      const targetPresentation = presentationByTemplate[tpl.id] ?? {
+        primaryColor: tpl.previewAccent,
+        motionLevel: "subtle" as const,
+        ambientEffect: "none" as const,
+      };
+      presentationByTemplate[tpl.id] = targetPresentation;
+
       return {
         ...prev,
         templateId: tpl.id,
-        heroConfig: {
-          ...prev.heroConfig,
+        heroConfig: targetContent?.heroConfig
+          ? { ...targetContent.heroConfig, layout: tpl.heroLayout }
+          : {
+          ...DEFAULT_HERO_CONFIG,
           layout: tpl.heroLayout,
-        },
+          headline: businessName || DEFAULT_HERO_CONFIG.headline,
+          },
+        slidesConfig: targetContent?.slidesConfig ?? [],
         themeConfig: {
           ...prev.themeConfig,
           primaryColor:
-            tpl.colorMode === "picker" && prev.themeConfig.primaryColor
-              ? prev.themeConfig.primaryColor
-              : tpl.previewAccent,
+            targetPresentation.primaryColor,
+          motionLevel: targetPresentation.motionLevel,
+          ambientEffect: targetPresentation.ambientEffect,
           surfaceTone: tpl.surfaceTone,
           borderRadius: tpl.borderRadius,
           templateParams: targetParams,
           templateParamsById: nextMap,
+          templateContentById: contentById,
+          presentationByTemplate,
         },
       };
     });
@@ -836,6 +873,29 @@ export function MobileLandingEditor({
                 </p>
               </div>
 
+              {activeTemplate.colorMode === "palettes" && activeTemplate.themes && (
+                <div className={styles.fieldGroup}>
+                  <span className={styles.label}>Tema de color</span>
+                  <div className={styles.themeChoices} role="radiogroup" aria-label="Tema de color">
+                    {activeTemplate.themes.map((theme) => {
+                      const selected = resolvedTemplateParams.palette === theme.id;
+                      return (
+                        <button key={theme.id} type="button" role="radio" aria-checked={selected}
+                          className={`${styles.themeChoice} ${selected ? styles.themeChoiceActive : ""}`}
+                          onClick={() => handleTemplateParamChange("palette", theme.id)}>
+                          <span className={styles.themeSwatches} aria-hidden="true">
+                            {[theme.backgroundColor, theme.primaryColor, theme.textColor].map((color) =>
+                              <span key={color} style={{ backgroundColor: color }} />)}
+                          </span>
+                          <span><strong>{theme.name}</strong><small>{theme.description}</small></span>
+                          {selected && <Check size={17} aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {activeTemplate.colorMode === "picker" && (
                 <div className={styles.fieldGroup}>
                   <label className={styles.label}>Color principal de marca</label>
@@ -854,7 +914,20 @@ export function MobileLandingEditor({
                         onClick={() =>
                           setPayload((prev) => ({
                             ...prev,
-                            themeConfig: { ...prev.themeConfig, primaryColor: color },
+                            themeConfig: {
+                              ...prev.themeConfig,
+                              primaryColor: color,
+                              presentationByTemplate: {
+                                ...(prev.themeConfig.presentationByTemplate ?? {}),
+                                [prev.templateId]: {
+                                  ...(prev.themeConfig.presentationByTemplate?.[prev.templateId] ?? {
+                                    motionLevel: prev.themeConfig.motionLevel ?? "subtle",
+                                    ambientEffect: prev.themeConfig.ambientEffect ?? "none",
+                                  }),
+                                  primaryColor: color,
+                                },
+                              },
+                            },
                           }))
                         }
                       />
@@ -866,7 +939,20 @@ export function MobileLandingEditor({
                       onChange={(e) =>
                         setPayload((prev) => ({
                           ...prev,
-                          themeConfig: { ...prev.themeConfig, primaryColor: e.target.value },
+                          themeConfig: {
+                            ...prev.themeConfig,
+                            primaryColor: e.target.value,
+                            presentationByTemplate: {
+                              ...(prev.themeConfig.presentationByTemplate ?? {}),
+                              [prev.templateId]: {
+                                ...(prev.themeConfig.presentationByTemplate?.[prev.templateId] ?? {
+                                  motionLevel: prev.themeConfig.motionLevel ?? "subtle",
+                                  ambientEffect: prev.themeConfig.ambientEffect ?? "none",
+                                }),
+                                primaryColor: e.target.value,
+                              },
+                            },
+                          },
                         }))
                       }
                       style={{
@@ -975,7 +1061,18 @@ export function MobileLandingEditor({
               )}
             </div>
 
-            <div className={styles.panel}>
+            {motionFields.length > 0 ? (
+              <div className={styles.panel}>
+                <h2 className={styles.panelTitle}>Movimiento y efectos</h2>
+                <TemplateSectionFields
+                  schema={motionFields.filter((field) =>
+                    field.key !== "ambientEffect" || resolvedTemplateParams.motionLevel !== "none"
+                  )}
+                  values={resolvedTemplateParams}
+                  onChange={handleTemplateParamChange}
+                />
+              </div>
+            ) : <div className={styles.panel}>
               <div>
                 <h2 className={styles.panelTitle}>Movimiento y Efectos</h2>
                 <p className={styles.panelHint}>
@@ -1007,7 +1104,20 @@ export function MobileLandingEditor({
                         onClick={() =>
                           setPayload((prev) => ({
                             ...prev,
-                            themeConfig: { ...prev.themeConfig, motionLevel: mot.id },
+                            themeConfig: {
+                              ...prev.themeConfig,
+                              motionLevel: mot.id,
+                              presentationByTemplate: {
+                                ...(prev.themeConfig.presentationByTemplate ?? {}),
+                                [prev.templateId]: {
+                                  ...(prev.themeConfig.presentationByTemplate?.[prev.templateId] ?? {
+                                    primaryColor: prev.themeConfig.primaryColor,
+                                    ambientEffect: prev.themeConfig.ambientEffect ?? "none",
+                                  }),
+                                  motionLevel: mot.id,
+                                },
+                              },
+                            },
                           }))
                         }
                         style={{
@@ -1054,7 +1164,20 @@ export function MobileLandingEditor({
                           onClick={() =>
                             setPayload((prev) => ({
                               ...prev,
-                              themeConfig: { ...prev.themeConfig, ambientEffect: ef.id },
+                              themeConfig: {
+                                ...prev.themeConfig,
+                                ambientEffect: ef.id,
+                                presentationByTemplate: {
+                                  ...(prev.themeConfig.presentationByTemplate ?? {}),
+                                  [prev.templateId]: {
+                                    ...(prev.themeConfig.presentationByTemplate?.[prev.templateId] ?? {
+                                      primaryColor: prev.themeConfig.primaryColor,
+                                      motionLevel: prev.themeConfig.motionLevel ?? "subtle",
+                                    }),
+                                    ambientEffect: ef.id,
+                                  },
+                                },
+                              },
                             }))
                           }
                           style={{
@@ -1075,7 +1198,7 @@ export function MobileLandingEditor({
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
           </>
         )}
 

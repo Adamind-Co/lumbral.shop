@@ -484,6 +484,55 @@
   outline-offset: 2px;
 }
 
+.themeChoices {
+  display: grid;
+  gap: 8px;
+}
+
+.themeChoice {
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e5ddd0;
+  border-radius: 10px;
+  background: #fff;
+  color: #27211f;
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeChoiceActive {
+  border: 2px solid #8b3a4a;
+  background: #fcf8f4;
+}
+
+.themeSwatches {
+  display: flex;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 7px;
+  border: 1px solid rgba(39, 33, 31, 0.12);
+}
+
+.themeSwatches span { flex: 1; }
+
+.themeChoice strong,
+.themeChoice small { display: block; }
+
+.themeChoice small {
+  margin-top: 3px;
+  color: #665e58;
+  font-size: 0.75rem;
+}
+
+.themeChoice:focus-visible {
+  outline: 2px solid #8b3a4a;
+  outline-offset: 2px;
+}
+
 .hiddenInput {
   display: none;
 }

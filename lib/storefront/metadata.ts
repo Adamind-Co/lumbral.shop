@@ -50,6 +50,36 @@ function resolveStorefrontOgImage(
   );
 }
 
+function resolveAppBaseUrl(overrideBaseUrl?: string): string {
+  const candidate =
+    overrideBaseUrl?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+      : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : "") ||
+    "https://lumbral.store";
+
+  return candidate.replace(/\/+$/, "");
+}
+
+function isDirectWhatsAppImage(url: string): boolean {
+  return /\.(jpe?g|png)(?:[?#]|$)/i.test(url);
+}
+
+function toWhatsAppOgImageUrl(imageUrl: string | undefined, baseUrl: string): string | undefined {
+  if (!imageUrl) return undefined;
+  const trimmed = imageUrl.trim();
+  if (!trimmed) return undefined;
+
+  if (isDirectWhatsAppImage(trimmed)) {
+    return trimmed;
+  }
+
+  const absoluteSource = trimmed.startsWith("/") ? `${baseUrl}${trimmed}` : trimmed;
+  return `${baseUrl}/api/og-image?url=${encodeURIComponent(absoluteSource)}`;
+}
+
 function buildSocialMetadata({
   title,
   description,
@@ -65,6 +95,7 @@ function buildSocialMetadata({
   imageUrl?: string;
   imageAlt: string;
 }): Pick<Metadata, "openGraph" | "twitter"> {
+  const isJpegProxy = Boolean(imageUrl?.includes("/api/og-image?"));
   return {
     openGraph: {
       type: "website",
@@ -78,7 +109,10 @@ function buildSocialMetadata({
             images: [
               {
                 url: imageUrl,
+                width: 1200,
+                height: 630,
                 alt: imageAlt,
+                ...(isJpegProxy ? { type: "image/jpeg" } : {}),
               },
             ],
           }
@@ -101,20 +135,25 @@ export function buildStorefrontMetadata({
   slug,
   tenant,
   landing,
+  baseUrl,
 }: {
   slug: string;
   tenant: LumaTenantContext;
   landing?: LandingPayload | null;
+  baseUrl?: string;
 }): Metadata {
+  const resolvedBase = resolveAppBaseUrl(baseUrl);
   const ogTitle = tenant.name;
   const description =
     tenant.description?.trim() ||
     landing?.heroConfig?.subheadline?.trim() ||
     `Explora el catálogo de ${tenant.name} y haz tu pedido por WhatsApp.`;
-  const ogImage = resolveStorefrontOgImage(tenant, landing);
+  const rawOgImage = resolveStorefrontOgImage(tenant, landing);
+  const ogImage = toWhatsAppOgImageUrl(rawOgImage, resolvedBase);
   const icons = buildIconsMetadata(tenant.logoUrl);
 
   return {
+    metadataBase: new URL(resolvedBase),
     title: `${tenant.name} — Luma`,
     description,
     ...(icons ? { icons } : {}),
@@ -139,13 +178,16 @@ export function buildProductMetadata({
   tenant,
   landing,
   item,
+  baseUrl,
 }: {
   slug: string;
   productSlug: string;
   tenant: LumaTenantContext;
   landing?: LandingPayload | null;
   item: LumaCatalogItem;
+  baseUrl?: string;
 }): Metadata {
+  const resolvedBase = resolveAppBaseUrl(baseUrl);
   const pricing = computeProductPricing({
     price: item.price,
     compareAtPrice: item.compareAtPrice,
@@ -157,14 +199,16 @@ export function buildProductMetadata({
     item.description?.trim() ||
     `Disponible en ${tenant.name} por $${Math.round(pricing.effectivePrice).toLocaleString("es-CO")}.`;
 
-  const ogImage = pickValidMetadataImage(
+  const rawOgImage = pickValidMetadataImage(
     ...(item.images ?? []),
     item.imageUrl,
     resolveStorefrontOgImage(tenant, landing)
   );
+  const ogImage = toWhatsAppOgImageUrl(rawOgImage, resolvedBase);
   const icons = buildIconsMetadata(tenant.logoUrl);
 
   return {
+    metadataBase: new URL(resolvedBase),
     title,
     description,
     ...(icons ? { icons } : {}),

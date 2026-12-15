@@ -5,8 +5,8 @@ import { isSuperAdmin } from "@/lib/admin-auth";
 import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
-import { revalidateLandingCache, revalidatePaymentMethodsCache } from "@/lib/cache";
-import { revalidatePath } from "next/cache";
+import { CACHE_TAGS, revalidatePaymentMethodsCache } from "@/lib/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import type { FooterConfig, PaymentMethodDefinition } from "@/lib/types/landing";
 
@@ -125,10 +125,13 @@ export async function updateStorePaymentMethodsAction(
     };
 
     await landingRepository.updatePaymentMethods(session.tenantId, cleanConfig);
+    updateTag(CACHE_TAGS.landingTenantId(session.tenantId));
 
     const tenant = await tenantRepository.findById(session.tenantId);
     if (tenant?.slug) {
-      revalidateLandingCache(session.tenantId, tenant.slug);
+      revalidatePath(`/${tenant.slug}`, "page");
+      revalidatePath(`/${tenant.slug}/a/[productSlug]`, "page");
+      revalidatePath(`/preview/${tenant.slug}`, "page");
     }
     revalidatePath("/dashboard/tienda/configuraciones/pagos");
     revalidatePath("/dashboard/tienda/diseno");
