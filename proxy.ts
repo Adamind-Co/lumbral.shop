@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
 const PROTECTED_PREFIXES = [
+  "/dashboard",
   "/overview",
   "/catalogo",
   "/menu",
@@ -32,6 +33,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/dashboard",
+    "/dashboard/:path*",
     "/overview/:path*",
     "/catalogo/:path*",
     "/menu/:path*",

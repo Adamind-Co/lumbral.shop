@@ -1,6 +1,6 @@
 export const PRODUCT_IMAGE_ASPECT_RATIO = 4 / 3;
-export const PRODUCT_IMAGE_EXPORT_WIDTH = 960;
-export const PRODUCT_IMAGE_EXPORT_HEIGHT = 720;
+export const PRODUCT_IMAGE_EXPORT_WIDTH = 1200;
+export const PRODUCT_IMAGE_EXPORT_HEIGHT = 900;
 
 export interface CropGeometry {
   wRel: number;

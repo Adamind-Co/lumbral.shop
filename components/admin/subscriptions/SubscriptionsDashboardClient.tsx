@@ -39,15 +39,20 @@ import {
   formatCurrencyCOP,
 } from "@/lib/subscription-utils";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
-import type { PlanKey } from "@/lib/types";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import styles from "./SubscriptionsDashboardClient.module.css";
 
 interface Props {
   tenants: TenantAdminSummary[];
+  plans?: AdminPlanSummary[];
   onOpenDetail?: (tenant: TenantAdminSummary) => void;
 }
 
-export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
+export function SubscriptionsDashboardClient({
+  tenants,
+  plans = [],
+  onOpenDetail,
+}: Props) {
   const router = useRouter();
 
   // Search & Filter state
@@ -196,10 +201,35 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
             onChange={(e) => setPlanFilter(e.target.value)}
           >
             <option value="ALL">Todos los Planes</option>
-            <option value="EMPRENDEDOR">Emprendedor (Desde $19.900)</option>
-            <option value="CRECIMIENTO">Crecimiento ($29.900+)</option>
-            <option value="NEGOCIO_PRO">Negocio Pro ($49.900+)</option>
-            <option value="A_MEDIDA">A Medida (Personalizado)</option>
+            {(plans.length > 0
+              ? plans.map((p) => ({
+                  key: p.key,
+                  label: p.label,
+                  priceMonthly: p.priceMonthly,
+                }))
+              : Array.from(
+                  new Map(
+                    tenants
+                      .filter((t) => t.subscription?.plan)
+                      .map((t) => [
+                        t.subscription!.plan.key,
+                        {
+                          key: t.subscription!.plan.key,
+                          label: t.subscription!.plan.label,
+                          priceMonthly: t.subscription!.plan.priceMonthly,
+                        },
+                      ])
+                  ).values()
+                )
+            ).map((p) => (
+              <option key={p.key} value={p.key}>
+                {p.label} (
+                {p.priceMonthly === 0
+                  ? "Gratis"
+                  : `${formatCurrencyCOP(p.priceMonthly)}/m`}
+                )
+              </option>
+            ))}
           </select>
 
           {/* Sort Selector */}
@@ -499,6 +529,7 @@ export function SubscriptionsDashboardClient({ tenants, onOpenDetail }: Props) {
 
       <ChangePlanModal
         tenant={selectedTenant}
+        plans={plans}
         isOpen={isChangePlanOpen}
         onClose={() => setIsChangePlanOpen(false)}
         onSuccess={handleRefresh}

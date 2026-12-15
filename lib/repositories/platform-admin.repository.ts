@@ -5,6 +5,15 @@ import { buildDefaultLandingPayload, type TemplateId } from "@/lib/types/landing
 import { slugifyText } from "@/lib/slug";
 import type { StaffRole, PlanKey } from "@/lib/types";
 
+export interface PlatformPlanBreakdownItem {
+  id: string;
+  key: string;
+  label: string;
+  priceMonthly: number;
+  isActive: boolean;
+  count: number;
+}
+
 export interface PlatformGlobalMetrics {
   totalTenants: number;
   activeTenants: number;
@@ -20,7 +29,8 @@ export interface PlatformGlobalMetrics {
   totalTables: number;
   totalSubscriptions: number;
   mrrTotalCop: number;
-  planDistribution: Record<PlanKey, number>;
+  planDistribution: Record<string, number>;
+  planBreakdown?: PlatformPlanBreakdownItem[];
 }
 
 export interface UserAccountSummary {
@@ -55,6 +65,7 @@ export const platformAdminRepository = {
       orders,
       menuItemsCount,
       subscriptions,
+      dbPlans,
     ] = await Promise.all([
       prisma.tenant.findMany({
         select: { id: true, isActive: true },
@@ -69,6 +80,16 @@ export const platformAdminRepository = {
       prisma.product.count(),
       prisma.subscription.findMany({
         include: { plan: true },
+      }),
+      prisma.plan.findMany({
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        select: {
+          id: true,
+          key: true,
+          label: true,
+          priceMonthly: true,
+          isActive: true,
+        },
       }),
     ]);
 
@@ -98,24 +119,29 @@ export const platformAdminRepository = {
 
     const averageTicketCop = totalOrders > 0 ? Math.round(totalGmvCop / totalOrders) : 0;
 
-    // MRR & Plan distribution
+    // MRR & Plan distribution (strictly driven by DB plans and subscriptions)
     let mrrTotalCop = 0;
-    const planDistribution: Record<PlanKey, number> = {
-      EMPRENDEDOR: 0,
-      CRECIMIENTO: 0,
-      NEGOCIO_PRO: 0,
-      A_MEDIDA: 0,
-    };
+    const planDistribution: Record<string, number> = {};
+    for (const p of dbPlans) {
+      planDistribution[p.key] = 0;
+    }
 
     subscriptions.forEach((s) => {
-      const planKey = (s.plan.key || "EMPRENDEDOR") as PlanKey;
-      if (planKey in planDistribution) {
-        planDistribution[planKey]++;
-      }
+      const planKey = s.plan.key;
+      planDistribution[planKey] = (planDistribution[planKey] ?? 0) + 1;
       if (s.status === "ACTIVE" || s.status === "TRIAL") {
         mrrTotalCop += s.plan.priceMonthly;
       }
     });
+
+    const planBreakdown: PlatformPlanBreakdownItem[] = dbPlans.map((p) => ({
+      id: p.id,
+      key: p.key,
+      label: p.label,
+      priceMonthly: p.priceMonthly,
+      isActive: p.isActive,
+      count: planDistribution[p.key] ?? 0,
+    }));
 
     return {
       totalTenants,
@@ -133,6 +159,7 @@ export const platformAdminRepository = {
       totalSubscriptions: subscriptions.length,
       mrrTotalCop,
       planDistribution,
+      planBreakdown,
     };
   },
 
@@ -504,17 +531,24 @@ export const platformAdminRepository = {
       throw new Error(`Ya existe una cuenta registrada con el correo "${normalizedEmail}"`);
     }
     if (!plan) {
-      throw new Error(`El plan "${params.planKey}" no existe en la base de datos. Ejecuta el seed de planes.`);
+      throw new Error(
+        `El plan "${params.planKey}" no existe en la base de datos. Créalo primero en el Gestor de Planes.`
+      );
+    }
+    if (!plan.isActive) {
+      throw new Error(
+        `El plan "${plan.label}" está inactivo. Actívalo o selecciona un plan activo.`
+      );
     }
 
     const now = new Date();
     const status = params.subscriptionStatus ?? "ACTIVE";
     const days =
-      typeof params.cycleDays === "number" && params.cycleDays > 0
+      typeof params.cycleDays === "number" && params.cycleDays >= 0
         ? params.cycleDays
         : status === "TRIAL"
           ? 14
-          : params.planKey === "EMPRENDEDOR"
+          : plan.priceMonthly === 0
             ? 0
             : 30;
 

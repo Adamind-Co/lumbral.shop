@@ -55,8 +55,8 @@ export function TemplatePreviewsManager({
     setBusyId(templateId);
     try {
       const compressed = await compressImageForUpload(rawFile, {
-        maxWidth: 1400,
-        quality: 0.85,
+        maxWidth: 2000,
+        quality: 0.92,
       });
       const fd = new FormData();
       fd.append("file", compressed);

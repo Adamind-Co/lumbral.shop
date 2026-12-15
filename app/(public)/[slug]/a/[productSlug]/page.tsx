@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
@@ -23,12 +24,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const data = await getStorefrontProductData(slug, productSlug);
     if (!data) return { title: "Producto no encontrado" };
 
+    let baseUrl: string | undefined;
+    try {
+      const hdrs = await headers();
+      const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
+      const proto = hdrs.get("x-forwarded-proto") || "https";
+      if (host) baseUrl = `${proto}://${host}`;
+    } catch {
+      // Request headers unavailable outside HTTP context
+    }
+
     return buildProductMetadata({
       slug,
       productSlug,
       tenant: data.tenant,
       landing: data.landing,
       item: data.item,
+      baseUrl,
     });
   } catch (error) {
     if (isDatabaseUnavailableError(error)) return { title: "Servicio no disponible" };

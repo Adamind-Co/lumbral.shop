@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { TemplateRenderer } from "@/luma_templates/TemplateRenderer";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
@@ -27,10 +28,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   if (!data) return { title: "Página no encontrada" };
 
+  let baseUrl: string | undefined;
+  try {
+    const hdrs = await headers();
+    const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
+    const proto = hdrs.get("x-forwarded-proto") || "https";
+    if (host) baseUrl = `${proto}://${host}`;
+  } catch {
+    // Request headers unavailable outside HTTP context
+  }
+
   return buildStorefrontMetadata({
     slug,
     tenant: data.tenant,
     landing: data.landing,
+    baseUrl,
   });
 }
 

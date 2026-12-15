@@ -3,27 +3,34 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Store, Clock, CreditCard } from "lucide-react";
+import { SlidersHorizontal, Phone, Globe, Clock, Wallet } from "lucide-react";
 import styles from "./SettingsNav.module.css";
 
 export const SETTINGS_TABS = [
   {
-    href: "/configuraciones",
-    label: "Mi Negocio",
-    icon: Store,
-    exact: true,
+    href: "/dashboard/tienda/configuraciones/general",
+    label: "General",
+    icon: SlidersHorizontal,
   },
   {
-    href: "/configuraciones/hours",
-    label: "Horarios de Atención",
+    href: "/dashboard/tienda/configuraciones/contacto",
+    label: "Contacto y ubicación",
+    icon: Phone,
+  },
+  {
+    href: "/dashboard/tienda/configuraciones/enlace",
+    label: "Enlace y redes",
+    icon: Globe,
+  },
+  {
+    href: "/dashboard/tienda/configuraciones/horarios",
+    label: "Horarios",
     icon: Clock,
-    exact: false,
   },
   {
-    href: "/configuraciones/plan",
-    label: "Mi Plan",
-    icon: CreditCard,
-    exact: false,
+    href: "/dashboard/tienda/configuraciones/pagos",
+    label: "Medios de pago",
+    icon: Wallet,
   },
 ];
 
@@ -31,12 +38,11 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <nav className={styles.navWrapper} aria-label="Navegación de configuración">
+    <nav className={styles.navWrapper} aria-label="Configuraciones de la tienda">
       <div className={styles.navList}>
         {SETTINGS_TABS.map((tab) => {
-          const isActive = tab.exact
-            ? pathname === tab.href
-            : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+          const isActive =
+            pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           const IconComponent = tab.icon;
 
           return (
@@ -46,7 +52,7 @@ export function SettingsNav() {
               aria-current={isActive ? "page" : undefined}
               className={`${styles.tabLink} ${isActive ? styles.tabLinkActive : ""}`}
             >
-              <IconComponent size={19} className={styles.icon} />
+              <IconComponent size={18} className={styles.icon} />
               <span>{tab.label}</span>
             </Link>
           );

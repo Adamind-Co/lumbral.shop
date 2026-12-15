@@ -9,6 +9,7 @@ export const CACHE_TAGS = {
   landingTenantId: (tenantId: string) => `landing:${tenantId}`,
   analyticsTenantId: (tenantId: string) => `analytics:${tenantId}`,
   plans: "saas-plans",
+  paymentMethods: "platform-payment-methods",
 };
 
 /**
@@ -81,12 +82,27 @@ export function revalidatePlansCache() {
 }
 
 /**
+ * Revalidate global payment methods catalog cache across storefronts and editor
+ */
+export function revalidatePaymentMethodsCache() {
+  try {
+    revalidateTag(CACHE_TAGS.paymentMethods, "default");
+    revalidatePath("/a/g/s", "page");
+    revalidatePath("/dashboard/tienda/diseno", "page");
+  revalidatePath("/landing", "page");
+  } catch (error) {
+    console.error("Failed to revalidate payment methods cache", error);
+  }
+}
+
+/**
  * Revalidate pre-aggregated behavioral analytics report cache for a tenant
  */
 export function revalidateAnalyticsCache(tenantId: string) {
   try {
     revalidateTag(CACHE_TAGS.analyticsTenantId(tenantId), "default");
-    revalidatePath("/analytics", "page");
+    revalidatePath("/dashboard/analitica", "page");
+  revalidatePath("/analytics", "page");
   } catch (error) {
     if (process.env.NODE_ENV !== "test") {
       console.error(`Failed to revalidate analytics cache for tenantId: ${tenantId}`, error);

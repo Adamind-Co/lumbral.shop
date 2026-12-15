@@ -23,7 +23,7 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
   // and have an active authenticated session. Block all direct URL navigation.
   if (params?.verified !== "true" || !session) {
     if (session) {
-      redirect("/overview");
+      redirect("/dashboard/inicio");
     } else {
       redirect("/login");
     }
@@ -35,7 +35,7 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
   }
 
   const isCompleted = tenant?.onboarding ?? false;
-  const destinationUrl = isCompleted ? "/overview" : "/onboarding";
+  const destinationUrl = isCompleted ? "/dashboard/inicio" : "/onboarding";
   const buttonText = isCompleted ? "Ir a mi Dashboard" : "Configurar mi Restaurante";
 
   return (
@@ -83,7 +83,7 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
               <ArrowRight size={18} />
             </Link>
 
-            <Link href="/overview" className={styles.btnSecondary}>
+            <Link href="/dashboard/inicio" className={styles.btnSecondary}>
               Ir al Panel Principal
             </Link>
           </div>

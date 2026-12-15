@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function OrdersSettingsRedirect() {
-  redirect("/configuraciones");
+export default function LegacyConfigOrdersRedirect() {
+  redirect("/dashboard/tienda/configuraciones/contacto");
 }

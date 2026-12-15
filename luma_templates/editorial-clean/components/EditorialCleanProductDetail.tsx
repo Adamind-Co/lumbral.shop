@@ -487,7 +487,11 @@ export function EditorialCleanProductDetail({
         </button>
       )}
 
-      <LumaStoreFooter tenant={tenant} accentColor={primaryColor} />
+      <LumaStoreFooter
+        tenant={tenant}
+        accentColor={primaryColor}
+        footerConfig={landing.footerConfig}
+      />
       <LumaSocialDock
         tenantId={tenant.id}
         instagramUrl={tenant.instagramUrl}

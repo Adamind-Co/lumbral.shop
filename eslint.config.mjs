@@ -7,6 +7,8 @@ const TEMPLATE_IDS = [
   "boutique-minimal",
   "local-warm",
   "catalog-express",
+  "urban-catalog",
+  "floral-catalog",
 ];
 
 const templateIsolationConfigs = TEMPLATE_IDS.map((id) => {

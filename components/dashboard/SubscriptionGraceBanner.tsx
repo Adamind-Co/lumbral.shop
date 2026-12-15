@@ -71,7 +71,7 @@ export function SubscriptionGraceBanner({ subscription }: Props) {
 
       <div className={styles.actions}>
         <Link
-          href="/configuraciones/support"
+          href="/dashboard/soporte"
           style={{
             fontSize: "0.8125rem",
             color: isGrace ? "#92400E" : "#991B1B",
@@ -82,7 +82,7 @@ export function SubscriptionGraceBanner({ subscription }: Props) {
         >
           Reportar novedad
         </Link>
-        <Link href="/configuraciones/plan" className={styles.renewBtn}>
+        <Link href="/dashboard/plan" className={styles.renewBtn}>
           <span>{isGrace ? "Renovar suscripción" : "Actualizar plan"}</span>
           <ArrowRight size={14} />
         </Link>

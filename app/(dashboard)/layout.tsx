@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { planRepository } from "@/lib/repositories/plan.repository";
-import { getPlanLimits, PLAN_LIMITS, type PlanKey, type PlanRecord } from "@/lib/types";
+import { getFallbackPlanLimits, getPlanLimits, type PlanKey, type PlanRecord } from "@/lib/types";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileDashboardNav } from "@/components/layout/MobileDashboardNav";
 import { SubscriptionGraceBanner } from "@/components/dashboard/SubscriptionGraceBanner";
@@ -42,7 +42,7 @@ export default async function DashboardLayout({
   if (!tenant) redirect("/login");
 
   const planKey = (planInfo?.plan?.key ?? tenant.subscription?.plan?.key ?? session.plan ?? "EMPRENDEDOR") as PlanKey;
-  const limits = planInfo?.limits ?? (tenant.subscription?.plan ? getPlanLimits(tenant.subscription.plan as unknown as PlanRecord) : PLAN_LIMITS[planKey]);
+  const limits = planInfo?.limits ?? (tenant.subscription?.plan ? getPlanLimits(tenant.subscription.plan as unknown as PlanRecord) : getFallbackPlanLimits(planKey));
 
   return (
     <div className={styles.shell}>

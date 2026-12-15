@@ -22,12 +22,14 @@ import { AttentionQueue } from "../common/AttentionQueue";
 import { formatCurrencyCOP, formatDateShort, formatDateTime } from "@/lib/subscription-utils";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
 import type { PlatformGlobalMetrics } from "@/lib/repositories/platform-admin.repository";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import styles from "./CommandCenterOverview.module.css";
 
 interface Props {
   tenants: TenantAdminSummary[];
   metrics: PlatformGlobalMetrics;
-  onNavigate: (section: "subscriptions" | "clients" | "tickets" | "bi") => void;
+  plans?: AdminPlanSummary[];
+  onNavigate: (section: "subscriptions" | "clients" | "tickets" | "bi" | "plans") => void;
   onExtend: (tenant: TenantAdminSummary) => void;
   onEditDates: (tenant: TenantAdminSummary) => void;
   onOpenDetail: (tenant: TenantAdminSummary) => void;
@@ -36,6 +38,7 @@ interface Props {
 export function CommandCenterOverview({
   tenants,
   metrics,
+  plans = [],
   onNavigate,
   onExtend,
   onEditDates,
@@ -248,22 +251,51 @@ export function CommandCenterOverview({
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.8125rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Lumbral Emprendedor ($20.000/mes):</span>
-              <strong>{metrics.planDistribution?.EMPRENDEDOR ?? 0} negocios</strong>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Crecimiento ($29.900+):</span>
-              <strong>{metrics.planDistribution?.CRECIMIENTO ?? 0} negocios</strong>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Negocio Pro ($49.900+):</span>
-              <strong>{metrics.planDistribution?.NEGOCIO_PRO ?? 0} negocios</strong>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>A Medida (Personalizado):</span>
-              <strong>{metrics.planDistribution?.A_MEDIDA ?? 0} negocios</strong>
-            </div>
+            {(() => {
+              const items =
+                metrics.planBreakdown && metrics.planBreakdown.length > 0
+                  ? metrics.planBreakdown
+                  : plans.length > 0
+                    ? plans.map((p) => ({
+                        id: p.id,
+                        key: p.key,
+                        label: p.label,
+                        priceMonthly: p.priceMonthly,
+                        count: metrics.planDistribution?.[p.key] ?? 0,
+                      }))
+                    : Object.entries(metrics.planDistribution ?? {}).map(([key, count]) => ({
+                        id: key,
+                        key,
+                        label: key,
+                        priceMonthly: null as number | null,
+                        count,
+                      }));
+
+              if (items.length === 0) {
+                return (
+                  <p style={{ margin: 0, color: "#64748B" }}>
+                    No hay planes registrados todavía.
+                  </p>
+                );
+              }
+
+              return items.map((item) => (
+                <div key={item.id} style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>
+                    {item.label}
+                    {typeof item.priceMonthly === "number"
+                      ? item.priceMonthly === 0
+                        ? " (Gratis)"
+                        : ` (${formatCurrencyCOP(item.priceMonthly)}/mes)`
+                      : ""}
+                    :
+                  </span>
+                  <strong>
+                    {item.count} {item.count === 1 ? "negocio" : "negocios"}
+                  </strong>
+                </div>
+              ));
+            })()}
           </div>
         </div>
 

@@ -1,8 +1,21 @@
 import { prisma } from "@/lib/prisma";
 import type { PlanKey, PlanRecord, PlanLimits } from "@/lib/types";
 import { getPlanLimits } from "@/lib/types";
+import {
+  normalizePlanKey,
+  validatePlanInput,
+  type AdminPlanSummary,
+  type UpsertPlanInput,
+} from "@/lib/plans/plan-validation";
 
-function mapPlanToRecord(plan: {
+export {
+  normalizePlanKey,
+  validatePlanInput,
+  type AdminPlanSummary,
+  type UpsertPlanInput,
+};
+
+type PrismaPlanRow = {
   id: string;
   key: string;
   label: string;
@@ -24,7 +37,9 @@ function mapPlanToRecord(plan: {
   hasPrioritySupport: boolean;
   sortOrder: number;
   isActive: boolean;
-}): PlanRecord {
+};
+
+function mapPlanToRecord(plan: PrismaPlanRow): PlanRecord {
   return {
     ...plan,
     maxTables: 0,
@@ -33,14 +48,38 @@ function mapPlanToRecord(plan: {
   } as unknown as PlanRecord;
 }
 
+function mapPlanToAdminSummary(
+  plan: PrismaPlanRow & { _count?: { subscriptions: number } }
+): AdminPlanSummary {
+  return {
+    ...mapPlanToRecord(plan),
+    maxProducts: plan.maxProducts,
+    maxCatalogs: plan.maxCatalogs,
+    subscriptionsCount: plan._count?.subscriptions ?? 0,
+  };
+}
+
 export const planRepository = {
   /** List all active plans (for pricing page) */
   async findAllActive(): Promise<PlanRecord[]> {
     const plans = await prisma.plan.findMany({
       where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     });
     return plans.map(mapPlanToRecord);
+  },
+
+  /** List all plans in DB (active + inactive) with linked subscription counts for SuperAdmin */
+  async findAllAdmin(): Promise<AdminPlanSummary[]> {
+    const plans = await prisma.plan.findMany({
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      include: {
+        _count: {
+          select: { subscriptions: true },
+        },
+      },
+    });
+    return plans.map(mapPlanToAdminSummary);
   },
 
   /** Find a plan by its unique key */
@@ -57,6 +96,109 @@ export const planRepository = {
       where: { id },
     });
     return plan ? mapPlanToRecord(plan) : null;
+  },
+
+  /** Create a new SaaS plan in DB */
+  async createPlan(input: UpsertPlanInput): Promise<AdminPlanSummary> {
+    const data = validatePlanInput(input);
+
+    const existing = await prisma.plan.findUnique({
+      where: { key: data.key },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new Error(`Ya existe un plan con el código "${data.key}"`);
+    }
+
+    const created = await prisma.plan.create({
+      data,
+      include: {
+        _count: { select: { subscriptions: true } },
+      },
+    });
+
+    return mapPlanToAdminSummary(created);
+  },
+
+  /** Update an existing SaaS plan in DB */
+  async updatePlan(id: string, input: UpsertPlanInput): Promise<AdminPlanSummary> {
+    const current = await prisma.plan.findUnique({
+      where: { id },
+      include: { _count: { select: { subscriptions: true } } },
+    });
+    if (!current) {
+      throw new Error("Plan no encontrado");
+    }
+
+    const data = validatePlanInput(input);
+
+    if (data.key !== current.key) {
+      if (current._count.subscriptions > 0) {
+        throw new Error(
+          "No se puede modificar el código único de un plan que ya tiene clientes suscritos"
+        );
+      }
+
+      const duplicate = await prisma.plan.findUnique({
+        where: { key: data.key },
+        select: { id: true },
+      });
+      if (duplicate && duplicate.id !== id) {
+        throw new Error(`Ya existe un plan con el código "${data.key}"`);
+      }
+    }
+
+    const updated = await prisma.plan.update({
+      where: { id },
+      data,
+      include: {
+        _count: { select: { subscriptions: true } },
+      },
+    });
+
+    return mapPlanToAdminSummary(updated);
+  },
+
+  /** Enable or disable a plan in DB */
+  async togglePlanActive(id: string, isActive: boolean): Promise<AdminPlanSummary> {
+    const existing = await prisma.plan.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new Error("Plan no encontrado");
+    }
+
+    const updated = await prisma.plan.update({
+      where: { id },
+      data: { isActive },
+      include: {
+        _count: { select: { subscriptions: true } },
+      },
+    });
+
+    return mapPlanToAdminSummary(updated);
+  },
+
+  /** Delete an unused plan (0 linked subscriptions) */
+  async deletePlan(id: string): Promise<void> {
+    const plan = await prisma.plan.findUnique({
+      where: { id },
+      include: {
+        _count: { select: { subscriptions: true } },
+      },
+    });
+    if (!plan) {
+      throw new Error("Plan no encontrado");
+    }
+
+    if (plan._count.subscriptions > 0) {
+      throw new Error(
+        `No puedes eliminar "${plan.label}" porque tiene ${plan._count.subscriptions} cliente(s) suscrito(s). Desactívalo o cambia primero el plan de esos clientes.`
+      );
+    }
+
+    await prisma.plan.delete({ where: { id } });
   },
 
   /**

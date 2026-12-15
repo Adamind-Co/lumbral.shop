@@ -1,4 +1,4 @@
-import type { LandingPayload, TemplateId } from "@/lib/types/landing";
+import type { FooterConfig, LandingPayload, MotionLevel, TemplateId } from "@/lib/types/landing";
 import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 import type { StorefrontCartItem } from "@/lib/storefront/core/types";
 
@@ -80,6 +80,13 @@ export interface LumaTenantContext {
   allowWhatsAppOrdering: boolean;
   whatsappNumber: string | null;
   whatsappUrl?: string;
+  timezone?: string;
+  legalName?: string | null;
+  nit?: string | null;
+  email?: string | null;
+  returnsPolicyUrl?: string | null;
+  pqrsUrl?: string | null;
+  sicUrl?: string | null;
   isStoreOpen: boolean;
   businessHours: LumaBusinessHour[];
 }
@@ -122,6 +129,7 @@ export type LumaProductDetailComponentMap = Record<TemplateId, LumaProductDetail
 export interface LumaCartDrawerProps {
   tenantId: string;
   isOpen: boolean;
+  motionLevel?: MotionLevel;
   onClose: () => void;
   cart: StorefrontCartItem[];
   setCart: React.Dispatch<React.SetStateAction<StorefrontCartItem[]>>;
@@ -132,6 +140,22 @@ export interface LumaCartDrawerProps {
   allowDelivery?: boolean;
   allowWhatsAppOrdering?: boolean;
   whatsappNumber?: string | null;
+  minLeadHours?: number;
+  businessHours?: LumaBusinessHour[];
+  timezone?: string;
+  deliveryZonesInfo?: string;
 }
 
 export type LumaCartDrawerComponent = React.ComponentType<LumaCartDrawerProps>;
+
+/**
+ * Contrato mínimo que todo footer de plantilla Lumbral debe cumplir:
+ * - Recibe `tenant` y opcionalmente `footerConfig` (medios de pago colombianos).
+ * - Debe montar `LumaCopyrightBar`, el cual incluye obligatoriamente `LumaLegalBar`
+ *   (Política de Privacidad Ley 1581/2012 y Términos y Condiciones Ley 1480/2011)
+ *   personalizado con `tenant.name`.
+ */
+export interface LumaFooterProps {
+  tenant: LumaTenantContext;
+  footerConfig?: FooterConfig | null;
+}

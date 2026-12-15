@@ -46,7 +46,7 @@ export async function createPublicOrderAction(
     const order = await orderRepository.create(data);
 
     revalidatePath("/orders");
-    revalidatePath("/overview");
+    revalidatePath("/dashboard/inicio");
 
     return {
       success: true,
@@ -81,7 +81,7 @@ export async function updateOrderStatusAction(
     await orderRepository.updateStatus(orderId, nextStatus, session.userId, cancellationReason);
 
     revalidatePath("/orders");
-    revalidatePath("/overview");
+    revalidatePath("/dashboard/inicio");
 
     return {
       success: true,
@@ -109,7 +109,7 @@ export async function batchUpdateOrderStatusesAction(
     await orderRepository.batchUpdateStatus(payload, session.userId);
 
     revalidatePath("/orders");
-    revalidatePath("/overview");
+    revalidatePath("/dashboard/inicio");
 
     return {
       success: true,

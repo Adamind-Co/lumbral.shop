@@ -13,10 +13,10 @@ import type { PlanLimits } from "@/lib/types";
 import styles from "@/app/(dashboard)/layout.module.css";
 
 const navItems = [
-  { href: "/overview",        label: "Inicio",    icon: LayoutDashboard },
-  { href: "/landing",         label: "Mi Página", icon: LayoutTemplate },
-  { href: "/catalogo",        label: "Catálogo",  icon: BookOpen },
-  { href: "/configuraciones", label: "Ajustes",   icon: Settings },
+  { href: "/dashboard/inicio", label: "Inicio", icon: LayoutDashboard, matchPrefix: "/dashboard/inicio" },
+  { href: "/dashboard/tienda/diseno", label: "Diseño", icon: LayoutTemplate, matchPrefix: "/dashboard/tienda/diseno" },
+  { href: "/dashboard/catalogo", label: "Catálogo", icon: BookOpen, matchPrefix: "/dashboard/catalogo" },
+  { href: "/dashboard/tienda/configuraciones/general", label: "Ajustes", icon: Settings, matchPrefix: "/dashboard/tienda/configuraciones" },
 ];
 
 export function MobileDashboardNav({
@@ -43,22 +43,21 @@ export function MobileDashboardNav({
   }, [pendingPath]);
 
   useEffect(() => {
-    router.prefetch("/overview");
-    router.prefetch("/landing");
-    router.prefetch("/catalogo");
+    router.prefetch("/dashboard/inicio");
+    router.prefetch("/dashboard/tienda/diseno");
+    router.prefetch("/dashboard/catalogo");
+    router.prefetch("/dashboard/tienda/configuraciones/general");
   }, [router]);
 
   return (
     <>
-      {navItems.map(({ href, label, icon: Icon }) => {
+      {navItems.map(({ href, label, icon: Icon, matchPrefix }) => {
         const isCurrentRoute =
-          pathname === href ||
-          (href !== "/overview" && pathname.startsWith(href));
+          pathname === matchPrefix || pathname.startsWith(`${matchPrefix}/`);
 
         const isPending =
           pendingPath !== null &&
-          (pendingPath === href ||
-            (href !== "/overview" && pendingPath.startsWith(href)));
+          (pendingPath === matchPrefix || pendingPath.startsWith(`${matchPrefix}/`));
 
         const isActive = isPending || (pendingPath === null && isCurrentRoute);
 
@@ -80,10 +79,7 @@ export function MobileDashboardNav({
             style={{ touchAction: "manipulation" }}
           >
             <span className={styles.mobileNavIcon}>
-              <Icon
-                size={22}
-                strokeWidth={isActive ? 2.5 : 1.75}
-              />
+              <Icon size={22} strokeWidth={isActive ? 2.5 : 1.75} />
             </span>
             {label}
           </Link>

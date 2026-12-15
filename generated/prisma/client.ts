@@ -152,6 +152,11 @@ export type SupportTicket = Prisma.SupportTicketModel
  */
 export type TemplateAsset = Prisma.TemplateAssetModel
 /**
+ * Model PaymentMethodAsset
+ * 
+ */
+export type PaymentMethodAsset = Prisma.PaymentMethodAssetModel
+/**
  * Model Prospect
  * 
  */

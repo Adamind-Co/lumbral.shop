@@ -250,6 +250,9 @@
   padding: 3px 8px;
   border-radius: 6px;
   width: fit-content;
+  background: #EEF2FF;
+  color: #3730A3;
+  border: 1px solid #E0E7FF;
 }
 
 .plan--EMPRENDEDOR {

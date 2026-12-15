@@ -1,76 +1,58 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FloatingTextarea } from "@/components/ui/FloatingField";
 import { changeTenantPlanAdminAction } from "@/app/actions/admin-subscriptions";
+import { formatCurrencyCOP } from "@/lib/subscription-utils";
 import { toast } from "sonner";
 import styles from "./ChangePlanModal.module.css";
-import { Sparkles, Check, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import type { PlanKey } from "@/lib/types";
 
 interface Props {
   tenant: TenantAdminSummary | null;
+  plans?: AdminPlanSummary[];
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-const AVAILABLE_PLANS: Array<{
-  key: PlanKey;
-  label: string;
-  tag: string;
-  price: string;
-  desc: string;
-  highlight?: boolean;
-}> = [
-  {
-    key: "EMPRENDEDOR",
-    label: "Lumbral Emprendedor",
-    tag: "ÚNICO",
-    price: "$20.000/mes",
-    desc: "Plan completo Lumbral: catálogo ilimitado, plantillas y carrito por WhatsApp.",
-    highlight: true,
-  },
-  {
-    key: "CRECIMIENTO",
-    label: "Crecimiento",
-    tag: "ESENCIAL",
-    price: "$29.900/mes (base)",
-    desc: "Productos y categorías ilimitadas con marca propia.",
-  },
-  {
-    key: "NEGOCIO_PRO",
-    label: "Negocio Pro",
-    tag: "PRO",
-    price: "$49.900/mes (base)",
-    desc: "Gestión en tiempo real, inventario, analítica e IA.",
-    highlight: true,
-  },
-  {
-    key: "A_MEDIDA",
-    label: "A Medida",
-    tag: "ENTERPRISE",
-    price: "Personalizado",
-    desc: "Multi-sede, equipo ilimitado, canal WhatsApp y soporte VIP.",
-  },
-];
-
-export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
-  const currentPlanKey = tenant?.subscription?.plan.key || "EMPRENDEDOR";
-  const [selectedPlan, setSelectedPlan] = useState<PlanKey>(currentPlanKey);
+export function ChangePlanModal({
+  tenant,
+  plans = [],
+  isOpen,
+  onClose,
+  onSuccess,
+}: Props) {
+  const currentPlanKey = tenant?.subscription?.plan.key ?? "";
+  const [selectionState, setSelectionState] = useState<{
+    tenantId: string;
+    planKey: PlanKey;
+  }>({ tenantId: "", planKey: "" });
   const [resetCycle, setResetCycle] = useState<boolean>(true);
   const [note, setNote] = useState<string>("Actualización de plan administrativa");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const selectablePlans = useMemo(
+    () => plans.filter((p) => p.isActive || p.key === currentPlanKey),
+    [plans, currentPlanKey]
+  );
+
+  const selectedPlan =
+    selectionState.tenantId === tenant?.id && selectionState.planKey
+      ? selectionState.planKey
+      : currentPlanKey;
 
   if (!tenant || !tenant.subscription) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedPlan === currentPlanKey) {
-      toast.info("Esta tienda ya tiene ese plan seleccionado");
+    if (!selectedPlan || selectedPlan === currentPlanKey) {
+      toast.info("Selecciona un plan diferente al actual");
       return;
     }
 
@@ -110,37 +92,50 @@ export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
           </span>
         </div>
 
-        <div className={styles.plansList}>
-          {AVAILABLE_PLANS.map((p) => {
-            const isCurrent = p.key === currentPlanKey;
-            const isSelected = p.key === selectedPlan;
+        {selectablePlans.length === 0 ? (
+          <p style={{ margin: 0, fontSize: "0.8125rem", color: "#64748B" }}>
+            No hay planes disponibles en la base de datos. Crea o activa un plan en el Gestor de
+            Planes.
+          </p>
+        ) : (
+          <div className={styles.plansList}>
+            {selectablePlans.map((p) => {
+              const isCurrent = p.key === currentPlanKey;
+              const isSelected = p.key === selectedPlan;
+              const priceLabel =
+                p.priceMonthly === 0
+                  ? "Gratis ($0)"
+                  : `${formatCurrencyCOP(p.priceMonthly)}/mes`;
 
-            return (
-              <div
-                key={p.key}
-                onClick={() => setSelectedPlan(p.key)}
-                className={[
-                  styles.planCard,
-                  isSelected ? styles["planCard--selected"] : "",
-                  isCurrent ? styles["planCard--current"] : "",
-                  p.highlight ? styles["planCard--highlight"] : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <div className={styles.planCardHeader}>
-                  <div className={styles.planTitleGroup}>
-                    <span className={styles.planName}>{p.label}</span>
-                    <span className={styles.planTag}>{p.tag}</span>
-                    {isCurrent && <span className={styles.currentBadge}>ACTUAL</span>}
+              return (
+                <div
+                  key={p.id}
+                  onClick={() =>
+                    setSelectionState({ tenantId: tenant.id, planKey: p.key })
+                  }
+                  className={[
+                    styles.planCard,
+                    isSelected ? styles["planCard--selected"] : "",
+                    isCurrent ? styles["planCard--current"] : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  <div className={styles.planCardHeader}>
+                    <div className={styles.planTitleGroup}>
+                      <span className={styles.planName}>{p.label}</span>
+                      <span className={styles.planTag}>{p.tag}</span>
+                      {isCurrent && <span className={styles.currentBadge}>ACTUAL</span>}
+                      {!p.isActive && <span className={styles.planTag}>INACTIVO</span>}
+                    </div>
+                    <span className={styles.planPrice}>{priceLabel}</span>
                   </div>
-                  <span className={styles.planPrice}>{p.price}</span>
+                  {p.description && <p className={styles.planDesc}>{p.description}</p>}
                 </div>
-                <p className={styles.planDesc}>{p.desc}</p>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Reset cycle switch */}
         <label className={styles.checkboxRow}>
@@ -174,7 +169,7 @@ export function ChangePlanModal({ tenant, isOpen, onClose, onSuccess }: Props) {
             type="submit"
             variant="primary"
             loading={isSubmitting}
-            disabled={selectedPlan === currentPlanKey}
+            disabled={selectablePlans.length === 0 || selectedPlan === currentPlanKey}
             icon={<ArrowUpRight size={16} />}
           >
             Actualizar Plan

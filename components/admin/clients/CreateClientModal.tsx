@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { createTenantWithOwnerAction } from "@/app/actions/platform-admin-accounts";
 import { LUMA_TEMPLATES } from "@/lib/templates/registry";
 import { slugifyText } from "@/lib/slug";
+import { formatCurrencyCOP } from "@/lib/subscription-utils";
+import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import type { PlanKey } from "@/lib/types";
 import type { TemplateId } from "@/lib/types/landing";
 import { toast } from "sonner";
-import { Store, User, CreditCard, RefreshCw, ChevronDown } from "lucide-react";
+import { Store, User, CreditCard, RefreshCw, ChevronDown, AlertTriangle } from "lucide-react";
 
 export interface CreateClientInitialValues {
   prospectId?: string;
@@ -28,6 +30,8 @@ interface CreateClientModalProps {
   onSuccess: (created?: { tenantId: string; prospectId?: string }) => void;
   initialValues?: CreateClientInitialValues | null;
   disabledTemplateIds?: string[];
+  plans?: AdminPlanSummary[];
+  onGoToPlans?: () => void;
 }
 
 const PHONE_COUNTRIES = [
@@ -65,7 +69,10 @@ export function CreateClientModal({
   onSuccess,
   initialValues,
   disabledTemplateIds = [],
+  plans = [],
+  onGoToPlans,
 }: CreateClientModalProps) {
+  const activePlans = useMemo(() => plans.filter((p) => p.isActive), [plans]);
   const availableTemplates = LUMA_TEMPLATES.filter(
     (tpl) => !disabledTemplateIds.includes(tpl.id)
   );
@@ -87,12 +94,24 @@ export function CreateClientModal({
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
 
-  const [planKey, setPlanKey] = useState<PlanKey>("EMPRENDEDOR");
+  const [planKey, setPlanKey] = useState<PlanKey>("");
   const [templateId, setTemplateId] = useState<TemplateId>(defaultTemplateId);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<"ACTIVE" | "TRIAL">("ACTIVE");
-  const [initialPaymentCop, setInitialPaymentCop] = useState("20000");
+  const [initialTerm, setInitialTerm] = useState<"ACTIVE_30" | "TRIAL_14" | "ACTIVE_UNLIMITED">("ACTIVE_30");
+  const [initialPaymentCop, setInitialPaymentCop] = useState<string | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const selectedPlan = useMemo(
+    () => activePlans.find((p) => p.key === planKey) ?? activePlans[0] ?? null,
+    [activePlans, planKey]
+  );
+
+  const paymentFieldValue =
+    initialPaymentCop !== null
+      ? initialPaymentCop
+      : selectedPlan
+        ? String(selectedPlan.priceMonthly)
+        : "";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -144,6 +163,10 @@ export function CreateClientModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedPlan) {
+      toast.error("Debes tener al menos un plan activo creado en el Gestor de Planes");
+      return;
+    }
     if (!businessName.trim() || !ownerName.trim() || !ownerEmail.trim() || ownerPassword.length < 6) {
       toast.error("Completa negocio, propietario, correo y contraseña (mín. 6 caracteres)");
       return;
@@ -151,9 +174,15 @@ export function CreateClientModal({
 
     const cleanDigits = whatsappLocal.replace(/\D/g, "");
     const fullWhatsApp = cleanDigits ? `${activeCountry.dial}${cleanDigits}` : undefined;
+    const termConfig =
+      initialTerm === "TRIAL_14"
+        ? { subscriptionStatus: "TRIAL" as const, cycleDays: 14 }
+        : initialTerm === "ACTIVE_UNLIMITED"
+          ? { subscriptionStatus: "ACTIVE" as const, cycleDays: 0 }
+          : { subscriptionStatus: "ACTIVE" as const, cycleDays: 30 };
 
     startTransition(async () => {
-      const parsedPayment = initialPaymentCop.trim() ? Number(initialPaymentCop) : undefined;
+      const parsedPayment = paymentFieldValue.trim() ? Number(paymentFieldValue) : undefined;
       const res = await createTenantWithOwnerAction({
         businessName: businessName.trim(),
         slug: slug.trim() || undefined,
@@ -163,9 +192,10 @@ export function CreateClientModal({
         ownerName: ownerName.trim(),
         ownerEmail: ownerEmail.trim(),
         ownerPassword,
-        planKey,
+        planKey: selectedPlan.key,
         templateId,
-        subscriptionStatus,
+        subscriptionStatus: termConfig.subscriptionStatus,
+        cycleDays: termConfig.cycleDays,
         initialPaymentCop: Number.isFinite(parsedPayment) ? parsedPayment : undefined,
       });
 
@@ -179,7 +209,8 @@ export function CreateClientModal({
         setOwnerName("");
         setOwnerEmail("");
         setOwnerPassword("");
-        setInitialPaymentCop("20000");
+        setPlanKey("");
+        setInitialPaymentCop(null);
         onSuccess(
           res.data
             ? { tenantId: res.data.tenantId, prospectId: initialValues?.prospectId }
@@ -439,16 +470,63 @@ export function CreateClientModal({
             <span>3. Plan, Plantilla y Cobro Inicial</span>
           </div>
 
-          <FloatingSelect
-            label="Plan de suscripción"
-            value={planKey}
-            onChange={(e) => setPlanKey(e.target.value as PlanKey)}
-          >
-            <option value="EMPRENDEDOR">Lumbral Emprendedor ($20.000/mes)</option>
-            <option value="CRECIMIENTO">Crecimiento ($29.900/mes)</option>
-            <option value="NEGOCIO_PRO">Negocio Pro ($49.900/mes)</option>
-            <option value="A_MEDIDA">A Medida</option>
-          </FloatingSelect>
+          {activePlans.length === 0 ? (
+            <div
+              role="alert"
+              style={{
+                padding: "14px 16px",
+                borderRadius: 10,
+                background: "#FFFBEB",
+                border: "1px solid #FDE68A",
+                color: "#92400E",
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+                fontSize: 13,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                <div>
+                  <strong>No hay planes activos en la base de datos.</strong>
+                  <p style={{ margin: "4px 0 0 0" }}>
+                    Para registrar un cliente debes crear o activar al menos un plan en el Gestor
+                    de Planes.
+                  </p>
+                </div>
+              </div>
+              {onGoToPlans && (
+                <div>
+                  <Button type="button" variant="outline" size="sm" onClick={onGoToPlans}>
+                    Ir al Gestor de Planes
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <FloatingSelect
+              label="Plan de suscripción"
+              value={selectedPlan?.key ?? ""}
+              onChange={(e) => {
+                const nextKey = e.target.value as PlanKey;
+                setPlanKey(nextKey);
+                const nextPlan = activePlans.find((p) => p.key === nextKey);
+                if (nextPlan) {
+                  setInitialPaymentCop(String(nextPlan.priceMonthly));
+                }
+              }}
+            >
+              {activePlans.map((p) => (
+                <option key={p.id} value={p.key}>
+                  {p.label} (
+                  {p.priceMonthly === 0
+                    ? "Gratis / $0"
+                    : `${formatCurrencyCOP(p.priceMonthly)}/mes`}
+                  )
+                </option>
+              ))}
+            </FloatingSelect>
+          )}
 
           <FloatingSelect
             label="Plantilla inicial"
@@ -467,20 +545,32 @@ export function CreateClientModal({
           </FloatingSelect>
 
           <FloatingSelect
-            label="Estado inicial"
-            value={subscriptionStatus}
-            onChange={(e) => setSubscriptionStatus(e.target.value as "ACTIVE" | "TRIAL")}
+            label="Estado y vigencia inicial"
+            value={initialTerm}
+            onChange={(e) =>
+              setInitialTerm(e.target.value as "ACTIVE_30" | "TRIAL_14" | "ACTIVE_UNLIMITED")
+            }
           >
-            <option value="ACTIVE">Activo (30 días)</option>
-            <option value="TRIAL">Prueba (14 días)</option>
+            <option value="ACTIVE_30">Activo (30 días)</option>
+            <option value="TRIAL_14">Prueba (14 días)</option>
+            <option value="ACTIVE_UNLIMITED">Activo sin vencimiento</option>
           </FloatingSelect>
 
           <FloatingInput
             label="Precio / Pago recibido (COP — editable)"
             type="number"
-            value={initialPaymentCop}
+            value={paymentFieldValue}
             onChange={(e) => setInitialPaymentCop(e.target.value)}
-            hint="Tarifa base $20.000. Cámbialo si aplicas rebaja o cortesía ($0)."
+            disabled={!selectedPlan}
+            hint={
+              selectedPlan
+                ? `Tarifa base del plan ${selectedPlan.label}: ${
+                    selectedPlan.priceMonthly === 0
+                      ? "Gratis ($0)"
+                      : formatCurrencyCOP(selectedPlan.priceMonthly)
+                  }. Cámbialo si aplicas rebaja o cortesía ($0).`
+                : "Selecciona un plan activo primero."
+            }
           />
         </section>
 
@@ -496,7 +586,7 @@ export function CreateClientModal({
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
             Cancelar
           </Button>
-          <Button type="submit" loading={isPending}>
+          <Button type="submit" loading={isPending} disabled={isPending || !selectedPlan}>
             Crear Cliente y Activar
           </Button>
         </div>
