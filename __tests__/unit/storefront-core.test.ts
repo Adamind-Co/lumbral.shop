@@ -190,14 +190,24 @@ describe("Storefront Core: WhatsApp, Schema Validation & Hours", () => {
     clearCart(tenantId);
   });
 
-  it("locks out expired paid subscriptions past the 7-day grace period but allows EMPRENDEDOR", () => {
+  it("locks out expired subscriptions past grace period (or immediately on expired DEMO)", () => {
     vi.setSystemTime(new Date("2026-11-28T12:00:00.000Z"));
     expect(
       isTenantSubscriptionLockedOut({
         subscription: {
           status: "ACTIVE",
           currentPeriodEnd: "2026-11-01T00:00:00.000Z",
-          plan: { key: "CRECIMIENTO" },
+          plan: { key: "EMPRENDEDOR" },
+        },
+      })
+    ).toBe(true);
+
+    expect(
+      isTenantSubscriptionLockedOut({
+        subscription: {
+          status: "TRIAL",
+          currentPeriodEnd: "2026-11-25T00:00:00.000Z",
+          plan: { key: "DEMO" },
         },
       })
     ).toBe(true);
@@ -206,7 +216,7 @@ describe("Storefront Core: WhatsApp, Schema Validation & Hours", () => {
       isTenantSubscriptionLockedOut({
         subscription: {
           status: "ACTIVE",
-          currentPeriodEnd: "2026-11-01T00:00:00.000Z",
+          currentPeriodEnd: "2026-12-15T00:00:00.000Z",
           plan: { key: "EMPRENDEDOR" },
         },
       })

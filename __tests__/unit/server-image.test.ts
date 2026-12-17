@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { optimizeImageBuffer } from "@/lib/server-image";
+import { InvalidImageError, optimizeImageBuffer } from "@/lib/server-image";
 
 describe("optimizeImageBuffer", () => {
   it("resizes oversized raster images by folder maxWidth and encodes to webp", async () => {
@@ -60,35 +60,54 @@ describe("optimizeImageBuffer", () => {
     expect(meta.height).toBe(400);
   });
 
-  it("passes through SVG and GIF without re-encoding", async () => {
-    const svgBuffer = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
-    const svgResult = await optimizeImageBuffer({
-      body: svgBuffer,
-      mimeType: "image/svg+xml",
-      ext: "svg",
-      fileName: "icon.svg",
-      folder: "payment-methods",
-    });
-
-    expect(svgResult.optimized).toBe(false);
-    expect(svgResult.mimeType).toBe("image/svg+xml");
-    expect(svgResult.ext).toBe("svg");
-    expect(svgResult.body.equals(svgBuffer)).toBe(true);
+  it("rejects SVG uploads with InvalidImageError (prevents stored XSS)", async () => {
+    const svgBuffer = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    await expect(
+      optimizeImageBuffer({
+        body: svgBuffer,
+        mimeType: "image/svg+xml",
+        ext: "svg",
+        fileName: "icon.svg",
+        folder: "payment-methods",
+      })
+    ).rejects.toThrow(InvalidImageError);
   });
 
-  it("falls back to original buffer when input is corrupted", async () => {
-    const corruptBuffer = Buffer.from("not-a-valid-image");
+  it("preserves verified GIF images without re-encoding", async () => {
+    const gifBuffer = await sharp({
+      create: {
+        width: 100,
+        height: 100,
+        channels: 3,
+        background: { r: 100, g: 150, b: 200 },
+      },
+    })
+      .gif()
+      .toBuffer();
+
     const result = await optimizeImageBuffer({
-      body: corruptBuffer,
-      mimeType: "image/jpeg",
-      ext: "jpg",
-      fileName: "broken.jpg",
+      body: gifBuffer,
+      mimeType: "image/gif",
+      ext: "gif",
+      fileName: "anim.gif",
       folder: "catalogo",
     });
 
     expect(result.optimized).toBe(false);
-    expect(result.body.equals(corruptBuffer)).toBe(true);
-    expect(result.mimeType).toBe("image/jpeg");
-    expect(result.ext).toBe("jpg");
+    expect(result.mimeType).toBe("image/gif");
+    expect(result.ext).toBe("gif");
+  });
+
+  it("fails closed with InvalidImageError when buffer is corrupted or spoofed", async () => {
+    const corruptBuffer = Buffer.from("<html><script>alert(1)</script></html>");
+    await expect(
+      optimizeImageBuffer({
+        body: corruptBuffer,
+        mimeType: "image/jpeg",
+        ext: "jpg",
+        fileName: "spoofed.jpg",
+        folder: "catalogo",
+      })
+    ).rejects.toThrow(InvalidImageError);
   });
 });

@@ -30,17 +30,16 @@ describe("RLS Context & Tenant Isolation", () => {
     expect(transactionMock).not.toHaveBeenCalled();
   });
 
-  it("scopes transaction locally to tenantId and disables platform admin flag", async () => {
+  it("scopes transaction locally to tenantId and disables admin & public flags", async () => {
     const result = await withTenant("tenant-alpha", async () => "isolated-result");
 
     expect(result).toBe("isolated-result");
     expect(transactionMock).toHaveBeenCalledTimes(1);
-    expect(executeRawMock).toHaveBeenCalledTimes(2);
+    expect(executeRawMock).toHaveBeenCalledTimes(3);
 
-    const firstCall = executeRawMock.mock.calls[0];
-    const secondCall = executeRawMock.mock.calls[1];
-    expect(firstCall[1]).toBe("tenant-alpha");
-    expect(secondCall[0].join("")).toContain("app.is_platform_admin");
+    expect(executeRawMock.mock.calls[0][1]).toBe("tenant-alpha");
+    expect(executeRawMock.mock.calls[1][0].join("")).toContain("app.is_platform_admin");
+    expect(executeRawMock.mock.calls[2][0].join("")).toContain("app.public_storefront");
   });
 
   it("isolates sequential tenant transactions without leaking tenant context", async () => {
@@ -49,60 +48,70 @@ describe("RLS Context & Tenant Isolation", () => {
 
     expect(transactionMock).toHaveBeenCalledTimes(2);
     expect(executeRawMock.mock.calls[0][1]).toBe("tenant-1");
-    expect(executeRawMock.mock.calls[2][1]).toBe("tenant-2");
+    expect(executeRawMock.mock.calls[3][1]).toBe("tenant-2");
   });
 
-  it("enables platform admin flag only inside withPlatformAdmin", async () => {
+  it("enables platform admin flag and clears tenant/public flags inside withPlatformAdmin", async () => {
     const res = await withPlatformAdmin(async () => "admin-ok");
     expect(res).toBe("admin-ok");
-    expect(executeRawMock).toHaveBeenCalledTimes(1);
-    expect(executeRawMock.mock.calls[0][0].join("")).toContain("app.is_platform_admin");
+    expect(executeRawMock).toHaveBeenCalledTimes(3);
+    expect(executeRawMock.mock.calls[0][0].join("")).toContain("app.tenant_id");
+    expect(executeRawMock.mock.calls[1][0].join("")).toContain("app.is_platform_admin");
+    expect(executeRawMock.mock.calls[2][0].join("")).toContain("app.public_storefront");
   });
 
-  it("enables public storefront flag in withPublicStorefront", async () => {
+  it("enables public storefront flag and clears admin flag in withPublicStorefront", async () => {
     const res = await withPublicStorefront("tenant-public", async () => "public-ok");
     expect(res).toBe("public-ok");
-    expect(executeRawMock).toHaveBeenCalledTimes(2);
-    expect(executeRawMock.mock.calls[0][0].join("")).toContain("app.public_storefront");
-    expect(executeRawMock.mock.calls[1][1]).toBe("tenant-public");
+    expect(executeRawMock).toHaveBeenCalledTimes(3);
+    expect(executeRawMock.mock.calls[0][1]).toBe("tenant-public");
+    expect(executeRawMock.mock.calls[1][0].join("")).toContain("app.is_platform_admin");
+    expect(executeRawMock.mock.calls[2][0].join("")).toContain("app.public_storefront");
   });
 
-  it("RLS migration covers all tenant-scoped tables with ENABLE + FORCE ROW LEVEL SECURITY", () => {
+  it("RLS hardening migration covers all 20 current schema tables with ENABLE + FORCE ROW LEVEL SECURITY", () => {
     const sqlPath = path.join(
       process.cwd(),
       "prisma",
       "migrations",
-      "20261130000000_init_luma",
+      "20261216000000_harden_rls_and_security",
       "migration.sql"
     );
     const sql = fs.readFileSync(sqlPath, "utf8");
 
-    const requiredTables = [
+    const currentTables = [
       "Tenant",
-      "User",
       "LandingConfig",
       "BusinessHour",
       "Catalog",
-      "Subscription",
-      "TenantFeatureOverride",
-      "SupportTicket",
-      "Order",
       "Category",
       "Product",
       "ProductOptionGroup",
       "ProductOption",
       "SharedOptionGroup",
       "SharedOption",
-      "OrderItem",
+      "MediaAsset",
+      "SupportTicket",
+      "Subscription",
       "BillingEvent",
+      "Plan",
+      "TemplateAsset",
+      "PaymentMethodAsset",
+      "Prospect",
+      "User",
+      "Session",
+      "Account",
+      "Verification",
     ];
 
-    for (const table of requiredTables) {
+    for (const table of currentTables) {
       expect(sql).toContain(table);
     }
     expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
     expect(sql).toContain("FORCE ROW LEVEL SECURITY");
     expect(sql).toContain("app_current_tenant_id()");
-    expect(sql).toContain("CREATE ROLE app_user");
+    expect(sql).toContain("app_is_platform_admin()");
+    expect(sql).toContain("app_is_public_storefront()");
+    expect(sql).toContain("app_user");
   });
 });

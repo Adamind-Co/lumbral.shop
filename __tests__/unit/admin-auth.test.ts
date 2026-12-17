@@ -41,7 +41,7 @@ describe("Admin Auth & Super Admin Guard", () => {
       email: "custom-admin@gmail.com",
       tenantId: "tenant-1",
       role: "SUPERADMIN",
-      plan: "A_MEDIDA",
+      plan: "EMPRENDEDOR",
       planId: "plan-1",
       expiresAt: new Date(),
     };
@@ -50,10 +50,11 @@ describe("Admin Auth & Super Admin Guard", () => {
     expect(() => assertSuperAdmin(session)).not.toThrow();
   });
 
-  it("should recognize session with superadmin email even if role is OWNER", () => {
+  it("should recognize session with verified superadmin email even if role is OWNER", () => {
     const session: SessionPayload = {
       userId: "user-123",
       email: "admin@restro.dev",
+      emailVerified: true,
       tenantId: "tenant-1",
       role: "OWNER",
       plan: "EMPRENDEDOR",
@@ -65,13 +66,29 @@ describe("Admin Auth & Super Admin Guard", () => {
     expect(() => assertSuperAdmin(session)).not.toThrow();
   });
 
+  it("should reject unverified session with superadmin email when role is OWNER", () => {
+    const session: SessionPayload = {
+      userId: "user-123",
+      email: "admin@restro.dev",
+      emailVerified: false,
+      tenantId: "tenant-1",
+      role: "OWNER",
+      plan: "EMPRENDEDOR",
+      planId: "plan-1",
+      expiresAt: new Date(),
+    };
+
+    expect(isSuperAdmin(session)).toBe(false);
+    expect(() => assertSuperAdmin(session)).toThrow(/Acceso denegado/);
+  });
+
   it("should reject and throw for normal tenant sessions", () => {
     const tenantSession: SessionPayload = {
       userId: "user-tenant",
       email: "pizzas@mimenu.com",
       tenantId: "tenant-pizza",
       role: "OWNER",
-      plan: "CRECIMIENTO",
+      plan: "EMPRENDEDOR",
       planId: "plan-cd",
       expiresAt: new Date(),
     };

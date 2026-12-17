@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
+  unstable_cache: (fn: unknown) => fn,
 }));
 
 vi.mock("sonner", () => ({
@@ -53,6 +54,7 @@ import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
+import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { toggleTemplateEnabledAction } from "@/app/actions/template-assets";
 import { saveLandingDraftAction } from "@/app/actions/landing";
 import { LUMA_TEMPLATES } from "@/lib/templates/registry";
@@ -126,6 +128,18 @@ describe("Admin Template Enable / Disable", () => {
       userId: "u1",
       tenantId: "tenant-1",
       role: "OWNER",
+    } as never);
+    vi.mocked(isSuperAdmin).mockReturnValue(false);
+    vi.mocked(tenantRepository.findById).mockResolvedValue({
+      id: "tenant-1",
+      slug: "mi-tienda",
+      isActive: true,
+      subscription: {
+        status: "ACTIVE",
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(Date.now() + 14 * 86400_000),
+        plan: { key: "EMPRENDEDOR" },
+      },
     } as never);
     vi.mocked(templateAssetRepository.isTemplateEnabled).mockResolvedValue(false);
 
