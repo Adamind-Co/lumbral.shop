@@ -20,7 +20,7 @@ describe("Block 3 Ops, Canonical Redirect, Healthcheck & Env Validation", () => 
     vi.clearAllMocks();
   });
 
-  it("resolveCanonicalRedirectUrl redirects lumbral.store and www hosts to https://lumbral.shop preserving path and query", () => {
+  it("resolveCanonicalRedirectUrl redirects lumbral.store hosts to https://lumbral.shop without conflicting with www.lumbral.shop", () => {
     expect(
       resolveCanonicalRedirectUrl(
         new URL("https://lumbral.store/mi-tienda?utm_source=ig"),
@@ -40,7 +40,7 @@ describe("Block 3 Ops, Canonical Redirect, Healthcheck & Env Validation", () => 
         new URL("https://www.lumbral.shop/login"),
         "www.lumbral.shop, proxy.internal"
       )
-    ).toBe("https://lumbral.shop/login");
+    ).toBeNull();
 
     expect(
       resolveCanonicalRedirectUrl(new URL("https://lumbral.shop/"), "lumbral.shop")

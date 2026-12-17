@@ -3,12 +3,13 @@ export const CANONICAL_HOST = "lumbral.shop";
 export const REDIRECT_SOURCE_HOSTS = new Set([
   "lumbral.store",
   "www.lumbral.store",
-  "www.lumbral.shop",
 ]);
 
 /**
  * Extracts normalized hostname (without port) from `x-forwarded-host` or `host`,
- * and returns the canonical HTTPS URL when the request hits `lumbral.store` or `www.*`.
+ * and returns the canonical HTTPS URL only for `lumbral.store` alias hosts.
+ * Apex <-> www redirects for `lumbral.shop` are delegated to the hosting edge (Vercel)
+ * to avoid redirect loops.
  */
 export function resolveCanonicalRedirectUrl(
   url: URL,
