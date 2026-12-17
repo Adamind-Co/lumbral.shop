@@ -1,0 +1,213 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: #F6F7F9;
+  border: 1px solid #E4E7EC;
+  border-radius: 10px;
+}
+
+.bannerTitle {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.bannerMeta {
+  font-size: 0.8125rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.badgeInfo {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background-color: #E6F4EA;
+  color: #0B3B2E;
+  white-space: nowrap;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.chipsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.chipBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #E4E7EC;
+  background-color: #FFFFFF;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 60ms ease-out;
+}
+
+.chipBtn:hover {
+  background-color: #F6F7F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.chipBtn:active {
+  transform: scale(0.97);
+}
+
+.chipBtn:focus-visible {
+  outline: 2px solid #0B3B2E;
+  outline-offset: 2px;
+}
+
+.chipBtn--active {
+  background-color: #E6F4EA;
+  border-color: #0B3B2E;
+  color: #0B3B2E;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #E4E7EC;
+  background-color: #FFFFFF;
+  font-size: 0.8125rem;
+  color: #0F172A;
+  cursor: pointer;
+}
+
+.checkRow input {
+  width: 16px;
+  height: 16px;
+  accent-color: #0B3B2E;
+}
+
+.previewBox {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #F6F7F9;
+  border: 1px solid #E4E7EC;
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.previewLabel {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.previewVal {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewVal--accent {
+  color: #0B3B2E;
+}
+
+.previewArrow {
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.planCardsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.planChoiceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #E4E7EC;
+  background-color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, transform 60ms ease-out;
+}
+
+.planChoiceCard:hover {
+  border-color: #CBD5E1;
+  background-color: #F6F7F9;
+}
+
+.planChoiceCard:active {
+  transform: scale(0.98);
+}
+
+.planChoiceCard:focus-visible {
+  outline: 2px solid #0B3B2E;
+  outline-offset: 2px;
+}
+
+.planChoiceCard--active {
+  border-color: #0B3B2E;
+  background-color: #E6F4EA;
+}
+
+.planChoiceTitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.planChoiceSub {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #E4E7EC;
+}
+
+@media (max-width: 560px) {
+  .planCardsGrid {
+    grid-template-columns: 1fr;
+  }
+}

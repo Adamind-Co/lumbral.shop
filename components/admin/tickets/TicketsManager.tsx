@@ -255,9 +255,9 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
         <div className={styles.kpiCard}>
           <div className={styles.kpiLabel}>
             <span>En Espera (Abiertos)</span>
-            <Clock size={16} color="#2563EB" />
+            <Clock size={16} color="#0B3B2E" />
           </div>
-          <div className={styles.kpiValue} style={{ color: stats.open > 0 ? "#2563EB" : undefined }}>
+          <div className={styles.kpiValue} style={{ color: stats.open > 0 ? "#0B3B2E" : undefined }}>
             {stats.open}
           </div>
           <div className={styles.kpiSub}>Pendientes de primera respuesta</div>
@@ -301,9 +301,9 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
 
       {/* Modal / Form Create Ticket */}
       {isCreateOpen && (
-        <form onSubmit={handleCreateTicket} className={styles.ticketCard} style={{ border: "1px solid #93C5FD", background: "#EFF6FF" }}>
+        <form onSubmit={handleCreateTicket} className={styles.ticketCard} style={{ border: "1px solid #A7F3D0", background: "#E6F4EA" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "#1E3A8A", margin: 0 }}>
+            <h3 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "#0B3B2E", margin: 0 }}>
               Registrar Nueva Novedad para Tienda
             </h3>
             <button
@@ -600,7 +600,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                 <div className={styles.notesSection}>
                   <div className={styles.notesHeader}>
                     <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                      <ShieldCheck size={13} color="#2563EB" />
+                      <ShieldCheck size={13} color="#0B3B2E" />
                       <strong>Respuesta / Seguimiento de Super Admin:</strong>
                     </span>
 
@@ -615,7 +615,7 @@ export function TicketsManager({ tenants, onOpenDetail }: Props) {
                           background: "none",
                           border: "none",
                           cursor: "pointer",
-                          color: "#2563EB",
+                          color: "#0B3B2E",
                           fontSize: "0.75rem",
                           display: "flex",
                           alignItems: "center",

@@ -56,7 +56,25 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.5.0`)
+## 4. Línea Base Actual (`0.6.0`)
+
+- **Versión anterior:** `0.5.0`
+- **Versión actual:** `0.6.0`
+- **Hitos incluidos en `0.6.0`:**
+  - **Seguridad, PostgreSQL RLS y Control de Acceso (Bloque 1):**
+    - Esquema simplificado a dos planes (`DEMO` / `EMPRENDEDOR`), `ENABLE + FORCE ROW LEVEL SECURITY` con políticas por operación y GUCs transaccionales (`withTenant`, `withPlatformAdmin`, `withPublicStorefront`).
+    - Acceso 100% por invitación (eliminado `/register`, bloqueo en Better Auth, expiración en memoria/cache y guardas de suscripción vencida).
+    - Validación fail-closed de imágenes sin SVG, rate limiting, allowlist en `/api/og-image`, headers de seguridad CSP/HSTS/nosniff y protección de scripts destructivos.
+  - **Tarifas Personalizadas, Marca Lumbral y Flujos UX (Bloque 2):**
+    - Campo `customPriceCop` por suscripción para tarifas negociadas en creación, conversión, renovación y `/dashboard/plan`.
+    - Unificación de marca a **Lumbral** (`https://lumbral.shop`), precio base `$20.000/mes`, generación de `og-image.png`, correos transaccionales, páginas legales (`/terms`, `/privacy`), vista `StorePausedView` e ISR en storefront.
+    - Corrección de toggles de entrega (`Domicilio` vs `Recoger en tienda`), toasts globales (`<Toaster />`), pestañas de configuración y menú móvil **"Más"**, onboarding prellenado con QR y protección de medios usados en `LandingConfig`.
+  - **Observabilidad, Redirección Canónica y Operación en Producción (Bloque 3):**
+    - Redirección permanente `308` desde `lumbral.store` y `www.*` hacia `https://lumbral.shop` en `proxy.ts`.
+    - Endpoint `GET /api/health` con ping SQL a PostgreSQL, logger estructurado con redacción de secretos y `app/global-error.tsx`.
+    - CI / ESLint 100% verde, script `npm run ops:check-env` y guía operativa [PRODUCTION_RUNBOOK.md](file:///c:/dev/luma.co/docs/PRODUCTION_RUNBOOK.md).
+
+### Versión `0.5.0`
 
 - **Versión anterior:** `0.4.0`
 - **Versión actual:** `0.5.0`

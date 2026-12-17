@@ -1,129 +1,117 @@
-/* CommandCenterOverview.module.css — Corporate Atlassian/Google Cloud Command Center */
-
-.wrapper {
+.root {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  flex-wrap: wrap;
   gap: 16px;
-  border-bottom: 1px solid #E2E8F0;
-  padding-bottom: 16px;
-}
-
-.title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0F172A;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-.subtitle {
-  font-size: 0.8125rem;
-  color: #64748B;
-  margin: 4px 0 0 0;
-}
-
-.shortcutsRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
 }
 
-/* Health KPI Cards */
-.healthGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-
-.healthCard {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  padding: 16px;
+.titleGroup {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: all 0.15s ease;
 }
 
-.healthCard--clickable {
-  cursor: pointer;
-}
-
-.healthCard--clickable:hover {
-  border-color: #94A3B8;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-}
-
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.cardLabel {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.iconCircle {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cardValue {
-  font-size: 1.375rem;
+.title {
+  margin: 0;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #0F172A;
-  font-variant-numeric: tabular-nums;
-  margin-top: 2px;
+  letter-spacing: -0.02em;
 }
 
-.cardSub {
-  font-size: 0.75rem;
-  color: #64748B;
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #475569;
 }
 
-/* Secondary Split Grid */
-.splitGrid {
+.kpiGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-@media (max-width: 900px) {
-  .splitGrid {
-    grid-template-columns: 1fr;
-  }
+.kpiCard {
+  background: #FFFFFF;
+  border: 1px solid #E4E7EC;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kpiHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpiLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.kpiIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F6F7F9;
+  color: #0B3B2E;
+}
+
+.kpiIconDemo {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.kpiIconPaid {
+  background: #E6F4EA;
+  color: #0B3B2E;
+}
+
+.kpiIconRevenue {
+  background: #FFF1EB;
+  color: #D94E1F;
+}
+
+.kpiValue {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpiMeta {
+  font-size: 0.75rem;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+.bottomGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .panelCard {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  padding: 18px;
+  border: 1px solid #E4E7EC;
+  border-radius: 12px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -131,40 +119,131 @@
 
 .panelHeader {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #F1F5F9;
-  padding-bottom: 10px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .panelTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.panelLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0B3B2E;
+  cursor: pointer;
+}
+
+.panelLink:hover {
+  text-decoration: underline;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #F1F5F9;
+  background: #FAFBFC;
+}
+
+.listItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.listItemTitle {
   font-size: 0.875rem;
   font-weight: 600;
   color: #0F172A;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.recentList {
+.listItemSub {
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.listItemRight {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
-.recentItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8125rem;
-  padding: 8px 10px;
-  background: #F8FAFC;
-  border: 1px solid #F1F5F9;
-  border-radius: 6px;
+.amountText {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0B3B2E;
+  font-variant-numeric: tabular-nums;
 }
 
-.recentDate {
-  font-size: 0.6875rem;
+.dateText {
+  font-size: 0.75rem;
   color: #64748B;
   font-variant-numeric: tabular-nums;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.statusOpen {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.statusProgress {
+  background: #E6F4EA;
+  color: #0B3B2E;
+}
+
+.emptyInline {
+  font-size: 0.8125rem;
+  color: #64748B;
+  padding: 18px 0;
+  text-align: center;
+}
+
+@media (max-width: 1120px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .bottomGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
 }

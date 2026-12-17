@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withPlatformAdmin, withPublicStorefront } from "@/lib/db/rls";
 
 export interface TemplateAssetSettings {
   previewImages: Record<string, string>;
@@ -12,9 +12,11 @@ export const templateAssetRepository = {
    */
   async getAllMap(): Promise<Record<string, string>> {
     try {
-      const rows = await prisma.templateAsset.findMany({
-        select: { templateId: true, previewImageUrl: true },
-      });
+      const rows = await withPublicStorefront(null, (tx) =>
+        tx.templateAsset.findMany({
+          select: { templateId: true, previewImageUrl: true },
+        })
+      );
       const map: Record<string, string> = {};
       for (const row of rows) {
         if (row.previewImageUrl && row.previewImageUrl.trim()) {
@@ -29,13 +31,14 @@ export const templateAssetRepository = {
 
   /**
    * Returns both custom preview image URLs and disabled template IDs in a single query.
-   * Falls back gracefully if `isEnabled` or `TemplateAsset` is not yet migrated.
    */
   async getAllSettings(): Promise<TemplateAssetSettings> {
     try {
-      const rows = await prisma.templateAsset.findMany({
-        select: { templateId: true, previewImageUrl: true, isEnabled: true },
-      });
+      const rows = await withPublicStorefront(null, (tx) =>
+        tx.templateAsset.findMany({
+          select: { templateId: true, previewImageUrl: true, isEnabled: true },
+        })
+      );
       const previewImages: Record<string, string> = {};
       const disabledIds: string[] = [];
       for (const row of rows) {
@@ -55,10 +58,12 @@ export const templateAssetRepository = {
 
   async getDisabledTemplateIds(): Promise<string[]> {
     try {
-      const rows = await prisma.templateAsset.findMany({
-        where: { isEnabled: false },
-        select: { templateId: true },
-      });
+      const rows = await withPublicStorefront(null, (tx) =>
+        tx.templateAsset.findMany({
+          where: { isEnabled: false },
+          select: { templateId: true },
+        })
+      );
       return rows.map((r) => r.templateId);
     } catch {
       return [];
@@ -67,10 +72,12 @@ export const templateAssetRepository = {
 
   async isTemplateEnabled(templateId: string): Promise<boolean> {
     try {
-      const row = await prisma.templateAsset.findUnique({
-        where: { templateId },
-        select: { isEnabled: true },
-      });
+      const row = await withPublicStorefront(null, (tx) =>
+        tx.templateAsset.findUnique({
+          where: { templateId },
+          select: { isEnabled: true },
+        })
+      );
       return row ? row.isEnabled : true;
     } catch {
       return true;
@@ -78,28 +85,32 @@ export const templateAssetRepository = {
   },
 
   async upsertPreviewImage(templateId: string, previewImageUrl: string | null) {
-    return prisma.templateAsset.upsert({
-      where: { templateId },
-      create: {
-        templateId,
-        previewImageUrl: previewImageUrl?.trim() || null,
-      },
-      update: {
-        previewImageUrl: previewImageUrl?.trim() || null,
-      },
-    });
+    return withPlatformAdmin((tx) =>
+      tx.templateAsset.upsert({
+        where: { templateId },
+        create: {
+          templateId,
+          previewImageUrl: previewImageUrl?.trim() || null,
+        },
+        update: {
+          previewImageUrl: previewImageUrl?.trim() || null,
+        },
+      })
+    );
   },
 
   async setTemplateEnabled(templateId: string, isEnabled: boolean) {
-    return prisma.templateAsset.upsert({
-      where: { templateId },
-      create: {
-        templateId,
-        isEnabled,
-      },
-      update: {
-        isEnabled,
-      },
-    });
+    return withPlatformAdmin((tx) =>
+      tx.templateAsset.upsert({
+        where: { templateId },
+        create: {
+          templateId,
+          isEnabled,
+        },
+        update: {
+          isEnabled,
+        },
+      })
+    );
   },
 };

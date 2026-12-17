@@ -24,35 +24,38 @@ export async function withTenant<T>(
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT set_config('app.tenant_id', ${normalized}, true)`;
     await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'false', true)`;
+    await tx.$executeRaw`SELECT set_config('app.public_storefront', 'false', true)`;
     return fn(tx);
   });
 }
 
 /**
  * Executes a callback with explicit platform-admin RLS context.
- * Must only be called after `assertSuperAdmin(session)`.
+ * Must only be called after `assertSuperAdmin(session)` (or for trusted auth/system checks).
  */
 export async function withPlatformAdmin<T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<T> {
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT set_config('app.tenant_id', '', true)`;
     await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'true', true)`;
+    await tx.$executeRaw`SELECT set_config('app.public_storefront', 'false', true)`;
     return fn(tx);
   });
 }
 
 /**
- * Executes a callback with public storefront RLS context (e.g. menu browsing and guest order creation).
+ * Executes a callback with public storefront RLS context (read-only storefront browsing).
  */
 export async function withPublicStorefront<T>(
   tenantId: string | null,
   fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<T> {
+  const normalized = tenantId?.trim() ?? "";
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT set_config('app.tenant_id', ${normalized}, true)`;
+    await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'false', true)`;
     await tx.$executeRaw`SELECT set_config('app.public_storefront', 'true', true)`;
-    if (tenantId) {
-      await tx.$executeRaw`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
-    }
     return fn(tx);
   });
 }

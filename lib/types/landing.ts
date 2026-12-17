@@ -12,7 +12,10 @@ export type TemplateId =
   | "local-warm"
   | "catalog-express"
   | "urban-catalog"
-  | "floral-catalog";
+  | "floral-catalog"
+  | "bakery-cakes"
+  | "pet-market"
+  | "modern-market";
 
 export type HeroLayout = "full-bleed" | "split" | "card";
 export type HeroCtaType = "catalog" | "whatsapp" | "external";
@@ -175,6 +178,17 @@ export interface FooterConfig {
   catalogSnapshot?: PaymentMethodDefinition[];
 }
 
+export interface TemplateContentSnapshot {
+  heroConfig: HeroConfig;
+  slidesConfig: LandingSlide[];
+}
+
+export interface TemplatePresentationSettings {
+  primaryColor: string;
+  motionLevel: MotionLevel;
+  ambientEffect: AmbientEffect;
+}
+
 export interface ThemeConfig {
   primaryColor: string;
   accentColor: string;
@@ -184,6 +198,8 @@ export interface ThemeConfig {
   motionLevel?: MotionLevel;
   templateParams?: Record<string, TemplateParamValue>;
   templateParamsById?: Partial<Record<TemplateId, Record<string, TemplateParamValue>>>;
+  templateContentById?: Partial<Record<TemplateId, TemplateContentSnapshot>>;
+  presentationByTemplate?: Partial<Record<TemplateId, TemplatePresentationSettings>>;
 }
 
 export type LandingSectionKey =
@@ -230,7 +246,7 @@ export interface LandingPayload {
 
 export const DEFAULT_FOOTER_CONFIG: FooterConfig = {
   showPaymentMethods: false,
-  paymentMethods: ["nequi", "bancolombia", "cards"],
+  paymentMethods: [],
 };
 
 export const DEFAULT_POPUP_CONFIG: PopupConfig = {

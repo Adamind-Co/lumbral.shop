@@ -118,4 +118,32 @@ describe("storefront metadata", () => {
       images: [{ url: "https://cdn.example.com/hero.jpg", alt: "Croissant de Almendras" }],
     });
   });
+
+  it("proxies WebP images through /api/og-image for WhatsApp compatibility and sets metadataBase", () => {
+    const landing = buildDefaultLandingPayload("Café Central");
+    const meta = buildProductMetadata({
+      slug: "cafe-central",
+      productSlug: "croissant-almendras",
+      tenant: makeTenant(),
+      landing,
+      item: makeItem({
+        imageUrl: "https://cdn.example.com/croissant.webp",
+        images: ["https://cdn.example.com/croissant.webp"],
+      }),
+      baseUrl: "https://radical.lumbral.store",
+    });
+
+    expect(meta.metadataBase?.toString()).toBe("https://radical.lumbral.store/");
+    expect(meta.openGraph).toMatchObject({
+      images: [
+        {
+          url: "https://radical.lumbral.store/api/og-image?url=https%3A%2F%2Fcdn.example.com%2Fcroissant.webp",
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: "Croissant de Almendras",
+        },
+      ],
+    });
+  });
 });

@@ -28,21 +28,13 @@ export type AggregatePlan = {
 
 export type PlanAvgAggregateOutputType = {
   priceMonthly: number | null
-  priceYearly: number | null
-  maxProducts: number | null
-  maxStaff: number | null
-  maxCatalogs: number | null
-  analyticsDays: number | null
+  defaultDays: number | null
   sortOrder: number | null
 }
 
 export type PlanSumAggregateOutputType = {
   priceMonthly: number | null
-  priceYearly: number | null
-  maxProducts: number | null
-  maxStaff: number | null
-  maxCatalogs: number | null
-  analyticsDays: number | null
+  defaultDays: number | null
   sortOrder: number | null
 }
 
@@ -52,22 +44,9 @@ export type PlanMinAggregateOutputType = {
   updatedAt: Date | null
   key: string | null
   label: string | null
-  tag: string | null
   description: string | null
   priceMonthly: number | null
-  priceYearly: number | null
-  maxProducts: number | null
-  maxStaff: number | null
-  maxCatalogs: number | null
-  analyticsDays: number | null
-  hasAI: boolean | null
-  hasInventory: boolean | null
-  hasMultiLanguage: boolean | null
-  hasExportPDF: boolean | null
-  hasExportExcel: boolean | null
-  hasCustomBranding: boolean | null
-  hasWhatsApp: boolean | null
-  hasPrioritySupport: boolean | null
+  defaultDays: number | null
   sortOrder: number | null
   isActive: boolean | null
 }
@@ -78,22 +57,9 @@ export type PlanMaxAggregateOutputType = {
   updatedAt: Date | null
   key: string | null
   label: string | null
-  tag: string | null
   description: string | null
   priceMonthly: number | null
-  priceYearly: number | null
-  maxProducts: number | null
-  maxStaff: number | null
-  maxCatalogs: number | null
-  analyticsDays: number | null
-  hasAI: boolean | null
-  hasInventory: boolean | null
-  hasMultiLanguage: boolean | null
-  hasExportPDF: boolean | null
-  hasExportExcel: boolean | null
-  hasCustomBranding: boolean | null
-  hasWhatsApp: boolean | null
-  hasPrioritySupport: boolean | null
+  defaultDays: number | null
   sortOrder: number | null
   isActive: boolean | null
 }
@@ -104,22 +70,9 @@ export type PlanCountAggregateOutputType = {
   updatedAt: number
   key: number
   label: number
-  tag: number
   description: number
   priceMonthly: number
-  priceYearly: number
-  maxProducts: number
-  maxStaff: number
-  maxCatalogs: number
-  analyticsDays: number
-  hasAI: number
-  hasInventory: number
-  hasMultiLanguage: number
-  hasExportPDF: number
-  hasExportExcel: number
-  hasCustomBranding: number
-  hasWhatsApp: number
-  hasPrioritySupport: number
+  defaultDays: number
   sortOrder: number
   isActive: number
   _all: number
@@ -128,21 +81,13 @@ export type PlanCountAggregateOutputType = {
 
 export type PlanAvgAggregateInputType = {
   priceMonthly?: true
-  priceYearly?: true
-  maxProducts?: true
-  maxStaff?: true
-  maxCatalogs?: true
-  analyticsDays?: true
+  defaultDays?: true
   sortOrder?: true
 }
 
 export type PlanSumAggregateInputType = {
   priceMonthly?: true
-  priceYearly?: true
-  maxProducts?: true
-  maxStaff?: true
-  maxCatalogs?: true
-  analyticsDays?: true
+  defaultDays?: true
   sortOrder?: true
 }
 
@@ -152,22 +97,9 @@ export type PlanMinAggregateInputType = {
   updatedAt?: true
   key?: true
   label?: true
-  tag?: true
   description?: true
   priceMonthly?: true
-  priceYearly?: true
-  maxProducts?: true
-  maxStaff?: true
-  maxCatalogs?: true
-  analyticsDays?: true
-  hasAI?: true
-  hasInventory?: true
-  hasMultiLanguage?: true
-  hasExportPDF?: true
-  hasExportExcel?: true
-  hasCustomBranding?: true
-  hasWhatsApp?: true
-  hasPrioritySupport?: true
+  defaultDays?: true
   sortOrder?: true
   isActive?: true
 }
@@ -178,22 +110,9 @@ export type PlanMaxAggregateInputType = {
   updatedAt?: true
   key?: true
   label?: true
-  tag?: true
   description?: true
   priceMonthly?: true
-  priceYearly?: true
-  maxProducts?: true
-  maxStaff?: true
-  maxCatalogs?: true
-  analyticsDays?: true
-  hasAI?: true
-  hasInventory?: true
-  hasMultiLanguage?: true
-  hasExportPDF?: true
-  hasExportExcel?: true
-  hasCustomBranding?: true
-  hasWhatsApp?: true
-  hasPrioritySupport?: true
+  defaultDays?: true
   sortOrder?: true
   isActive?: true
 }
@@ -204,22 +123,9 @@ export type PlanCountAggregateInputType = {
   updatedAt?: true
   key?: true
   label?: true
-  tag?: true
   description?: true
   priceMonthly?: true
-  priceYearly?: true
-  maxProducts?: true
-  maxStaff?: true
-  maxCatalogs?: true
-  analyticsDays?: true
-  hasAI?: true
-  hasInventory?: true
-  hasMultiLanguage?: true
-  hasExportPDF?: true
-  hasExportExcel?: true
-  hasCustomBranding?: true
-  hasWhatsApp?: true
-  hasPrioritySupport?: true
+  defaultDays?: true
   sortOrder?: true
   isActive?: true
   _all?: true
@@ -317,22 +223,9 @@ export type PlanGroupByOutputType = {
   updatedAt: Date
   key: string
   label: string
-  tag: string
   description: string | null
   priceMonthly: number
-  priceYearly: number | null
-  maxProducts: number
-  maxStaff: number
-  maxCatalogs: number
-  analyticsDays: number
-  hasAI: boolean
-  hasInventory: boolean
-  hasMultiLanguage: boolean
-  hasExportPDF: boolean
-  hasExportExcel: boolean
-  hasCustomBranding: boolean
-  hasWhatsApp: boolean
-  hasPrioritySupport: boolean
+  defaultDays: number
   sortOrder: number
   isActive: boolean
   _count: PlanCountAggregateOutputType | null
@@ -366,22 +259,9 @@ export type PlanWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   key?: Prisma.StringFilter<"Plan"> | string
   label?: Prisma.StringFilter<"Plan"> | string
-  tag?: Prisma.StringFilter<"Plan"> | string
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntFilter<"Plan"> | number
-  priceYearly?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxProducts?: Prisma.IntFilter<"Plan"> | number
-  maxStaff?: Prisma.IntFilter<"Plan"> | number
-  maxCatalogs?: Prisma.IntFilter<"Plan"> | number
-  analyticsDays?: Prisma.IntFilter<"Plan"> | number
-  hasAI?: Prisma.BoolFilter<"Plan"> | boolean
-  hasInventory?: Prisma.BoolFilter<"Plan"> | boolean
-  hasMultiLanguage?: Prisma.BoolFilter<"Plan"> | boolean
-  hasExportPDF?: Prisma.BoolFilter<"Plan"> | boolean
-  hasExportExcel?: Prisma.BoolFilter<"Plan"> | boolean
-  hasCustomBranding?: Prisma.BoolFilter<"Plan"> | boolean
-  hasWhatsApp?: Prisma.BoolFilter<"Plan"> | boolean
-  hasPrioritySupport?: Prisma.BoolFilter<"Plan"> | boolean
+  defaultDays?: Prisma.IntFilter<"Plan"> | number
   sortOrder?: Prisma.IntFilter<"Plan"> | number
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   subscriptions?: Prisma.SubscriptionListRelationFilter
@@ -393,22 +273,9 @@ export type PlanOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
-  tag?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
-  hasAI?: Prisma.SortOrder
-  hasInventory?: Prisma.SortOrder
-  hasMultiLanguage?: Prisma.SortOrder
-  hasExportPDF?: Prisma.SortOrder
-  hasExportExcel?: Prisma.SortOrder
-  hasCustomBranding?: Prisma.SortOrder
-  hasWhatsApp?: Prisma.SortOrder
-  hasPrioritySupport?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
@@ -423,22 +290,9 @@ export type PlanWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Plan"> | Date | string
   label?: Prisma.StringFilter<"Plan"> | string
-  tag?: Prisma.StringFilter<"Plan"> | string
   description?: Prisma.StringNullableFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntFilter<"Plan"> | number
-  priceYearly?: Prisma.IntNullableFilter<"Plan"> | number | null
-  maxProducts?: Prisma.IntFilter<"Plan"> | number
-  maxStaff?: Prisma.IntFilter<"Plan"> | number
-  maxCatalogs?: Prisma.IntFilter<"Plan"> | number
-  analyticsDays?: Prisma.IntFilter<"Plan"> | number
-  hasAI?: Prisma.BoolFilter<"Plan"> | boolean
-  hasInventory?: Prisma.BoolFilter<"Plan"> | boolean
-  hasMultiLanguage?: Prisma.BoolFilter<"Plan"> | boolean
-  hasExportPDF?: Prisma.BoolFilter<"Plan"> | boolean
-  hasExportExcel?: Prisma.BoolFilter<"Plan"> | boolean
-  hasCustomBranding?: Prisma.BoolFilter<"Plan"> | boolean
-  hasWhatsApp?: Prisma.BoolFilter<"Plan"> | boolean
-  hasPrioritySupport?: Prisma.BoolFilter<"Plan"> | boolean
+  defaultDays?: Prisma.IntFilter<"Plan"> | number
   sortOrder?: Prisma.IntFilter<"Plan"> | number
   isActive?: Prisma.BoolFilter<"Plan"> | boolean
   subscriptions?: Prisma.SubscriptionListRelationFilter
@@ -450,22 +304,9 @@ export type PlanOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
-  tag?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrderInput | Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
-  hasAI?: Prisma.SortOrder
-  hasInventory?: Prisma.SortOrder
-  hasMultiLanguage?: Prisma.SortOrder
-  hasExportPDF?: Prisma.SortOrder
-  hasExportExcel?: Prisma.SortOrder
-  hasCustomBranding?: Prisma.SortOrder
-  hasWhatsApp?: Prisma.SortOrder
-  hasPrioritySupport?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   _count?: Prisma.PlanCountOrderByAggregateInput
@@ -484,22 +325,9 @@ export type PlanScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Plan"> | Date | string
   key?: Prisma.StringWithAggregatesFilter<"Plan"> | string
   label?: Prisma.StringWithAggregatesFilter<"Plan"> | string
-  tag?: Prisma.StringWithAggregatesFilter<"Plan"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Plan"> | string | null
   priceMonthly?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  priceYearly?: Prisma.IntNullableWithAggregatesFilter<"Plan"> | number | null
-  maxProducts?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  maxStaff?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  maxCatalogs?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  analyticsDays?: Prisma.IntWithAggregatesFilter<"Plan"> | number
-  hasAI?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasInventory?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasMultiLanguage?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasExportPDF?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasExportExcel?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasCustomBranding?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasWhatsApp?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
-  hasPrioritySupport?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
+  defaultDays?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   sortOrder?: Prisma.IntWithAggregatesFilter<"Plan"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"Plan"> | boolean
 }
@@ -510,22 +338,9 @@ export type PlanCreateInput = {
   updatedAt?: Date | string
   key: string
   label: string
-  tag: string
   description?: string | null
   priceMonthly?: number
-  priceYearly?: number | null
-  maxProducts?: number
-  maxStaff?: number
-  maxCatalogs?: number
-  analyticsDays?: number
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: number
   sortOrder?: number
   isActive?: boolean
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
@@ -537,22 +352,9 @@ export type PlanUncheckedCreateInput = {
   updatedAt?: Date | string
   key: string
   label: string
-  tag: string
   description?: string | null
   priceMonthly?: number
-  priceYearly?: number | null
-  maxProducts?: number
-  maxStaff?: number
-  maxCatalogs?: number
-  analyticsDays?: number
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: number
   sortOrder?: number
   isActive?: boolean
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
@@ -564,22 +366,9 @@ export type PlanUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
@@ -591,22 +380,9 @@ export type PlanUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
@@ -618,22 +394,9 @@ export type PlanCreateManyInput = {
   updatedAt?: Date | string
   key: string
   label: string
-  tag: string
   description?: string | null
   priceMonthly?: number
-  priceYearly?: number | null
-  maxProducts?: number
-  maxStaff?: number
-  maxCatalogs?: number
-  analyticsDays?: number
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: number
   sortOrder?: number
   isActive?: boolean
 }
@@ -644,22 +407,9 @@ export type PlanUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -670,22 +420,9 @@ export type PlanUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -696,33 +433,16 @@ export type PlanCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
-  tag?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
-  hasAI?: Prisma.SortOrder
-  hasInventory?: Prisma.SortOrder
-  hasMultiLanguage?: Prisma.SortOrder
-  hasExportPDF?: Prisma.SortOrder
-  hasExportExcel?: Prisma.SortOrder
-  hasCustomBranding?: Prisma.SortOrder
-  hasWhatsApp?: Prisma.SortOrder
-  hasPrioritySupport?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
 
 export type PlanAvgOrderByAggregateInput = {
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -732,22 +452,9 @@ export type PlanMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
-  tag?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
-  hasAI?: Prisma.SortOrder
-  hasInventory?: Prisma.SortOrder
-  hasMultiLanguage?: Prisma.SortOrder
-  hasExportPDF?: Prisma.SortOrder
-  hasExportExcel?: Prisma.SortOrder
-  hasCustomBranding?: Prisma.SortOrder
-  hasWhatsApp?: Prisma.SortOrder
-  hasPrioritySupport?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
@@ -758,33 +465,16 @@ export type PlanMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
-  tag?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
-  hasAI?: Prisma.SortOrder
-  hasInventory?: Prisma.SortOrder
-  hasMultiLanguage?: Prisma.SortOrder
-  hasExportPDF?: Prisma.SortOrder
-  hasExportExcel?: Prisma.SortOrder
-  hasCustomBranding?: Prisma.SortOrder
-  hasWhatsApp?: Prisma.SortOrder
-  hasPrioritySupport?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
 
 export type PlanSumOrderByAggregateInput = {
   priceMonthly?: Prisma.SortOrder
-  priceYearly?: Prisma.SortOrder
-  maxProducts?: Prisma.SortOrder
-  maxStaff?: Prisma.SortOrder
-  maxCatalogs?: Prisma.SortOrder
-  analyticsDays?: Prisma.SortOrder
+  defaultDays?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -807,14 +497,6 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type IntFieldUpdateOperationsInput = {
   set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -845,22 +527,9 @@ export type PlanCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string
   key: string
   label: string
-  tag: string
   description?: string | null
   priceMonthly?: number
-  priceYearly?: number | null
-  maxProducts?: number
-  maxStaff?: number
-  maxCatalogs?: number
-  analyticsDays?: number
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: number
   sortOrder?: number
   isActive?: boolean
 }
@@ -871,22 +540,9 @@ export type PlanUncheckedCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string
   key: string
   label: string
-  tag: string
   description?: string | null
   priceMonthly?: number
-  priceYearly?: number | null
-  maxProducts?: number
-  maxStaff?: number
-  maxCatalogs?: number
-  analyticsDays?: number
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: number
   sortOrder?: number
   isActive?: boolean
 }
@@ -913,22 +569,9 @@ export type PlanUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -939,22 +582,9 @@ export type PlanUncheckedUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
-  tag?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceMonthly?: Prisma.IntFieldUpdateOperationsInput | number
-  priceYearly?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  maxProducts?: Prisma.IntFieldUpdateOperationsInput | number
-  maxStaff?: Prisma.IntFieldUpdateOperationsInput | number
-  maxCatalogs?: Prisma.IntFieldUpdateOperationsInput | number
-  analyticsDays?: Prisma.IntFieldUpdateOperationsInput | number
-  hasAI?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasMultiLanguage?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportPDF?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasExportExcel?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasCustomBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasWhatsApp?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  hasPrioritySupport?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDays?: Prisma.IntFieldUpdateOperationsInput | number
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -996,22 +626,9 @@ export type PlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   key?: boolean
   label?: boolean
-  tag?: boolean
   description?: boolean
   priceMonthly?: boolean
-  priceYearly?: boolean
-  maxProducts?: boolean
-  maxStaff?: boolean
-  maxCatalogs?: boolean
-  analyticsDays?: boolean
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: boolean
   sortOrder?: boolean
   isActive?: boolean
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
@@ -1024,22 +641,9 @@ export type PlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   key?: boolean
   label?: boolean
-  tag?: boolean
   description?: boolean
   priceMonthly?: boolean
-  priceYearly?: boolean
-  maxProducts?: boolean
-  maxStaff?: boolean
-  maxCatalogs?: boolean
-  analyticsDays?: boolean
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: boolean
   sortOrder?: boolean
   isActive?: boolean
 }, ExtArgs["result"]["plan"]>
@@ -1050,22 +654,9 @@ export type PlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   key?: boolean
   label?: boolean
-  tag?: boolean
   description?: boolean
   priceMonthly?: boolean
-  priceYearly?: boolean
-  maxProducts?: boolean
-  maxStaff?: boolean
-  maxCatalogs?: boolean
-  analyticsDays?: boolean
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: boolean
   sortOrder?: boolean
   isActive?: boolean
 }, ExtArgs["result"]["plan"]>
@@ -1076,27 +667,14 @@ export type PlanSelectScalar = {
   updatedAt?: boolean
   key?: boolean
   label?: boolean
-  tag?: boolean
   description?: boolean
   priceMonthly?: boolean
-  priceYearly?: boolean
-  maxProducts?: boolean
-  maxStaff?: boolean
-  maxCatalogs?: boolean
-  analyticsDays?: boolean
-  hasAI?: boolean
-  hasInventory?: boolean
-  hasMultiLanguage?: boolean
-  hasExportPDF?: boolean
-  hasExportExcel?: boolean
-  hasCustomBranding?: boolean
-  hasWhatsApp?: boolean
-  hasPrioritySupport?: boolean
+  defaultDays?: boolean
   sortOrder?: boolean
   isActive?: boolean
 }
 
-export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "key" | "label" | "tag" | "description" | "priceMonthly" | "priceYearly" | "maxProducts" | "maxStaff" | "maxCatalogs" | "analyticsDays" | "hasAI" | "hasInventory" | "hasMultiLanguage" | "hasExportPDF" | "hasExportExcel" | "hasCustomBranding" | "hasWhatsApp" | "hasPrioritySupport" | "sortOrder" | "isActive", ExtArgs["result"]["plan"]>
+export type PlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "key" | "label" | "description" | "priceMonthly" | "defaultDays" | "sortOrder" | "isActive", ExtArgs["result"]["plan"]>
 export type PlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptions?: boolean | Prisma.Plan$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.PlanCountOutputTypeDefaultArgs<ExtArgs>
@@ -1115,22 +693,9 @@ export type $PlanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     updatedAt: Date
     key: string
     label: string
-    tag: string
     description: string | null
     priceMonthly: number
-    priceYearly: number | null
-    maxProducts: number
-    maxStaff: number
-    maxCatalogs: number
-    analyticsDays: number
-    hasAI: boolean
-    hasInventory: boolean
-    hasMultiLanguage: boolean
-    hasExportPDF: boolean
-    hasExportExcel: boolean
-    hasCustomBranding: boolean
-    hasWhatsApp: boolean
-    hasPrioritySupport: boolean
+    defaultDays: number
     sortOrder: number
     isActive: boolean
   }, ExtArgs["result"]["plan"]>
@@ -1562,22 +1127,9 @@ export interface PlanFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Plan", 'DateTime'>
   readonly key: Prisma.FieldRef<"Plan", 'String'>
   readonly label: Prisma.FieldRef<"Plan", 'String'>
-  readonly tag: Prisma.FieldRef<"Plan", 'String'>
   readonly description: Prisma.FieldRef<"Plan", 'String'>
   readonly priceMonthly: Prisma.FieldRef<"Plan", 'Int'>
-  readonly priceYearly: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxProducts: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxStaff: Prisma.FieldRef<"Plan", 'Int'>
-  readonly maxCatalogs: Prisma.FieldRef<"Plan", 'Int'>
-  readonly analyticsDays: Prisma.FieldRef<"Plan", 'Int'>
-  readonly hasAI: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasInventory: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasMultiLanguage: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasExportPDF: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasExportExcel: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasCustomBranding: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasWhatsApp: Prisma.FieldRef<"Plan", 'Boolean'>
-  readonly hasPrioritySupport: Prisma.FieldRef<"Plan", 'Boolean'>
+  readonly defaultDays: Prisma.FieldRef<"Plan", 'Int'>
   readonly sortOrder: Prisma.FieldRef<"Plan", 'Int'>
   readonly isActive: Prisma.FieldRef<"Plan", 'Boolean'>
 }

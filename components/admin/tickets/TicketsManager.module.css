@@ -115,8 +115,8 @@
 }
 
 .searchInput:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: #0B3B2E;
+  box-shadow: 0 0 0 3px rgba(11, 59, 46, 0.12);
 }
 
 .filtersGroup {
@@ -140,8 +140,8 @@
 }
 
 .selectFilter:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: #0B3B2E;
+  box-shadow: 0 0 0 3px rgba(11, 59, 46, 0.12);
 }
 
 /* Tabs */
@@ -157,7 +157,7 @@
   align-items: center;
   gap: 6px;
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid #E4E7EC;
   border-radius: 9999px;
   padding: 6px 14px;
   font-size: 0.8125rem;
@@ -169,14 +169,14 @@
 }
 
 .tabPill:hover {
-  background: #F8FAFC;
+  background: #F6F7F9;
   border-color: #CBD5E1;
 }
 
 .tabPill--active {
-  background: #2563EB !important;
+  background: #0B3B2E !important;
   color: #FFFFFF !important;
-  border-color: #2563EB !important;
+  border-color: #0B3B2E !important;
   font-weight: 600;
 }
 
@@ -223,7 +223,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #2563EB;
+  color: #0B3B2E;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -287,9 +287,9 @@
 }
 
 .badge--MEDIUM {
-  background: #EFF6FF;
-  color: #2563EB;
-  border: 1px solid #BFDBFE;
+  background: #E6F4EA;
+  color: #0B3B2E;
+  border: 1px solid #A7F3D0;
 }
 
 .badge--LOW {
@@ -310,9 +310,9 @@
 }
 
 .statusSelect--OPEN {
-  background: #EFF6FF;
-  color: #1D4ED8;
-  border-color: #93C5FD;
+  background: #E6F4EA;
+  color: #0B3B2E;
+  border-color: #A7F3D0;
 }
 
 .statusSelect--IN_PROGRESS {
@@ -385,7 +385,7 @@
 }
 
 .notesInput:focus {
-  border-color: #2563EB;
+  border-color: #0B3B2E;
 }
 
 .emptyState {

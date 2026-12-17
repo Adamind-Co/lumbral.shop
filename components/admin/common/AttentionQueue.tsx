@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { AlertTriangle, Clock, Calendar, ShieldAlert, CheckCircle2, ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { AlertTriangle, Clock, CheckCircle2, ChevronDown, ChevronUp, Eye } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { calculateSubscriptionTime } from "@/lib/subscription-utils";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
@@ -9,6 +9,7 @@ import styles from "./AttentionQueue.module.css";
 
 interface Props {
   tenants: TenantAdminSummary[];
+  onConvertDemo?: (tenant: TenantAdminSummary) => void;
   onExtend: (tenant: TenantAdminSummary) => void;
   onEditDates: (tenant: TenantAdminSummary) => void;
   onOpenDetail?: (tenant: TenantAdminSummary) => void;
@@ -18,19 +19,20 @@ interface Props {
 
 interface AttentionItem {
   tenant: TenantAdminSummary;
-  priority: 1 | 2 | 3 | 4; // 1 = Expired/Cancelled, 2 = Expiring soon, 3 = Not configured (paid), 4 = Trial ending
+  priority: 1 | 2 | 3 | 4;
   severity: "danger" | "warning" | "info";
   reason: string;
   timeLabel: string;
-  recommendedAction: "extend" | "dates" | "review";
+  actionType: "convert" | "extend" | "dates";
 }
 
 export function AttentionQueue({
   tenants,
+  onConvertDemo,
   onExtend,
   onEditDates,
   onOpenDetail,
-  title = "Requieren Atención Inmediata",
+  title = "Requieren atención",
   maxInitial = 5,
 }: Props) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -43,81 +45,68 @@ export function AttentionQueue({
       const sub = t.subscription;
       if (!sub) return;
 
+      const isDemo = sub.plan.key === "DEMO";
       const calc = calculateSubscriptionTime({
         currentPeriodStart: sub.currentPeriodStart,
         currentPeriodEnd: sub.currentPeriodEnd,
-        trialEndsAt: sub.trialEndsAt,
         status: sub.status,
         planKey: sub.plan.key,
         referenceDate: now,
       });
 
-      // Priority 1: Expired or Cancelled (Locked out)
-      if (calc.urgencyStatus === "EXPIRED" || calc.urgencyStatus === "CANCELLED") {
+      if (calc.urgencyStatus === "EXPIRED" || calc.urgencyStatus === "SUSPENDED") {
         items.push({
           tenant: t,
           priority: 1,
           severity: "danger",
-          reason: sub.status === "CANCELLED" ? "Suscripción cancelada o suspendida" : "Periodo de gracia expiró (Servicio bloqueado)",
+          reason:
+            calc.urgencyStatus === "SUSPENDED"
+              ? "Tienda bloqueada"
+              : isDemo
+              ? "Demo vencido — listo para activar pago"
+              : "Plan vencido — requiere renovación",
           timeLabel: calc.statusLabel,
-          recommendedAction: "extend",
+          actionType: isDemo && onConvertDemo ? "convert" : "extend",
         });
-      }
-      // Priority 2: In Grace Period (7 days allowance)
-      else if (calc.urgencyStatus === "GRACE_PERIOD") {
+      } else if (calc.urgencyStatus === "GRACE_PERIOD") {
         items.push({
           tenant: t,
           priority: 2,
           severity: "warning",
-          reason: `En periodo de gracia (restan ${calc.daysRemainingInGrace ?? 0}d antes de bloqueo)`,
+          reason: `En periodo de gracia (${calc.daysRemainingInGrace ?? 0}d restantes)`,
           timeLabel: calc.statusLabel,
-          recommendedAction: "extend",
+          actionType: "extend",
         });
-      }
-      // Priority 3: Expiring soon (<= 7 days)
-      else if (calc.urgencyStatus === "EXPIRING_SOON") {
+      } else if (calc.urgencyStatus === "EXPIRING_SOON") {
         items.push({
           tenant: t,
           priority: 2,
           severity: "warning",
-          reason: "Vence en los próximos días",
+          reason: isDemo ? "Demo próximo a vencer" : "Suscripción próxima a vencer",
           timeLabel: calc.statusLabel,
-          recommendedAction: "extend",
+          actionType: isDemo && onConvertDemo ? "convert" : "extend",
         });
-      }
-      // Priority 3: Paid plan with no dates configured
-      else if (calc.urgencyStatus === "NOT_CONFIGURED" && sub.plan.key !== "EMPRENDEDOR") {
+      } else if (calc.urgencyStatus === "NOT_CONFIGURED") {
         items.push({
           tenant: t,
           priority: 3,
           severity: "warning",
-          reason: "Plan de pago sin fechas de vigencia configuradas",
+          reason: "Sin fecha de vencimiento configurada",
           timeLabel: "Sin fechas",
-          recommendedAction: "dates",
-        });
-      }
-      // Priority 4: Trial ending soon
-      else if (calc.urgencyStatus === "TRIAL" && calc.daysRemaining !== null && calc.daysRemaining <= 3) {
-        items.push({
-          tenant: t,
-          priority: 4,
-          severity: "info",
-          reason: "Periodo de prueba por expirar",
-          timeLabel: calc.statusLabel,
-          recommendedAction: "extend",
+          actionType: "dates",
         });
       }
     });
 
     return items.sort((a, b) => a.priority - b.priority);
-  }, [tenants]);
+  }, [tenants, onConvertDemo]);
 
   if (attentionItems.length === 0) {
     return (
       <div className={styles.container}>
         <div className={styles.emptyCard}>
           <CheckCircle2 size={16} />
-          <span>Todo al día — No hay cuentas que requieran intervención inmediata.</span>
+          <span>Todo al día — Sin vencimientos urgentes.</span>
         </div>
       </div>
     );
@@ -130,20 +119,19 @@ export function AttentionQueue({
       <div className={styles.header}>
         <div className={styles.headerTitleGroup}>
           <span className={styles.headerIcon}>
-            <AlertTriangle size={16} />
+            <AlertTriangle size={15} />
           </span>
           <h3 className={styles.title}>{title}</h3>
-          <span className={styles.countBadge}>{attentionItems.length} pendientes</span>
+          <span className={styles.countBadge}>{attentionItems.length}</span>
         </div>
 
         {attentionItems.length > maxInitial && (
           <button
             type="button"
-            className={styles.subtitle}
-            style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+            className={styles.expandBtn}
             onClick={() => setIsExpanded(!isExpanded)}
           >
-            <span>{isExpanded ? "Mostrar menos" : `Ver todos (${attentionItems.length})`}</span>
+            <span>{isExpanded ? "Ver menos" : `Ver todos (${attentionItems.length})`}</span>
             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         )}
@@ -165,19 +153,27 @@ export function AttentionQueue({
 
             <div className={styles.itemCenter}>
               <span className={`${styles.timeRemaining} ${styles[`timeRemaining--${item.severity}`]}`}>
-                <Clock size={13} />
+                <Clock size={12} />
                 {item.timeLabel}
               </span>
             </div>
 
             <div className={styles.itemActions}>
-              {item.recommendedAction === "extend" ? (
+              {item.actionType === "convert" && onConvertDemo ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => onConvertDemo(item.tenant)}
+                >
+                  Activar pago
+                </Button>
+              ) : item.actionType === "extend" ? (
                 <Button
                   size="sm"
                   variant="primary"
                   onClick={() => onExtend(item.tenant)}
                 >
-                  Extender
+                  Renovar
                 </Button>
               ) : (
                 <Button
@@ -185,7 +181,7 @@ export function AttentionQueue({
                   variant="outline"
                   onClick={() => onEditDates(item.tenant)}
                 >
-                  Configurar Fechas
+                  Fechas
                 </Button>
               )}
 
@@ -194,7 +190,6 @@ export function AttentionQueue({
                   size="sm"
                   variant="ghost"
                   icon={<Eye size={13} />}
-                  title="Ver Ficha Integral"
                   onClick={() => onOpenDetail(item.tenant)}
                 >
                   Ficha

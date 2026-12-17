@@ -6,6 +6,13 @@
   background: rgba(0, 0, 0, 0.48);
   display: flex;
   justify-content: flex-end;
+  overflow: hidden;
+}
+
+.overlay[data-luma-motion="none"] * { transition-duration: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay * { transition-duration: 0s; }
 }
 
 .drawer {

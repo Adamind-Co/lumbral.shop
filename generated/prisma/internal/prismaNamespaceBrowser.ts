@@ -66,11 +66,8 @@ export const ModelName = {
   ProductOption: 'ProductOption',
   SharedOptionGroup: 'SharedOptionGroup',
   SharedOption: 'SharedOption',
-  Order: 'Order',
-  OrderItem: 'OrderItem',
   Subscription: 'Subscription',
   BillingEvent: 'BillingEvent',
-  TenantFeatureOverride: 'TenantFeatureOverride',
   SupportTicket: 'SupportTicket',
   TemplateAsset: 'TemplateAsset',
   PaymentMethodAsset: 'PaymentMethodAsset',
@@ -100,22 +97,9 @@ export const PlanScalarFieldEnum = {
   updatedAt: 'updatedAt',
   key: 'key',
   label: 'label',
-  tag: 'tag',
   description: 'description',
   priceMonthly: 'priceMonthly',
-  priceYearly: 'priceYearly',
-  maxProducts: 'maxProducts',
-  maxStaff: 'maxStaff',
-  maxCatalogs: 'maxCatalogs',
-  analyticsDays: 'analyticsDays',
-  hasAI: 'hasAI',
-  hasInventory: 'hasInventory',
-  hasMultiLanguage: 'hasMultiLanguage',
-  hasExportPDF: 'hasExportPDF',
-  hasExportExcel: 'hasExportExcel',
-  hasCustomBranding: 'hasCustomBranding',
-  hasWhatsApp: 'hasWhatsApp',
-  hasPrioritySupport: 'hasPrioritySupport',
+  defaultDays: 'defaultDays',
   sortOrder: 'sortOrder',
   isActive: 'isActive'
 } as const
@@ -129,8 +113,6 @@ export const TenantScalarFieldEnum = {
   updatedAt: 'updatedAt',
   name: 'name',
   slug: 'slug',
-  slugLockedAt: 'slugLockedAt',
-  slugChangedAt: 'slugChangedAt',
   businessCategory: 'businessCategory',
   description: 'description',
   logoUrl: 'logoUrl',
@@ -140,24 +122,18 @@ export const TenantScalarFieldEnum = {
   city: 'city',
   country: 'country',
   timezone: 'timezone',
-  currency: 'currency',
-  language: 'language',
   brandColor: 'brandColor',
   accentColor: 'accentColor',
   allowTakeout: 'allowTakeout',
   allowDelivery: 'allowDelivery',
-  isMenuOnly: 'isMenuOnly',
   allowWhatsAppOrdering: 'allowWhatsAppOrdering',
   whatsappNumber: 'whatsappNumber',
-  whatsappWaitlistEmail: 'whatsappWaitlistEmail',
   instagramUrl: 'instagramUrl',
   facebookUrl: 'facebookUrl',
   tiktokUrl: 'tiktokUrl',
   websiteUrl: 'websiteUrl',
   isActive: 'isActive',
-  onboarding: 'onboarding',
-  monthlyOrders: 'monthlyOrders',
-  notificationsRead: 'notificationsRead'
+  onboarding: 'onboarding'
 } as const
 
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
@@ -169,7 +145,6 @@ export const LandingConfigScalarFieldEnum = {
   updatedAt: 'updatedAt',
   tenantId: 'tenantId',
   templateId: 'templateId',
-  templateVersion: 'templateVersion',
   heroConfig: 'heroConfig',
   slidesConfig: 'slidesConfig',
   themeConfig: 'themeConfig',
@@ -193,6 +168,9 @@ export const UserScalarFieldEnum = {
   image: 'image',
   tenantId: 'tenantId',
   role: 'role',
+  isBlocked: 'isBlocked',
+  blockedAt: 'blockedAt',
+  blockedReason: 'blockedReason',
   lastLoginAt: 'lastLoginAt'
 } as const
 
@@ -251,8 +229,7 @@ export const BusinessHourScalarFieldEnum = {
   tenantId: 'tenantId',
   dayOfWeek: 'dayOfWeek',
   openTime: 'openTime',
-  closeTime: 'closeTime',
-  isClosed: 'isClosed'
+  closeTime: 'closeTime'
 } as const
 
 export type BusinessHourScalarFieldEnum = (typeof BusinessHourScalarFieldEnum)[keyof typeof BusinessHourScalarFieldEnum]
@@ -279,7 +256,6 @@ export const CategoryScalarFieldEnum = {
   parentId: 'parentId',
   name: 'name',
   description: 'description',
-  emoji: 'emoji',
   imageUrl: 'imageUrl',
   isActive: 'isActive',
   sortOrder: 'sortOrder'
@@ -302,13 +278,9 @@ export const ProductScalarFieldEnum = {
   imagesJson: 'imagesJson',
   discountJson: 'discountJson',
   detailsJson: 'detailsJson',
-  galleryUrls: 'galleryUrls',
-  sku: 'sku',
-  stockQuantity: 'stockQuantity',
   isAvailable: 'isAvailable',
   isHighlighted: 'isHighlighted',
-  sortOrder: 'sortOrder',
-  tags: 'tags'
+  sortOrder: 'sortOrder'
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
@@ -373,54 +345,6 @@ export const SharedOptionScalarFieldEnum = {
 export type SharedOptionScalarFieldEnum = (typeof SharedOptionScalarFieldEnum)[keyof typeof SharedOptionScalarFieldEnum]
 
 
-export const OrderScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  tenantId: 'tenantId',
-  type: 'type',
-  status: 'status',
-  customerName: 'customerName',
-  customerPhone: 'customerPhone',
-  deliveryAddress: 'deliveryAddress',
-  deliveryNotes: 'deliveryNotes',
-  orderNumber: 'orderNumber',
-  notes: 'notes',
-  subtotal: 'subtotal',
-  total: 'total',
-  preparingAt: 'preparingAt',
-  readyAt: 'readyAt',
-  deliveredAt: 'deliveredAt',
-  cancelledAt: 'cancelledAt',
-  cancellationReason: 'cancellationReason',
-  isPriority: 'isPriority',
-  incidentNote: 'incidentNote',
-  incidentAt: 'incidentAt',
-  hourOfDay: 'hourOfDay',
-  dayOfWeek: 'dayOfWeek'
-} as const
-
-export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
-
-
-export const OrderItemScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  orderId: 'orderId',
-  productId: 'productId',
-  productName: 'productName',
-  price: 'price',
-  quantity: 'quantity',
-  notes: 'notes',
-  modifiersJson: 'modifiersJson',
-  subtotal: 'subtotal',
-  status: 'status'
-} as const
-
-export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
-
-
 export const SubscriptionScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -428,16 +352,9 @@ export const SubscriptionScalarFieldEnum = {
   tenantId: 'tenantId',
   planId: 'planId',
   status: 'status',
+  customPriceCop: 'customPriceCop',
   currentPeriodStart: 'currentPeriodStart',
-  currentPeriodEnd: 'currentPeriodEnd',
-  trialEndsAt: 'trialEndsAt',
-  cancelledAt: 'cancelledAt',
-  cancelReason: 'cancelReason',
-  wompiSubscriptionId: 'wompiSubscriptionId',
-  wompiCustomerId: 'wompiCustomerId',
-  customMonthlyPrice: 'customMonthlyPrice',
-  discountPercent: 'discountPercent',
-  notes: 'notes'
+  currentPeriodEnd: 'currentPeriodEnd'
 } as const
 
 export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
@@ -452,27 +369,11 @@ export const BillingEventScalarFieldEnum = {
   currency: 'currency',
   fromPlanKey: 'fromPlanKey',
   toPlanKey: 'toPlanKey',
-  paymentMethod: 'paymentMethod',
-  reference: 'reference',
   note: 'note',
   metadata: 'metadata'
 } as const
 
 export type BillingEventScalarFieldEnum = (typeof BillingEventScalarFieldEnum)[keyof typeof BillingEventScalarFieldEnum]
-
-
-export const TenantFeatureOverrideScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  tenantId: 'tenantId',
-  feature: 'feature',
-  value: 'value',
-  reason: 'reason',
-  expiresAt: 'expiresAt'
-} as const
-
-export type TenantFeatureOverrideScalarFieldEnum = (typeof TenantFeatureOverrideScalarFieldEnum)[keyof typeof TenantFeatureOverrideScalarFieldEnum]
 
 
 export const SupportTicketScalarFieldEnum = {

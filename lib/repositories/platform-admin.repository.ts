@@ -1,36 +1,35 @@
-import { prisma } from "@/lib/prisma";
+import { withPlatformAdmin } from "@/lib/db/rls";
 import { hashPassword as hashAuthPassword } from "better-auth/crypto";
 import { randomUUID } from "crypto";
 import { buildDefaultLandingPayload, type TemplateId } from "@/lib/types/landing";
-import { slugifyText } from "@/lib/slug";
+import { isReservedSlug, slugifyText } from "@/lib/slug";
+import { addDaysToDate, calculateSubscriptionTime } from "@/lib/subscription-utils";
 import type { StaffRole, PlanKey } from "@/lib/types";
 
-export interface PlatformPlanBreakdownItem {
-  id: string;
-  key: string;
-  label: string;
-  priceMonthly: number;
-  isActive: boolean;
-  count: number;
+const ALLOWED_ROLES = new Set<StaffRole>(["OWNER", "SUPERADMIN"]);
+
+function assertValidStaffRole(role: string): StaffRole {
+  if (!ALLOWED_ROLES.has(role as StaffRole)) {
+    throw new Error("Rol inválido. Debe ser OWNER o SUPERADMIN.");
+  }
+  return role as StaffRole;
 }
 
 export interface PlatformGlobalMetrics {
   totalTenants: number;
   activeTenants: number;
   suspendedTenants: number;
+  demoTenants: number;
+  paidTenants: number;
+  expiringSoonCount: number;
+  expiredCount: number;
+  mrrEstimatedCop: number;
+  collectedThisMonthCop: number;
   totalUsers: number;
-  usersByRole: Record<string, number>;
-  totalOrders: number;
-  ordersToday: number;
-  ordersThisMonth: number;
-  totalGmvCop: number;
-  averageTicketCop: number;
-  totalMenuItems: number;
-  totalTables: number;
-  totalSubscriptions: number;
-  mrrTotalCop: number;
-  planDistribution: Record<string, number>;
-  planBreakdown?: PlatformPlanBreakdownItem[];
+  blockedUsers: number;
+  totalProducts: number;
+  openTicketsCount: number;
+  prospectsCount: number;
 }
 
 export interface UserAccountSummary {
@@ -38,8 +37,12 @@ export interface UserAccountSummary {
   email: string;
   name: string;
   role: StaffRole;
+  isBlocked: boolean;
+  blockedAt: Date | null;
+  blockedReason: string | null;
   createdAt: Date;
   lastLoginAt: Date | null;
+  isSoleTenantUser: boolean;
   tenant: {
     id: string;
     name: string;
@@ -52,247 +55,362 @@ export interface UserAccountSummary {
 
 export const platformAdminRepository = {
   /**
-   * Fetch aggregate platform metrics across all restaurants, orders, users, and menus.
+   * Fetch real Luma platform metrics (stores, plans, monthly revenue, users, products).
    */
   async getGlobalMetrics(): Promise<PlatformGlobalMetrics> {
     const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
     const [
       tenants,
       users,
-      orders,
-      menuItemsCount,
-      subscriptions,
-      dbPlans,
-    ] = await Promise.all([
-      prisma.tenant.findMany({
-        select: { id: true, isActive: true },
-      }),
-      prisma.user.findMany({
-        select: { id: true, role: true },
-      }),
-      prisma.order.findMany({
-        where: { status: { not: "CANCELLED" } },
-        select: { total: true, createdAt: true },
-      }),
-      prisma.product.count(),
-      prisma.subscription.findMany({
-        include: { plan: true },
-      }),
-      prisma.plan.findMany({
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        select: {
-          id: true,
-          key: true,
-          label: true,
-          priceMonthly: true,
-          isActive: true,
-        },
-      }),
-    ]);
+      productsCount,
+      openTicketsCount,
+      prospectsCount,
+      monthlyPayments,
+    ] = await withPlatformAdmin((tx) =>
+      Promise.all([
+        tx.tenant.findMany({
+          select: {
+            id: true,
+            isActive: true,
+            subscription: {
+              select: {
+                status: true,
+                customPriceCop: true,
+                currentPeriodStart: true,
+                currentPeriodEnd: true,
+                plan: {
+                  select: { key: true, priceMonthly: true },
+                },
+              },
+            },
+          },
+        }),
+        tx.user.findMany({
+          select: { id: true, isBlocked: true },
+        }),
+        tx.product.count(),
+        tx.supportTicket.count({
+          where: { status: { in: ["OPEN", "IN_PROGRESS"] } },
+        }),
+        tx.prospect.count().catch(() => 0),
+        tx.billingEvent.aggregate({
+          where: {
+            createdAt: { gte: startOfMonth },
+            amount: { gt: 0 },
+          },
+          _sum: { amount: true },
+        }),
+      ])
+    );
 
-    // Tenants count
     const totalTenants = tenants.length;
     const activeTenants = tenants.filter((t) => t.isActive).length;
     const suspendedTenants = totalTenants - activeTenants;
 
-    // Users by role
-    const usersByRole: Record<string, number> = {};
-    users.forEach((u) => {
-      usersByRole[u.role] = (usersByRole[u.role] || 0) + 1;
-    });
+    let demoTenants = 0;
+    let paidTenants = 0;
+    let expiringSoonCount = 0;
+    let expiredCount = 0;
+    let mrrEstimatedCop = 0;
 
-    // Orders & GMV calculation
-    const totalOrders = orders.length;
-    let totalGmvCop = 0;
-    let ordersToday = 0;
-    let ordersThisMonth = 0;
+    tenants.forEach((t) => {
+      const sub = t.subscription;
+      if (!sub) return;
 
-    orders.forEach((o) => {
-      totalGmvCop += o.total;
-      const orderDate = new Date(o.createdAt);
-      if (orderDate >= startOfToday) ordersToday++;
-      if (orderDate >= startOfMonth) ordersThisMonth++;
-    });
+      const isDemo = sub.plan.key === "DEMO";
+      if (isDemo) demoTenants++;
+      else paidTenants++;
 
-    const averageTicketCop = totalOrders > 0 ? Math.round(totalGmvCop / totalOrders) : 0;
+      const calc = calculateSubscriptionTime({
+        currentPeriodStart: sub.currentPeriodStart,
+        currentPeriodEnd: sub.currentPeriodEnd,
+        status: sub.status,
+        planKey: sub.plan.key,
+        referenceDate: now,
+      });
 
-    // MRR & Plan distribution (strictly driven by DB plans and subscriptions)
-    let mrrTotalCop = 0;
-    const planDistribution: Record<string, number> = {};
-    for (const p of dbPlans) {
-      planDistribution[p.key] = 0;
-    }
+      if (calc.urgencyStatus === "EXPIRING_SOON" || calc.urgencyStatus === "GRACE_PERIOD") {
+        expiringSoonCount++;
+      } else if (calc.urgencyStatus === "EXPIRED" || calc.urgencyStatus === "SUSPENDED") {
+        expiredCount++;
+      }
 
-    subscriptions.forEach((s) => {
-      const planKey = s.plan.key;
-      planDistribution[planKey] = (planDistribution[planKey] ?? 0) + 1;
-      if (s.status === "ACTIVE" || s.status === "TRIAL") {
-        mrrTotalCop += s.plan.priceMonthly;
+      if (
+        !isDemo &&
+        t.isActive &&
+        (sub.status === "ACTIVE" || calc.urgencyStatus === "EXPIRING_SOON" || calc.urgencyStatus === "GRACE_PERIOD")
+      ) {
+        mrrEstimatedCop += sub.customPriceCop ?? sub.plan.priceMonthly;
       }
     });
 
-    const planBreakdown: PlatformPlanBreakdownItem[] = dbPlans.map((p) => ({
-      id: p.id,
-      key: p.key,
-      label: p.label,
-      priceMonthly: p.priceMonthly,
-      isActive: p.isActive,
-      count: planDistribution[p.key] ?? 0,
-    }));
+    const blockedUsers = users.filter((u) => u.isBlocked).length;
 
     return {
       totalTenants,
       activeTenants,
       suspendedTenants,
+      demoTenants,
+      paidTenants,
+      expiringSoonCount,
+      expiredCount,
+      mrrEstimatedCop,
+      collectedThisMonthCop: monthlyPayments._sum.amount ?? 0,
       totalUsers: users.length,
-      usersByRole,
-      totalOrders,
-      ordersToday,
-      ordersThisMonth,
-      totalGmvCop,
-      averageTicketCop,
-      totalMenuItems: menuItemsCount,
-      totalTables: 0,
-      totalSubscriptions: subscriptions.length,
-      mrrTotalCop,
-      planDistribution,
-      planBreakdown,
+      blockedUsers,
+      totalProducts: productsCount,
+      openTicketsCount,
+      prospectsCount,
     };
   },
 
   /**
-   * List all user accounts with their associated tenant, plan, and role.
+   * List all user accounts with their associated store, plan, role, and block status.
    */
   async getAllAccounts(): Promise<UserAccountSummary[]> {
-    const users = await prisma.user.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        tenant: {
-          include: {
-            subscription: {
-              include: { plan: true },
+    const users = await withPlatformAdmin((tx) =>
+      tx.user.findMany({
+        orderBy: { createdAt: "desc" },
+        include: {
+          tenant: {
+            include: {
+              subscription: {
+                include: { plan: true },
+              },
+              _count: {
+                select: { users: true },
+              },
             },
           },
         },
-      },
-    });
+      })
+    );
 
     return users.map((u) => ({
       id: u.id,
       email: u.email,
       name: u.name,
-      role: u.role as StaffRole,
+      role: (u.role === "SUPERADMIN" ? "SUPERADMIN" : "OWNER") as StaffRole,
+      isBlocked: u.isBlocked,
+      blockedAt: u.blockedAt,
+      blockedReason: u.blockedReason,
       createdAt: u.createdAt,
       lastLoginAt: u.lastLoginAt,
+      isSoleTenantUser: (u.tenant?._count?.users ?? 0) <= 1,
       tenant: {
         id: u.tenant?.id ?? "",
-        name: u.tenant?.name ?? "Sin restaurante",
+        name: u.tenant?.name ?? "Sin tienda",
         slug: u.tenant?.slug ?? "",
         isActive: u.tenant?.isActive ?? false,
-        planKey: (u.tenant?.subscription?.plan.key || "EMPRENDEDOR") as PlanKey,
-        planLabel: u.tenant?.subscription?.plan.label || "Starter",
+        planKey: (u.tenant?.subscription?.plan.key === "DEMO" ? "DEMO" : "EMPRENDEDOR") as PlanKey,
+        planLabel: u.tenant?.subscription?.plan.label || "Plan Emprendedor",
       },
     }));
   },
 
   /**
-   * Update a user's role (OWNER, MANAGER, WAITER, KITCHEN, SUPERADMIN).
+   * Update a user's role (OWNER or SUPERADMIN).
    */
   async updateUserRole(params: {
     userId: string;
     newRole: StaffRole;
+    currentAdminId: string;
     actor?: string;
   }) {
-    const user = await prisma.user.findUnique({
-      where: { id: params.userId },
-      include: { tenant: { include: { subscription: true } } },
-    });
-    if (!user) throw new Error("Usuario no encontrado");
+    const validRole = assertValidStaffRole(params.newRole);
 
-    const previousRole = user.role;
-    const updated = await prisma.user.update({
-      where: { id: params.userId },
-      data: { role: params.newRole },
-    });
-
-    // Record audit event on the tenant's subscription
-    if (user.tenant?.subscription?.id) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: user.tenant.subscription.id,
-          type: "USER_ROLE_CHANGED",
-          note: `Rol de ${user.email} cambiado de ${previousRole} a ${params.newRole}`,
-          metadata: JSON.stringify({
-            action: "USER_ROLE_CHANGED",
-            userId: user.id,
-            userEmail: user.email,
-            previousRole,
-            newRole: params.newRole,
-            actor: params.actor || "superadmin",
-          }),
-        },
+    return withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { id: params.userId },
+        include: { tenant: { include: { subscription: true } } },
       });
-    }
+      if (!user) throw new Error("Usuario no encontrado");
 
-    return updated;
+      if (user.id === params.currentAdminId && validRole !== "SUPERADMIN") {
+        throw new Error("No puedes quitarte el rol de Super Admin a ti mismo");
+      }
+
+      if (user.role === "SUPERADMIN" && validRole !== "SUPERADMIN") {
+        const otherSupers = await tx.user.count({
+          where: { role: "SUPERADMIN", isBlocked: false, id: { not: user.id } },
+        });
+        if (otherSupers === 0) {
+          throw new Error("Debe quedar al menos un Super Admin activo en la plataforma");
+        }
+      }
+
+      const previousRole = user.role;
+      const updated = await tx.user.update({
+        where: { id: params.userId },
+        data: { role: validRole },
+      });
+
+      if (user.tenant?.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: user.tenant.subscription.id,
+            type: "USER_ROLE_CHANGED",
+            note: `Rol de ${user.email} cambiado de ${previousRole} a ${validRole}`,
+            metadata: JSON.stringify({
+              action: "USER_ROLE_CHANGED",
+              userId: user.id,
+              userEmail: user.email,
+              previousRole,
+              newRole: validRole,
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return updated;
+    });
   },
 
   /**
-   * Update a user's details (name, email).
+   * Update a user's details (name, email, and optionally role).
    */
   async updateUserDetails(params: {
     userId: string;
     name: string;
     email: string;
+    role?: StaffRole;
+    currentAdminId?: string;
     actor?: string;
   }) {
     const normalizedEmail = params.email.toLowerCase().trim();
-    const user = await prisma.user.findUnique({
-      where: { id: params.userId },
-      include: { tenant: { include: { subscription: true } } },
-    });
-    if (!user) throw new Error("Usuario no encontrado");
+    const validRole = params.role ? assertValidStaffRole(params.role) : undefined;
 
-    const previousEmail = user.email;
-    const previousName = user.name;
-
-    // Check if new email is taken by someone else
-    if (normalizedEmail !== user.email) {
-      const emailConflict = await prisma.user.findUnique({
-        where: { email: normalizedEmail },
+    return withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { id: params.userId },
+        include: { tenant: { include: { subscription: true } } },
       });
-      if (emailConflict) throw new Error("El correo ya está en uso por otra cuenta");
-    }
+      if (!user) throw new Error("Usuario no encontrado");
 
-    const updated = await prisma.user.update({
-      where: { id: params.userId },
-      data: {
-        name: params.name.trim(),
-        email: normalizedEmail,
-      },
-    });
+      if (normalizedEmail !== user.email) {
+        const emailConflict = await tx.user.findUnique({
+          where: { email: normalizedEmail },
+        });
+        if (emailConflict) throw new Error("El correo ya está en uso por otra cuenta");
+      }
 
-    if (user.tenant?.subscription?.id) {
-      await prisma.billingEvent.create({
+      if (validRole && validRole !== user.role) {
+        if (params.currentAdminId && user.id === params.currentAdminId && validRole !== "SUPERADMIN") {
+          throw new Error("No puedes quitarte el rol de Super Admin a ti mismo");
+        }
+        if (user.role === "SUPERADMIN" && validRole !== "SUPERADMIN") {
+          const otherSupers = await tx.user.count({
+            where: { role: "SUPERADMIN", isBlocked: false, id: { not: user.id } },
+          });
+          if (otherSupers === 0) {
+            throw new Error("Debe quedar al menos un Super Admin activo en la plataforma");
+          }
+        }
+      }
+
+      const updated = await tx.user.update({
+        where: { id: params.userId },
         data: {
-          subscriptionId: user.tenant.subscription.id,
-          type: "USER_DETAILS_UPDATED",
-          note: `Datos de usuario actualizados: ${params.name} (${normalizedEmail})`,
-          metadata: JSON.stringify({
-            action: "USER_DETAILS_UPDATED",
-            userId: user.id,
-            previous: { name: previousName, email: previousEmail },
-            new: { name: params.name, email: normalizedEmail },
-            actor: params.actor || "superadmin",
-          }),
+          name: params.name.trim(),
+          email: normalizedEmail,
+          ...(validRole ? { role: validRole } : {}),
         },
       });
-    }
 
-    return updated;
+      if (user.tenant?.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: user.tenant.subscription.id,
+            type: "USER_DETAILS_UPDATED",
+            note: `Datos actualizados: ${params.name.trim()} (${normalizedEmail})`,
+            metadata: JSON.stringify({
+              action: "USER_DETAILS_UPDATED",
+              userId: user.id,
+              previous: { name: user.name, email: user.email, role: user.role },
+              new: { name: params.name.trim(), email: normalizedEmail, role: validRole ?? user.role },
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return updated;
+    });
+  },
+
+  /**
+   * Block or unblock a user account and revoke all active sessions when blocking.
+   */
+  async toggleUserBlocked(params: {
+    userId: string;
+    block: boolean;
+    reason?: string;
+    currentAdminId: string;
+    actor?: string;
+  }) {
+    return withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { id: params.userId },
+        include: { tenant: { include: { subscription: true } } },
+      });
+      if (!user) throw new Error("Usuario no encontrado");
+
+      if (params.block && user.id === params.currentAdminId) {
+        throw new Error("No puedes bloquear tu propia cuenta");
+      }
+
+      if (params.block && user.role === "SUPERADMIN") {
+        const otherSupers = await tx.user.count({
+          where: { role: "SUPERADMIN", isBlocked: false, id: { not: user.id } },
+        });
+        if (otherSupers === 0) {
+          throw new Error("No puedes bloquear al último Super Admin activo");
+        }
+      }
+
+      const reasonText =
+        params.reason?.trim() ||
+        (params.block ? "Cuenta bloqueada desde Admin" : null);
+
+      const updated = await tx.user.update({
+        where: { id: params.userId },
+        data: {
+          isBlocked: params.block,
+          blockedAt: params.block ? new Date() : null,
+          blockedReason: params.block ? reasonText : null,
+        },
+      });
+
+      if (params.block) {
+        await tx.session.deleteMany({
+          where: { userId: params.userId },
+        });
+      }
+
+      if (user.tenant?.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: user.tenant.subscription.id,
+            type: params.block ? "USER_BLOCKED" : "USER_UNBLOCKED",
+            note: params.block
+              ? `Usuario bloqueado: ${user.email}${reasonText ? ` (${reasonText})` : ""}`
+              : `Usuario desbloqueado: ${user.email}`,
+            metadata: JSON.stringify({
+              action: params.block ? "USER_BLOCKED" : "USER_UNBLOCKED",
+              userId: user.id,
+              userEmail: user.email,
+              reason: reasonText,
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return updated;
+    });
   },
 
   /**
@@ -303,19 +421,19 @@ export const platformAdminRepository = {
     newPassword: string;
     actor?: string;
   }) {
-    if (params.newPassword.length < 6) {
-      throw new Error("La contraseña debe tener al menos 6 caracteres");
+    if (!params.newPassword || params.newPassword.length < 8) {
+      throw new Error("La contraseña debe tener al menos 8 caracteres");
     }
-
-    const user = await prisma.user.findUnique({
-      where: { id: params.userId },
-      include: { tenant: { include: { subscription: true } } },
-    });
-    if (!user) throw new Error("Usuario no encontrado");
 
     const passwordHash = await hashAuthPassword(params.newPassword);
 
-    await prisma.$transaction(async (tx) => {
+    return withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { id: params.userId },
+        include: { tenant: { include: { subscription: true } } },
+      });
+      if (!user) throw new Error("Usuario no encontrado");
+
       const credentialAccount = await tx.account.findFirst({
         where: { userId: params.userId, providerId: "credential" },
       });
@@ -336,34 +454,32 @@ export const platformAdminRepository = {
         });
       }
 
-      // Invalidate active sessions after administrative password reset
       await tx.session.deleteMany({
         where: { userId: params.userId },
       });
+
+      if (user.tenant?.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: user.tenant.subscription.id,
+            type: "USER_PASSWORD_RESET",
+            note: `Contraseña restablecida para ${user.email}`,
+            metadata: JSON.stringify({
+              action: "USER_PASSWORD_RESET",
+              userId: user.id,
+              userEmail: user.email,
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return { success: true };
     });
-
-    // 3. Log audit event
-    if (user.tenant?.subscription?.id) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: user.tenant.subscription.id,
-          type: "USER_PASSWORD_RESET",
-          note: `Contraseña restablecida administrativamente para ${user.email}`,
-          metadata: JSON.stringify({
-            action: "USER_PASSWORD_RESET",
-            userId: user.id,
-            userEmail: user.email,
-            actor: params.actor || "superadmin",
-          }),
-        },
-      });
-    }
-
-    return { success: true };
   },
 
   /**
-   * Create a new user account directly attached to any tenant.
+   * Create a new user account attached to a store.
    */
   async createAccountForTenant(params: {
     tenantId: string;
@@ -373,32 +489,34 @@ export const platformAdminRepository = {
     role: StaffRole;
     actor?: string;
   }) {
+    if (!params.password || params.password.length < 8) {
+      throw new Error("La contraseña debe tener al menos 8 caracteres");
+    }
+    const safeRole = assertValidStaffRole(params.role);
     const normalizedEmail = params.email.toLowerCase().trim();
-
-    const existing = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-    if (existing) throw new Error("Ya existe una cuenta con este correo");
-
-    const tenant = await prisma.tenant.findUnique({
-      where: { id: params.tenantId },
-      include: { subscription: true },
-    });
-    if (!tenant) throw new Error("Restaurante no encontrado");
-
     const userId = randomUUID();
     const passwordHash = await hashAuthPassword(params.password);
 
-    // Create User + Better Auth credential Account atomically
-    const newUser = await prisma.$transaction(async (tx) => {
-      const created = await tx.user.create({
+    return withPlatformAdmin(async (tx) => {
+      const existing = await tx.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+      if (existing) throw new Error("Ya existe una cuenta con este correo");
+
+      const tenant = await tx.tenant.findUnique({
+        where: { id: params.tenantId },
+        include: { subscription: true },
+      });
+      if (!tenant) throw new Error("Tienda no encontrada");
+
+      const newUser = await tx.user.create({
         data: {
           id: userId,
           email: normalizedEmail,
           name: params.name.trim(),
           emailVerified: true,
           tenantId: params.tenantId,
-          role: params.role,
+          role: safeRole,
         },
       });
 
@@ -411,77 +529,125 @@ export const platformAdminRepository = {
         },
       });
 
-      return created;
+      if (tenant.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: tenant.subscription.id,
+            type: "USER_ACCOUNT_CREATED",
+            note: `Nueva cuenta creada: ${params.name.trim()} (${normalizedEmail}) · ${safeRole}`,
+            metadata: JSON.stringify({
+              action: "USER_ACCOUNT_CREATED",
+              userId: newUser.id,
+              userEmail: normalizedEmail,
+              role: safeRole,
+              tenantId: params.tenantId,
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return {
+        ...newUser,
+        tenantName: tenant.name,
+        tenantSlug: tenant.slug,
+      };
     });
-
-    // 3. Log audit event
-    if (tenant.subscription?.id) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: tenant.subscription.id,
-          type: "USER_ACCOUNT_CREATED",
-          note: `Nueva cuenta creada: ${params.name} (${normalizedEmail}) con rol ${params.role}`,
-          metadata: JSON.stringify({
-            action: "USER_ACCOUNT_CREATED",
-            userId: newUser.id,
-            userEmail: normalizedEmail,
-            role: params.role,
-            tenantId: params.tenantId,
-            actor: params.actor || "superadmin",
-          }),
-        },
-      });
-    }
-
-    return newUser;
   },
 
   /**
-   * Delete a user account safely.
+   * Delete a user account safely with typed email confirmation.
+   * If the user is the sole account of a store, optionally delete the store too.
    */
-  async deleteUser(params: { userId: string; actor?: string }) {
-    const user = await prisma.user.findUnique({
-      where: { id: params.userId },
-      include: { tenant: { include: { subscription: true } } },
-    });
-    if (!user) throw new Error("Usuario no encontrado");
-
-    // Don't allow deleting the only owner if there's no other user
-    const usersInTenant = await prisma.user.count({
-      where: { tenantId: user.tenantId },
-    });
-    if (usersInTenant <= 1) {
-      throw new Error("No se puede eliminar la única cuenta del restaurante. El restaurante quedaría sin acceso.");
-    }
-
-    // Delete in Prisma (cascades to Session and Account)
-    const deleted = await prisma.user.delete({
-      where: { id: params.userId },
-    });
-
-    if (user.tenant?.subscription?.id) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: user.tenant.subscription.id,
-          type: "USER_DELETED",
-          note: `Cuenta eliminada: ${user.name} (${user.email})`,
-          metadata: JSON.stringify({
-            action: "USER_DELETED",
-            userEmail: user.email,
-            userName: user.name,
-            role: user.role,
-            actor: params.actor || "superadmin",
-          }),
-        },
+  async deleteUser(params: {
+    userId: string;
+    confirmationEmail: string;
+    deleteTenantIfSoleUser?: boolean;
+    currentAdminId: string;
+    actor?: string;
+  }) {
+    return withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { id: params.userId },
+        include: { tenant: { include: { subscription: true } } },
       });
-    }
+      if (!user) throw new Error("Usuario no encontrado");
 
-    return deleted;
+      if (user.id === params.currentAdminId) {
+        throw new Error("No puedes eliminar tu propia cuenta");
+      }
+
+      if (
+        params.confirmationEmail.trim().toLowerCase() !== user.email.toLowerCase()
+      ) {
+        throw new Error(
+          `Confirmación inválida. Escribe exactamente "${user.email}" para eliminar.`
+        );
+      }
+
+      if (user.role === "SUPERADMIN") {
+        const otherSupers = await tx.user.count({
+          where: { role: "SUPERADMIN", isBlocked: false, id: { not: user.id } },
+        });
+        if (otherSupers === 0) {
+          throw new Error("No puedes eliminar al último Super Admin activo");
+        }
+      }
+
+      const usersInTenant = user.tenantId
+        ? await tx.user.count({ where: { tenantId: user.tenantId } })
+        : 0;
+
+      if (usersInTenant <= 1 && user.tenantId) {
+        if (user.tenant?.slug === "luma-platform") {
+          throw new Error("No se puede eliminar la cuenta principal de la organización HQ");
+        }
+        if (!params.deleteTenantIfSoleUser) {
+          throw new Error(
+            "Es la única cuenta de esta tienda. Confirma eliminar también la tienda."
+          );
+        }
+
+        await tx.tenant.delete({ where: { id: user.tenantId } });
+        return {
+          deletedUserId: user.id,
+          deletedTenantId: user.tenantId,
+          deletedTenantSlug: user.tenant?.slug ?? null,
+        };
+      }
+
+      await tx.user.delete({
+        where: { id: params.userId },
+      });
+
+      if (user.tenant?.subscription?.id) {
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: user.tenant.subscription.id,
+            type: "USER_DELETED",
+            note: `Cuenta eliminada: ${user.name} (${user.email})`,
+            metadata: JSON.stringify({
+              action: "USER_DELETED",
+              userEmail: user.email,
+              userName: user.name,
+              role: user.role,
+              actor: params.actor || "superadmin",
+            }),
+          },
+        });
+      }
+
+      return {
+        deletedUserId: user.id,
+        deletedTenantId: null,
+        deletedTenantSlug: null,
+      };
+    });
   },
 
   /**
-   * Create a complete client business (Tenant + Catalog + LandingConfig + Subscription + Owner User & Credential Account)
-   * atomically so an entrepreneur can start operating immediately.
+   * Create a complete client business (Tenant + Catalog + LandingConfig + Subscription + Owner User).
+   * Supports only the 2 plans: DEMO (X days, TRIAL) and EMPRENDEDOR (X days, ACTIVE).
    */
   async createTenantWithOwner(params: {
     businessName: string;
@@ -493,9 +659,9 @@ export const platformAdminRepository = {
     ownerEmail: string;
     ownerPassword: string;
     planKey: PlanKey;
+    durationDays: number;
     templateId?: TemplateId;
-    subscriptionStatus?: "ACTIVE" | "TRIAL";
-    cycleDays?: number;
+    customPriceCop?: number | null;
     initialPaymentCop?: number;
     paymentNote?: string;
     actor?: string;
@@ -509,58 +675,47 @@ export const platformAdminRepository = {
     if (!normalizedEmail || !normalizedEmail.includes("@")) {
       throw new Error("El correo del propietario no es válido");
     }
-    if (params.ownerPassword.length < 6) {
-      throw new Error("La contraseña debe tener al menos 6 caracteres");
+    if (!params.ownerPassword || params.ownerPassword.length < 8) {
+      throw new Error("La contraseña debe tener al menos 8 caracteres");
     }
 
     const resolvedSlug = slugifyText(params.slug?.trim() || businessName);
-    if (!resolvedSlug) {
-      throw new Error("El slug de la tienda no es válido");
+    if (!resolvedSlug || isReservedSlug(resolvedSlug)) {
+      throw new Error("El enlace (slug) de la tienda es inválido o está reservado por la plataforma");
     }
 
-    const [existingSlug, existingEmail, plan] = await Promise.all([
-      prisma.tenant.findUnique({ where: { slug: resolvedSlug }, select: { id: true } }),
-      prisma.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } }),
-      prisma.plan.findUnique({ where: { key: params.planKey } }),
-    ]);
-
-    if (existingSlug) {
-      throw new Error(`El enlace "/${resolvedSlug}" ya está en uso por otra tienda`);
-    }
-    if (existingEmail) {
-      throw new Error(`Ya existe una cuenta registrada con el correo "${normalizedEmail}"`);
-    }
-    if (!plan) {
-      throw new Error(
-        `El plan "${params.planKey}" no existe en la base de datos. Créalo primero en el Gestor de Planes.`
-      );
-    }
-    if (!plan.isActive) {
-      throw new Error(
-        `El plan "${plan.label}" está inactivo. Actívalo o selecciona un plan activo.`
-      );
-    }
-
-    const now = new Date();
-    const status = params.subscriptionStatus ?? "ACTIVE";
-    const days =
-      typeof params.cycleDays === "number" && params.cycleDays >= 0
-        ? params.cycleDays
-        : status === "TRIAL"
-          ? 14
-          : plan.priceMonthly === 0
-            ? 0
-            : 30;
-
-    const endDate = days > 0 ? new Date(now.getTime() + days * 24 * 60 * 60 * 1000) : null;
-    const trialEndsAt = status === "TRIAL" ? endDate : null;
+    const planKey: PlanKey = params.planKey === "DEMO" ? "DEMO" : "EMPRENDEDOR";
     const userId = randomUUID();
     const passwordHash = await hashAuthPassword(params.ownerPassword);
-
     const defaults = buildDefaultLandingPayload(businessName);
     const selectedTemplateId = params.templateId ?? defaults.templateId;
 
-    return prisma.$transaction(async (tx) => {
+    return withPlatformAdmin(async (tx) => {
+      const [existingSlug, existingEmail, plan] = await Promise.all([
+        tx.tenant.findUnique({ where: { slug: resolvedSlug }, select: { id: true } }),
+        tx.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } }),
+        tx.plan.findUnique({ where: { key: planKey } }),
+      ]);
+
+      if (existingSlug) {
+        throw new Error(`El enlace "/${resolvedSlug}" ya está en uso por otra tienda`);
+      }
+      if (existingEmail) {
+        throw new Error(`Ya existe una cuenta registrada con el correo "${normalizedEmail}"`);
+      }
+      if (!plan) {
+        throw new Error(`El plan "${planKey}" no existe en la base de datos.`);
+      }
+
+      const now = new Date();
+      const isDemo = planKey === "DEMO";
+      const days = Math.max(
+        1,
+        Math.round(params.durationDays || plan.defaultDays || (isDemo ? 7 : 30))
+      );
+      const endDate = addDaysToDate(now, days);
+      const status = isDemo ? "TRIAL" : "ACTIVE";
+
       const tenant = await tx.tenant.create({
         data: {
           name: businessName,
@@ -599,14 +754,22 @@ export const platformAdminRepository = {
         },
       });
 
+      const customPriceCop =
+        !isDemo &&
+        typeof params.customPriceCop === "number" &&
+        Number.isFinite(params.customPriceCop) &&
+        params.customPriceCop >= 0
+          ? Math.round(params.customPriceCop)
+          : null;
+
       const subscription = await tx.subscription.create({
         data: {
           tenantId: tenant.id,
           planId: plan.id,
           status,
+          customPriceCop,
           currentPeriodStart: now,
-          currentPeriodEnd: status === "ACTIVE" ? endDate : null,
-          trialEndsAt,
+          currentPeriodEnd: endDate,
         },
       });
 
@@ -631,25 +794,31 @@ export const platformAdminRepository = {
       });
 
       const paidAmount =
-        typeof params.initialPaymentCop === "number" && params.initialPaymentCop > 0
+        !isDemo &&
+        typeof params.initialPaymentCop === "number" &&
+        params.initialPaymentCop > 0
           ? Math.round(params.initialPaymentCop)
           : null;
 
       await tx.billingEvent.create({
         data: {
           subscriptionId: subscription.id,
-          type: paidAmount ? "PAYMENT_SUCCESS" : status === "TRIAL" ? "TRIAL_STARTED" : "PLAN_CHANGED",
+          type: isDemo ? "TRIAL_STARTED" : "PAYMENT_SUCCESS",
+          toPlanKey: planKey,
           amount: paidAmount,
           note:
             params.paymentNote?.trim() ||
-            `Cliente creado desde Panel Admin (${plan.label}, ${status})`,
+            (isDemo
+              ? `Cliente creado con Demo (${days} días)`
+              : `Cliente creado con Plan Emprendedor (${days} días)`),
           metadata: JSON.stringify({
             action: "TENANT_CREATED_BY_ADMIN",
             tenantId: tenant.id,
             slug: resolvedSlug,
             ownerEmail: normalizedEmail,
-            planKey: params.planKey,
-            toPlanId: plan.id,
+            planKey,
+            durationDays: days,
+            customPriceCop,
             actor: params.actor || "superadmin",
           }),
         },

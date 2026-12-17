@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
+import { StorePausedView } from "@/components/public/StorePausedView";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
 import { buildProductMetadata } from "@/lib/storefront/metadata";
-import { getStorefrontProductData } from "@/lib/storefront/storefront-data";
+import { getStorefrontProductLookup } from "@/lib/storefront/storefront-data";
 import { ProductDetailRenderer } from "@/luma_templates/ProductDetailRenderer";
 
 export const revalidate = 300;
@@ -20,29 +21,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, productSlug } = await params;
 
   try {
-    const data = await getStorefrontProductData(slug, productSlug);
-    if (!data) return { title: "Producto no encontrado" };
+    const lookup = await getStorefrontProductLookup(slug, productSlug);
+    if (lookup.status === "paused") {
+      return {
+        title: `${lookup.storeName} — Tienda pausada`,
+        robots: { index: false, follow: false },
+      };
+    }
+    if (lookup.status === "not_found") {
+      return { title: "Producto no encontrado" };
+    }
 
     return buildProductMetadata({
       slug,
       productSlug,
-      tenant: data.tenant,
-      landing: data.landing,
-      item: data.item,
+      tenant: lookup.data.tenant,
+      landing: lookup.data.landing,
+      item: lookup.data.item,
     });
   } catch (error) {
     if (isDatabaseUnavailableError(error)) return { title: "Servicio no disponible" };
-    return { title: "Luma" };
+    return { title: "Lumbral" };
   }
 }
 
 export default async function PublicProductDetailPage({ params }: Props) {
   const { slug, productSlug } = await params;
 
-  let data: Awaited<ReturnType<typeof getStorefrontProductData>>;
+  let lookup: Awaited<ReturnType<typeof getStorefrontProductLookup>>;
   try {
-    data = await getStorefrontProductData(slug, productSlug);
-    if (!data) notFound();
+    lookup = await getStorefrontProductLookup(slug, productSlug);
+    if (lookup.status === "not_found") notFound();
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
       return <ServiceUnavailable />;
@@ -50,12 +59,16 @@ export default async function PublicProductDetailPage({ params }: Props) {
     throw error;
   }
 
+  if (lookup.status === "paused") {
+    return <StorePausedView storeName={lookup.storeName} />;
+  }
+
   return (
     <ProductDetailRenderer
-      tenant={data.tenant}
-      landing={data.landing}
-      item={data.item}
-      relatedItems={data.relatedItems}
+      tenant={lookup.data.tenant}
+      landing={lookup.data.landing}
+      item={lookup.data.item}
+      relatedItems={lookup.data.relatedItems}
     />
   );
 }

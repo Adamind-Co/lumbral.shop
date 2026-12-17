@@ -93,16 +93,6 @@ export type SharedOptionGroup = Prisma.SharedOptionGroupModel
  */
 export type SharedOption = Prisma.SharedOptionModel
 /**
- * Model Order
- * 
- */
-export type Order = Prisma.OrderModel
-/**
- * Model OrderItem
- * 
- */
-export type OrderItem = Prisma.OrderItemModel
-/**
  * Model Subscription
  * 
  */
@@ -112,11 +102,6 @@ export type Subscription = Prisma.SubscriptionModel
  * 
  */
 export type BillingEvent = Prisma.BillingEventModel
-/**
- * Model TenantFeatureOverride
- * 
- */
-export type TenantFeatureOverride = Prisma.TenantFeatureOverrideModel
 /**
  * Model SupportTicket
  * 

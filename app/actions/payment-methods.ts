@@ -2,11 +2,11 @@
 
 import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
+import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
-import { tenantRepository } from "@/lib/repositories/tenant.repository";
-import { revalidateLandingCache, revalidatePaymentMethodsCache } from "@/lib/cache";
-import { revalidatePath } from "next/cache";
+import { CACHE_TAGS, revalidatePaymentMethodsCache } from "@/lib/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import type { FooterConfig, PaymentMethodDefinition } from "@/lib/types/landing";
 
@@ -111,9 +111,9 @@ export async function deletePaymentMethodAction(id: string): Promise<{
 export async function updateStorePaymentMethodsAction(
   footerConfig: FooterConfig
 ): Promise<{ success: boolean; message: string }> {
-  const session = await getSession();
-  if (!session?.tenantId) {
-    return { success: false, message: "Sesión expirada." };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) {
+    return { success: false, message: guard.error };
   }
 
   try {
@@ -124,11 +124,13 @@ export async function updateStorePaymentMethodsAction(
         : [],
     };
 
-    await landingRepository.updatePaymentMethods(session.tenantId, cleanConfig);
+    await landingRepository.updatePaymentMethods(guard.session.tenantId, cleanConfig);
+    updateTag(CACHE_TAGS.landingTenantId(guard.session.tenantId));
 
-    const tenant = await tenantRepository.findById(session.tenantId);
-    if (tenant?.slug) {
-      revalidateLandingCache(session.tenantId, tenant.slug);
+    if (guard.tenant.slug) {
+      revalidatePath(`/${guard.tenant.slug}`, "layout");
+      revalidatePath("/[slug]/a/[productSlug]", "page");
+      revalidatePath(`/preview/${guard.tenant.slug}`, "page");
     }
     revalidatePath("/dashboard/tienda/configuraciones/pagos");
     revalidatePath("/dashboard/tienda/diseno");

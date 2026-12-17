@@ -1,4 +1,47 @@
 /**
+ * Reserved route segments that cannot be used as store slugs.
+ */
+export const RESERVED_SLUGS = new Set([
+  "dashboard",
+  "login",
+  "register",
+  "onboarding",
+  "api",
+  "a",
+  "preview",
+  "restaurant",
+  "reset-password",
+  "forgot-password",
+  "mail",
+  "overview",
+  "catalogo",
+  "menu",
+  "landing",
+  "analytics",
+  "analitica",
+  "configuraciones",
+  "settings",
+  "support",
+  "soporte",
+  "terms",
+  "privacy",
+  "legal",
+  "help",
+  "admin",
+  "robots.txt",
+  "sitemap.xml",
+  "favicon.ico",
+  "images",
+  "luma-platform",
+  "lumbral-platform",
+]);
+
+export function isReservedSlug(slug: string): boolean {
+  const normalized = slug.trim().toLowerCase();
+  return !normalized || RESERVED_SLUGS.has(normalized);
+}
+
+/**
  * Normalizes a string into a short, readable URL-safe slug.
  */
 export function slugifyText(value: string): string {

@@ -5,10 +5,9 @@ import { subscriptionAdminRepository } from "@/lib/repositories/subscription-adm
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { revalidateTenantCache, revalidateMenuCache } from "@/lib/cache";
 import { revalidatePath } from "next/cache";
-import type { PlanKey } from "@/lib/types";
-
 import { assertSuperAdmin } from "@/lib/admin-auth";
-import { prisma } from "@/lib/prisma";
+import { withPlatformAdmin } from "@/lib/db/rls";
+import type { PlanKey } from "@/lib/types";
 
 export type AdminActionResult<T = unknown> = {
   success: boolean;
@@ -28,10 +27,12 @@ async function revalidateTenantUsersAndPaths(tenantId: string, slug?: string) {
       revalidateTenantCache(slug);
       revalidateMenuCache(tenantId, slug);
     }
-    const tenantUsers = await prisma.user.findMany({
-      where: { tenantId },
-      select: { id: true },
-    });
+    const tenantUsers = await withPlatformAdmin((tx) =>
+      tx.user.findMany({
+        where: { tenantId },
+        select: { id: true },
+      })
+    );
     for (const u of tenantUsers) {
       revalidateUserSession(u.id);
     }
@@ -43,7 +44,47 @@ async function revalidateTenantUsersAndPaths(tenantId: string, slug?: string) {
 }
 
 /**
- * Extend a subscription by a number of days or custom end date.
+ * Convert a Demo client to the paid Plan Emprendedor for X days.
+ */
+export async function convertDemoToPaidAction(params: {
+  tenantId: string;
+  days: number;
+  amountCop: number;
+  customPriceCop?: number | null;
+  stackRemainingDays?: boolean;
+  note?: string;
+}): Promise<AdminActionResult> {
+  try {
+    const session = await verifyAdminAuth();
+
+    await subscriptionAdminRepository.convertDemoToPaid({
+      tenantId: params.tenantId,
+      days: params.days,
+      amountCop: params.amountCop,
+      customPriceCop: params.customPriceCop,
+      stackRemainingDays: params.stackRemainingDays,
+      note: params.note,
+      actor: session.email || session.userId,
+    });
+
+    const tenant = await tenantRepository.findById(params.tenantId);
+    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
+
+    return {
+      success: true,
+      message: `Cliente pasado a Plan Emprendedor (${params.days} días)`,
+    };
+  } catch (error) {
+    console.error("convertDemoToPaidAction error:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Error al activar Plan Emprendedor",
+    };
+  }
+}
+
+/**
+ * Extend a subscription (Demo or Plan Emprendedor) by X days or custom end date.
  */
 export async function extendSubscriptionAction(params: {
   subscriptionId: string;
@@ -52,6 +93,7 @@ export async function extendSubscriptionAction(params: {
   newEndDate?: string;
   note?: string;
   amount?: number;
+  customPriceCop?: number | null;
 }): Promise<AdminActionResult> {
   try {
     const session = await verifyAdminAuth();
@@ -62,7 +104,8 @@ export async function extendSubscriptionAction(params: {
       newEndDate: params.newEndDate ? new Date(params.newEndDate) : undefined,
       note: params.note,
       amount: params.amount,
-      actor: session.userId,
+      customPriceCop: params.customPriceCop,
+      actor: session.email || session.userId,
     });
 
     const tenant = await tenantRepository.findById(params.tenantId);
@@ -70,27 +113,28 @@ export async function extendSubscriptionAction(params: {
 
     return {
       success: true,
-      message: `Suscripción extendida exitosamente (+${params.daysToAdd} días)`,
+      message: `Vigencia extendida (+${params.daysToAdd} días)`,
     };
   } catch (error) {
     console.error("Failed to extend subscription:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Error al extender suscripción",
+      message: error instanceof Error ? error.message : "Error al extender vigencia",
     };
   }
 }
 
 /**
- * Explicitly edit subscription start date, expiration date, and lifecycle status.
+ * Explicitly edit subscription plan, start/end dates, and lifecycle status.
  */
 export async function updateSubscriptionDatesAction(params: {
   subscriptionId: string;
   tenantId: string;
+  planKey?: PlanKey;
   startDate: string | null;
   endDate: string | null;
-  trialEndsAt?: string | null;
   status: string;
+  customPriceCop?: number | null;
   note?: string;
 }): Promise<AdminActionResult> {
   try {
@@ -98,12 +142,13 @@ export async function updateSubscriptionDatesAction(params: {
 
     await subscriptionAdminRepository.updateSubscriptionDates({
       subscriptionId: params.subscriptionId,
+      planKey: params.planKey,
       startDate: params.startDate ? new Date(params.startDate) : null,
       endDate: params.endDate ? new Date(params.endDate) : null,
-      trialEndsAt: params.trialEndsAt ? new Date(params.trialEndsAt) : null,
       status: params.status,
+      customPriceCop: params.customPriceCop,
       note: params.note,
-      actor: session.userId,
+      actor: session.email || session.userId,
     });
 
     const tenant = await tenantRepository.findById(params.tenantId);
@@ -111,7 +156,7 @@ export async function updateSubscriptionDatesAction(params: {
 
     return {
       success: true,
-      message: "Fechas y estado de la suscripción actualizados correctamente",
+      message: "Plan, fechas y estado actualizados",
     };
   } catch (error) {
     console.error("Failed to update subscription dates:", error);
@@ -123,129 +168,23 @@ export async function updateSubscriptionDatesAction(params: {
 }
 
 /**
- * Upgrade or change a tenant's plan from the admin management panel.
- */
-export async function changeTenantPlanAdminAction(params: {
-  tenantId: string;
-  newPlanKey: PlanKey;
-  resetCycle: boolean;
-  cycleDays?: number;
-  note?: string;
-}): Promise<AdminActionResult> {
-  try {
-    const session = await verifyAdminAuth();
-
-    await subscriptionAdminRepository.changeTenantPlanAdmin({
-      tenantId: params.tenantId,
-      newPlanKey: params.newPlanKey,
-      resetCycle: params.resetCycle,
-      cycleDays: params.cycleDays,
-      note: params.note,
-      actor: session.userId,
-    });
-
-    const tenant = await tenantRepository.findById(params.tenantId);
-    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
-
-    return {
-      success: true,
-      message: `Plan actualizado a ${params.newPlanKey} correctamente`,
-    };
-  } catch (error) {
-    console.error("Failed to change plan:", error);
-    return {
-      success: false,
-      message: error instanceof Error ? error.message : "Error al cambiar de plan",
-    };
-  }
-}
-
-/**
- * Grant or override a specific feature permission for a tenant.
- */
-export async function saveFeatureOverrideAction(params: {
-  tenantId: string;
-  feature: string;
-  value: string;
-  reason?: string;
-  expiresAt?: string | null;
-}): Promise<AdminActionResult> {
-  try {
-    const session = await verifyAdminAuth();
-
-    await subscriptionAdminRepository.setFeatureOverride({
-      tenantId: params.tenantId,
-      feature: params.feature,
-      value: params.value,
-      reason: params.reason,
-      expiresAt: params.expiresAt ? new Date(params.expiresAt) : null,
-      actor: session.userId,
-    });
-
-    const tenant = await tenantRepository.findById(params.tenantId);
-    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
-
-    return {
-      success: true,
-      message: `Permiso '${params.feature}' actualizado a: ${params.value}`,
-    };
-  } catch (error) {
-    console.error("Failed to save feature override:", error);
-    return {
-      success: false,
-      message: error instanceof Error ? error.message : "Error al guardar permiso",
-    };
-  }
-}
-
-/**
- * Remove a specific feature override for a tenant (restores default plan limit).
- */
-export async function removeFeatureOverrideAction(params: {
-  tenantId: string;
-  feature: string;
-}): Promise<AdminActionResult> {
-  try {
-    const session = await verifyAdminAuth();
-
-    await subscriptionAdminRepository.removeFeatureOverride({
-      tenantId: params.tenantId,
-      feature: params.feature,
-      actor: session.userId,
-    });
-
-    const tenant = await tenantRepository.findById(params.tenantId);
-    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
-
-    return {
-      success: true,
-      message: `Permiso '${params.feature}' restablecido al valor por defecto del plan`,
-    };
-  } catch (error) {
-    console.error("Failed to remove feature override:", error);
-    return {
-      success: false,
-      message: error instanceof Error ? error.message : "Error al restablecer permiso",
-    };
-  }
-}
-
-/**
- * Toggle restaurant active / suspended state.
+ * Toggle store active / blocked state (and optionally block/unblock its owner users).
  */
 export async function toggleTenantStatusAction(params: {
   tenantId: string;
   isActive: boolean;
+  blockUsers?: boolean;
   reason?: string;
 }): Promise<AdminActionResult> {
   try {
     const session = await verifyAdminAuth();
 
-    await subscriptionAdminRepository.updateTenantSettings({
+    await subscriptionAdminRepository.toggleTenantStatus({
       tenantId: params.tenantId,
       isActive: params.isActive,
+      blockUsers: params.blockUsers,
       reason: params.reason,
-      actor: session.userId,
+      actor: session.email || session.userId,
     });
 
     const tenant = await tenantRepository.findById(params.tenantId);
@@ -253,114 +192,52 @@ export async function toggleTenantStatusAction(params: {
 
     return {
       success: true,
-      message: `Tienda ${params.isActive ? "habilitada" : "suspendida"} correctamente`,
+      message: params.isActive
+        ? "Tienda reactivada"
+        : "Tienda bloqueada y pausada del catálogo público",
     };
   } catch (error) {
     console.error("Failed to toggle tenant status:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Error al cambiar estado del negocio",
+      message: error instanceof Error ? error.message : "Error al cambiar estado de la tienda",
     };
   }
 }
 
 /**
- * Block a store for non-payment (suspends tenant + marks subscription PAST_DUE) or reactivate it.
+ * Permanently delete a store after verifying typed slug confirmation.
  */
-export async function blockForNonPaymentAction(params: {
+export async function deleteTenantAction(params: {
   tenantId: string;
-  subscriptionId?: string;
-  block: boolean;
-  reason?: string;
-}): Promise<AdminActionResult> {
-  try {
-    const session = await verifyAdminAuth();
-    const note =
-      params.reason?.trim() ||
-      (params.block ? "Suspendido por impago desde Panel Admin" : "Reactivado desde Panel Admin");
-
-    await prisma.$transaction(async (tx) => {
-      await tx.tenant.update({
-        where: { id: params.tenantId },
-        data: { isActive: !params.block },
-      });
-
-      if (params.subscriptionId) {
-        await tx.subscription.update({
-          where: { id: params.subscriptionId },
-          data: { status: params.block ? "PAST_DUE" : "ACTIVE" },
-        });
-
-        await tx.billingEvent.create({
-          data: {
-            subscriptionId: params.subscriptionId,
-            type: params.block ? "PAYMENT_FAILED" : "SUBSCRIPTION_RENEWED",
-            note,
-            metadata: JSON.stringify({
-              action: params.block ? "BLOCKED_FOR_NON_PAYMENT" : "REACTIVATED",
-              actor: session.email || session.userId,
-            }),
-          },
-        });
-      }
-    });
-
-    const tenant = await tenantRepository.findById(params.tenantId);
-    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
-
-    return {
-      success: true,
-      message: params.block
-        ? "Tienda bloqueada por impago y marcada como PAST_DUE"
-        : "Tienda reactivada correctamente",
-    };
-  } catch (error) {
-    console.error("blockForNonPaymentAction error:", error);
-    return {
-      success: false,
-      message: error instanceof Error ? error.message : "Error al actualizar estado de pago",
-    };
-  }
-}
-
-/**
- * Update restaurant ordering capabilities (dine in, takeout, delivery, WhatsApp ordering).
- */
-export async function updateTenantCapabilitiesAction(params: {
-  tenantId: string;
-  allowDineIn?: boolean;
-  allowTakeout?: boolean;
-  allowDelivery?: boolean;
-  isMenuOnly?: boolean;
-  allowWhatsAppOrdering?: boolean;
-  whatsappNumber?: string | null;
+  confirmationSlug: string;
 }): Promise<AdminActionResult> {
   try {
     const session = await verifyAdminAuth();
 
-    await subscriptionAdminRepository.updateTenantSettings({
+    const deleted = await subscriptionAdminRepository.deleteTenant({
       tenantId: params.tenantId,
-      allowDineIn: params.allowDineIn,
-      allowTakeout: params.allowTakeout,
-      allowDelivery: params.allowDelivery,
-      isMenuOnly: params.isMenuOnly,
-      allowWhatsAppOrdering: params.allowWhatsAppOrdering,
-      whatsappNumber: params.whatsappNumber,
-      actor: session.userId,
+      confirmationSlug: params.confirmationSlug,
+      currentAdminId: session.userId,
     });
 
-    const tenant = await tenantRepository.findById(params.tenantId);
-    await revalidateTenantUsersAndPaths(params.tenantId, tenant?.slug);
+    for (const uid of deleted.deletedUserIds) {
+      revalidateUserSession(uid);
+    }
+    revalidateTenantCache(deleted.slug);
+    revalidateMenuCache(params.tenantId, deleted.slug);
+    revalidatePath("/a/g/s");
+    revalidatePath("/", "layout");
 
     return {
       success: true,
-      message: "Capacidades del restaurante actualizadas correctamente",
+      message: `Tienda "${deleted.name}" eliminada permanentemente`,
     };
   } catch (error) {
-    console.error("Failed to update tenant capabilities:", error);
+    console.error("deleteTenantAction error:", error);
     return {
       success: false,
-      message: error instanceof Error ? error.message : "Error al actualizar capacidades",
+      message: error instanceof Error ? error.message : "Error al eliminar la tienda",
     };
   }
 }
@@ -370,15 +247,21 @@ export async function updateTenantCapabilitiesAction(params: {
  */
 export async function getSubscriptionAuditHistoryAction(
   subscriptionId: string
-): Promise<AdminActionResult<Array<{
-  id: string;
-  createdAt: string;
-  type: string;
-  amount: number | null;
-  currency: string;
-  note: string | null;
-  metadata: Record<string, unknown> | null;
-}>>> {
+): Promise<
+  AdminActionResult<
+    Array<{
+      id: string;
+      createdAt: string;
+      type: string;
+      amount: number | null;
+      currency: string;
+      fromPlanKey: string | null;
+      toPlanKey: string | null;
+      note: string | null;
+      metadata: Record<string, unknown> | null;
+    }>
+  >
+> {
   try {
     await verifyAdminAuth();
 
@@ -399,6 +282,8 @@ export async function getSubscriptionAuditHistoryAction(
         type: e.type,
         amount: e.amount,
         currency: e.currency,
+        fromPlanKey: e.fromPlanKey,
+        toPlanKey: e.toPlanKey,
         note: e.note,
         metadata: meta,
       };

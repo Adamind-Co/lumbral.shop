@@ -7,6 +7,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Heart,
   Maximize2,
   MessageCircle,
@@ -24,10 +25,14 @@ import type { ProductRecommendationType } from "@/lib/types/product";
 import type { LumaProductDetailProps } from "../../contracts";
 import { BOUTIQUE_MINIMAL_META } from "../utils/config";
 import { useProductDetailState } from "../../shared/useProductDetailState";
+import { getTemplateById, resolveStoredTemplateParams } from "@/lib/templates/registry";
 import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaSocialDock } from "../../shared/LumaSocialDock";
 import { CartDrawer } from "@/components/public/CartDrawer";
+import { BoutiqueSidebar } from "./BoutiqueIslands";
+import { ViewportMotionGrid } from "../../shared/ViewportMotion";
+import { BoutiqueMotionDisclosure, useBoutiquePhotoMotion } from "./BoutiqueMotion";
 import styles from "./BoutiqueMinimalProductDetail.module.css";
 
 function getRecIcon(type: ProductRecommendationType) {
@@ -55,9 +60,18 @@ export function BoutiqueMinimalProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
-  const primaryColor =
-    landing.themeConfig.primaryColor || BOUTIQUE_MINIMAL_META.defaultPrimaryColor;
-  const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
+  const tplParams = resolveStoredTemplateParams("boutique-minimal", landing.themeConfig);
+  const theme = getTemplateById("boutique-minimal").themes?.find((item) => item.id === tplParams.palette)
+    ?? getTemplateById("boutique-minimal").themes?.[0];
+  const primaryColor = theme?.primaryColor ?? BOUTIQUE_MINIMAL_META.defaultPrimaryColor;
+  const motionLevel = String(tplParams.motionLevel ?? "subtle");
+  const description = item.description?.trim();
+  const descriptionExcerpt = description && description.length > 160
+    ? description.slice(0, 160).replace(/\s+\S*$/, "").trimEnd() + "…"
+    : null;
+  const announcementText = String(tplParams.announcementText ?? "").trim();
+  const showAnnouncementBar = Boolean(tplParams.showAnnouncementBar) &&
+    announcementText !== "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN";
 
   const {
     images,
@@ -88,23 +102,36 @@ export function BoutiqueMinimalProductDetail({
     recommendations,
     formatCOP,
   } = useProductDetailState({ tenant, item });
+  const photoRef = useBoutiquePhotoMotion(currentPhoto, motionLevel);
 
   return (
     <div
       className={styles.root}
       data-template-product-detail="boutique-minimal"
       data-luma-motion={motionLevel}
-      style={{ "--bm-primary": primaryColor } as React.CSSProperties}
+      style={{
+        "--bm-primary": primaryColor,
+        "--bm-accent": theme?.accentColor ?? primaryColor,
+        "--bm-bg": theme?.backgroundColor ?? "#F7F3ED",
+        "--bm-surface": theme?.surfaceColor ?? "#FFFCF7",
+        "--bm-ink": theme?.textColor ?? "#27211F",
+        "--bm-muted": theme?.mutedColor ?? "#706761",
+      } as React.CSSProperties}
     >
-      <div className={styles.announceBar}>
-        {landing.heroConfig.subheadline || "PEDIDO POR WHATSAPP • NUEVA COLECCIÓN"}
-      </div>
+      {showAnnouncementBar && announcementText && (
+        <div className={styles.announceBar}>{announcementText}</div>
+      )}
 
       <header className={styles.header}>
-        <Link href={`/${tenant.slug}`} className={styles.backLink}>
-          <ArrowLeft size={15} />
-          <span>Catálogo</span>
-        </Link>
+        <BoutiqueSidebar title="Explorar la tienda" motionLevel={motionLevel}>
+          {(close) => (
+            <nav className={styles.productMenu} aria-label="Navegación de la ficha" data-boutique-menu>
+              <Link href={`/${tenant.slug}`} onClick={close}><ArrowLeft size={17} /> Catálogo</Link>
+              <a href="#product-details" onClick={close}>Detalles del artículo</a>
+              {recommendations.length > 0 && <a href="#product-notes" onClick={close}>Notas y guías</a>}
+            </nav>
+          )}
+        </BoutiqueSidebar>
 
         <LumaBrandMark
           name={tenant.name}
@@ -157,22 +184,19 @@ export function BoutiqueMinimalProductDetail({
             </>
           )}
           <span>·</span>
-          <span>{item.name}</span>
+          <span className={styles.breadcrumbCurrent} aria-current="page" title={item.name}>{item.name}</span>
         </nav>
 
-        <div className={styles.productGrid}>
+        <div className={styles.productGrid} id="product-details">
           {/* Editorial Portrait Gallery */}
           <div className={styles.galleryCol}>
             <div className={styles.mainImageBox}>
               <div className={styles.innerFrame} />
-              {pricing.hasDiscount && pricing.badgeText && (
-                <span className={styles.discountBadge}>{pricing.badgeText}</span>
-              )}
-
               {currentPhoto ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    ref={photoRef}
                     src={currentPhoto}
                     alt={item.name}
                     className={styles.mainImage}
@@ -236,7 +260,7 @@ export function BoutiqueMinimalProductDetail({
           {/* Boutique Ivory Card */}
           <div className={styles.infoCard}>
             <div className={styles.titleRow}>
-              <h1 className={styles.productTitle}>{item.name}</h1>
+              <h1 className={styles.productTitle} title={item.name}>{item.name}</h1>
               <button
                 type="button"
                 className={`${styles.shareBtn} ${copied ? styles.shareBtnCopied : ""}`}
@@ -252,13 +276,13 @@ export function BoutiqueMinimalProductDetail({
                 <span className={styles.effectivePrice}>
                   {formatCOP(pricing.effectivePrice)}
                 </span>
-                {pricing.hasDiscount && pricing.originalPrice && (
+                {pricing.hasDiscount && pricing.originalPrice !== null && (
                   <>
                     <span className={styles.originalPrice}>
                       {formatCOP(pricing.originalPrice)}
                     </span>
-                    <span className={styles.savingsPill}>
-                      Ahorras {formatCOP(pricing.savingsAmount)}
+                    <span className={styles.savingsPill} title={pricing.badgeText ?? undefined}>
+                      −{pricing.discountPercent}%
                     </span>
                   </>
                 )}
@@ -280,32 +304,57 @@ export function BoutiqueMinimalProductDetail({
               <span className={styles.heartLine} />
             </div>
 
-            {item.description && <p className={styles.description}>{item.description}</p>}
+            {descriptionExcerpt ? (
+              <BoutiqueMotionDisclosure
+                className={styles.descriptionDetails}
+                level={motionLevel}
+                summary={
+                  <summary className={styles.descriptionSummary}>
+                    <span className={styles.descriptionExcerpt}>{descriptionExcerpt}</span>
+                    <span className={styles.readMore}>Leer descripción completa</span>
+                    <span className={styles.readLess}>Ocultar descripción</span>
+                  </summary>
+                }
+              >
+                <p className={styles.description}>{description}</p>
+              </BoutiqueMotionDisclosure>
+            ) : description && <p className={styles.description}>{description}</p>}
 
             {item.modifierGroups && item.modifierGroups.length > 0 && (
               <div className={styles.modifiersBlock}>
                 {item.modifierGroups.map((group) => {
                   const chosen = selections[group.id] || [];
-                  const isSingle = group.maxSelections === 1;
                   return (
-                    <div key={group.id} className={styles.groupCard}>
-                      <div className={styles.groupHeader}>
-                        <div>
-                          <h3 className={styles.groupTitle}>{group.name}</h3>
-                          {group.maxSelections > 1 && (
-                            <span className={styles.groupHint}>
-                              {group.minSelections > 0
-                                ? `Mínimo ${group.minSelections} · Máximo ${group.maxSelections}`
-                                : `Hasta ${group.maxSelections} opciones`}
-                            </span>
+                    <BoutiqueMotionDisclosure
+                      key={group.id}
+                      className={styles.groupCard}
+                      level={motionLevel}
+                      summary={
+                        <summary className={styles.groupHeader}>
+                          <div>
+                            <span className={styles.groupTitle}>{group.name}</span>
+                            {chosen.length > 0 && (
+                              <span className={styles.groupHint}>
+                                {group.options.filter((option) => chosen.includes(option.id)).map((option) => option.name).join(", ")}
+                              </span>
+                            )}
+                            {group.maxSelections > 1 && (
+                              <span className={styles.groupHint}>
+                                {group.minSelections > 0
+                                  ? `Mínimo ${group.minSelections} · Máximo ${group.maxSelections}`
+                                  : `Hasta ${group.maxSelections} opciones`}
+                              </span>
+                            )}
+                          </div>
+                          {group.isRequired ? (
+                            <span className={styles.badgeRequired}>Obligatorio</span>
+                          ) : (
+                            <span className={styles.badgeOptional}>Opcional</span>
                           )}
-                        </div>
-                        {group.isRequired ? (
-                          <span className={styles.badgeRequired}>Obligatorio</span>
-                        ) : (
-                          <span className={styles.badgeOptional}>Opcional</span>
-                        )}
-                      </div>
+                          <ChevronDown className={styles.disclosureIcon} size={16} aria-hidden="true" />
+                        </summary>
+                      }
+                    >
 
                       <div className={styles.optionList}>
                         {group.options
@@ -313,31 +362,29 @@ export function BoutiqueMinimalProductDetail({
                           .map((opt) => {
                             const selected = chosen.includes(opt.id);
                             return (
-                              <div
+                              <label
                                 key={opt.id}
                                 className={`${styles.optionRow} ${
                                   selected ? styles.optionRowSelected : ""
                                 }`}
-                                onClick={() =>
-                                  toggleOption(group.id, opt.id, group.maxSelections)
-                                }
                               >
                                 <div className={styles.optionLeft}>
                                   <input
-                                    type={isSingle ? "radio" : "checkbox"}
+                                    type="checkbox"
                                     checked={selected}
-                                    readOnly
+                                    disabled={!selected && group.maxSelections > 1 && chosen.length >= group.maxSelections}
+                                    onChange={() => toggleOption(group.id, opt.id, group.maxSelections)}
                                   />
                                   <span>{opt.name}</span>
                                 </div>
                                 <span className={styles.optionExtra}>
                                   {opt.priceExtra > 0 ? `+${formatCOP(opt.priceExtra)}` : "Incluido"}
                                 </span>
-                              </div>
+                              </label>
                             );
                           })}
                       </div>
-                    </div>
+                    </BoutiqueMotionDisclosure>
                   );
                 })}
               </div>
@@ -377,7 +424,7 @@ export function BoutiqueMinimalProductDetail({
         </div>
 
         {recommendations.length > 0 && (
-          <section className={styles.sectionWrap}>
+          <section className={styles.sectionWrap} id="product-notes">
             <h2 className={styles.sectionHeading}>Cuidados y recomendaciones</h2>
             <div className={styles.sectionHeartDivider}>
               <span className={styles.sectionHeartLine} />
@@ -385,13 +432,21 @@ export function BoutiqueMinimalProductDetail({
               <span className={styles.sectionHeartLine} />
             </div>
 
-            <div className={styles.recGrid}>
+            <ViewportMotionGrid className={styles.recGrid} level={motionLevel}>
               {recommendations.map((rec) => (
-                <article key={rec.id} className={styles.recCard}>
-                  <div className={styles.recHeader}>
-                    <span className={styles.recIcon}>{getRecIcon(rec.type)}</span>
-                    <h3 className={styles.recTitle}>{rec.title}</h3>
-                  </div>
+                <BoutiqueMotionDisclosure
+                  key={rec.id}
+                  className={styles.recCard}
+                  level={motionLevel}
+                  reveal
+                  summary={
+                    <summary className={styles.recHeader}>
+                      <span className={styles.recIcon}>{getRecIcon(rec.type)}</span>
+                      <span className={styles.recTitle}>{rec.title}</span>
+                      <ChevronDown className={styles.disclosureIcon} size={16} aria-hidden="true" />
+                    </summary>
+                  }
+                >
 
                   {rec.content && <p className={styles.recContent}>{rec.content}</p>}
 
@@ -431,9 +486,9 @@ export function BoutiqueMinimalProductDetail({
                       onClick={() => setLightboxSrc(rec.imageUrl!)}
                     />
                   )}
-                </article>
+                </BoutiqueMotionDisclosure>
               ))}
-            </div>
+            </ViewportMotionGrid>
           </section>
         )}
 

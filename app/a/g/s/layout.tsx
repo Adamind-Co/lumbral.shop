@@ -7,7 +7,7 @@ import styles from "./layout.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Luma Command Center",
+  title: "Luma Admin",
   robots: {
     index: false,
     follow: false,
@@ -22,14 +22,10 @@ export default async function ObfuscatedAdminLayout({
 }) {
   const session = await getSession();
 
-  // If not logged in, redirect to login with return path
   if (!session) {
     redirect("/login?redirect=/a/g/s");
   }
 
-  // Strict Security Check:
-  // If the user is NOT a Super Administrator, return 404 (Not Found)
-  // This prevents malicious actors from knowing this obfuscated path exists.
   if (!isSuperAdmin(session)) {
     notFound();
   }
@@ -42,11 +38,11 @@ export default async function ObfuscatedAdminLayout({
         position="bottom-right"
         toastOptions={{
           style: {
-            fontFamily: "var(--font-display)",
+            fontFamily: "var(--font-inter), Inter, sans-serif",
             fontSize: "0.875rem",
-            border: "1.5px solid #CBD5E1",
+            border: "1px solid #E4E7EC",
             borderRadius: "10px",
-            boxShadow: "0 4px 20px rgba(15,23,42,0.12)",
+            boxShadow: "0 10px 28px rgba(15, 23, 42, 0.1)",
           },
         }}
         richColors

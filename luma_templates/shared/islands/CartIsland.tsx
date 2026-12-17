@@ -6,7 +6,7 @@ import { ShoppingBag } from "lucide-react";
 import { reconcileCartWithCatalog, useCartStore } from "@/lib/storefront/core/cart-store";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
 import { isStoreOpenNow } from "@/lib/utils";
-import type { TemplateId } from "@/lib/types/landing";
+import type { MotionLevel, TemplateId } from "@/lib/types/landing";
 import type {
   LumaBusinessHour,
   LumaCartDrawerComponent,
@@ -37,11 +37,33 @@ const TEMPLATE_CART_DRAWERS: Partial<Record<TemplateId, LumaCartDrawerComponent>
       ),
     { ssr: false }
   ),
+  "bakery-cakes": dynamic(
+    () =>
+      import("../../bakery-cakes/components/BakeryCartDrawer").then(
+        (mod) => mod.BakeryCartDrawer
+      ),
+    { ssr: false }
+  ),
+  "pet-market": dynamic(
+    () =>
+      import("../../pet-market/components/PetCartDrawer").then(
+        (mod) => mod.PetCartDrawer
+      ),
+    { ssr: false }
+  ),
+  "modern-market": dynamic(
+    () =>
+      import("../../modern-market/components/ModernCartDrawer").then(
+        (mod) => mod.ModernCartDrawer
+      ),
+    { ssr: false }
+  ),
 };
 
 interface CartIslandProps {
   tenantId: string;
   templateId?: TemplateId;
+  motionLevel?: MotionLevel;
   brandColor: string;
   buttonTextColor?: string;
   isStoreOpenFallback: boolean;
@@ -61,6 +83,8 @@ interface CartIslandProps {
   stickyStyle?: React.CSSProperties;
   showStickyBar?: boolean;
   showHeaderPill?: boolean;
+  minLeadHours?: number;
+  deliveryZonesInfo?: string;
 }
 
 /**
@@ -70,6 +94,7 @@ interface CartIslandProps {
 export function CartIsland({
   tenantId,
   templateId,
+  motionLevel,
   brandColor,
   buttonTextColor = "#FFFFFF",
   isStoreOpenFallback,
@@ -89,6 +114,8 @@ export function CartIsland({
   stickyStyle,
   showStickyBar = true,
   showHeaderPill = true,
+  minLeadHours,
+  deliveryZonesInfo,
 }: CartIslandProps) {
   const { cart, setCart } = useCartStore(tenantId, isPreview);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -119,6 +146,7 @@ export function CartIsland({
       {showHeaderPill && (
         <button
           type="button"
+          data-luma-cart-pill="true"
           className={pillClassName}
           style={pillStyle}
           aria-label="Abrir carrito"
@@ -148,6 +176,7 @@ export function CartIsland({
         <ActiveCartDrawer
           tenantId={tenantId}
           isOpen={isCartOpen}
+          motionLevel={motionLevel}
           onClose={() => setIsCartOpen(false)}
           cart={cart}
           setCart={setCart}
@@ -158,6 +187,8 @@ export function CartIsland({
           allowDelivery={allowDelivery}
           allowWhatsAppOrdering={allowWhatsAppOrdering}
           whatsappNumber={whatsappNumber}
+          minLeadHours={minLeadHours}
+          deliveryZonesInfo={deliveryZonesInfo}
         />
       )}
     </>

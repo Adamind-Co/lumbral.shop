@@ -20,6 +20,7 @@ export function isSuperAdminEmail(email?: string | null): boolean {
 export function isSuperAdmin(session?: SessionPayload | null): boolean {
   if (!session) return false;
   if ((session.role as string) === "SUPERADMIN") return true;
+  if (!session.emailVerified) return false;
   return isSuperAdminEmail(session.email);
 }
 

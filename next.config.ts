@@ -9,31 +9,37 @@ const remotePatterns = env.security.imageRemoteHostnames.map((hostname) => ({
   pathname: "/**",
 }));
 
-const corsOrigin =
-  env.security.corsAllowedOrigins.length > 0
-    ? env.security.corsAllowedOrigins.join(", ")
-    : env.nodeEnv === "development"
-      ? "*"
-      : env.appUrl;
+const frameAncestors = env.analytics.umamiOrigin
+  ? `frame-ancestors 'self' ${env.analytics.umamiOrigin}`
+  : "frame-ancestors 'self'";
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  {
+    key: "Content-Security-Policy",
+    value: frameAncestors,
+  },
+  ...(env.nodeEnv === "production"
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ]
+    : []),
+];
 
 const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/_next/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: corsOrigin },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,OPTIONS,HEAD" },
-          { key: "Access-Control-Allow-Headers", value: "*" },
-        ],
-      },
-      {
         source: "/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: corsOrigin },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,OPTIONS,HEAD" },
-          { key: "Access-Control-Allow-Headers", value: "*" },
-        ],
+        headers: securityHeaders,
       },
     ];
   },

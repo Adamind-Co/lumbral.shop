@@ -39,7 +39,8 @@ export function StorePaymentMethodsCard({
 
   const handleToggleMethod = (id: PaymentMethodId) => {
     const next = new Set(selectedSet);
-    if (next.has(id)) {
+    const adding = !next.has(id);
+    if (!adding) {
       next.delete(id);
     } else {
       next.add(id);
@@ -47,6 +48,7 @@ export function StorePaymentMethodsCard({
     const ordered = catalog.map((m) => m.id).filter((mId) => next.has(mId));
     setConfig((prev) => ({
       ...prev,
+      showPaymentMethods: adding || (ordered.length > 0 && prev.showPaymentMethods),
       paymentMethods: ordered,
     }));
   };

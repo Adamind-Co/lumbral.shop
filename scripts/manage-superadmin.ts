@@ -22,8 +22,12 @@ import { getEnv } from "../lib/config/env";
 const env = getEnv();
 
 let connectionString = env.database.url;
-if (connectionString.includes("?pgbouncer=true")) {
-  connectionString = connectionString.replace("?pgbouncer=true", "");
+try {
+  const parsed = new URL(connectionString);
+  parsed.searchParams.delete("pgbouncer");
+  connectionString = parsed.toString();
+} catch {
+  // leave raw string if unparseable
 }
 
 const pool = new Pool({
@@ -83,13 +87,15 @@ async function createSuperAdmin(email: string, password: string, name: string) {
   });
 
   if (!systemTenant) {
-    const starterPlan = await prisma.plan.findFirst();
+    const starterPlan =
+      (await prisma.plan.findUnique({ where: { key: "EMPRENDEDOR" } })) ??
+      (await prisma.plan.findFirst());
     systemTenant = await prisma.tenant.create({
       data: {
         name: "Luma Platform HQ",
         slug: "luma-platform",
         country: env.defaultCountry,
-        isMenuOnly: true,
+        onboarding: true,
       },
     });
 
@@ -174,8 +180,8 @@ async function main() {
     const email = args[1];
     const password = args[2];
     const name = args[3] || "Super Administrador";
-    if (!email || !password) {
-      console.error("Uso: npx tsx scripts/manage-superadmin.ts create <email> <password> [nombre]");
+    if (!email || !password || password.length < 8) {
+      console.error("Uso: npx tsx scripts/manage-superadmin.ts create <email> <password(min 8)> [nombre]");
       process.exit(1);
     }
     await createSuperAdmin(email, password, name);

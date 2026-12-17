@@ -12,24 +12,39 @@ interface LumaPaymentMethodsBarProps {
   footerConfig?: FooterConfig | null;
   tone?: "light" | "warm" | "dark";
   title?: string;
+  logoColor?: "original" | "white";
+  surface?: "transparent" | "pill";
 }
 
 function PaymentMethodPill({
   method,
+  logoColor,
+  surface = "transparent",
 }: {
   method: PaymentMethodDefinition;
+  logoColor: LumaPaymentMethodsBarProps["logoColor"];
+  surface?: LumaPaymentMethodsBarProps["surface"];
 }) {
+  const isPill = surface === "pill";
   return (
     <span
       data-payment-method={method.id}
-      title={method.label}
       style={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
+        minHeight: isPill ? 34 : 40,
+        padding: isPill ? "4px 10px" : undefined,
+        borderRadius: isPill ? 6 : undefined,
+        background: isPill ? "rgba(255, 255, 255, 0.96)" : undefined,
       }}
     >
-      <PaymentMethodLogo method={method} width={84} height={42} />
+      <PaymentMethodLogo
+        method={method}
+        width={isPill ? 84 : 100}
+        height={isPill ? 20 : 52}
+        color={logoColor}
+      />
     </span>
   );
 }
@@ -42,6 +57,8 @@ export function LumaPaymentMethodsBar({
   footerConfig,
   tone = "light",
   title = "Medios de pago aceptados",
+  logoColor = "original",
+  surface = "transparent",
 }: LumaPaymentMethodsBarProps) {
   if (!footerConfig?.showPaymentMethods) return null;
 
@@ -83,9 +100,19 @@ export function LumaPaymentMethodsBar({
       >
         {title}
       </span>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 16px", alignItems: "center" }}>
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "12px 16px",
+        alignItems: "center",
+      }}>
         {activeMethods.map((method) => (
-          <PaymentMethodPill key={method.id} method={method} />
+          <PaymentMethodPill
+            key={method.id}
+            method={method}
+            logoColor={logoColor}
+            surface={surface}
+          />
         ))}
       </div>
     </div>

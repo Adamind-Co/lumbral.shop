@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +15,7 @@ import {
   Lock,
   Maximize2,
   MessageCircle,
+  Ruler,
   Share2,
   ShoppingBag,
   Store,
@@ -28,9 +32,10 @@ import { UrbanStoreFooter } from "./UrbanStoreFooter";
 import styles from "./UrbanCatalogProductDetail.module.css";
 
 /**
- * Vista de detalle de producto dedicada a la plantilla Urban Catalog.
- * Incluye galería de estudio #ECEFF1, precios con descuento destacado,
- * selector en grilla para variantes/tallas, CTA arquitectónico y notas desplegables (acordeón).
+ * Vista de detalle de producto dedicada a la plantilla `urban-catalog` (mobile-first):
+ * - Galería acotada al ~58% de pantalla sin recorte, swipe táctil y contador "1/N" en móvil.
+ * - Jerarquía: Nombre -> Precio -> Talla/Opciones -> Compra -> Envíos -> Descripción única.
+ * - Barra fija inferior cuando el botón principal sale de pantalla.
  */
 export function UrbanCatalogProductDetail({
   tenant,
@@ -38,8 +43,37 @@ export function UrbanCatalogProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const router = useRouter();
   const primaryColor = "#111111";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [highlightedGroupId, setHighlightedGroupId] = useState<string | null>(null);
+  const [isMainCtaVisible, setIsMainCtaVisible] = useState(true);
+
+  const detailRootRef = useRef<HTMLDivElement>(null);
+  const modifiersRef = useRef<HTMLDivElement>(null);
+  const purchaseRowRef = useRef<HTMLDivElement>(null);
+  const accordionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const touchStartX = useRef<number | null>(null);
+
+  useGSAP(
+    () => {
+      if (motionLevel === "none" || typeof window.matchMedia !== "function") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-detail-reveal]", {
+          autoAlpha: 0,
+          y: 14,
+          duration: 0.36,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "opacity,visibility,transform",
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: detailRootRef, dependencies: [item.id, motionLevel], revertOnUpdate: true }
+  );
 
   const {
     images,
@@ -53,6 +87,7 @@ export function UrbanCatalogProductDetail({
     pricing,
     selections,
     toggleOption,
+    missingRequiredGroup,
     isSelectionValid,
     lineSubtotal,
     quantity,
@@ -71,17 +106,110 @@ export function UrbanCatalogProductDetail({
     formatCOP,
   } = useProductDetailState({ tenant, item });
 
-  // Accordion state for notes/description/details (title + collapsible content)
-  const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
-    description: false,
-  });
+  const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
 
   const toggleAccordion = (key: string) => {
     setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  useEffect(() => {
+    const target = purchaseRowRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsMainCtaVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [item.id]);
+
+  const sizeGuideRec = useMemo(
+    () =>
+      recommendations.find(
+        (rec) =>
+          rec.type === "size_guide" ||
+          /(talla|medida|size|gu[ií]a)/i.test(rec.title) ||
+          Boolean(rec.columns && rec.columns.length > 0)
+      ) ?? null,
+    [recommendations]
+  );
+
+  const openSizeGuide = useCallback(() => {
+    if (!sizeGuideRec) return;
+    setOpenAccordions((prev) => ({ ...prev, [sizeGuideRec.id]: true }));
+    requestAnimationFrame(() => {
+      accordionRefs.current[sizeGuideRec.id]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+  }, [sizeGuideRec]);
+
+  const handleBackToCatalog = useCallback(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.history.length > 1 &&
+      document.referrer.startsWith(window.location.origin)
+    ) {
+      router.back();
+      return;
+    }
+    router.push(`/${tenant.slug}`);
+  }, [router, tenant.slug]);
+
+  const handlePrimaryCtaClick = useCallback(() => {
+    if (!item.isAvailable) return;
+    if (!isSelectionValid && missingRequiredGroup) {
+      setHighlightedGroupId(missingRequiredGroup.id);
+      modifiersRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      setTimeout(() => setHighlightedGroupId(null), 1600);
+      return;
+    }
+    handleAddToCart();
+  }, [item.isAvailable, isSelectionValid, missingRequiredGroup, handleAddToCart]);
+
+  const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || images.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX;
+    if (typeof endX !== "number") return;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 36) return;
+    if (delta < 0) {
+      goNextImage();
+    } else {
+      goPrevImage();
+    }
+  };
+
+  const hasLongDescription = (item.description?.trim().length ?? 0) > 150;
+  const missingIsSize = Boolean(
+    missingRequiredGroup && /(talla|size)/i.test(missingRequiredGroup.name)
+  );
+  const ctaBaseLabel = !item.isAvailable
+    ? "Agotado"
+    : !isSelectionValid
+      ? missingIsSize
+        ? "Selecciona tu talla"
+        : "Selecciona una opción"
+      : "Agregar al carrito";
+
   return (
     <div
+      ref={detailRootRef}
       className={styles.root}
       data-template-product-detail="urban-catalog"
       data-luma-motion={motionLevel}
@@ -89,10 +217,14 @@ export function UrbanCatalogProductDetail({
     >
       {/* Top Bar */}
       <header className={styles.topNav}>
-        <Link href={`/${tenant.slug}`} className={styles.backLink}>
-          <ArrowLeft size={16} />
-          <span>Catálogo</span>
-        </Link>
+        <button
+          type="button"
+          className={styles.backLink}
+          aria-label="Volver al catálogo"
+          onClick={handleBackToCatalog}
+        >
+          <ArrowLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
 
         <LumaBrandMark
           name={tenant.name}
@@ -108,7 +240,7 @@ export function UrbanCatalogProductDetail({
           aria-label="Abrir carrito"
           onClick={() => setCartOpen(true)}
         >
-          <ShoppingBag size={15} />
+          <ShoppingBag size={20} strokeWidth={2} aria-hidden="true" />
           <span className={styles.cartCount}>{totalItems}</span>
         </button>
       </header>
@@ -149,12 +281,12 @@ export function UrbanCatalogProductDetail({
 
         <div className={styles.productLayout}>
           {/* Left Column: Studio Gallery */}
-          <div className={styles.galleryCol}>
-            <div className={styles.mainImageBox}>
-              {pricing.hasDiscount && pricing.badgeText && (
-                <span className={styles.discountBadge}>{pricing.badgeText}</span>
-              )}
-
+          <div className={styles.galleryCol} data-detail-reveal>
+            <div
+              className={styles.mainImageBox}
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+            >
               {currentPhoto ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -170,7 +302,7 @@ export function UrbanCatalogProductDetail({
                     aria-label="Ampliar imagen"
                     onClick={() => setLightboxSrc(currentPhoto)}
                   >
-                    <Maximize2 size={15} />
+                    <Maximize2 size={16} />
                   </button>
                 </>
               ) : (
@@ -179,6 +311,10 @@ export function UrbanCatalogProductDetail({
 
               {images.length > 1 && (
                 <>
+                  <span className={styles.mobileCounter} aria-live="polite">
+                    {activeImageIndex + 1}/{images.length}
+                  </span>
+
                   <button
                     type="button"
                     className={`${styles.galleryArrow} ${styles.galleryArrowPrev}`}
@@ -223,8 +359,8 @@ export function UrbanCatalogProductDetail({
             )}
           </div>
 
-          {/* Right Column: Info, Discount Pricing, Variants/Sizes, CTA & Accordions */}
-          <div className={styles.infoCol}>
+          {/* Right Column: Nombre -> Precio -> Talla -> Botón -> Envíos -> Descripción */}
+          <div className={styles.infoCol} data-detail-reveal>
             <div className={styles.eyebrowRow}>
               <span className={styles.eyebrow}>
                 {item.subcategoryName || item.categoryName || tenant.name}
@@ -241,11 +377,7 @@ export function UrbanCatalogProductDetail({
 
             <h1 className={styles.productTitle}>{item.name}</h1>
 
-            {item.description && (
-              <p className={styles.shortLead}>{item.description}</p>
-            )}
-
-            {/* Pricing with Discount */}
+            {/* Pricing with single inline discount tag */}
             <div className={styles.pricingBox}>
               <div className={styles.pricePrimaryRow}>
                 <span
@@ -265,9 +397,8 @@ export function UrbanCatalogProductDetail({
                   <span className={styles.originalPrice}>
                     {formatCOP(pricing.originalPrice)}
                   </span>
-                  <span className={styles.originalPriceLabel}>Precio original</span>
                   <span className={styles.savingsText}>
-                    · Ahorras {formatCOP(pricing.savingsAmount)}
+                    Ahorras {formatCOP(pricing.savingsAmount)}
                   </span>
                 </div>
               )}
@@ -285,11 +416,18 @@ export function UrbanCatalogProductDetail({
 
             {/* Variants & Sizes Grid */}
             {item.modifierGroups && item.modifierGroups.length > 0 && (
-              <div className={styles.modifiersBlock}>
+              <div ref={modifiersRef} className={styles.modifiersBlock}>
                 {item.modifierGroups.map((group) => {
                   const chosen = selections[group.id] || [];
+                  const isHighlighted = highlightedGroupId === group.id;
+                  const isSizeGroup = /(talla|size)/i.test(group.name);
                   return (
-                    <div key={group.id} className={styles.groupBlock}>
+                    <div
+                      key={group.id}
+                      className={`${styles.groupBlock} ${
+                        isHighlighted ? styles.groupBlockHighlighted : ""
+                      }`}
+                    >
                       <div className={styles.groupHeader}>
                         <div className={styles.groupTitleWrap}>
                           <h2 className={styles.groupTitle}>{group.name}</h2>
@@ -301,13 +439,19 @@ export function UrbanCatalogProductDetail({
                             </span>
                           )}
                         </div>
-                        <span
-                          className={
-                            group.isRequired ? styles.badgeRequired : styles.badgeOptional
-                          }
-                        >
-                          {group.isRequired ? "Obligatorio" : "Opcional"}
-                        </span>
+
+                        {sizeGuideRec && isSizeGroup ? (
+                          <button
+                            type="button"
+                            className={styles.sizeGuideLink}
+                            onClick={openSizeGuide}
+                          >
+                            <Ruler size={13} aria-hidden="true" />
+                            <span>Guía de tallas</span>
+                          </button>
+                        ) : !group.isRequired ? (
+                          <span className={styles.badgeOptional}>Opcional</span>
+                        ) : null}
                       </div>
 
                       <div className={styles.variantGrid}>
@@ -345,8 +489,8 @@ export function UrbanCatalogProductDetail({
               </div>
             )}
 
-            {/* Quantity + Architectural CTA */}
-            <div className={styles.purchaseStack}>
+            {/* Quantity + Primary CTA */}
+            <div ref={purchaseRowRef} className={styles.purchaseStack}>
               <div className={styles.purchaseRow}>
                 <div className={styles.qtyBox}>
                   <button
@@ -368,21 +512,19 @@ export function UrbanCatalogProductDetail({
                   </button>
                 </div>
 
-                <div className={styles.ctaFrame}>
-                  <button
-                    type="button"
-                    className={styles.primaryCta}
-                    disabled={!isSelectionValid}
-                    onClick={handleAddToCart}
-                  >
-                    <span>
-                      {isSelectionValid
-                        ? `Agregar al pedido · ${formatCOP(lineSubtotal)}`
-                        : "Selecciona las opciones"}
-                    </span>
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className={styles.primaryCta}
+                  disabled={!item.isAvailable}
+                  onClick={handlePrimaryCtaClick}
+                >
+                  <span>
+                    {isSelectionValid && item.isAvailable
+                      ? `${ctaBaseLabel} · ${formatCOP(lineSubtotal)}`
+                      : ctaBaseLabel}
+                  </span>
+                  <ArrowRight size={17} />
+                </button>
               </div>
 
               {directWhatsAppUrl && (
@@ -421,42 +563,46 @@ export function UrbanCatalogProductDetail({
               </div>
             </div>
 
-            {/* Collapsible Notes / Recommendations Accordion (Title + Expandable Description) */}
-            {(item.description || recommendations.length > 0) && (
+            {/* Single Description Block (after delivery info) */}
+            {item.description && (
+              <section className={styles.descriptionSection} aria-label="Descripción del producto">
+                <h2 className={styles.descriptionHeading}>Descripción</h2>
+                <p
+                  className={`${styles.shortLead} ${
+                    hasLongDescription && !descExpanded ? styles.shortLeadClamped : ""
+                  }`}
+                >
+                  {item.description}
+                </p>
+                {hasLongDescription && (
+                  <button
+                    type="button"
+                    className={styles.readMoreBtn}
+                    aria-expanded={descExpanded}
+                    onClick={() => setDescExpanded((prev) => !prev)}
+                  >
+                    {descExpanded ? "Ver menos" : "Ver más"}
+                  </button>
+                )}
+              </section>
+            )}
+
+            {/* Recommendations / Size Guide / Returns Accordion */}
+            {recommendations.length > 0 && (
               <section
                 className={styles.accordionSection}
-                aria-label="Información del producto"
+                aria-label="Información adicional del producto"
               >
-                {item.description && (
-                  <div className={styles.accordionItem}>
-                    <button
-                      type="button"
-                      className={styles.accordionTrigger}
-                      aria-expanded={Boolean(openAccordions.description)}
-                      onClick={() => toggleAccordion("description")}
-                    >
-                      <span className={styles.accordionTitle}>Descripción</span>
-                      <ChevronDown
-                        size={18}
-                        className={
-                          openAccordions.description
-                            ? styles.accordionIconOpen
-                            : styles.accordionIcon
-                        }
-                      />
-                    </button>
-                    {openAccordions.description && (
-                      <div className={styles.accordionContent}>
-                        <p className={styles.accordionText}>{item.description}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {recommendations.map((rec) => {
                   const isOpen = Boolean(openAccordions[rec.id]);
                   return (
-                    <div key={rec.id} className={styles.accordionItem}>
+                    <div
+                      key={rec.id}
+                      ref={(el) => {
+                        accordionRefs.current[rec.id] = el;
+                      }}
+                      className={styles.accordionItem}
+                    >
                       <button
                         type="button"
                         className={styles.accordionTrigger}
@@ -530,7 +676,13 @@ export function UrbanCatalogProductDetail({
         {relatedItems.length > 0 && (
           <section className={styles.relatedSection}>
             <h2 className={styles.relatedHeading}>TAMBIÉN TE PUEDE INTERESAR</h2>
-            <div className={styles.relatedGrid}>
+            <div
+              className={
+                relatedItems.length === 1
+                  ? styles.relatedSingleWrap
+                  : styles.relatedCarousel
+              }
+            >
               {relatedItems.map((rel) => {
                 const relPricing = computeProductPricing({
                   price: rel.price,
@@ -542,7 +694,11 @@ export function UrbanCatalogProductDetail({
                   <Link
                     key={rel.id}
                     href={`/${tenant.slug}/a/${rel.slug}`}
-                    className={styles.relatedCard}
+                    className={
+                      relatedItems.length === 1
+                        ? styles.relatedCardSingle
+                        : styles.relatedCard
+                    }
                   >
                     <div className={styles.relatedMedia}>
                       {relPricing.hasDiscount && relPricing.badgeText && (
@@ -585,6 +741,24 @@ export function UrbanCatalogProductDetail({
         )}
       </main>
 
+      {/* Fixed Bottom Purchase Bar when main CTA scrolls out of viewport */}
+      {!isMainCtaVisible && (
+        <div className={styles.stickyPurchaseBar} data-sticky-purchase-bar="true">
+          <div className={styles.stickyPriceCol}>
+            <span className={styles.stickyPriceLabel}>Total</span>
+            <span className={styles.stickyPriceValue}>{formatCOP(lineSubtotal)}</span>
+          </div>
+          <button
+            type="button"
+            className={styles.stickyCtaBtn}
+            disabled={!item.isAvailable}
+            onClick={handlePrimaryCtaClick}
+          >
+            {ctaBaseLabel}
+          </button>
+        </div>
+      )}
+
       <UrbanStoreFooter
         tenant={tenant}
         primaryColor={primaryColor}
@@ -625,6 +799,7 @@ export function UrbanCatalogProductDetail({
       <UrbanCartDrawer
         tenantId={tenant.id}
         isOpen={cartOpen}
+        motionLevel={motionLevel}
         onClose={() => setCartOpen(false)}
         cart={cart}
         setCart={setCart}

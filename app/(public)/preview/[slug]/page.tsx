@@ -8,6 +8,7 @@ import { paymentMethodRepository } from "@/lib/repositories/payment-method.repos
 import { getCachedPublicMenu } from "@/lib/repositories/cached-data";
 import { buildCatalogCategoriesFromMenu } from "@/lib/storefront/catalog-serializer";
 import { buildLumaTenantContext } from "@/lib/storefront/tenant-context";
+import { isTenantSubscriptionLockedOut } from "@/lib/storefront/storefront-data";
 import { validateAndSanitizeLandingPayload } from "@/lib/storefront/core/landing-schema";
 import { TemplateRenderer } from "@/luma_templates/TemplateRenderer";
 import type { TemplateId } from "@/lib/types/landing";
@@ -60,6 +61,25 @@ export default async function StorefrontPreviewPage({
     );
   }
 
+  if (!isSuperAdmin(session) && (!tenant.isActive || isTenantSubscriptionLockedOut(tenant))) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          textAlign: "center",
+          fontSize: 14,
+          color: "#991B1B",
+        }}
+      >
+        Tu suscripción está vencida o suspendida. Renueva tu plan para previsualizar la tienda.
+      </div>
+    );
+  }
+
   const useFreshMenu = Boolean(resolvedSearch.rev);
   const [editorState, menu] = await Promise.all([
     landingRepository.getEditorLanding(tenant.id),
@@ -87,7 +107,10 @@ export default async function StorefrontPreviewPage({
   }
 
   const sanitized = validateAndSanitizeLandingPayload(rawCandidate, tenant.name);
-  const payload = await paymentMethodRepository.enrichLandingPayload(sanitized);
+  const payload = await paymentMethodRepository.enrichLandingPayload({
+    ...sanitized,
+    footerConfig: editorState.payload.footerConfig,
+  });
   const categories = buildCatalogCategoriesFromMenu(menu);
   const tenantContext = buildLumaTenantContext(tenant);
 

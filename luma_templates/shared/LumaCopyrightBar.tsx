@@ -36,90 +36,91 @@ export function LumaCopyrightBar({ tenant, tone = "auto" }: LumaCopyrightBarProp
 
       <div
         data-luma-copyright="true"
-      style={{
-        marginTop: 16,
-        paddingTop: 16,
-        borderTop: isDark
-          ? "1px solid rgba(255, 255, 255, 0.12)"
-          : "1px solid rgba(148, 163, 184, 0.2)",
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "10px 20px",
-        fontSize: "0.75rem",
-        lineHeight: 1.45,
-      }}
-    >
-      <div style={{ opacity: 0.74 }}>
-        © {currentYear} <strong>{tenant.name}</strong>
-        {tenant.city ? ` · ${tenant.city}` : ""}. Todos los derechos reservados.
-      </div>
-
-      <div
         style={{
-          display: "inline-flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 8,
+          marginTop: 14,
+          paddingTop: 14,
+          borderTop: isDark
+            ? "1px solid rgba(255, 255, 255, 0.1)"
+            : "1px solid rgba(148, 163, 184, 0.2)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          fontSize: "0.75rem",
+          lineHeight: 1.45,
         }}
       >
-        <span style={{ opacity: 0.78 }}>
-          Catálogo impulsado por{" "}
-          <a
-            href="https://lumbral.store"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: "inherit",
-              fontWeight: 700,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-            }}
-          >
-            Lumbral
-          </a>{" "}
-          by{" "}
-          <a
-            href="https://adamind.cloud"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: "inherit",
-              fontWeight: 600,
-              textDecoration: "underline",
-              textUnderlineOffset: "2px",
-            }}
-          >
-            Adamind Labs
-          </a>
-        </span>
+        <div style={{ color: isDark ? "#a1a1aa" : undefined, opacity: isDark ? 1 : 0.78 }}>
+          © {currentYear} <strong style={{ color: isDark ? "#e4e4e7" : undefined }}>{tenant.name}</strong>
+          {tenant.city ? ` · ${tenant.city}` : ""}. Todos los derechos reservados.
+        </div>
 
-        <a
-          href="https://lumbral.store"
-          target="_blank"
-          rel="noopener noreferrer"
+        <div
           style={{
-            display: "inline-flex",
+            paddingTop: 10,
+            borderTop: isDark
+              ? "1px solid rgba(255, 255, 255, 0.06)"
+              : "1px solid rgba(148, 163, 184, 0.14)",
+            display: "flex",
+            flexWrap: "wrap",
             alignItems: "center",
-            gap: 4,
-            padding: "3px 9px",
-            borderRadius: 9999,
-            border: isDark
-              ? "1px solid rgba(255, 255, 255, 0.22)"
-              : "1px solid rgba(15, 23, 42, 0.16)",
-            background: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.04)",
-            color: "inherit",
-            fontWeight: 700,
-            fontSize: "0.7rem",
-            textDecoration: "none",
-            whiteSpace: "nowrap",
+            justifyContent: "space-between",
+            gap: "8px 16px",
+            fontSize: "0.72rem",
+            color: isDark ? "#a1a1aa" : undefined,
+            opacity: isDark ? 1 : 0.72,
           }}
         >
-          Crea tu tienda gratis ↗
-        </a>
+          <span>
+            Catálogo impulsado por{" "}
+            <a
+              href="https://lumbral.shop"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: "inherit",
+                fontWeight: 600,
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              Lumbral
+            </a>{" "}
+            by{" "}
+            <a
+              href="https://adamind.cloud"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: "inherit",
+                fontWeight: 600,
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              Adamind Labs
+            </a>
+          </span>
+
+          <a
+            href="https://lumbral.shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 32,
+              color: isDark ? "#d4d4d8" : "inherit",
+              fontWeight: 600,
+              fontSize: "0.72rem",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Crea tu tienda gratis
+          </a>
+        </div>
       </div>
-    </div>
     </>
   );
 }

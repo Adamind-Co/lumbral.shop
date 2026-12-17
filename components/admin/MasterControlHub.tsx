@@ -1,62 +1,70 @@
 "use client";
 
-import React, { useState, useTransition, useMemo } from "react";
+import React, { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  Clock,
   Store,
-  BarChart3,
+  Users,
+  Rocket,
   LifeBuoy,
+  Sliders,
   ShieldCheck,
   LogOut,
   Menu,
   X,
-  LayoutTemplate,
-  Rocket,
+  ExternalLink,
   Layers,
+  LayoutTemplate,
   CreditCard,
 } from "lucide-react";
 import { CommandCenterOverview } from "./overview/CommandCenterOverview";
-import { SubscriptionsDashboardClient } from "./subscriptions/SubscriptionsDashboardClient";
 import { ClientsCRM } from "./clients/ClientsCRM";
+import { AccountsTable } from "./accounts/AccountsTable";
 import { ProspectsDirectory } from "./prospects/ProspectsDirectory";
 import { TicketsManager } from "./tickets/TicketsManager";
-import { MarketResearchBI } from "./market-research/MarketResearchBI";
+import { PlansManager } from "./plans/PlansManager";
 import { TemplatePreviewsManager } from "./templates/TemplatePreviewsManager";
 import { PaymentMethodsManager } from "./payments/PaymentMethodsManager";
-import { PlansManager } from "./plans/PlansManager";
-import { RestaurantDetailDrawer } from "./clients/RestaurantDetailDrawer";
+import { ClientDetailDrawer } from "./clients/ClientDetailDrawer";
 import {
   CreateClientModal,
   type CreateClientInitialValues,
 } from "./clients/CreateClientModal";
-import { updateProspectAction } from "@/app/actions/prospects";
-import type { ProspectRecord } from "@/lib/repositories/prospect.repository";
+import { ActivatePaidPlanModal } from "./subscriptions/ActivatePaidPlanModal";
 import { ExtendSubscriptionModal } from "./subscriptions/ExtendSubscriptionModal";
 import { EditDatesModal } from "./subscriptions/EditDatesModal";
-import { TenantPermissionsModal } from "./subscriptions/TenantPermissionsModal";
-import { ChangePlanModal } from "./subscriptions/ChangePlanModal";
 import { AuditHistoryModal } from "./subscriptions/AuditHistoryModal";
 import { LinearProgress } from "@/components/ui/LinearProgress";
 import { calculateSubscriptionTime } from "@/lib/subscription-utils";
 import { logoutAction } from "@/app/actions/settings";
+import { updateProspectAction } from "@/app/actions/prospects";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
 import type {
-  PlatformGlobalMetrics as GlobalMetricsType,
+  PlatformGlobalMetrics,
   UserAccountSummary,
 } from "@/lib/repositories/platform-admin.repository";
-import type { PlatformMarketReport } from "@/lib/repositories/market-research.repository";
+import type { ProspectRecord } from "@/lib/repositories/prospect.repository";
 import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import type { PaymentMethodDefinition } from "@/lib/types/landing";
 import styles from "./MasterControlHub.module.css";
 
+type AdminSection =
+  | "overview"
+  | "clients"
+  | "accounts"
+  | "prospects"
+  | "tickets"
+  | "platform";
+
+type PlatformSubTab = "plans" | "templates" | "payments";
+
 interface Props {
   tenants: TenantAdminSummary[];
   accounts: UserAccountSummary[];
-  metrics: GlobalMetricsType;
-  marketReport: PlatformMarketReport;
+  metrics: PlatformGlobalMetrics;
+  currentAdminId?: string;
   adminEmail?: string;
   templatePreviewImages?: Record<string, string>;
   disabledTemplateIds?: string[];
@@ -69,8 +77,8 @@ export function MasterControlHub({
   tenants,
   accounts,
   metrics,
-  marketReport,
-  adminEmail = "admin@luma.internal",
+  currentAdminId,
+  adminEmail = "admin@lumbral.shop",
   templatePreviewImages = {},
   disabledTemplateIds = [],
   prospects = [],
@@ -78,77 +86,53 @@ export function MasterControlHub({
   paymentMethods = [],
 }: Props) {
   const router = useRouter();
-
-  const [activeSection, setActiveSection] = useState<
-    | "overview"
-    | "subscriptions"
-    | "clients"
-    | "prospects"
-    | "plans"
-    | "tickets"
-    | "bi"
-    | "templates"
-    | "payments"
-  >("overview");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  // Modals & Drawer State
-  const [selectedTenantForDrawer, setSelectedTenantForDrawer] = useState<TenantAdminSummary | null>(null);
+  const [activeSection, setActiveSection] = useState<AdminSection>("overview");
+  const [platformTab, setPlatformTab] = useState<PlatformSubTab>("plans");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const [selectedTenantForModal, setSelectedTenantForModal] = useState<TenantAdminSummary | null>(null);
+  const [modalTargetTenantId, setModalTargetTenantId] = useState<string | null>(null);
+  const [isActivatePaidOpen, setIsActivatePaidOpen] = useState(false);
   const [isExtendOpen, setIsExtendOpen] = useState(false);
-  const [isDatesOpen, setIsDatesOpen] = useState(false);
-  const [isPermissionsOpen, setIsPermissionsOpen] = useState(false);
-  const [isChangePlanOpen, setIsChangePlanOpen] = useState(false);
+  const [isEditDatesOpen, setIsEditDatesOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
   const [isCreateClientOpen, setIsCreateClientOpen] = useState(false);
   const [createClientInitial, setCreateClientInitial] =
     useState<CreateClientInitialValues | null>(null);
 
-  const handleRefresh = () => {
-    router.refresh();
-  };
+  const selectedDrawerTenant = useMemo(
+    () => tenants.find((t) => t.id === selectedTenantId) ?? null,
+    [tenants, selectedTenantId]
+  );
 
-  const handleSwitch = (sec: typeof activeSection) => {
-    setMobileMenuOpen(false);
-    startTransition(() => {
-      setActiveSection(sec);
-    });
-  };
+  const modalTargetTenant = useMemo(
+    () => tenants.find((t) => t.id === modalTargetTenantId) ?? null,
+    [tenants, modalTargetTenantId]
+  );
 
-  // Open Drawer handler
-  const handleOpenDetail = (tenant: TenantAdminSummary) => {
-    setSelectedTenantForDrawer(tenant);
-    setIsDrawerOpen(true);
-  };
+  const paidPlanPriceMonthly = useMemo(
+    () => plans.find((p) => p.key === "EMPRENDEDOR")?.priceMonthly ?? 20000,
+    [plans]
+  );
 
-  const handleOpenDetailById = (tenantId: string) => {
-    const found = tenants.find((t) => t.id === tenantId);
-    if (found) {
-      setSelectedTenantForDrawer(found);
-      setIsDrawerOpen(true);
-    }
-  };
+  const tenantOptions = useMemo(
+    () => tenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug })),
+    [tenants]
+  );
 
-  // Matching benchmark data for drawer
-  const benchmarkForDrawer = useMemo(() => {
-    if (!selectedTenantForDrawer) return null;
-    return (
-      marketReport.tenants.find((b) => b.tenantId === selectedTenantForDrawer.id) || null
-    );
-  }, [selectedTenantForDrawer, marketReport.tenants]);
-
-  // Urgent attention count (subscriptions)
   const attentionCount = useMemo(() => {
     const now = new Date();
     return tenants.filter((t) => {
+      if (!t.isActive) return true;
       if (!t.subscription) return false;
       const calc = calculateSubscriptionTime({
         currentPeriodStart: t.subscription.currentPeriodStart,
         currentPeriodEnd: t.subscription.currentPeriodEnd,
-        trialEndsAt: t.subscription.trialEndsAt,
         status: t.subscription.status,
         planKey: t.subscription.plan.key,
         referenceDate: now,
@@ -157,31 +141,105 @@ export function MasterControlHub({
         calc.urgencyStatus === "EXPIRING_SOON" ||
         calc.urgencyStatus === "GRACE_PERIOD" ||
         calc.urgencyStatus === "EXPIRED" ||
-        calc.urgencyStatus === "CANCELLED"
+        calc.urgencyStatus === "SUSPENDED"
       );
     }).length;
   }, [tenants]);
 
-  // Open tickets count
-  const { openTicketsCount, totalTicketsCount } = useMemo(() => {
-    let openCount = 0;
-    let totalCount = 0;
-    tenants.forEach((t) => {
-      t.supportTickets?.forEach((st) => {
-        totalCount++;
+  const openTicketsCount = useMemo(() => {
+    let count = 0;
+    for (const t of tenants) {
+      for (const st of t.supportTickets ?? []) {
         if (st.status === "OPEN" || st.status === "IN_PROGRESS") {
-          openCount++;
+          count++;
         }
-      });
-    });
-    return { openTicketsCount: openCount, totalTicketsCount: totalCount };
+      }
+    }
+    return count;
   }, [tenants]);
+
+  const handleRefresh = () => {
+    startTransition(() => {
+      router.refresh();
+    });
+  };
+
+  const handleSwitchSection = (section: AdminSection) => {
+    setActiveSection(section);
+    setMobileMenuOpen(false);
+  };
+
+  const handleOpenDetail = (tenant: TenantAdminSummary) => {
+    setSelectedTenantId(tenant.id);
+    setIsDrawerOpen(true);
+  };
+
+  const handleOpenConvertDemo = (tenant: TenantAdminSummary) => {
+    setModalTargetTenantId(tenant.id);
+    setIsActivatePaidOpen(true);
+  };
+
+  const handleOpenExtend = (tenant: TenantAdminSummary) => {
+    setModalTargetTenantId(tenant.id);
+    setIsExtendOpen(true);
+  };
+
+  const handleOpenEditDates = (tenant: TenantAdminSummary) => {
+    setModalTargetTenantId(tenant.id);
+    setIsEditDatesOpen(true);
+  };
+
+  const handleOpenHistory = (tenant: TenantAdminSummary) => {
+    setModalTargetTenantId(tenant.id);
+    setIsHistoryOpen(true);
+  };
+
+  const handleOpenCreateClient = (initial?: CreateClientInitialValues | null) => {
+    setCreateClientInitial(initial ?? null);
+    setIsCreateClientOpen(true);
+  };
+
+  const handleLogout = () => {
+    startTransition(async () => {
+      await logoutAction();
+    });
+  };
+
+  const navItems: Array<{
+    key: AdminSection;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+    badgeNeutral?: boolean;
+  }> = [
+    { key: "overview", label: "Resumen", icon: <LayoutDashboard size={17} /> },
+    {
+      key: "clients",
+      label: "Clientes",
+      icon: <Store size={17} />,
+      badge: attentionCount > 0 ? attentionCount : undefined,
+    },
+    { key: "accounts", label: "Usuarios", icon: <Users size={17} /> },
+    {
+      key: "prospects",
+      label: "Prospectos",
+      icon: <Rocket size={17} />,
+      badge: prospects.length > 0 ? prospects.length : undefined,
+      badgeNeutral: true,
+    },
+    {
+      key: "tickets",
+      label: "Soporte",
+      icon: <LifeBuoy size={17} />,
+      badge: openTicketsCount > 0 ? openTicketsCount : undefined,
+    },
+    { key: "platform", label: "Plataforma", icon: <Sliders size={17} /> },
+  ];
 
   return (
     <div className={styles.hubContainer}>
       {isPending && <LinearProgress size="sm" className={styles.hubProgressBar} />}
 
-      {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
           className={styles.drawerBackdrop}
@@ -190,260 +248,104 @@ export function MasterControlHub({
         />
       )}
 
-      {/* Modern Left Sidebar */}
       <aside
         className={`${styles.sidebar} ${
-          mobileMenuOpen ? styles["sidebar--mobileOpen"] : ""
+          mobileMenuOpen ? styles.sidebarOpen : ""
         }`}
       >
-        {/* Sidebar Header */}
         <div className={styles.sidebarHeader}>
-          <div className={styles.brandIcon}>
-            <ShieldCheck size={20} />
+          <div className={styles.brandMark}>
+            <ShieldCheck size={18} />
           </div>
           <div className={styles.brandDetails}>
             <div className={styles.brandTitleRow}>
-              <span className={styles.brandTitle}>Luma Core</span>
+              <span className={styles.brandTitle}>Lumbral Admin</span>
               <span className={styles.routeTag}>/a/g/s</span>
             </div>
-            <span className={styles.adminBadge}>SUPERADMIN</span>
+            <span className={styles.adminSub}>SuperAdmin</span>
           </div>
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav className={styles.sidebarNav}>
-          <div className={styles.navSectionLabel}>Módulos de Control</div>
-
-          {/* 1. Centro de Control */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "overview" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("overview")}
-          >
-            <div className={styles.navItemInner}>
-              <LayoutDashboard size={18} />
-              <span className={styles.navItemText}>Centro de Control</span>
-            </div>
-          </button>
-
-          {/* 2. Suscripciones y Vigencias */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "subscriptions" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("subscriptions")}
-          >
-            <div className={styles.navItemInner}>
-              <Clock size={18} />
-              <span className={styles.navItemText}>Suscripciones & Vigencias</span>
-            </div>
-            {attentionCount > 0 ? (
-              <span
-                className={`${styles.counterBadge} ${styles["counterBadge--alert"]}`}
-                title={`${attentionCount} requieren atención`}
+        <nav className={styles.sidebarNav} aria-label="Navegación administrativa">
+          <div className={styles.navSectionLabel}>Operación</div>
+          {navItems.map((item) => {
+            const active = activeSection === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`${styles.navItem} ${active ? styles.navItemActive : ""}`}
+                onClick={() => handleSwitchSection(item.key)}
               >
-                {attentionCount}
-              </span>
-            ) : (
-              <span className={styles.counterBadge}>{tenants.length}</span>
-            )}
-          </button>
-
-          {/* 3. Clientes y Cuentas */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "clients" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("clients")}
-          >
-            <div className={styles.navItemInner}>
-              <Store size={18} />
-              <span className={styles.navItemText}>Clientes & Cuentas</span>
-            </div>
-            <span className={styles.counterBadge}>{tenants.length}</span>
-          </button>
-
-          {/* 3b. Pilotos & Prospectos */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "prospects" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("prospects")}
-          >
-            <div className={styles.navItemInner}>
-              <Rocket size={18} />
-              <span className={styles.navItemText}>Pilotos & Prospectos</span>
-            </div>
-            <span className={styles.counterBadge}>{prospects.length}</span>
-          </button>
-
-          {/* 3c. Gestor de Planes */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "plans" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("plans")}
-          >
-            <div className={styles.navItemInner}>
-              <Layers size={18} />
-              <span className={styles.navItemText}>Gestor de Planes</span>
-            </div>
-            <span className={styles.counterBadge}>
-              {plans.filter((p) => p.isActive).length}
-            </span>
-          </button>
-
-          {/* 4. Gestor de Tickets & Novedades */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "tickets" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("tickets")}
-          >
-            <div className={styles.navItemInner}>
-              <LifeBuoy size={18} />
-              <span className={styles.navItemText}>Gestor de Tickets</span>
-            </div>
-            {openTicketsCount > 0 ? (
-              <span
-                className={`${styles.counterBadge} ${styles["counterBadge--warning"]}`}
-                title={`${openTicketsCount} tickets abiertos o en atención`}
-              >
-                {openTicketsCount}
-              </span>
-            ) : (
-              <span className={styles.counterBadge}>{totalTicketsCount}</span>
-            )}
-          </button>
-
-          {/* 5. Analítica & Benchmarking (BI) */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "bi" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("bi")}
-          >
-            <div className={styles.navItemInner}>
-              <BarChart3 size={18} />
-              <span className={styles.navItemText}>Analítica & BI</span>
-            </div>
-          </button>
-
-          {/* 6. Plantillas & Muestras */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "templates" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("templates")}
-          >
-            <div className={styles.navItemInner}>
-              <LayoutTemplate size={18} />
-              <span className={styles.navItemText}>Plantillas</span>
-            </div>
-          </button>
-
-          {/* 7. Medios de Pago */}
-          <button
-            type="button"
-            className={`${styles.navItem} ${
-              activeSection === "payments" ? styles["navItem--active"] : ""
-            }`}
-            onClick={() => handleSwitch("payments")}
-          >
-            <div className={styles.navItemInner}>
-              <CreditCard size={18} />
-              <span className={styles.navItemText}>Medios de Pago</span>
-            </div>
-            <span className={styles.counterBadge}>
-              {paymentMethods.filter((m) => m.isActive !== false).length}
-            </span>
-          </button>
+                <span className={styles.navItemInner}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </span>
+                {item.badge !== undefined && (
+                  <span
+                    className={`${styles.navBadge} ${
+                      item.badgeNeutral ? styles.navBadgeNeutral : ""
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Sidebar Footer */}
         <div className={styles.sidebarFooter}>
-          {/* User info */}
-          <div className={styles.userInfoCard}>
-            <div className={styles.userAvatar}>
-              <ShieldCheck size={16} />
-            </div>
-            <div className={styles.userDetails}>
-              <span className={styles.userEmail} title={adminEmail}>
-                {adminEmail}
-              </span>
-              <span className={styles.userRole}>Super Administrador</span>
-            </div>
+          <div className={styles.adminIdentity}>
+            <span className={styles.adminIdentityLabel}>Sesión activa</span>
+            <span className={styles.adminEmail} title={adminEmail}>
+              {adminEmail}
+            </span>
           </div>
 
-          {/* Footer Actions: Ir al Panel & Cerrar Sesión */}
-          <div className={styles.footerActions}>
-            <Link href="/dashboard/inicio" className={styles.restaurantLink}>
-              <Store size={15} />
-              <span>Ir al Panel</span>
-            </Link>
+          <Link href="/dashboard/inicio" className={styles.footerLink}>
+            <ExternalLink size={15} />
+            <span>Ir a mi tienda</span>
+          </Link>
 
-            <form action={logoutAction} className={styles.logoutForm}>
-              <button type="submit" className={styles.logoutBtn}>
-                <LogOut size={15} />
-                <span>Cerrar Sesión</span>
-              </button>
-            </form>
-          </div>
+          <button
+            type="button"
+            className={styles.logoutBtn}
+            onClick={handleLogout}
+            disabled={isPending}
+          >
+            <LogOut size={15} />
+            <span>Cerrar sesión</span>
+          </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className={styles.mainArea}>
-        {/* Mobile Header Bar */}
-        <div className={styles.mobileHeader}>
+      <div className={styles.mainWrapper}>
+        <header className={styles.mobileTopBar}>
           <div className={styles.mobileBrand}>
-            <ShieldCheck size={18} color="#2563EB" />
-            <span>Luma Core</span>
-            <span className={styles.routeTag}>/a/g/s</span>
+            <ShieldCheck size={18} color="#0B3B2E" />
+            <span>Lumbral Admin</span>
           </div>
           <button
             type="button"
-            className={styles.mobileToggleBtn}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
+            className={styles.menuToggleBtn}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-        </div>
+        </header>
 
-        {/* Dynamic Section Content */}
-        <div className={styles.mainContentWrapper}>
+        <main className={styles.mainContent}>
           {activeSection === "overview" && (
             <CommandCenterOverview
-              tenants={tenants}
               metrics={metrics}
-              plans={plans}
-              onNavigate={(sec) => handleSwitch(sec)}
-              onExtend={(t) => {
-                setSelectedTenantForModal(t);
-                setIsExtendOpen(true);
-              }}
-              onEditDates={(t) => {
-                setSelectedTenantForModal(t);
-                setIsDatesOpen(true);
-              }}
-              onOpenDetail={handleOpenDetail}
-            />
-          )}
-
-          {activeSection === "subscriptions" && (
-            <SubscriptionsDashboardClient
               tenants={tenants}
-              plans={plans}
+              onCreateClient={() => handleOpenCreateClient(null)}
+              onNavigate={(tab) => handleSwitchSection(tab)}
+              onConvertDemo={handleOpenConvertDemo}
+              onExtend={handleOpenExtend}
+              onEditDates={handleOpenEditDates}
               onOpenDetail={handleOpenDetail}
             />
           )}
@@ -451,35 +353,30 @@ export function MasterControlHub({
           {activeSection === "clients" && (
             <ClientsCRM
               tenants={tenants}
-              accounts={accounts}
-              marketReport={marketReport}
+              onCreateClient={() => handleOpenCreateClient(null)}
+              onConvertDemo={handleOpenConvertDemo}
+              onExtend={handleOpenExtend}
+              onEditDates={handleOpenEditDates}
+              onViewHistory={handleOpenHistory}
               onOpenDetail={handleOpenDetail}
-              onCreateClient={() => {
-                setCreateClientInitial(null);
-                setIsCreateClientOpen(true);
-              }}
-              onExtend={(t) => {
-                setSelectedTenantForModal(t);
-                setIsExtendOpen(true);
-              }}
-              onEditDates={(t) => {
-                setSelectedTenantForModal(t);
-                setIsDatesOpen(true);
-              }}
+              onRefresh={handleRefresh}
+            />
+          )}
+
+          {activeSection === "accounts" && (
+            <AccountsTable
+              accounts={accounts}
+              tenants={tenantOptions}
+              currentAdminId={currentAdminId}
             />
           )}
 
           {activeSection === "prospects" && (
             <ProspectsDirectory
               prospects={prospects}
-              onConvertToClient={(initial) => {
-                setCreateClientInitial(initial);
-                setIsCreateClientOpen(true);
-              }}
+              onConvertToClient={(initial) => handleOpenCreateClient(initial)}
             />
           )}
-
-          {activeSection === "plans" && <PlansManager plans={plans} />}
 
           {activeSection === "tickets" && (
             <TicketsManager
@@ -488,115 +385,141 @@ export function MasterControlHub({
             />
           )}
 
-          {activeSection === "bi" && (
-            <MarketResearchBI
-              report={marketReport}
-              plans={plans}
-              onOpenDetail={handleOpenDetailById}
-            />
+          {activeSection === "platform" && (
+            <div className={styles.platformSection}>
+              <div className={styles.platformHeader}>
+                <div className={styles.platformTitleGroup}>
+                  <h1 className={styles.platformTitle}>Plataforma</h1>
+                  <p className={styles.platformSub}>
+                    Planes comerciales, catálogo de plantillas y medios de pago disponibles.
+                  </p>
+                </div>
+
+                <div className={styles.subTabBar} role="tablist" aria-label="Configuración de plataforma">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={platformTab === "plans"}
+                    className={`${styles.subTabBtn} ${
+                      platformTab === "plans" ? styles.subTabBtnActive : ""
+                    }`}
+                    onClick={() => setPlatformTab("plans")}
+                  >
+                    <Layers size={15} />
+                    <span>Planes</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={platformTab === "templates"}
+                    className={`${styles.subTabBtn} ${
+                      platformTab === "templates" ? styles.subTabBtnActive : ""
+                    }`}
+                    onClick={() => setPlatformTab("templates")}
+                  >
+                    <LayoutTemplate size={15} />
+                    <span>Plantillas</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={platformTab === "payments"}
+                    className={`${styles.subTabBtn} ${
+                      platformTab === "payments" ? styles.subTabBtnActive : ""
+                    }`}
+                    onClick={() => setPlatformTab("payments")}
+                  >
+                    <CreditCard size={15} />
+                    <span>Medios de pago</span>
+                  </button>
+                </div>
+              </div>
+
+              {platformTab === "plans" && <PlansManager plans={plans} />}
+              {platformTab === "templates" && (
+                <TemplatePreviewsManager
+                  initialPreviewImages={templatePreviewImages}
+                  initialDisabledIds={disabledTemplateIds}
+                />
+              )}
+              {platformTab === "payments" && (
+                <PaymentMethodsManager initialMethods={paymentMethods} />
+              )}
+            </div>
           )}
-
-          {activeSection === "templates" && (
-            <TemplatePreviewsManager
-              initialPreviewImages={templatePreviewImages}
-              initialDisabledIds={disabledTemplateIds}
-            />
-          )}
-
-          {activeSection === "payments" && (
-            <PaymentMethodsManager initialMethods={paymentMethods} />
-          )}
-        </div>
-      </main>
-
-      {/* Ficha Integral de la Tienda (Drawer) */}
-      <RestaurantDetailDrawer
-        tenant={selectedTenantForDrawer}
-        benchmark={benchmarkForDrawer}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        onExtend={(t) => {
-          setSelectedTenantForModal(t);
-          setIsExtendOpen(true);
-        }}
-        onEditDates={(t) => {
-          setSelectedTenantForModal(t);
-          setIsDatesOpen(true);
-        }}
-        onPermissions={(t) => {
-          setSelectedTenantForModal(t);
-          setIsPermissionsOpen(true);
-        }}
-        onChangePlan={(t) => {
-          setSelectedTenantForModal(t);
-          setIsChangePlanOpen(true);
-        }}
-        onViewHistory={(t) => {
-          setSelectedTenantForModal(t);
-          setIsHistoryOpen(true);
-        }}
-      />
-
-      {/* Shared Action Modals */}
-      <ExtendSubscriptionModal
-        tenant={selectedTenantForModal}
-        isOpen={isExtendOpen}
-        onClose={() => setIsExtendOpen(false)}
-        onSuccess={handleRefresh}
-      />
-
-      <EditDatesModal
-        tenant={selectedTenantForModal}
-        isOpen={isDatesOpen}
-        onClose={() => setIsDatesOpen(false)}
-        onSuccess={handleRefresh}
-      />
-
-      <TenantPermissionsModal
-        tenant={selectedTenantForModal}
-        isOpen={isPermissionsOpen}
-        onClose={() => setIsPermissionsOpen(false)}
-        onSuccess={handleRefresh}
-      />
-
-      <ChangePlanModal
-        tenant={selectedTenantForModal}
-        plans={plans}
-        isOpen={isChangePlanOpen}
-        onClose={() => setIsChangePlanOpen(false)}
-        onSuccess={handleRefresh}
-      />
-
-      <AuditHistoryModal
-        tenant={selectedTenantForModal}
-        isOpen={isHistoryOpen}
-        onClose={() => setIsHistoryOpen(false)}
-      />
+        </main>
+      </div>
 
       <CreateClientModal
         isOpen={isCreateClientOpen}
-        initialValues={createClientInitial}
-        disabledTemplateIds={disabledTemplateIds}
-        plans={plans}
-        onGoToPlans={() => {
-          setIsCreateClientOpen(false);
-          setCreateClientInitial(null);
-          handleSwitch("plans");
-        }}
         onClose={() => {
           setIsCreateClientOpen(false);
           setCreateClientInitial(null);
         }}
+        initialValues={createClientInitial}
+        disabledTemplateIds={disabledTemplateIds}
+        plans={plans}
         onSuccess={async (created) => {
-          if (created?.prospectId) {
+          if (created?.prospectId && created.tenantId) {
             await updateProspectAction({
               id: created.prospectId,
               status: "CONVERTED",
               convertedTenantId: created.tenantId,
             });
           }
+          setIsCreateClientOpen(false);
+          setCreateClientInitial(null);
           handleRefresh();
         }}
+      />
+
+      <ActivatePaidPlanModal
+        tenant={modalTargetTenant}
+        paidPlanPriceMonthly={paidPlanPriceMonthly}
+        isOpen={isActivatePaidOpen}
+        onClose={() => setIsActivatePaidOpen(false)}
+        onSuccess={() => {
+          setIsActivatePaidOpen(false);
+          handleRefresh();
+        }}
+      />
+
+      <ExtendSubscriptionModal
+        tenant={modalTargetTenant}
+        isOpen={isExtendOpen}
+        onClose={() => setIsExtendOpen(false)}
+        onSuccess={() => {
+          setIsExtendOpen(false);
+          handleRefresh();
+        }}
+      />
+
+      <EditDatesModal
+        tenant={modalTargetTenant}
+        isOpen={isEditDatesOpen}
+        onClose={() => setIsEditDatesOpen(false)}
+        onSuccess={() => {
+          setIsEditDatesOpen(false);
+          handleRefresh();
+        }}
+      />
+
+      <AuditHistoryModal
+        tenant={modalTargetTenant}
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+      />
+
+      <ClientDetailDrawer
+        tenant={selectedDrawerTenant}
+        currentAdminId={currentAdminId}
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onConvertDemo={handleOpenConvertDemo}
+        onExtend={handleOpenExtend}
+        onEditDates={handleOpenEditDates}
+        onViewHistory={handleOpenHistory}
+        onRefresh={handleRefresh}
       />
     </div>
   );

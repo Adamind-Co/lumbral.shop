@@ -4,10 +4,12 @@ import type { Metadata } from "next";
 import LandingClient from "./LandingClient";
 
 /* ─── SEO METADATA ──────────────────────────────────────────────────────────
-   Luma — Catálogos Online Flexibles para Negocios que Venden por WhatsApp
+   Lumbral — Catálogos Online Flexibles para Negocios que Venden por WhatsApp
 ───────────────────────────────────────────────────────────────────────────── */
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://lumbral.shop";
+
 export const metadata: Metadata = {
-  title: "Luma — Catálogos Online Flexibles para Vender por WhatsApp",
+  title: "Lumbral — Catálogos Online Flexibles para Vender por WhatsApp",
   description:
     "Publica tus productos online, ahorra tiempo dejando de enviar catálogos largos en PDF y actualiza precios o stock en segundos. Comparte un solo enlace y recibe pedidos en tu WhatsApp.",
   keywords: [
@@ -18,11 +20,11 @@ export const metadata: Metadata = {
     "catálogo de productos online",
     "link de productos para negocios",
     "catálogo flexible ecommerce",
-    "Luma catálogos",
+    "Lumbral catálogos",
   ],
-  authors: [{ name: "Luma", url: "https://adamind.co" }],
-  creator: "Luma",
-  publisher: "Luma",
+  authors: [{ name: "Lumbral", url: "https://adamind.cloud" }],
+  creator: "Lumbral",
+  publisher: "Lumbral",
   robots: {
     index: true,
     follow: true,
@@ -37,9 +39,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_CO",
-    url: process.env.NEXT_PUBLIC_APP_URL,
-    siteName: "Luma",
-    title: "Luma — Tu Catálogo Online Flexible en un Solo Enlace",
+    url: APP_URL,
+    siteName: "Lumbral",
+    title: "Lumbral — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
       "Deja de enviar catálogos largos. Publica tus productos online, actualízalos al instante y recibe pedidos directo en tu WhatsApp.",
     images: [
@@ -47,22 +49,22 @@ export const metadata: Metadata = {
         url: "/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Luma — Catálogos Online Flexibles para Negocios",
+        alt: "Lumbral — Catálogos Online Flexibles para Negocios",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Luma — Tu Catálogo Online Flexible en un Solo Enlace",
+    title: "Lumbral — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
       "Ahorra tiempo enviando catálogos largos. Publica tus productos online y vende directo por WhatsApp.",
     images: ["/images/og-image.png"],
   },
   alternates: {
-    canonical: process.env.NEXT_PUBLIC_APP_URL,
+    canonical: APP_URL,
     languages: {
-      "es-CO": process.env.NEXT_PUBLIC_APP_URL,
-      es: process.env.NEXT_PUBLIC_APP_URL,
+      "es-CO": APP_URL,
+      es: APP_URL,
     },
   },
   category: "technology",
@@ -72,9 +74,9 @@ export const metadata: Metadata = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Luma",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "https://luma.adamind.cloud",
-  logo: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://luma.adamind.cloud"}/favicon.ico`,
+  name: "Lumbral",
+  url: APP_URL,
+  logo: `${APP_URL}/favicon.ico`,
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "sales",
@@ -85,7 +87,7 @@ const organizationSchema = {
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Luma",
+  name: "Lumbral",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web, iOS, Android",
   description:
@@ -98,10 +100,10 @@ const faqSchema = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "¿Cuánto cuesta usar Luma o cobran comisión por cada venta?",
+      name: "¿Cuánto cuesta usar Lumbral o cobran comisión por cada venta?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $19.900/mes.",
+        text: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $20.000/mes.",
       },
     },
     {
@@ -109,12 +111,12 @@ const faqSchema = {
       name: "¿Sirve si apenas estoy empezando mi emprendimiento?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sí. Luma está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
+        text: "Sí. Lumbral está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
       },
     },
     {
       "@type": "Question",
-      name: "¿Cómo me ayuda Luma a ahorrar tiempo frente a los catálogos en PDF?",
+      name: "¿Cómo me ayuda Lumbral a ahorrar tiempo frente a los catálogos en PDF?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "En lugar de enviar decenas de fotos o archivos PDF pesados a cada cliente, compartes un único enlace ligero. Tu cliente navega por categorías, filtra productos y arma su pedido en segundos.",
@@ -133,7 +135,7 @@ const faqSchema = {
       name: "¿Mis clientes necesitan descargar alguna aplicación?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. Luma funciona 100% en el navegador del celular, optimizado para cargar rápido incluso con datos móviles.",
+        text: "No. Lumbral funciona 100% en el navegador del celular, optimizado para cargar rápido incluso con datos móviles.",
       },
     },
     {
@@ -141,7 +143,7 @@ const faqSchema = {
       name: "¿Cómo recibo los pedidos de mis clientes?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Cuando tu cliente selecciona sus productos, Luma genera un resumen claro y ordenado que llega directamente a tu WhatsApp para que cierres la venta sin enredos.",
+        text: "Cuando tu cliente selecciona sus productos, Lumbral genera un resumen claro y ordenado que llega directamente a tu WhatsApp para que cierres la venta sin enredos.",
       },
     },
   ],

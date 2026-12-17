@@ -1,50 +1,49 @@
-import { prisma } from "@/lib/prisma";
-import type { PlanKey } from "@/lib/types";
+import { withPlatformAdmin } from "@/lib/db/rls";
+import { addDaysToDate } from "@/lib/subscription-utils";
+import type { PlanKey, StaffRole } from "@/lib/types";
+
+export interface TenantUserSummary {
+  id: string;
+  email: string;
+  name: string;
+  role: StaffRole;
+  isBlocked: boolean;
+  blockedAt: Date | null;
+  blockedReason: string | null;
+  lastLoginAt: Date | null;
+  createdAt: Date;
+}
 
 export interface TenantAdminSummary {
   id: string;
   name: string;
   slug: string;
+  businessCategory: string;
   phone: string | null;
   address: string | null;
   city: string | null;
   isActive: boolean;
   createdAt: Date;
   onboarding: boolean;
-  allowDineIn: boolean;
   allowTakeout: boolean;
   allowDelivery: boolean;
-  isMenuOnly: boolean;
   allowWhatsAppOrdering: boolean;
   whatsappNumber: string | null;
+  templateId: string;
+  productsCount: number;
+  usersCount: number;
   subscription: {
     id: string;
     status: string;
+    customPriceCop: number | null;
     currentPeriodStart: Date | null;
     currentPeriodEnd: Date | null;
-    trialEndsAt: Date | null;
-    cancelledAt: Date | null;
-    cancelReason: string | null;
     plan: {
       id: string;
       key: PlanKey;
       label: string;
-      tag: string;
       priceMonthly: number;
-      priceYearly: number | null;
-      maxTables: number;
-      maxMenuItems: number;
-      maxStaff: number;
-      maxMenus: number;
-      analyticsDays: number;
-      hasAI: boolean;
-      hasInventory: boolean;
-      hasMultiLanguage: boolean;
-      hasExportPDF: boolean;
-      hasExportExcel: boolean;
-      hasCustomBranding: boolean;
-      hasWhatsApp: boolean;
-      hasPrioritySupport: boolean;
+      defaultDays: number;
     };
     billingEvents: Array<{
       id: string;
@@ -52,26 +51,22 @@ export interface TenantAdminSummary {
       type: string;
       amount: number | null;
       currency: string;
+      fromPlanKey: string | null;
+      toPlanKey: string | null;
       note: string | null;
       metadata: string | null;
     }>;
   } | null;
-  featureOverrides: Array<{
-    id: string;
-    feature: string;
-    value: string;
-    reason: string | null;
-    expiresAt: Date | null;
-    createdAt: Date;
-  }>;
   ownerUser: {
     id: string;
     email: string;
     name: string;
-    role: string;
+    role: StaffRole;
+    isBlocked: boolean;
     lastLoginAt: Date | null;
   } | null;
-  supportTickets?: Array<{
+  users: TenantUserSummary[];
+  supportTickets: Array<{
     id: string;
     tenantId: string;
     createdAt: Date;
@@ -85,183 +80,242 @@ export interface TenantAdminSummary {
     notes: string | null;
     resolvedAt: Date | null;
   }>;
-  counts: {
-    tables: number;
-    orders: number;
-    supportTickets?: number;
-  };
 }
 
 export const subscriptionAdminRepository = {
   /**
-   * List all tenants with subscriptions, plan details, overrides, and recent billing events.
+   * List all tenants with subscriptions, users, product counts, and support tickets.
    */
   async listAllTenants(): Promise<TenantAdminSummary[]> {
-    const tenants = await prisma.tenant.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        subscription: {
-          include: {
-            plan: true,
-            billingEvents: {
-              orderBy: { createdAt: "desc" },
-              take: 5,
+    const tenants = await withPlatformAdmin((tx) =>
+      tx.tenant.findMany({
+        orderBy: { createdAt: "desc" },
+        include: {
+          landingConfig: {
+            select: { templateId: true },
+          },
+          subscription: {
+            include: {
+              plan: true,
+              billingEvents: {
+                orderBy: { createdAt: "desc" },
+                take: 8,
+              },
+            },
+          },
+          users: {
+            orderBy: { createdAt: "asc" },
+            select: {
+              id: true,
+              email: true,
+              name: true,
+              role: true,
+              isBlocked: true,
+              blockedAt: true,
+              blockedReason: true,
+              lastLoginAt: true,
+              createdAt: true,
+            },
+          },
+          supportTickets: {
+            orderBy: { createdAt: "desc" },
+            take: 10,
+          },
+          catalogs: {
+            select: {
+              categories: {
+                select: {
+                  _count: { select: { products: true } },
+                },
+              },
             },
           },
         },
-        featureOverrides: {
-          orderBy: { createdAt: "desc" },
-        },
-        users: {
-          orderBy: { createdAt: "asc" },
-          take: 1,
-        },
-        supportTickets: {
-          orderBy: { createdAt: "desc" },
-          take: 10,
-        },
-        _count: {
-          select: {
-            orders: true,
-            supportTickets: true,
-          },
-        },
-      },
-    });
+      })
+    );
 
-    return tenants.map((t) => ({
-      id: t.id,
-      name: t.name,
-      slug: t.slug,
-      phone: t.phone,
-      address: t.address,
-      city: t.city,
-      isActive: t.isActive,
-      createdAt: t.createdAt,
-      onboarding: t.onboarding,
-      allowDineIn: false,
-      allowTakeout: t.allowTakeout,
-      allowDelivery: t.allowDelivery,
-      isMenuOnly: t.isMenuOnly,
-      allowWhatsAppOrdering: t.allowWhatsAppOrdering,
-      whatsappNumber: t.whatsappNumber,
-      subscription: t.subscription
-        ? {
-            id: t.subscription.id,
-            status: t.subscription.status,
-            currentPeriodStart: t.subscription.currentPeriodStart,
-            currentPeriodEnd: t.subscription.currentPeriodEnd,
-            trialEndsAt: t.subscription.trialEndsAt,
-            cancelledAt: t.subscription.cancelledAt,
-            cancelReason: null,
-            plan: {
-              id: t.subscription.plan.id,
-              key: t.subscription.plan.key as PlanKey,
-              label: t.subscription.plan.label,
-              tag: t.subscription.plan.tag,
-              priceMonthly: t.subscription.plan.priceMonthly,
-              priceYearly: t.subscription.plan.priceYearly,
-              maxTables: 0,
-              maxMenuItems: t.subscription.plan.maxProducts,
-              maxStaff: t.subscription.plan.maxStaff,
-              maxMenus: t.subscription.plan.maxCatalogs,
-              analyticsDays: t.subscription.plan.analyticsDays,
-              hasAI: t.subscription.plan.hasAI,
-              hasInventory: t.subscription.plan.hasInventory,
-              hasMultiLanguage: t.subscription.plan.hasMultiLanguage,
-              hasExportPDF: t.subscription.plan.hasExportPDF,
-              hasExportExcel: t.subscription.plan.hasExportExcel,
-              hasCustomBranding: t.subscription.plan.hasCustomBranding,
-              hasWhatsApp: t.subscription.plan.hasWhatsApp,
-              hasPrioritySupport: t.subscription.plan.hasPrioritySupport,
-            },
-            billingEvents: t.subscription.billingEvents.map((be) => ({
-              id: be.id,
-              createdAt: be.createdAt,
-              type: be.type,
-              amount: be.amount,
-              currency: be.currency,
-              note: be.note,
-              metadata: be.metadata,
-            })),
-          }
-        : null,
-      featureOverrides: t.featureOverrides.map((fo) => ({
-        id: fo.id,
-        feature: fo.feature,
-        value: fo.value,
-        reason: fo.reason,
-        expiresAt: fo.expiresAt,
-        createdAt: fo.createdAt,
-      })),
-      ownerUser: t.users[0]
-        ? {
-            id: t.users[0].id,
-            email: t.users[0].email,
-            name: t.users[0].name,
-            role: t.users[0].role,
-            lastLoginAt: t.users[0].lastLoginAt,
-          }
-        : null,
-      supportTickets: (t.supportTickets || []).map((st) => ({
-        id: st.id,
-        tenantId: st.tenantId,
-        createdAt: st.createdAt,
-        updatedAt: st.updatedAt,
-        title: st.title,
-        description: st.description,
-        status: st.status,
-        priority: st.priority,
-        category: st.category,
-        authorName: st.authorName,
-        notes: st.notes,
-        resolvedAt: st.resolvedAt,
-      })),
-      counts: {
-        tables: 0,
-        orders: t._count.orders,
-        supportTickets: t._count.supportTickets,
-      },
-    }));
+    return tenants.map((t) => {
+      let productsCount = 0;
+      t.catalogs.forEach((c) => {
+        c.categories.forEach((cat) => {
+          productsCount += cat._count.products;
+        });
+      });
+
+      const mappedUsers: TenantUserSummary[] = t.users.map((u) => ({
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        role: (u.role === "SUPERADMIN" ? "SUPERADMIN" : "OWNER") as StaffRole,
+        isBlocked: u.isBlocked,
+        blockedAt: u.blockedAt,
+        blockedReason: u.blockedReason,
+        lastLoginAt: u.lastLoginAt,
+        createdAt: u.createdAt,
+      }));
+
+      const primaryOwner =
+        mappedUsers.find((u) => u.role === "OWNER") ?? mappedUsers[0] ?? null;
+
+      return {
+        id: t.id,
+        name: t.name,
+        slug: t.slug,
+        businessCategory: t.businessCategory,
+        phone: t.phone,
+        address: t.address,
+        city: t.city,
+        isActive: t.isActive,
+        createdAt: t.createdAt,
+        onboarding: t.onboarding,
+        allowTakeout: t.allowTakeout,
+        allowDelivery: t.allowDelivery,
+        allowWhatsAppOrdering: t.allowWhatsAppOrdering,
+        whatsappNumber: t.whatsappNumber,
+        templateId: t.landingConfig?.templateId ?? "editorial-clean",
+        productsCount,
+        usersCount: mappedUsers.length,
+        subscription: t.subscription
+          ? {
+              id: t.subscription.id,
+              status: t.subscription.status,
+              customPriceCop: t.subscription.customPriceCop ?? null,
+              currentPeriodStart: t.subscription.currentPeriodStart,
+              currentPeriodEnd: t.subscription.currentPeriodEnd,
+              plan: {
+                id: t.subscription.plan.id,
+                key: (t.subscription.plan.key === "DEMO" ? "DEMO" : "EMPRENDEDOR") as PlanKey,
+                label: t.subscription.plan.label,
+                priceMonthly: t.subscription.plan.priceMonthly,
+                defaultDays: t.subscription.plan.defaultDays,
+              },
+              billingEvents: t.subscription.billingEvents.map((be) => ({
+                id: be.id,
+                createdAt: be.createdAt,
+                type: be.type,
+                amount: be.amount,
+                currency: be.currency,
+                fromPlanKey: be.fromPlanKey,
+                toPlanKey: be.toPlanKey,
+                note: be.note,
+                metadata: be.metadata,
+              })),
+            }
+          : null,
+        ownerUser: primaryOwner
+          ? {
+              id: primaryOwner.id,
+              email: primaryOwner.email,
+              name: primaryOwner.name,
+              role: primaryOwner.role,
+              isBlocked: primaryOwner.isBlocked,
+              lastLoginAt: primaryOwner.lastLoginAt,
+            }
+          : null,
+        users: mappedUsers,
+        supportTickets: t.supportTickets.map((st) => ({
+          id: st.id,
+          tenantId: st.tenantId,
+          createdAt: st.createdAt,
+          updatedAt: st.updatedAt,
+          title: st.title,
+          description: st.description,
+          status: st.status,
+          priority: st.priority,
+          category: st.category,
+          authorName: st.authorName,
+          notes: st.notes,
+          resolvedAt: st.resolvedAt,
+        })),
+      };
+    });
   },
 
   /**
-   * Get full details of a specific tenant including all history
+   * Convert a Demo client to the paid Plan Emprendedor for X days.
    */
-  async getTenantDetail(tenantId: string) {
-    return prisma.tenant.findUnique({
-      where: { id: tenantId },
-      include: {
-        subscription: {
-          include: {
-            plan: true,
-            billingEvents: {
-              orderBy: { createdAt: "desc" },
-            },
-          },
+  async convertDemoToPaid(params: {
+    tenantId: string;
+    days: number;
+    amountCop: number;
+    customPriceCop?: number | null;
+    stackRemainingDays?: boolean;
+    note?: string;
+    actor?: string;
+  }) {
+    const days = Math.max(1, Math.round(params.days));
+    const amount = Math.max(0, Math.round(params.amountCop));
+    const normalizedCustomPrice =
+      params.customPriceCop === undefined
+        ? undefined
+        : params.customPriceCop === null
+          ? null
+          : Number.isFinite(params.customPriceCop) && params.customPriceCop >= 0
+            ? Math.round(params.customPriceCop)
+            : null;
+
+    return withPlatformAdmin(async (tx) => {
+      const paidPlan = await tx.plan.findUnique({ where: { key: "EMPRENDEDOR" } });
+      if (!paidPlan) throw new Error("No existe el plan EMPRENDEDOR en la base de datos");
+
+      const sub = await tx.subscription.findUnique({
+        where: { tenantId: params.tenantId },
+        include: { plan: true },
+      });
+      if (!sub) throw new Error("Suscripción no encontrada");
+
+      const now = new Date();
+      const shouldStack =
+        Boolean(params.stackRemainingDays) &&
+        sub.currentPeriodEnd &&
+        sub.currentPeriodEnd > now;
+      const baseEnd = shouldStack ? sub.currentPeriodEnd! : now;
+      const nextEnd = addDaysToDate(baseEnd, days);
+
+      await tx.tenant.update({
+        where: { id: params.tenantId },
+        data: { isActive: true },
+      });
+
+      const updatedSub = await tx.subscription.update({
+        where: { id: sub.id },
+        data: {
+          planId: paidPlan.id,
+          status: "ACTIVE",
+          ...(normalizedCustomPrice !== undefined ? { customPriceCop: normalizedCustomPrice } : {}),
+          currentPeriodStart: now,
+          currentPeriodEnd: nextEnd,
         },
-        featureOverrides: {
-          orderBy: { createdAt: "desc" },
+      });
+
+      const event = await tx.billingEvent.create({
+        data: {
+          subscriptionId: sub.id,
+          type: "DEMO_CONVERTED",
+          fromPlanKey: sub.plan.key,
+          toPlanKey: "EMPRENDEDOR",
+          amount,
+          currency: "COP",
+          note:
+            params.note?.trim() ||
+            `Conversión de Demo a Plan Emprendedor (${days} días)`,
+          metadata: JSON.stringify({
+            action: "DEMO_CONVERTED",
+            daysAdded: days,
+            customPriceCop: normalizedCustomPrice ?? sub.customPriceCop ?? null,
+            stackedRemainingDemo: Boolean(shouldStack),
+            newEnd: nextEnd.toISOString(),
+            actor: params.actor || "admin",
+          }),
         },
-        users: {
-          orderBy: { createdAt: "asc" },
-        },
-        supportTickets: {
-          orderBy: { createdAt: "desc" },
-        },
-        _count: {
-          select: {
-            orders: true,
-            catalogs: true,
-          },
-        },
-      },
+      });
+
+      return { updatedSub, event };
     });
   },
 
   /**
-   * Manually extend a subscription by a number of days or to a specific date.
-   * Records a BillingEvent so the extension is never lost.
+   * Extend a Demo or Plan Emprendedor subscription by X days or to an explicit end date.
    */
   async extendSubscription(params: {
     subscriptionId: string;
@@ -269,346 +323,339 @@ export const subscriptionAdminRepository = {
     newEndDate?: Date;
     note?: string;
     amount?: number;
+    customPriceCop?: number | null;
     actor?: string;
   }) {
-    const sub = await prisma.subscription.findUnique({
-      where: { id: params.subscriptionId },
-      include: { plan: true },
-    });
-    if (!sub) throw new Error("Suscripción no encontrada");
+    const normalizedCustomPrice =
+      params.customPriceCop === undefined
+        ? undefined
+        : params.customPriceCop === null
+          ? null
+          : Number.isFinite(params.customPriceCop) && params.customPriceCop >= 0
+            ? Math.round(params.customPriceCop)
+            : null;
 
-    const now = new Date();
-    let calculatedEnd: Date;
+    return withPlatformAdmin(async (tx) => {
+      const sub = await tx.subscription.findUnique({
+        where: { id: params.subscriptionId },
+        include: { plan: true },
+      });
+      if (!sub) throw new Error("Suscripción no encontrada");
 
-    if (params.newEndDate) {
-      calculatedEnd = new Date(params.newEndDate);
-    } else {
-      // If current period end is in the future, extend from that date; otherwise from today
-      const baseDate = sub.currentPeriodEnd && sub.currentPeriodEnd > now ? sub.currentPeriodEnd : now;
-      calculatedEnd = new Date(baseDate.getTime() + params.daysToAdd * 24 * 60 * 60 * 1000);
-    }
+      const now = new Date();
+      let calculatedEnd: Date;
 
-    const previousStart = sub.currentPeriodStart;
-    const previousEnd = sub.currentPeriodEnd;
-    const effectiveStart = previousStart || now;
+      if (params.newEndDate) {
+        calculatedEnd = new Date(params.newEndDate);
+      } else {
+        const baseDate =
+          sub.currentPeriodEnd && sub.currentPeriodEnd > now ? sub.currentPeriodEnd : now;
+        calculatedEnd = addDaysToDate(baseDate, Math.max(1, Math.round(params.daysToAdd)));
+      }
 
-    const [updatedSub, event] = await prisma.$transaction([
-      prisma.subscription.update({
+      const isDemo = sub.plan.key === "DEMO";
+      const nextStatus = isDemo ? "TRIAL" : "ACTIVE";
+      const effectiveStart = sub.currentPeriodStart || now;
+
+      await tx.tenant.update({
+        where: { id: sub.tenantId },
+        data: { isActive: true },
+      });
+
+      const updatedSub = await tx.subscription.update({
         where: { id: params.subscriptionId },
         data: {
           currentPeriodStart: effectiveStart,
           currentPeriodEnd: calculatedEnd,
-          status: "ACTIVE",
-          cancelledAt: null,
-          cancelReason: null,
+          status: nextStatus,
+          ...(!isDemo && normalizedCustomPrice !== undefined
+            ? { customPriceCop: normalizedCustomPrice }
+            : {}),
         },
-      }),
-      prisma.billingEvent.create({
+      });
+
+      const event = await tx.billingEvent.create({
         data: {
           subscriptionId: params.subscriptionId,
-          type: "SUBSCRIPTION_RENEWED",
-          amount: params.amount ?? null,
+          type: isDemo ? "DEMO_EXTENDED" : "SUBSCRIPTION_RENEWED",
+          amount:
+            !isDemo && typeof params.amount === "number"
+              ? Math.max(0, Math.round(params.amount))
+              : null,
           currency: "COP",
-          note: params.note || `Extensión manual de ${params.daysToAdd} días`,
+          note:
+            params.note?.trim() ||
+            (isDemo
+              ? `Demo extendido +${params.daysToAdd} días`
+              : `Renovación de Plan Emprendedor (+${params.daysToAdd} días)`),
           metadata: JSON.stringify({
-            action: "MANUAL_EXTENSION",
+            action: isDemo ? "DEMO_EXTENDED" : "MANUAL_EXTENSION",
             daysAdded: params.daysToAdd,
-            previousEnd: previousEnd?.toISOString() || null,
+            customPriceCop: !isDemo ? (normalizedCustomPrice ?? sub.customPriceCop ?? null) : null,
+            previousEnd: sub.currentPeriodEnd?.toISOString() || null,
             newEnd: calculatedEnd.toISOString(),
             actor: params.actor || "admin",
-            reason: params.note || "Extensión manual administrativa",
           }),
         },
-      }),
-    ]);
+      });
 
-    return { updatedSub, event };
+      return { updatedSub, event };
+    });
   },
 
   /**
-   * Explicitly set/update subscription dates and status.
-   * Records an audit BillingEvent.
+   * Explicitly update subscription plan, start/end dates, and status.
    */
   async updateSubscriptionDates(params: {
     subscriptionId: string;
+    planKey?: PlanKey;
     startDate: Date | null;
     endDate: Date | null;
-    trialEndsAt?: Date | null;
     status: string;
+    customPriceCop?: number | null;
     note?: string;
     actor?: string;
   }) {
-    const prev = await prisma.subscription.findUnique({
-      where: { id: params.subscriptionId },
-    });
-    if (!prev) throw new Error("Suscripción no encontrada");
+    const normalizedCustomPrice =
+      params.customPriceCop === undefined
+        ? undefined
+        : params.customPriceCop === null
+          ? null
+          : Number.isFinite(params.customPriceCop) && params.customPriceCop >= 0
+            ? Math.round(params.customPriceCop)
+            : null;
 
-    const [updatedSub, event] = await prisma.$transaction([
-      prisma.subscription.update({
+    return withPlatformAdmin(async (tx) => {
+      const prev = await tx.subscription.findUnique({
+        where: { id: params.subscriptionId },
+        include: { plan: true },
+      });
+      if (!prev) throw new Error("Suscripción no encontrada");
+
+      let targetPlanId = prev.planId;
+      let targetPlanKey = prev.plan.key;
+      if (params.planKey && params.planKey !== prev.plan.key) {
+        const targetPlan = await tx.plan.findUnique({
+          where: { key: params.planKey },
+        });
+        if (!targetPlan) throw new Error(`Plan ${params.planKey} no encontrado`);
+        targetPlanId = targetPlan.id;
+        targetPlanKey = targetPlan.key;
+      }
+
+      const normalizedStatus = ["TRIAL", "ACTIVE", "EXPIRED", "SUSPENDED"].includes(
+        params.status.toUpperCase()
+      )
+        ? params.status.toUpperCase()
+        : "ACTIVE";
+
+      const resolvedCustomPrice =
+        targetPlanKey === "DEMO"
+          ? null
+          : normalizedCustomPrice !== undefined
+            ? normalizedCustomPrice
+            : prev.customPriceCop;
+
+      const updatedSub = await tx.subscription.update({
         where: { id: params.subscriptionId },
         data: {
+          planId: targetPlanId,
           currentPeriodStart: params.startDate ?? undefined,
           currentPeriodEnd: params.endDate,
-          trialEndsAt: params.trialEndsAt !== undefined ? params.trialEndsAt : prev.trialEndsAt,
-          status: params.status,
+          status: normalizedStatus,
+          customPriceCop: resolvedCustomPrice,
         },
-      }),
-      prisma.billingEvent.create({
+      });
+
+      if (normalizedStatus === "SUSPENDED") {
+        await tx.tenant.update({
+          where: { id: prev.tenantId },
+          data: { isActive: false },
+        });
+      } else if (normalizedStatus === "ACTIVE" || normalizedStatus === "TRIAL") {
+        await tx.tenant.update({
+          where: { id: prev.tenantId },
+          data: { isActive: true },
+        });
+      }
+
+      const event = await tx.billingEvent.create({
         data: {
           subscriptionId: params.subscriptionId,
-          type: "DATES_MANUALLY_UPDATED",
-          note: params.note || "Ajuste manual de fechas y estado de suscripción",
+          type:
+            targetPlanKey !== prev.plan.key ? "PLAN_CHANGED" : "DATES_MANUALLY_UPDATED",
+          fromPlanKey: prev.plan.key,
+          toPlanKey: targetPlanKey,
+          note: params.note?.trim() || "Ajuste manual de fechas y estado",
           metadata: JSON.stringify({
             action: "UPDATE_DATES",
             previous: {
+              planKey: prev.plan.key,
               start: prev.currentPeriodStart?.toISOString() || null,
               end: prev.currentPeriodEnd?.toISOString() || null,
-              trialEndsAt: prev.trialEndsAt?.toISOString() || null,
               status: prev.status,
             },
             new: {
+              planKey: targetPlanKey,
               start: params.startDate?.toISOString() || null,
               end: params.endDate?.toISOString() || null,
-              trialEndsAt: params.trialEndsAt?.toISOString() || null,
-              status: params.status,
+              status: normalizedStatus,
             },
             actor: params.actor || "admin",
           }),
         },
-      }),
-    ]);
-
-    return { updatedSub, event };
-  },
-
-  /**
-   * Change plan from admin panel with option to reset cycle or preserve dates.
-   * Records a PLAN_CHANGED BillingEvent with full audit metadata.
-   */
-  async changeTenantPlanAdmin(params: {
-    tenantId: string;
-    newPlanKey: PlanKey;
-    resetCycle?: boolean;
-    cycleDays?: number;
-    note?: string;
-    actor?: string;
-  }) {
-    const newPlan = await prisma.plan.findUnique({
-      where: { key: params.newPlanKey },
-    });
-    if (!newPlan) throw new Error(`Plan ${params.newPlanKey} no encontrado`);
-
-    const sub = await prisma.subscription.findUnique({
-      where: { tenantId: params.tenantId },
-      include: { plan: true },
-    });
-    if (!sub) throw new Error("Suscripción no encontrada");
-
-    const now = new Date();
-    let updatedDates: { currentPeriodStart?: Date; currentPeriodEnd?: Date } = {};
-
-    if (params.resetCycle) {
-      const days = params.cycleDays || 30;
-      updatedDates = {
-        currentPeriodStart: now,
-        currentPeriodEnd: new Date(now.getTime() + days * 24 * 60 * 60 * 1000),
-      };
-    } else if (!sub.currentPeriodStart || !sub.currentPeriodEnd) {
-      // If was Starter with no dates, initialize with 30 days
-      updatedDates = {
-        currentPeriodStart: now,
-        currentPeriodEnd: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
-      };
-    }
-
-    const [updatedSub, event] = await prisma.$transaction([
-      prisma.subscription.update({
-        where: { id: sub.id },
-        data: {
-          planId: newPlan.id,
-          status: "ACTIVE",
-          ...updatedDates,
-        },
-      }),
-      prisma.billingEvent.create({
-        data: {
-          subscriptionId: sub.id,
-          type: "PLAN_CHANGED",
-          fromPlanKey: sub.plan.key,
-          toPlanKey: newPlan.key,
-          amount: newPlan.priceMonthly,
-          currency: "COP",
-          note: params.note || `Cambio de plan a ${newPlan.label} gestionado por administración`,
-          metadata: JSON.stringify({
-            action: "ADMIN_PLAN_CHANGE",
-            previousPlanKey: sub.plan.key,
-            newPlanKey: newPlan.key,
-            resetCycle: !!params.resetCycle,
-            actor: params.actor || "admin",
-          }),
-        },
-      }),
-    ]);
-
-    return { updatedSub, event };
-  },
-
-  /**
-   * Set or update a feature override (e.g. hasAI = true, maxTables = 50).
-   * Records a BillingEvent.
-   */
-  async setFeatureOverride(params: {
-    tenantId: string;
-    feature: string;
-    value: string;
-    reason?: string;
-    expiresAt?: Date | null;
-    actor?: string;
-  }) {
-    const sub = await prisma.subscription.findUnique({
-      where: { tenantId: params.tenantId },
-    });
-
-    const override = await prisma.tenantFeatureOverride.upsert({
-      where: {
-        tenantId_feature: {
-          tenantId: params.tenantId,
-          feature: params.feature,
-        },
-      },
-      update: {
-        value: params.value,
-        reason: params.reason || null,
-        expiresAt: params.expiresAt || null,
-      },
-      create: {
-        tenantId: params.tenantId,
-        feature: params.feature,
-        value: params.value,
-        reason: params.reason || null,
-        expiresAt: params.expiresAt || null,
-      },
-    });
-
-    if (sub) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: sub.id,
-          type: "FEATURE_OVERRIDE_SET",
-          note: `Permiso especial asignado: ${params.feature} = ${params.value}${params.reason ? ` (${params.reason})` : ""}`,
-          metadata: JSON.stringify({
-            action: "FEATURE_OVERRIDE_SET",
-            feature: params.feature,
-            value: params.value,
-            reason: params.reason || null,
-            expiresAt: params.expiresAt?.toISOString() || null,
-            actor: params.actor || "admin",
-          }),
-        },
       });
-    }
 
-    return override;
+      return { updatedSub, event };
+    });
   },
 
   /**
-   * Remove a feature override and restore default plan limit.
+   * Toggle store active / blocked status and sync subscription status + optionally block non-superadmin users.
    */
-  async removeFeatureOverride(params: {
+  async toggleTenantStatus(params: {
     tenantId: string;
-    feature: string;
-    actor?: string;
-  }) {
-    const sub = await prisma.subscription.findUnique({
-      where: { tenantId: params.tenantId },
-    });
-
-    const deleted = await prisma.tenantFeatureOverride.deleteMany({
-      where: {
-        tenantId: params.tenantId,
-        feature: params.feature,
-      },
-    });
-
-    if (sub && deleted.count > 0) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: sub.id,
-          type: "FEATURE_OVERRIDE_REMOVED",
-          note: `Permiso especial removido: ${params.feature} (restaurado a límites del plan)`,
-          metadata: JSON.stringify({
-            action: "FEATURE_OVERRIDE_REMOVED",
-            feature: params.feature,
-            actor: params.actor || "admin",
-          }),
-        },
-      });
-    }
-
-    return deleted;
-  },
-
-  /**
-   * Update tenant operational status and ordering capabilities.
-   */
-  async updateTenantSettings(params: {
-    tenantId: string;
-    isActive?: boolean;
-    allowDineIn?: boolean;
-    allowTakeout?: boolean;
-    allowDelivery?: boolean;
-    isMenuOnly?: boolean;
-    allowWhatsAppOrdering?: boolean;
-    whatsappNumber?: string | null;
+    isActive: boolean;
+    blockUsers?: boolean;
     reason?: string;
     actor?: string;
   }) {
-    const prev = await prisma.tenant.findUnique({
-      where: { id: params.tenantId },
-      include: { subscription: true },
-    });
-    if (!prev) throw new Error("Restaurante no encontrado");
-
-    const updateData: Record<string, unknown> = {};
-    if (params.isActive !== undefined) updateData.isActive = params.isActive;
-    if (params.allowTakeout !== undefined) updateData.allowTakeout = params.allowTakeout;
-    if (params.allowDelivery !== undefined) updateData.allowDelivery = params.allowDelivery;
-    if (params.isMenuOnly !== undefined) updateData.isMenuOnly = params.isMenuOnly;
-    if (params.allowWhatsAppOrdering !== undefined) updateData.allowWhatsAppOrdering = params.allowWhatsAppOrdering;
-    if (params.whatsappNumber !== undefined) updateData.whatsappNumber = params.whatsappNumber;
-
-    const updatedTenant = await prisma.tenant.update({
-      where: { id: params.tenantId },
-      data: updateData,
-    });
-
-    if (prev.subscription && params.isActive !== undefined && params.isActive !== prev.isActive) {
-      await prisma.billingEvent.create({
-        data: {
-          subscriptionId: prev.subscription.id,
-          type: "TENANT_STATUS_CHANGED",
-          note: `Estado del restaurante cambiado a: ${params.isActive ? "ACTIVO" : "SUSPENDIDO"}${params.reason ? ` (${params.reason})` : ""}`,
-          metadata: JSON.stringify({
-            action: "TENANT_STATUS_CHANGED",
-            previousState: prev.isActive,
-            newState: params.isActive,
-            reason: params.reason || null,
-            actor: params.actor || "admin",
-          }),
+    return withPlatformAdmin(async (tx) => {
+      const tenant = await tx.tenant.findUnique({
+        where: { id: params.tenantId },
+        include: {
+          subscription: { include: { plan: true } },
+          users: { select: { id: true, role: true } },
         },
       });
-    }
+      if (!tenant) throw new Error("Tienda no encontrada");
+      if (!params.isActive && tenant.slug === "luma-platform") {
+        throw new Error("No se puede suspender la tienda principal de plataforma");
+      }
 
-    return updatedTenant;
+      const reasonText =
+        params.reason?.trim() ||
+        (params.isActive ? "Tienda reactivada desde Admin" : "Tienda bloqueada desde Admin");
+
+      const updatedTenant = await tx.tenant.update({
+        where: { id: params.tenantId },
+        data: { isActive: params.isActive },
+      });
+
+      if (tenant.subscription) {
+        const nextSubStatus = params.isActive
+          ? tenant.subscription.plan.key === "DEMO"
+            ? "TRIAL"
+            : "ACTIVE"
+          : "SUSPENDED";
+
+        await tx.subscription.update({
+          where: { id: tenant.subscription.id },
+          data: { status: nextSubStatus },
+        });
+
+        await tx.billingEvent.create({
+          data: {
+            subscriptionId: tenant.subscription.id,
+            type: "TENANT_STATUS_CHANGED",
+            note: reasonText,
+            metadata: JSON.stringify({
+              action: params.isActive ? "TENANT_ACTIVATED" : "TENANT_BLOCKED",
+              previousState: tenant.isActive,
+              newState: params.isActive,
+              actor: params.actor || "admin",
+            }),
+          },
+        });
+      }
+
+      if (params.blockUsers !== undefined) {
+        const nonSuperIds = tenant.users
+          .filter((u) => u.role !== "SUPERADMIN")
+          .map((u) => u.id);
+
+        if (nonSuperIds.length > 0) {
+          await tx.user.updateMany({
+            where: { id: { in: nonSuperIds } },
+            data: {
+              isBlocked: !params.isActive && params.blockUsers,
+              blockedAt: !params.isActive && params.blockUsers ? new Date() : null,
+              blockedReason: !params.isActive && params.blockUsers ? reasonText : null,
+            },
+          });
+
+          if (!params.isActive && params.blockUsers) {
+            await tx.session.deleteMany({
+              where: { userId: { in: nonSuperIds } },
+            });
+          }
+        }
+      }
+
+      return updatedTenant;
+    });
+  },
+
+  /**
+   * Permanently delete a store and all its data after verifying exact slug confirmation.
+   */
+  async deleteTenant(params: {
+    tenantId: string;
+    confirmationSlug: string;
+    currentAdminId: string;
+  }) {
+    return withPlatformAdmin(async (tx) => {
+      const tenant = await tx.tenant.findUnique({
+        where: { id: params.tenantId },
+        include: {
+          users: { select: { id: true, role: true } },
+        },
+      });
+      if (!tenant) throw new Error("Tienda no encontrada");
+      if (tenant.slug === "luma-platform") {
+        throw new Error("No se puede eliminar la organización principal de plataforma");
+      }
+
+      if (
+        params.confirmationSlug.trim().toLowerCase() !== tenant.slug.toLowerCase()
+      ) {
+        throw new Error(
+          `Confirmación inválida. Escribe exactamente "${tenant.slug}" para eliminar.`
+        );
+      }
+
+      if (tenant.users.some((u) => u.id === params.currentAdminId)) {
+        throw new Error("No puedes eliminar la tienda a la que pertenece tu propia cuenta");
+      }
+
+      const hasSuperAdmin = tenant.users.some((u) => u.role === "SUPERADMIN");
+      if (hasSuperAdmin) {
+        const superAdminsOutside = await tx.user.count({
+          where: { role: "SUPERADMIN", tenantId: { not: params.tenantId } },
+        });
+        if (superAdminsOutside === 0) {
+          throw new Error("No puedes eliminar la tienda porque dejaría la plataforma sin Super Admin");
+        }
+      }
+
+      const userIds = tenant.users.map((u) => u.id);
+      await tx.tenant.delete({
+        where: { id: params.tenantId },
+      });
+
+      return { slug: tenant.slug, name: tenant.name, deletedUserIds: userIds };
+    });
   },
 
   /**
    * Get all BillingEvents for a subscription for full audit trail.
    */
   async getSubscriptionEvents(subscriptionId: string) {
-    return prisma.billingEvent.findMany({
-      where: { subscriptionId },
-      orderBy: { createdAt: "desc" },
-    });
+    return withPlatformAdmin((tx) =>
+      tx.billingEvent.findMany({
+        where: { subscriptionId },
+        orderBy: { createdAt: "desc" },
+      })
+    );
   },
 };

@@ -1,12 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fredoka, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
+import { UmamiScripts } from "@/components/analytics/umami-scripts";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--bk-font-display",
+  display: "swap",
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--pt-font-display",
   display: "swap",
 });
 
@@ -17,29 +32,28 @@ const bebas = localFont({
 });
 
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://restro.adamind.co";
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://lumbral.shop";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Restro — Carta Digital QR + IA para Restaurantes en Colombia",
-    template: "%s | Restro",
+    default: "Lumbral — Catálogos Online Flexibles para Vender por WhatsApp",
+    template: "%s | Lumbral",
   },
   description:
-    "La plataforma SaaS para restaurantes colombianos. Carta digital con código QR, gestión de pedidos en tiempo real, KDS de cocina e inteligencia artificial analítica.",
+    "Publica tu catálogo online en minutos, comparte un solo enlace y recibe pedidos ordenados directo en tu WhatsApp sin comisiones por venta.",
   keywords: [
-    "carta digital restaurante Colombia",
-    "carta digital QR",
-    "software gestión restaurante",
-    "pedidos tiempo real restaurante",
-    "KDS cocina restaurante",
-    "inteligencia artificial restaurante",
-    "SaaS restaurante",
-    "digitalizar restaurante",
+    "Lumbral",
+    "catálogo online WhatsApp",
+    "catálogo digital para negocios",
+    "tienda virtual Colombia",
+    "vender por WhatsApp",
+    "catálogo de productos online",
+    "SaaS ecommerce Colombia",
   ],
-  authors: [{ name: "Adamind", url: "https://adamind.co" }],
-  creator: "Adamind",
-  publisher: "Adamind",
+  authors: [{ name: "Adamind Labs", url: "https://adamind.cloud" }],
+  creator: "Adamind Labs",
+  publisher: "Lumbral",
   robots: {
     index: true,
     follow: true,
@@ -56,16 +70,16 @@ export const metadata: Metadata = {
     locale: "es_CO",
     alternateLocale: "es",
     url: BASE_URL,
-    siteName: "Restro by Adamind",
-    title: "Restro — Carta Digital QR + IA para Restaurantes en Colombia",
+    siteName: "Lumbral",
+    title: "Lumbral — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
-      "La plataforma SaaS para restaurantes colombianos. Carta digital con código QR, gestión de pedidos en tiempo real, KDS e IA analítica.",
+      "Publica tus productos online, actualízalos al instante y recibe pedidos directo en tu WhatsApp sin comisiones.",
     images: [
       {
         url: "/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Restro — Carta Digital QR para Restaurantes",
+        alt: "Lumbral — Catálogos Online para Vender por WhatsApp",
         type: "image/png",
       },
     ],
@@ -74,9 +88,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@adamind_co",
     creator: "@adamind_co",
-    title: "Restro — Carta Digital QR + IA para Restaurantes",
+    title: "Lumbral — Tu Catálogo Online Flexible en un Solo Enlace",
     description:
-      "Digitaliza tu carta en 10 minutos y crece con IA. El SaaS para restaurantes colombianos.",
+      "Crea tu catálogo digital en minutos y vende directo por WhatsApp sin comisiones.",
     images: ["/images/og-image.png"],
   },
   alternates: {
@@ -97,7 +111,7 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   category: "technology",
-  classification: "SaaS, Restaurantes, Tecnología",
+  classification: "SaaS, Catálogos Online, Comercio Electrónico",
 };
 
 export const viewport: Viewport = {
@@ -114,9 +128,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" dir="ltr" data-scroll-behavior="smooth" className={`${inter.variable} ${bebas.variable}`}>
+    <html
+      lang="es"
+      dir="ltr"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${bebas.variable} ${plusJakarta.variable} ${fredoka.variable}`}
+    >
       <body>
         {children}
+        <UmamiScripts />
       </body>
     </html>
   );

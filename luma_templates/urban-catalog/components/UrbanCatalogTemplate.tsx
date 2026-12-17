@@ -23,6 +23,7 @@ import {
 import { HeroCtaButton } from "../../shared/islands/StorefrontActionIslands";
 import { UrbanCategoryDrawer } from "./UrbanCategoryDrawer";
 import { UrbanCategoryStrip } from "./UrbanCategoryStrip";
+import { UrbanCatalogMotionGrid } from "./UrbanCatalogMotion";
 import { UrbanStoreFooter } from "./UrbanStoreFooter";
 import styles from "./UrbanCatalogTemplate.module.css";
 
@@ -95,6 +96,7 @@ export function UrbanCatalogTemplate({
             categories={categories}
             primaryColor={primaryColor}
             catalogAnchorId="uc-catalog"
+            motionLevel={motionLevel}
             isPreview={isPreview}
           />
         </div>
@@ -114,6 +116,7 @@ export function UrbanCatalogTemplate({
             <CartIsland
               tenantId={tenant.id}
               templateId="urban-catalog"
+              motionLevel={motionLevel}
               brandColor={primaryColor}
               isStoreOpenFallback={tenant.isStoreOpen}
               businessHours={tenant.businessHours}
@@ -227,12 +230,12 @@ export function UrbanCatalogTemplate({
           </div>
 
           {isPreview && categories.length === 0 ? (
-            <div className={styles.grid}>
+            <UrbanCatalogMotionGrid className={styles.grid} level={motionLevel}>
               {[
                 { name: "Referencia destacada", price: 159975, oldPrice: 319950 },
                 { name: "Edición urbana", price: 249900, oldPrice: null },
               ].map((sample, idx) => (
-                <div key={idx} className={styles.card}>
+                <div key={idx} className={styles.card} data-motion-reveal>
                   <div className={styles.cardMedia}>
                     {sample.oldPrice && <span className={styles.discountBadge}>-50%</span>}
                   </div>
@@ -259,13 +262,13 @@ export function UrbanCatalogTemplate({
                   </div>
                 </div>
               ))}
-            </div>
+            </UrbanCatalogMotionGrid>
           ) : allItems.length === 0 ? (
             <div className={styles.emptyState}>
               No hay artículos disponibles en este catálogo todavía.
             </div>
           ) : (
-            <div className={styles.grid} data-cols={desktopColumns}>
+            <UrbanCatalogMotionGrid className={styles.grid} data-cols={desktopColumns} level={motionLevel}>
               {allItems.map((item: LumaCatalogItem) => {
                 const pricing = getEffectiveItemPrice(item);
                 const photoCount = getItemPhotoCount(item);
@@ -371,19 +374,18 @@ export function UrbanCatalogTemplate({
                   </Link>
                 );
               })}
-            </div>
+            </UrbanCatalogMotionGrid>
           )}
         </section>
       )}
 
+      <UrbanStoreFooter
+        tenant={tenant}
+        categories={categories}
+        primaryColor={primaryColor}
+        footerConfig={landing.footerConfig}
+      />
       {!isPreview && (
-        <>
-          <UrbanStoreFooter
-            tenant={tenant}
-            categories={categories}
-            primaryColor={primaryColor}
-            footerConfig={landing.footerConfig}
-          />
           <LumaSocialDock
             tenantId={tenant.id}
             instagramUrl={tenant.instagramUrl}
@@ -391,7 +393,6 @@ export function UrbanCatalogTemplate({
             tiktokUrl={tenant.tiktokUrl}
             isPreview={isPreview}
           />
-        </>
       )}
     </div>
   );

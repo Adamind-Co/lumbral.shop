@@ -42,6 +42,7 @@ export interface WhatsAppOrderPayload {
   customerName: string;
   customerPhone?: string;
   deliveryAddress?: string;
+  deliverySchedule?: string;
   orderNotes?: string;
   items: StorefrontCartItem[];
 }
@@ -59,6 +60,9 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
   }
   if (payload.orderType === "DELIVERY" && payload.deliveryAddress?.trim()) {
     text += `🏠 Dirección: ${payload.deliveryAddress.trim()}\n`;
+  }
+  if (payload.deliverySchedule?.trim()) {
+    text += `📅 Entrega programada: ${payload.deliverySchedule.trim()}\n`;
   }
   if (payload.customerPhone?.trim()) {
     text += `📞 Teléfono: ${payload.customerPhone.trim()}\n`;

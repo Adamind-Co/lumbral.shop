@@ -1,37 +1,41 @@
-import { prisma } from "@/lib/prisma";
 import { getEnv } from "@/lib/config/env";
 import type { Prisma } from "../../generated/prisma/client";
+import { withPlatformAdmin, withPublicStorefront, withTenant } from "@/lib/db/rls";
 import { buildDefaultLandingPayload } from "@/lib/types/landing";
 import { LUMA_TEMPLATES } from "@/lib/templates/registry";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
+import { addDaysToDate } from "@/lib/subscription-utils";
 
-/** Shared include to always load subscription → plan + overrides */
+/** Shared include to always load subscription -> plan and business hours */
 const TENANT_INCLUDE = {
   subscription: {
     include: { plan: true },
   },
-  featureOverrides: true,
   businessHours: {
     orderBy: [
-      { dayOfWeek: 'asc' as const },
-      { openTime: 'asc' as const }
-    ]
+      { dayOfWeek: "asc" as const },
+      { openTime: "asc" as const },
+    ],
   },
 };
 
 export const tenantRepository = {
   async findBySlug(slug: string) {
-    return prisma.tenant.findUnique({
-      where: { slug },
-      include: TENANT_INCLUDE,
-    });
+    return withPublicStorefront(null, (tx) =>
+      tx.tenant.findUnique({
+        where: { slug },
+        include: TENANT_INCLUDE,
+      })
+    );
   },
 
   async findById(id: string) {
-    return prisma.tenant.findUnique({
-      where: { id },
-      include: TENANT_INCLUDE,
-    });
+    return withTenant(id, (tx) =>
+      tx.tenant.findUnique({
+        where: { id },
+        include: TENANT_INCLUDE,
+      })
+    );
   },
 
   async create(data: {
@@ -45,26 +49,25 @@ export const tenantRepository = {
     country?: string;
     phone?: string;
     onboarding?: boolean;
-    monthlyOrders?: string;
   }) {
-    return prisma.$transaction(async (tx) => {
-      // Find default EMPRENDEDOR active plan, or fall back to the lowest-priced active plan in DB
-      const starterPlan =
+    const disabledIds = await templateAssetRepository.getDisabledTemplateIds();
+    return withPlatformAdmin(async (tx) => {
+      // New self-service registrations start on DEMO (fallback to EMPRENDEDOR if DEMO inactive)
+      const initialPlan =
         (await tx.plan.findFirst({
-          where: { key: "EMPRENDEDOR", isActive: true },
+          where: { key: "DEMO", isActive: true },
         })) ??
         (await tx.plan.findFirst({
           where: { isActive: true },
-          orderBy: [{ priceMonthly: "asc" }, { sortOrder: "asc" }],
+          orderBy: [{ sortOrder: "asc" }, { priceMonthly: "asc" }],
         }));
 
-      if (!starterPlan) {
+      if (!initialPlan) {
         throw new Error(
-          "No hay ningún plan activo en la base de datos. Crea y activa un plan en el Gestor de Planes."
+          "No hay ningún plan activo en la base de datos. Verifica los planes DEMO y EMPRENDEDOR."
         );
       }
 
-      // Create tenant (no plan field — source of truth is subscription)
       const tenant = await tx.tenant.create({
         data: {
           name: data.name,
@@ -72,18 +75,15 @@ export const tenantRepository = {
           businessCategory: data.businessCategory || "GENERAL",
           country: data.country || getEnv().defaultCountry,
           phone: data.phone,
+          whatsappNumber: data.phone || null,
           onboarding: data.onboarding ?? false,
-          monthlyOrders: data.monthlyOrders,
         },
       });
 
-      // Create default catalog
       await tx.catalog.create({
         data: { tenantId: tenant.id, name: "Catálogo Principal" },
       });
 
-      // Initialize default landing configuration (template, hero, slides, theme)
-      const disabledIds = await templateAssetRepository.getDisabledTemplateIds();
       const defaultTemplate =
         LUMA_TEMPLATES.find((t) => !disabledIds.includes(t.id)) ?? LUMA_TEMPLATES[0];
       const defaultLanding = buildDefaultLandingPayload(
@@ -111,7 +111,6 @@ export const tenantRepository = {
         },
       });
 
-      // Attach existing Better Auth user or create a new owner user
       if (data.attachToExistingUser) {
         await tx.user.update({
           where: { id: data.userId },
@@ -132,12 +131,17 @@ export const tenantRepository = {
         });
       }
 
-      // Create subscription with FK to Plan
+      const now = new Date();
+      const durationDays = Math.max(1, initialPlan.defaultDays || 7);
+      const periodEnd = addDaysToDate(now, durationDays);
+
       await tx.subscription.create({
         data: {
           tenantId: tenant.id,
-          planId: starterPlan.id,
-          status: "ACTIVE",
+          planId: initialPlan.id,
+          status: initialPlan.key === "DEMO" ? "TRIAL" : "ACTIVE",
+          currentPeriodStart: now,
+          currentPeriodEnd: periodEnd,
         },
       });
 
@@ -145,107 +149,84 @@ export const tenantRepository = {
     });
   },
 
-  async updateSettings(tenantId: string, data: Partial<{
-    name: string;
-    businessCategory: string;
-    description: string | null;
-    logoUrl: string | null;
-    coverUrl: string | null;
-    phone: string | null;
-    address: string | null;
-    city: string | null;
-    country: string;
-    onboarding: boolean;
-    monthlyOrders: string | null;
-    brandColor: string;
-    accentColor: string;
-    allowTakeout: boolean;
-    allowDelivery: boolean;
-    isMenuOnly: boolean;
-    allowWhatsAppOrdering: boolean;
-    whatsappNumber: string | null;
-    instagramUrl: string | null;
-    facebookUrl: string | null;
-    tiktokUrl: string | null;
-    websiteUrl: string | null;
-  }>) {
-    return prisma.tenant.update({
-      where: { id: tenantId },
-      data,
-    });
-  },
-
-  async updateSlug(tenantId: string, newSlug: string) {
-    const tenant = await prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { slugLockedAt: true, createdAt: true },
-    });
-
-    if (!tenant) throw new Error("Tenant not found");
-
-    // Slug policy: locked after 30 days from creation
-    const thirtyDaysAfterCreation = new Date(tenant.createdAt);
-    thirtyDaysAfterCreation.setDate(thirtyDaysAfterCreation.getDate() + 30);
-
-    if (new Date() > thirtyDaysAfterCreation && tenant.slugLockedAt) {
-      throw new Error("El slug ya no puede ser modificado. Contacta soporte.");
-    }
-
-    return prisma.tenant.update({
-      where: { id: tenantId },
-      data: {
-        slug: newSlug,
-        slugChangedAt: new Date(),
-        slugLockedAt: new Date(),
-      },
-    });
+  async updateSettings(
+    tenantId: string,
+    data: Partial<{
+      name: string;
+      businessCategory: string;
+      description: string | null;
+      logoUrl: string | null;
+      coverUrl: string | null;
+      phone: string | null;
+      address: string | null;
+      city: string | null;
+      country: string;
+      onboarding: boolean;
+      brandColor: string;
+      accentColor: string;
+      allowTakeout: boolean;
+      allowDelivery: boolean;
+      allowWhatsAppOrdering: boolean;
+      whatsappNumber: string | null;
+      instagramUrl: string | null;
+      facebookUrl: string | null;
+      tiktokUrl: string | null;
+      websiteUrl: string | null;
+    }>
+  ) {
+    return withTenant(tenantId, (tx) =>
+      tx.tenant.update({
+        where: { id: tenantId },
+        data,
+      })
+    );
   },
 
   async isSlugAvailable(slug: string, excludeTenantId?: string): Promise<boolean> {
-    const existing = await prisma.tenant.findFirst({
-      where: {
-        slug,
-        ...(excludeTenantId ? { NOT: { id: excludeTenantId } } : {}),
-      },
-      select: { id: true },
+    return withPlatformAdmin(async (tx) => {
+      const existing = await tx.tenant.findFirst({
+        where: {
+          slug,
+          ...(excludeTenantId ? { NOT: { id: excludeTenantId } } : {}),
+        },
+        select: { id: true },
+      });
+      return !existing;
     });
-    return !existing;
   },
 
-  async checkNameAndSlugAvailability(name: string, slug: string): Promise<{
+  async checkNameAndSlugAvailability(
+    name: string,
+    slug: string
+  ): Promise<{
     isNameTaken: boolean;
     isSlugTaken: boolean;
     available: boolean;
   }> {
-    const [byName, bySlug] = await Promise.all([
-      prisma.tenant.findFirst({
-        where: {
-          name: {
-            equals: name.trim(),
-            mode: "insensitive",
+    return withPlatformAdmin(async (tx) => {
+      const [byName, bySlug] = await Promise.all([
+        tx.tenant.findFirst({
+          where: {
+            name: {
+              equals: name.trim(),
+              mode: "insensitive",
+            },
           },
-        },
-        select: { id: true },
-      }),
-      prisma.tenant.findFirst({
-        where: { slug },
-        select: { id: true },
-      }),
-    ]);
+          select: { id: true },
+        }),
+        tx.tenant.findFirst({
+          where: { slug },
+          select: { id: true },
+        }),
+      ]);
 
-    const isNameTaken = Boolean(byName);
-    const isSlugTaken = Boolean(bySlug);
-    return {
-      isNameTaken,
-      isSlugTaken,
-      available: !isNameTaken && !isSlugTaken,
-    };
-  },
-
-  async addWhatsappWaitlist(tenantId: string, email: string) {
-    return prisma.tenant.update({
-      where: { id: tenantId },
-      data: { whatsappWaitlistEmail: email },
+      const isNameTaken = Boolean(byName);
+      const isSlugTaken = Boolean(bySlug);
+      return {
+        isNameTaken,
+        isSlugTaken,
+        available: !isNameTaken && !isSlugTaken,
+      };
     });
   },
 
@@ -253,13 +234,11 @@ export const tenantRepository = {
     tenantId: string,
     hours: Array<{ dayOfWeek: number; openTime: string; closeTime: string }>
   ) {
-    return prisma.$transaction(async (tx) => {
-      // Delete existing
+    return withTenant(tenantId, async (tx) => {
       await tx.businessHour.deleteMany({
         where: { tenantId },
       });
 
-      // Insert new
       if (hours.length > 0) {
         await tx.businessHour.createMany({
           data: hours.map((h) => ({
@@ -273,4 +252,3 @@ export const tenantRepository = {
     });
   },
 };
-

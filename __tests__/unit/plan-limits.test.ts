@@ -6,93 +6,55 @@ import {
   type PlanRecord,
 } from "@/lib/types";
 
-vi.mock("@/app/actions/orders", () => ({
-  createPublicOrderAction: vi.fn(),
-  validateTableAction: vi.fn().mockResolvedValue({ valid: true, table: { id: "t-4", number: 4, label: "Mesa 4" } }),
-}));
-
 describe("getPlanLimits utility function", () => {
-  it("should convert numeric -1 values to Infinity for unlimited limits", () => {
-    const mockPlan: PlanRecord = {
-      id: "plan-business-1",
-      key: "A_MEDIDA",
-      label: "A Medida",
-      tag: "ENTERPRISE",
-      description: "Business plan with unlimited everything",
-      priceMonthly: 99900,
-      priceYearly: 959000,
-      maxTables: -1,
-      maxMenuItems: -1,
-      maxStaff: -1,
-      maxMenus: -1,
-      analyticsDays: 365,
-      hasAI: true,
-      hasInventory: true,
-      hasMultiLanguage: true,
-      hasExportPDF: true,
-      hasExportExcel: true,
-      hasCustomBranding: true,
-      hasWhatsApp: true,
-      hasPrioritySupport: true,
-      sortOrder: 4,
+  it("returns unlimited product limits for Plan Emprendedor and Demo", () => {
+    const mockPaidPlan: PlanRecord = {
+      id: "plan-emprendedor",
+      key: "EMPRENDEDOR",
+      label: "Plan Emprendedor",
+      description: "Acceso completo al catálogo Luma",
+      priceMonthly: 20000,
+      defaultDays: 30,
+      sortOrder: 2,
       isActive: true,
     };
 
-    const limits = getPlanLimits(mockPlan);
+    const limits = getPlanLimits(mockPaidPlan);
 
-    expect(limits.maxTables).toBe(Infinity);
     expect(limits.maxMenuItems).toBe(Infinity);
     expect(limits.maxStaff).toBe(Infinity);
     expect(limits.maxMenus).toBe(Infinity);
-    expect(limits.analyticsDays).toBe(365);
-    expect(limits.hasAI).toBe(true);
+    expect(limits.hasCustomBranding).toBe(true);
     expect(limits.hasWhatsApp).toBe(true);
   });
 
-  it("unlocks full Luma capabilities regardless of legacy DB plan key", () => {
-    const mockPlan: PlanRecord = {
-      id: "plan-starter-1",
-      key: "EMPRENDEDOR",
-      label: "Emprendedor",
-      tag: "INICIAL",
-      description: "Plan único",
+  it("exposes consistent capabilities for DEMO and EMPRENDEDOR", () => {
+    const mockDemoPlan: PlanRecord = {
+      id: "plan-demo",
+      key: "DEMO",
+      label: "Demo",
+      description: "Prueba gratuita por X días",
       priceMonthly: 0,
-      priceYearly: null,
-      maxTables: 5,
-      maxMenuItems: 30,
-      maxStaff: 1,
-      maxMenus: 1,
-      analyticsDays: 0,
-      hasAI: false,
-      hasInventory: false,
-      hasMultiLanguage: false,
-      hasExportPDF: false,
-      hasExportExcel: false,
-      hasCustomBranding: true,
-      hasWhatsApp: true,
-      hasPrioritySupport: false,
+      defaultDays: 7,
       sortOrder: 1,
       isActive: true,
     };
 
-    const limits = getPlanLimits(mockPlan);
+    const limits = getPlanLimits(mockDemoPlan);
 
-    expect(limits.maxTables).toBe(Infinity);
     expect(limits.maxMenuItems).toBe(Infinity);
     expect(limits.maxStaff).toBe(Infinity);
     expect(limits.maxMenus).toBe(Infinity);
-    expect(limits.analyticsDays).toBe(365);
-    expect(limits.hasAI).toBe(true);
     expect(limits.hasCustomBranding).toBe(true);
     expect(limits.hasWhatsApp).toBe(true);
-    expect(limits.label).toBe("Luma Full");
+    expect(PLAN_LIMITS.DEMO.maxMenuItems).toBe(Infinity);
     expect(PLAN_LIMITS.EMPRENDEDOR.maxMenuItems).toBe(Infinity);
   });
 });
 
 describe("isDashboardModuleLocked", () => {
-  it("keeps all dashboard modules unlocked across all plan keys in Luma Full", () => {
-    for (const plan of ["EMPRENDEDOR", "CRECIMIENTO", "NEGOCIO_PRO", "A_MEDIDA"] as const) {
+  it("keeps all dashboard modules unlocked across DEMO and EMPRENDEDOR", () => {
+    for (const plan of ["DEMO", "EMPRENDEDOR"] as const) {
       for (const route of [
         "/overview",
         "/landing",

@@ -19,30 +19,15 @@ interface Props {
 
 const ROLES: Array<{ role: StaffRole; label: string; desc: string; isSuper?: boolean }> = [
   {
-    role: "SUPERADMIN",
-    label: "Super Administrador (Plataforma)",
-    desc: "Control total sobre todas las tiendas, suscripciones, métricas y cuentas.",
-    isSuper: true,
-  },
-  {
     role: "OWNER",
-    label: "Propietario (Owner)",
-    desc: "Dueño del negocio. Acceso total a la configuración y catálogo de su tienda.",
+    label: "Propietario",
+    desc: "Control total de su tienda, catálogo y diseño.",
   },
   {
-    role: "MANAGER",
-    label: "Gerente (Manager)",
-    desc: "Gestión operativa de catálogo, pedidos y métricas de la tienda.",
-  },
-  {
-    role: "WAITER",
-    label: "Mesero",
-    desc: "Acceso operativo de atención y pedidos.",
-  },
-  {
-    role: "KITCHEN",
-    label: "Despacho / Cocina",
-    desc: "Acceso exclusivo a gestión de despacho y pedidos.",
+    role: "SUPERADMIN",
+    label: "Super Admin",
+    desc: "Acceso total al panel administrativo de Luma.",
+    isSuper: true,
   },
 ];
 
@@ -79,7 +64,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Modificar Rol de Usuario"
+      title="Cambiar rol"
       size="md"
       isLoading={isSubmitting}
     >
@@ -89,7 +74,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
           <div className={styles.userInfo}>
             <span className={styles.userName}>{user.name}</span>
             <span className={styles.userSub}>
-              {user.email} • Tienda: <strong>{user.tenant.name}</strong>
+              {user.email} · <strong>{user.tenant.name}</strong>
             </span>
           </div>
         </div>
@@ -113,7 +98,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
               >
                 <div className={styles.roleCardHeader}>
                   <div className={styles.roleTitleGroup}>
-                    {r.isSuper ? <ShieldAlert size={16} color="#DC2626" /> : <Shield size={16} />}
+                    {r.isSuper ? <ShieldAlert size={16} color="#D94E1F" /> : <Shield size={16} />}
                     <strong>{r.label}</strong>
                     {isCurrent && <span className={styles.currentTag}>ACTUAL</span>}
                   </div>
@@ -126,7 +111,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
         </div>
 
         <div className={styles.footerActions}>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancelar
           </Button>
           <Button
@@ -135,7 +120,7 @@ export function ChangeRoleModal({ user, isOpen, onClose, onSuccess }: Props) {
             loading={isSubmitting}
             disabled={selectedRole === user.role}
           >
-            Actualizar Rol
+            Guardar rol
           </Button>
         </div>
       </form>

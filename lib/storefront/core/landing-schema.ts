@@ -15,6 +15,8 @@ import {
   type PaymentMethodId,
   type TemplateId,
   type TemplateParamValue,
+  type TemplateContentSnapshot,
+  type TemplatePresentationSettings,
   type ThemeConfig,
 } from "@/lib/types/landing";
 
@@ -171,7 +173,7 @@ export function validateAndSanitizeLandingPayload(
     const def = getTemplateById(tplId);
     const out: Record<string, TemplateParamValue> = {};
     for (const field of def.paramSchema) {
-      const val = source[field.key];
+      const val = source[field.key] ?? (field.legacyKey ? source[field.legacyKey] : undefined);
       if (field.type === "boolean") {
         out[field.key] =
           typeof val === "boolean" ? val : Boolean(field.defaultValue);
@@ -210,6 +212,75 @@ export function validateAndSanitizeLandingPayload(
   const templateParams = sanitizeParamsForTemplate(templateId, activeSource);
   templateParamsById[templateId] = templateParams;
 
+  const rawContentById =
+    rawTheme.templateContentById &&
+    typeof rawTheme.templateContentById === "object" &&
+    !Array.isArray(rawTheme.templateContentById)
+      ? (rawTheme.templateContentById as Record<string, unknown>)
+      : {};
+  const templateContentById: Partial<Record<TemplateId, TemplateContentSnapshot>> = {};
+  for (const tpl of LUMA_TEMPLATES) {
+    const saved = rawContentById[tpl.id];
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) continue;
+    const record = saved as Record<string, unknown>;
+    const sourceHero = record.heroConfig && typeof record.heroConfig === "object"
+      ? record.heroConfig as Record<string, unknown>
+      : {};
+    const sourceSlides = Array.isArray(record.slidesConfig) ? record.slidesConfig.slice(0, MAX_SLIDES) : [];
+    templateContentById[tpl.id] = {
+      heroConfig: {
+        ...DEFAULT_HERO_CONFIG,
+        layout: tpl.heroLayout,
+        headline: clampString(sourceHero.headline, MAX_HEADLINE_LEN) || fallbackBusinessName.slice(0, MAX_HEADLINE_LEN),
+        subheadline: clampString(sourceHero.subheadline, MAX_SUBHEADLINE_LEN),
+        imageUrl: sanitizeSafeUrl(sourceHero.imageUrl),
+        overlayOpacity: typeof sourceHero.overlayOpacity === "number" && Number.isFinite(sourceHero.overlayOpacity)
+          ? Math.min(0.85, Math.max(0, sourceHero.overlayOpacity))
+          : DEFAULT_HERO_CONFIG.overlayOpacity,
+        ctaLabel: clampString(sourceHero.ctaLabel, MAX_CTA_LABEL_LEN, DEFAULT_HERO_CONFIG.ctaLabel),
+        ctaType: typeof sourceHero.ctaType === "string" && VALID_CTA_TYPES.has(sourceHero.ctaType)
+          ? sourceHero.ctaType as "catalog" | "whatsapp" | "external"
+          : DEFAULT_HERO_CONFIG.ctaType,
+        ctaUrl: sanitizeSafeUrl(sourceHero.ctaUrl),
+      },
+      slidesConfig: sourceSlides
+        .filter((slide): slide is Record<string, unknown> => Boolean(slide && typeof slide === "object" && !Array.isArray(slide)))
+        .map((slide, index) => ({
+          id: clampString(slide.id, 64, `slide-${index + 1}`),
+          imageUrl: sanitizeSafeUrl(slide.imageUrl) ?? "",
+          title: clampString(slide.title, MAX_HEADLINE_LEN),
+          subtitle: clampString(slide.subtitle, MAX_SUBHEADLINE_LEN),
+          ctaLabel: clampString(slide.ctaLabel, MAX_CTA_LABEL_LEN),
+          ctaUrl: sanitizeSafeUrl(slide.ctaUrl),
+          isActive: typeof slide.isActive === "boolean" ? slide.isActive : true,
+          sortOrder: typeof slide.sortOrder === "number" && Number.isFinite(slide.sortOrder) ? slide.sortOrder : index,
+        }))
+        .filter((slide) => Boolean(slide.imageUrl)),
+    };
+  }
+
+  const rawPresentationByTemplate =
+    rawTheme.presentationByTemplate &&
+    typeof rawTheme.presentationByTemplate === "object" &&
+    !Array.isArray(rawTheme.presentationByTemplate)
+      ? rawTheme.presentationByTemplate as Record<string, unknown>
+      : {};
+  const presentationByTemplate: Partial<Record<TemplateId, TemplatePresentationSettings>> = {};
+  for (const tpl of LUMA_TEMPLATES) {
+    const value = rawPresentationByTemplate[tpl.id];
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const settings = value as Record<string, unknown>;
+    presentationByTemplate[tpl.id] = {
+      primaryColor: sanitizeHexColor(settings.primaryColor, tpl.previewAccent),
+      motionLevel: typeof settings.motionLevel === "string" && VALID_MOTION.has(settings.motionLevel as MotionLevel)
+        ? settings.motionLevel as MotionLevel
+        : "subtle",
+      ambientEffect: typeof settings.ambientEffect === "string" && VALID_AMBIENT.has(settings.ambientEffect as AmbientEffect)
+        ? settings.ambientEffect as AmbientEffect
+        : "none",
+    };
+  }
+
   const themeConfig: ThemeConfig = {
     primaryColor: sanitizeHexColor(rawTheme.primaryColor, DEFAULT_THEME_CONFIG.primaryColor),
     accentColor: sanitizeHexColor(rawTheme.accentColor, DEFAULT_THEME_CONFIG.accentColor),
@@ -235,6 +306,8 @@ export function validateAndSanitizeLandingPayload(
         : DEFAULT_THEME_CONFIG.ambientEffect,
     templateParams,
     templateParamsById,
+    templateContentById,
+    presentationByTemplate,
   };
 
   const rawSections = Array.isArray(raw.sectionsConfig)

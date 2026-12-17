@@ -1,11 +1,11 @@
 "use server";
 
-import { getSession, deleteSession, revalidateUserSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getSession, deleteSession } from "@/lib/session";
+import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
-import { planRepository } from "@/lib/repositories/plan.repository";
-import { PLAN_LIMITS, type PlanKey } from "@/lib/types";
+import { type PlanKey } from "@/lib/types";
 import { revalidateTenantCache, revalidateMenuCache } from "@/lib/cache";
+import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -14,12 +14,28 @@ export type SettingsActionResult = {
   message: string;
 };
 
+const TIME_HH_MM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function sanitizeOptionalExternalUrl(
+  raw: string | null | undefined,
+  label: string
+): { ok: true; value: string | null } | { ok: false; error: string } {
+  const trimmed = raw?.trim() || "";
+  if (!trimmed) return { ok: true, value: null };
+  const safe = sanitizeSafeUrl(trimmed);
+  if (!safe || (!safe.startsWith("https://") && !safe.startsWith("http://") && !safe.startsWith("/"))) {
+    return {
+      ok: false,
+      error: `El enlace de ${label} debe comenzar con https:// o http://`,
+    };
+  }
+  return { ok: true, value: safe };
+}
+
 export async function changePlanAction(_planKey: PlanKey): Promise<SettingsActionResult> {
   const session = await getSession();
   if (!session) return { success: false, message: "Sesión expirada" };
 
-  // Self-service plan changes are disabled: plans can only be modified by SuperAdmin
-  // or a verified payment gateway webhook.
   return {
     success: false,
     message: "El cambio de plan se gestiona directamente por WhatsApp con nuestro equipo.",
@@ -29,8 +45,8 @@ export async function changePlanAction(_planKey: PlanKey): Promise<SettingsActio
 export async function updateLocalDataAction(
   formData: FormData
 ): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
 
   const name = formData.get("name") as string;
   const description = formData.get("description") as string;
@@ -44,66 +60,59 @@ export async function updateLocalDataAction(
     return { success: false, message: "El nombre del negocio es requerido" };
   }
 
-  await tenantRepository.updateSettings(session.tenantId, {
-    name: name.trim(),
-    description: description?.trim() || null,
-    phone: phone?.trim() || null,
-    address: address?.trim() || null,
-    city: city?.trim() || null,
-    ...(hasWhatsapp ? { whatsappNumber: whatsappNumber?.trim() || null } : {}),
+  await tenantRepository.updateSettings(guard.session.tenantId, {
+    name: name.trim().slice(0, 120),
+    description: description?.trim().slice(0, 500) || null,
+    phone: phone?.trim().slice(0, 32) || null,
+    address: address?.trim().slice(0, 240) || null,
+    city: city?.trim().slice(0, 100) || null,
+    ...(hasWhatsapp ? { whatsappNumber: whatsappNumber?.trim().slice(0, 32) || null } : {}),
   });
 
-  const tenant = await tenantRepository.findById(session.tenantId);
-  if (tenant?.slug) {
-    revalidateTenantCache(tenant.slug);
-    revalidateMenuCache(session.tenantId, tenant.slug);
-  }
-
-  revalidatePath("/dashboard/tienda/configuraciones/general");
-  revalidatePath("/dashboard/tienda/configuraciones/contacto");
-  revalidatePath("/dashboard/tienda/configuraciones/enlace");
-  revalidatePath("/dashboard/tienda/configuraciones/horarios");
-  revalidatePath("/dashboard/inicio");
-
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "¡Datos del negocio actualizados correctamente!" };
 }
 
 export async function updateCommercialProfileAction(
   formData: FormData
 ): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
 
-  const logoUrl = formData.get("logoUrl") as string;
-  const coverUrl = formData.get("coverUrl") as string;
-  const brandColor = formData.get("brandColor") as string;
-  const instagramUrl = formData.get("instagramUrl") as string;
-  const facebookUrl = formData.get("facebookUrl") as string;
-  const tiktokUrl = formData.get("tiktokUrl") as string;
-  const websiteUrl = formData.get("websiteUrl") as string;
+  const logoCheck = sanitizeOptionalExternalUrl(formData.get("logoUrl") as string, "logotipo");
+  if (!logoCheck.ok) return { success: false, message: logoCheck.error };
 
-  await tenantRepository.updateSettings(session.tenantId, {
-    logoUrl: logoUrl?.trim() || null,
-    coverUrl: coverUrl?.trim() || null,
-    brandColor: brandColor?.trim() || "#FF6B35",
-    instagramUrl: instagramUrl?.trim() || null,
-    facebookUrl: facebookUrl?.trim() || null,
-    tiktokUrl: tiktokUrl?.trim() || null,
-    websiteUrl: websiteUrl?.trim() || null,
+  const coverCheck = sanitizeOptionalExternalUrl(formData.get("coverUrl") as string, "portada");
+  if (!coverCheck.ok) return { success: false, message: coverCheck.error };
+
+  const igCheck = sanitizeOptionalExternalUrl(formData.get("instagramUrl") as string, "Instagram");
+  if (!igCheck.ok) return { success: false, message: igCheck.error };
+
+  const fbCheck = sanitizeOptionalExternalUrl(formData.get("facebookUrl") as string, "Facebook");
+  if (!fbCheck.ok) return { success: false, message: fbCheck.error };
+
+  const ttCheck = sanitizeOptionalExternalUrl(formData.get("tiktokUrl") as string, "TikTok");
+  if (!ttCheck.ok) return { success: false, message: ttCheck.error };
+
+  const webCheck = sanitizeOptionalExternalUrl(formData.get("websiteUrl") as string, "sitio web");
+  if (!webCheck.ok) return { success: false, message: webCheck.error };
+
+  const brandColorRaw = (formData.get("brandColor") as string)?.trim() || "#0B3B2E";
+  const brandColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(brandColorRaw)
+    ? brandColorRaw
+    : "#0B3B2E";
+
+  await tenantRepository.updateSettings(guard.session.tenantId, {
+    logoUrl: logoCheck.value,
+    coverUrl: coverCheck.value,
+    brandColor,
+    instagramUrl: igCheck.value,
+    facebookUrl: fbCheck.value,
+    tiktokUrl: ttCheck.value,
+    websiteUrl: webCheck.value,
   });
 
-  const tenant = await tenantRepository.findById(session.tenantId);
-  if (tenant?.slug) {
-    revalidateTenantCache(tenant.slug);
-    revalidateMenuCache(session.tenantId, tenant.slug);
-  }
-
-  revalidatePath("/dashboard/tienda/configuraciones/general");
-  revalidatePath("/dashboard/tienda/configuraciones/contacto");
-  revalidatePath("/dashboard/tienda/configuraciones/enlace");
-  revalidatePath("/dashboard/tienda/configuraciones/horarios");
-  revalidatePath("/dashboard/inicio");
-
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "¡Perfil comercial actualizado correctamente!" };
 }
 
@@ -112,58 +121,31 @@ export async function logoutAction(): Promise<void> {
   redirect("/login");
 }
 
-export async function updateOrderSettingsAction(
-  _allowDineIn: boolean,
-  allowTakeout: boolean,
-  allowDelivery: boolean,
-  isMenuOnly: boolean = false,
-  _requireTableQrForDineIn: boolean = false,
-  allowWhatsAppOrdering: boolean = false,
-  whatsappNumber: string | null = null
-): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
-
-  await tenantRepository.updateSettings(session.tenantId, {
-    allowTakeout,
-    allowDelivery,
-    isMenuOnly,
-    allowWhatsAppOrdering,
-    whatsappNumber: whatsappNumber?.trim() || null,
-  });
-
-  const tenant = await tenantRepository.findById(session.tenantId);
-  if (tenant?.slug) {
-    revalidateTenantCache(tenant.slug);
-    revalidateMenuCache(session.tenantId, tenant.slug);
-  }
-
-  revalidatePath("/dashboard/tienda/configuraciones/general");
-  revalidatePath("/dashboard/tienda/configuraciones/contacto");
-  revalidatePath("/dashboard/tienda/configuraciones/enlace");
-  revalidatePath("/dashboard/tienda/configuraciones/horarios");
-  revalidatePath("/dashboard/inicio");
-
-  return { success: true, message: "Ajustes de pedidos actualizados correctamente" };
-}
-
 export async function updateBusinessHoursAction(
   hours: Array<{ dayOfWeek: number; openTime: string; closeTime: string }>
 ): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
+
+  if (!Array.isArray(hours) || hours.length > 21) {
+    return { success: false, message: "Formato de horarios inválido" };
+  }
+
+  for (const slot of hours) {
+    if (
+      !Number.isInteger(slot.dayOfWeek) ||
+      slot.dayOfWeek < 0 ||
+      slot.dayOfWeek > 6 ||
+      !TIME_HH_MM_RE.test(slot.openTime) ||
+      !TIME_HH_MM_RE.test(slot.closeTime)
+    ) {
+      return { success: false, message: "Horario inválido. Usa formato HH:MM." };
+    }
+  }
 
   try {
-    await tenantRepository.updateBusinessHours(session.tenantId, hours);
-
-    const tenant = await tenantRepository.findById(session.tenantId);
-    if (tenant?.slug) {
-      revalidateTenantCache(tenant.slug);
-      revalidateMenuCache(session.tenantId, tenant.slug);
-    }
-
-    revalidatePath("/dashboard/tienda/configuraciones/horarios");
-    revalidatePath("/dashboard/inicio");
+    await tenantRepository.updateBusinessHours(guard.session.tenantId, hours);
+    await revalidateStorefrontAndSettings(guard.session.tenantId);
     return { success: true, message: "Horarios de atención actualizados" };
   } catch (error) {
     console.error("Failed to update business hours:", error);
@@ -189,20 +171,23 @@ export async function updateStoreGeneralAction(input: {
   description: string;
   logoUrl: string;
 }): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
 
   if (!input.name?.trim()) {
     return { success: false, message: "El nombre del negocio es requerido" };
   }
 
-  await tenantRepository.updateSettings(session.tenantId, {
-    name: input.name.trim(),
-    description: input.description?.trim() || null,
-    logoUrl: input.logoUrl?.trim() || null,
+  const logoCheck = sanitizeOptionalExternalUrl(input.logoUrl, "logotipo");
+  if (!logoCheck.ok) return { success: false, message: logoCheck.error };
+
+  await tenantRepository.updateSettings(guard.session.tenantId, {
+    name: input.name.trim().slice(0, 120),
+    description: input.description?.trim().slice(0, 500) || null,
+    logoUrl: logoCheck.value,
   });
 
-  await revalidateStorefrontAndSettings(session.tenantId);
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "Información general guardada" };
 }
 
@@ -214,19 +199,19 @@ export async function updateStoreContactAction(input: {
   allowDelivery: boolean;
   allowTakeout: boolean;
 }): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
 
-  await tenantRepository.updateSettings(session.tenantId, {
-    whatsappNumber: input.whatsappNumber?.trim() || null,
-    phone: input.phone?.trim() || null,
-    city: input.city?.trim() || null,
-    address: input.address?.trim() || null,
+  await tenantRepository.updateSettings(guard.session.tenantId, {
+    whatsappNumber: input.whatsappNumber?.trim().slice(0, 32) || null,
+    phone: input.phone?.trim().slice(0, 32) || null,
+    city: input.city?.trim().slice(0, 100) || null,
+    address: input.address?.trim().slice(0, 240) || null,
     allowDelivery: Boolean(input.allowDelivery),
     allowTakeout: Boolean(input.allowTakeout),
   });
 
-  await revalidateStorefrontAndSettings(session.tenantId);
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "Contacto y entregas actualizados" };
 }
 
@@ -236,16 +221,28 @@ export async function updateStoreLinksAction(input: {
   tiktokUrl: string;
   websiteUrl: string;
 }): Promise<SettingsActionResult> {
-  const session = await getSession();
-  if (!session) return { success: false, message: "Sesión expirada" };
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
 
-  await tenantRepository.updateSettings(session.tenantId, {
-    instagramUrl: input.instagramUrl?.trim() || null,
-    facebookUrl: input.facebookUrl?.trim() || null,
-    tiktokUrl: input.tiktokUrl?.trim() || null,
-    websiteUrl: input.websiteUrl?.trim() || null,
+  const igCheck = sanitizeOptionalExternalUrl(input.instagramUrl, "Instagram");
+  if (!igCheck.ok) return { success: false, message: igCheck.error };
+
+  const fbCheck = sanitizeOptionalExternalUrl(input.facebookUrl, "Facebook");
+  if (!fbCheck.ok) return { success: false, message: fbCheck.error };
+
+  const ttCheck = sanitizeOptionalExternalUrl(input.tiktokUrl, "TikTok");
+  if (!ttCheck.ok) return { success: false, message: ttCheck.error };
+
+  const webCheck = sanitizeOptionalExternalUrl(input.websiteUrl, "sitio web");
+  if (!webCheck.ok) return { success: false, message: webCheck.error };
+
+  await tenantRepository.updateSettings(guard.session.tenantId, {
+    instagramUrl: igCheck.value,
+    facebookUrl: fbCheck.value,
+    tiktokUrl: ttCheck.value,
+    websiteUrl: webCheck.value,
   });
 
-  await revalidateStorefrontAndSettings(session.tenantId);
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "Redes y enlaces guardados" };
 }

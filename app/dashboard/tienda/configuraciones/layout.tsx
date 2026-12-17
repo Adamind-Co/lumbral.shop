@@ -2,11 +2,12 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
+import { StoreSettingsTabs } from "@/components/dashboard/settings/StoreSettingsTabs";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Configuraciones — Mi Tienda | Luma",
+  title: "Configuraciones — Mi Tienda | Lumbral",
 };
 
 export default async function TiendaConfiguracionesLayout({
@@ -32,6 +33,8 @@ export default async function TiendaConfiguracionesLayout({
           </div>
         </div>
       </div>
+
+      <StoreSettingsTabs />
 
       {children}
     </div>

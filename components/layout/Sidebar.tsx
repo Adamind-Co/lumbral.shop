@@ -122,7 +122,7 @@ export function Sidebar({
               <path d="M13 12V27H27" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          {!collapsed && <span className={styles.logoText}>Luma</span>}
+          {!collapsed && <span className={styles.logoText}>Lumbral</span>}
         </div>
 
         {/* Business chip */}

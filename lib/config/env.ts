@@ -17,6 +17,16 @@ function parseNumber(value: string | undefined, defaultValue: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultValue;
 }
 
+function parseOrigin(url: string): string {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin : "";
+  } catch {
+    return "";
+  }
+}
+
 export function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) {
@@ -33,10 +43,9 @@ const DEFAULT_ALLOWED_MIME_TYPES = [
   "image/png",
   "image/webp",
   "image/gif",
-  "image/svg+xml",
 ];
 
-const DEFAULT_ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif", "svg"];
+const DEFAULT_ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"];
 
 export function getEnv() {
   const storageProviderRaw = (process.env.STORAGE_PROVIDER || "supabase").toLowerCase().trim();
@@ -44,6 +53,16 @@ export function getEnv() {
     storageProviderRaw === "s3" || storageProviderRaw === "cloudinary"
       ? storageProviderRaw
       : "supabase";
+
+  const umamiUrl = (
+    process.env.NEXT_PUBLIC_UMAMI_URL ?? "https://analytics.adamind.cloud"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const umamiWebsiteId = (
+    process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ??
+    "0ec9c826-272c-47d4-a1f4-6c551aea9978"
+  ).trim();
 
   return {
     nodeEnv: process.env.NODE_ENV || "development",
@@ -55,7 +74,10 @@ export function getEnv() {
       url: process.env.DATABASE_URL || "",
       directUrl: process.env.DIRECT_URL || process.env.DATABASE_URL || "",
       ssl: parseBool(process.env.DATABASE_SSL, true),
-      sslRejectUnauthorized: parseBool(process.env.DATABASE_SSL_REJECT_UNAUTHORIZED, false),
+      sslRejectUnauthorized: parseBool(
+        process.env.DATABASE_SSL_REJECT_UNAUTHORIZED,
+        process.env.NODE_ENV === "production"
+      ),
     },
 
     auth: {
@@ -64,6 +86,12 @@ export function getEnv() {
       sessionMaxAgeSeconds: parseNumber(process.env.AUTH_SESSION_MAX_AGE_SECONDS, 60 * 60 * 24 * 7),
       requireEmailVerification: parseBool(process.env.AUTH_REQUIRE_EMAIL_VERIFICATION, false),
       superadminEmails: parseCsv(process.env.SUPERADMIN_EMAILS).map((e) => e.toLowerCase()),
+    },
+
+    email: {
+      resendApiKey: process.env.RESEND_API_KEY?.trim() || "",
+      from: process.env.RESEND_FROM_EMAIL?.trim() || "Lumbral <onboarding@resend.dev>",
+      passwordResetTtlMinutes: parseNumber(process.env.PASSWORD_RESET_TTL_MINUTES, 60),
     },
 
     storage: {
@@ -113,6 +141,20 @@ export function getEnv() {
       imageRemoteHostnames: parseCsv(process.env.IMAGE_REMOTE_HOSTNAMES),
       serverActionAllowedOrigins: parseCsv(process.env.ALLOWED_SERVER_ACTION_ORIGINS),
       allowedDevOrigins: parseCsv(process.env.ALLOWED_DEV_ORIGINS),
+    },
+
+    analytics: {
+      umamiUrl,
+      umamiOrigin: parseOrigin(umamiUrl),
+      umamiWebsiteId,
+      umamiEnabled: parseBool(
+        process.env.NEXT_PUBLIC_UMAMI_ENABLED,
+        process.env.NODE_ENV === "production"
+      ),
+      umamiHeatmapEnabled: parseBool(
+        process.env.NEXT_PUBLIC_UMAMI_HEATMAP_ENABLED,
+        true
+      ),
     },
   };
 }

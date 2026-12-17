@@ -11,11 +11,10 @@ import {
   History,
   CalendarCheck,
   ArrowRightLeft,
-  ShieldCheck,
-  ShieldAlert,
   Sliders,
   DollarSign,
   Info,
+  Sparkles,
 } from "lucide-react";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
 
@@ -31,6 +30,8 @@ interface AuditEvent {
   type: string;
   amount: number | null;
   currency: string;
+  fromPlanKey: string | null;
+  toPlanKey: string | null;
   note: string | null;
   metadata: Record<string, unknown> | null;
 }
@@ -58,54 +59,24 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
 
   const getEventBadge = (type: string) => {
     switch (type) {
+      case "DEMO_CONVERTED":
+        return { label: "DEMO → PAGO", variant: "success", icon: <Sparkles size={13} /> };
+      case "DEMO_EXTENDED":
+        return { label: "DEMO EXTENDIDO", variant: "info", icon: <CalendarCheck size={13} /> };
+      case "TRIAL_STARTED":
+        return { label: "INICIO DEMO", variant: "info", icon: <CalendarCheck size={13} /> };
       case "SUBSCRIPTION_RENEWED":
-        return {
-          label: "EXTENSIÓN / RENOVACIÓN",
-          variant: "success",
-          icon: <CalendarCheck size={14} />,
-        };
+        return { label: "RENOVACIÓN", variant: "success", icon: <CalendarCheck size={13} /> };
       case "PLAN_CHANGED":
-        return {
-          label: "CAMBIO DE PLAN",
-          variant: "info",
-          icon: <ArrowRightLeft size={14} />,
-        };
+        return { label: "CAMBIO DE PLAN", variant: "info", icon: <ArrowRightLeft size={13} /> };
       case "DATES_MANUALLY_UPDATED":
-        return {
-          label: "AJUSTE DE FECHAS",
-          variant: "warning",
-          icon: <History size={14} />,
-        };
-      case "FEATURE_OVERRIDE_SET":
-        return {
-          label: "PERMISO OTORGADO",
-          variant: "accent",
-          icon: <ShieldCheck size={14} />,
-        };
-      case "FEATURE_OVERRIDE_REMOVED":
-        return {
-          label: "PERMISO REMOVIDO",
-          variant: "neutral",
-          icon: <ShieldAlert size={14} />,
-        };
+        return { label: "AJUSTE DE FECHAS", variant: "warning", icon: <History size={13} /> };
       case "TENANT_STATUS_CHANGED":
-        return {
-          label: "ESTADO DE LA TIENDA",
-          variant: "warning",
-          icon: <Sliders size={14} />,
-        };
+        return { label: "ESTADO TIENDA", variant: "warning", icon: <Sliders size={13} /> };
       case "PAYMENT_SUCCESS":
-        return {
-          label: "PAGO REGISTRADO",
-          variant: "success",
-          icon: <DollarSign size={14} />,
-        };
+        return { label: "PAGO REGISTRADO", variant: "success", icon: <DollarSign size={13} /> };
       default:
-        return {
-          label: type,
-          variant: "neutral",
-          icon: <Info size={14} />,
-        };
+        return { label: type, variant: "neutral", icon: <Info size={13} /> };
     }
   };
 
@@ -113,7 +84,7 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Registro Histórico & Auditoría de Suscripción"
+      title="Historial de movimientos"
       size="lg"
       isLoading={loading}
     >
@@ -121,27 +92,22 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
         <div className={styles.headerBanner}>
           <div className={styles.bannerInfo}>
             <span className={styles.tenantName}>{tenant.name}</span>
-            <span className={styles.bannerSub}>
-              Historial inmutable de movimientos, renovaciones y permisos
-            </span>
+            <span className={styles.bannerSub}>/{tenant.slug}</span>
           </div>
           <span className={styles.eventsCountBadge}>
-            {events.length} {events.length === 1 ? "evento registrado" : "eventos registrados"}
+            {events.length} {events.length === 1 ? "evento" : "eventos"}
           </span>
         </div>
 
         {loading ? (
           <div className={styles.loadingContainer}>
             <SleekSpinner size="lg" color="primary" />
-            <p>Cargando trazabilidad de la suscripción...</p>
+            <p>Cargando historial...</p>
           </div>
         ) : events.length === 0 ? (
           <div className={styles.emptyContainer}>
-            <History size={36} className={styles.emptyIcon} />
-            <p>Aún no hay eventos registrados para esta tienda.</p>
-            <span className={styles.emptySub}>
-              Cualquier cambio de plan, extensión manual o modificación de fechas quedará registrado aquí.
-            </span>
+            <History size={32} className={styles.emptyIcon} />
+            <p>Sin movimientos registrados todavía.</p>
           </div>
         ) : (
           <div className={styles.timeline}>
@@ -165,27 +131,17 @@ export function AuditHistoryModal({ tenant, isOpen, onClose }: Props) {
                       <span className={styles.timestamp}>{formatDateTime(ev.createdAt)}</span>
                     </div>
 
-                    {ev.note && <p className={styles.eventNote}>{ev.note}</p>}
-
-                    {ev.amount != null && (
-                      <div className={styles.amountPill}>
-                        Monto registrado: <strong>{formatCurrencyCOP(ev.amount)}</strong>
+                    {ev.fromPlanKey && ev.toPlanKey && ev.fromPlanKey !== ev.toPlanKey && (
+                      <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#0B3B2E", marginBottom: 4 }}>
+                        {ev.fromPlanKey} → {ev.toPlanKey}
                       </div>
                     )}
 
-                    {ev.metadata && Object.keys(ev.metadata).length > 0 && (
-                      <div className={styles.metaBox}>
-                        {Object.entries(ev.metadata).map(([k, v]) => {
-                          if (v === null || v === undefined) return null;
-                          const valString = typeof v === "object" ? JSON.stringify(v) : String(v);
+                    {ev.note && <p className={styles.eventNote}>{ev.note}</p>}
 
-                          return (
-                            <div key={k} className={styles.metaRow}>
-                              <span className={styles.metaKey}>{k}:</span>
-                              <span className={styles.metaVal}>{valString}</span>
-                            </div>
-                          );
-                        })}
+                    {ev.amount != null && ev.amount > 0 && (
+                      <div className={styles.amountPill}>
+                        Monto: <strong>{formatCurrencyCOP(ev.amount)}</strong>
                       </div>
                     )}
                   </div>

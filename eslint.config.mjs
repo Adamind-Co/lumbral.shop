@@ -60,6 +60,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "generated/**",
     "supabase/**",
+    ".agents/**",
   ]),
 ]);
 

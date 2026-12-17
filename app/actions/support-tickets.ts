@@ -17,6 +17,30 @@ export type TicketActionResult<T = unknown> = {
   data?: T;
 };
 
+const VALID_STATUSES = new Set<TicketStatus>(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]);
+const VALID_PRIORITIES = new Set<TicketPriority>(["LOW", "MEDIUM", "HIGH", "URGENT"]);
+const VALID_CATEGORIES = new Set<TicketCategory>([
+  "TECHNICAL",
+  "BILLING",
+  "FEATURE_REQUEST",
+  "ONBOARDING",
+  "GENERAL",
+]);
+
+function normalizePriority(value?: string): TicketPriority {
+  if (value && VALID_PRIORITIES.has(value as TicketPriority)) {
+    return value as TicketPriority;
+  }
+  return "MEDIUM";
+}
+
+function normalizeCategory(value?: string): TicketCategory {
+  if (value && VALID_CATEGORIES.has(value as TicketCategory)) {
+    return value as TicketCategory;
+  }
+  return "GENERAL";
+}
+
 async function verifyAdminAuth() {
   const session = await getSession();
   assertSuperAdmin(session);
@@ -28,7 +52,7 @@ export async function getTenantTicketsAction(
 ): Promise<TicketActionResult<SupportTicketRecord[]>> {
   try {
     await verifyAdminAuth();
-    const tickets = await supportTicketRepository.findByTenantId(tenantId);
+    const tickets = await supportTicketRepository.findByTenantId(tenantId, true);
     return { success: true, message: "Tickets obtenidos con éxito", data: tickets };
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Error al obtener tickets";
@@ -41,7 +65,8 @@ export async function getRecentTicketsAction(
 ): Promise<TicketActionResult<SupportTicketRecord[]>> {
   try {
     await verifyAdminAuth();
-    const tickets = await supportTicketRepository.findRecent(limit);
+    const safeLimit = Number.isFinite(limit) ? Math.min(100, Math.max(1, Math.round(limit))) : 10;
+    const tickets = await supportTicketRepository.findRecent(safeLimit);
     return { success: true, message: "Tickets recientes obtenidos", data: tickets };
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Error al obtener tickets";
@@ -87,15 +112,18 @@ export async function createSupportTicketAction(params: {
       };
     }
 
-    const ticket = await supportTicketRepository.create({
-      tenantId: params.tenantId,
-      title: params.title,
-      description: params.description,
-      priority: params.priority || "MEDIUM",
-      category: params.category || "GENERAL",
-      authorName: params.authorName || session.email || "Super Admin",
-      notes: params.notes,
-    });
+    const ticket = await supportTicketRepository.create(
+      {
+        tenantId: params.tenantId,
+        title: params.title.trim().slice(0, 160),
+        description: params.description.trim().slice(0, 4000),
+        priority: normalizePriority(params.priority),
+        category: normalizeCategory(params.category),
+        authorName: (params.authorName || session.email || "Super Admin").slice(0, 120),
+        notes: params.notes?.trim().slice(0, 4000),
+      },
+      true
+    );
 
     revalidatePath("/a/g/s");
     return {
@@ -117,13 +145,13 @@ export async function updateSupportTicketStatusAction(params: {
   try {
     await verifyAdminAuth();
 
-    if (!params.id || !params.status) {
-      return { success: false, message: "ID y estado requeridos." };
+    if (!params.id || !VALID_STATUSES.has(params.status)) {
+      return { success: false, message: "ID y estado válido requeridos." };
     }
 
     const ticket = await supportTicketRepository.update(params.id, {
       status: params.status,
-      notes: params.notes,
+      notes: params.notes !== undefined ? params.notes.trim().slice(0, 4000) : undefined,
     });
 
     revalidatePath("/a/g/s");
@@ -150,7 +178,7 @@ export async function updateSupportTicketNoteAction(params: {
     }
 
     const ticket = await supportTicketRepository.update(params.id, {
-      notes: params.notes,
+      notes: (params.notes ?? "").trim().slice(0, 4000),
     });
 
     revalidatePath("/a/g/s");
@@ -194,11 +222,11 @@ export async function createTenantSupportTicketAction(params: {
 
     const ticket = await supportTicketRepository.create({
       tenantId: session.tenantId,
-      title: params.title,
-      description: params.description,
-      priority: params.priority || "MEDIUM",
-      category: params.category || "GENERAL",
-      authorName: session.email || "Restaurante",
+      title: params.title.trim().slice(0, 160),
+      description: params.description.trim().slice(0, 4000),
+      priority: normalizePriority(params.priority),
+      category: normalizeCategory(params.category),
+      authorName: (session.email || "Tienda").slice(0, 120),
     });
 
     revalidatePath("/dashboard/soporte");
@@ -209,9 +237,8 @@ export async function createTenantSupportTicketAction(params: {
       message: "Tu ticket ha sido registrado correctamente. El equipo de soporte lo atenderá a la brevedad.",
       data: ticket,
     };
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Error al crear ticket de soporte";
-    return { success: false, message: msg };
+  } catch {
+    return { success: false, message: "Error al crear ticket de soporte" };
   }
 }
 
@@ -229,9 +256,7 @@ export async function getTenantSelfTicketsAction(): Promise<
 
     const tickets = await supportTicketRepository.findByTenantId(session.tenantId);
     return { success: true, message: "Tickets obtenidos", data: tickets };
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Error al obtener tickets";
-    return { success: false, message: msg };
+  } catch {
+    return { success: false, message: "Error al obtener tickets" };
   }
 }
-

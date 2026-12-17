@@ -40,7 +40,9 @@ if (typeof window !== "undefined") {
 }
 
 const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573000000000";
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
+  process.env.NEXT_PUBLIC_LUMBRAL_WHATSAPP_NUMBER ||
+  "573193035676";
 
 function buildCatalogPreviewUrl(slug: string) {
   return buildCatalogDisplayUrl(slug);
@@ -63,12 +65,12 @@ function slugifyBusinessName(value: string) {
 }
 
 const CTA_MESSAGES = {
-  hero: "Hola Luma! Quiero crear mi catálogo en un solo enlace para recibir pedidos por WhatsApp.",
+  hero: "Hola Lumbral! Quiero crear mi catálogo en un solo enlace para recibir pedidos por WhatsApp.",
   productChip:
-    "Hola Luma! Vi la demo de Tenis Urbano Arena y quiero un catálogo así para mis productos.",
+    "Hola Lumbral! Vi la demo de Tenis Urbano Arena y quiero un catálogo así para mis productos.",
   showcase:
-    "Hola Luma! Quiero ahorrar tiempo enviando catálogos largos y tener un catálogo flexible.",
-  final: "Hola Luma! Quiero activar mi catálogo online por WhatsApp.",
+    "Hola Lumbral! Quiero ahorrar tiempo enviando catálogos largos y tener un catálogo flexible.",
+  final: "Hola Lumbral! Quiero activar mi catálogo online por WhatsApp.",
 };
 
 type DemoCategory = "Todos" | "Calzado" | "Accesorios" | "Ofertas";
@@ -167,15 +169,15 @@ const ASSEMBLY_STAGES: AssemblyStage[] = [
 
 const faqs = [
   {
-    q: "¿Cuánto cuesta usar Luma o cobran comisión por cada venta?",
-    a: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $19.900/mes.",
+    q: "¿Cuánto cuesta usar Lumbral o cobran comisión por cada venta?",
+    a: "No cobramos comisiones por tus ventas. Cada negocio es distinto, por eso manejamos planes flexibles que se ajustan a tu etapa y tamaño, empezando desde $20.000/mes.",
   },
   {
     q: "¿Sirve si apenas estoy empezando mi emprendimiento?",
-    a: "Sí. Luma está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
+    a: "Sí. Lumbral está pensado justamente para ayudar a emprendimientos y negocios pequeños a digitalizarse con una imagen profesional, sin pagar costos de agencia ni desarrollos a la medida.",
   },
   {
-    q: "¿Cómo me ayuda Luma a ahorrar tiempo frente a los catálogos en PDF?",
+    q: "¿Cómo me ayuda Lumbral a ahorrar tiempo frente a los catálogos en PDF?",
     a: "En lugar de enviar decenas de fotos sueltas o PDFs pesados a cada cliente, compartes un único enlace ligero. Tu cliente explora por categorías, ve precios actualizados y arma su pedido en segundos.",
   },
   {
@@ -184,11 +186,11 @@ const faqs = [
   },
   {
     q: "¿Mis clientes necesitan descargar alguna aplicación?",
-    a: "No. Luma funciona 100% en el navegador de cualquier celular, diseñado mobile-first para cargar rápido incluso con datos móviles.",
+    a: "No. Lumbral funciona 100% en el navegador de cualquier celular, diseñado mobile-first para cargar rápido incluso con datos móviles.",
   },
   {
     q: "¿Cómo recibo los pedidos de mis clientes?",
-    a: "Tu cliente selecciona los productos que quiere y Luma envía el resumen ordenado directamente a tu chat de WhatsApp, listo para confirmar y despachar.",
+    a: "Tu cliente selecciona los productos que quiere y Lumbral envía el resumen ordenado directamente a tu chat de WhatsApp, listo para confirmar y despachar.",
   },
 ];
 
@@ -259,7 +261,7 @@ export default function LandingClient() {
   const previewSlug = businessSlug || "tu-negocio";
   const previewCatalogUrl = buildCatalogPreviewUrl(previewSlug);
   const heroWhatsAppMessage = businessName.trim()
-    ? `Hola Luma! Quiero crear el catálogo online para "${businessName.trim()}" con el enlace ${previewCatalogUrl}`
+    ? `Hola Lumbral! Quiero crear el catálogo online para "${businessName.trim()}" con el enlace ${previewCatalogUrl}`
     : CTA_MESSAGES.hero;
 
   const handleHeroBuilderSubmit = (e: React.FormEvent) => {
@@ -384,9 +386,9 @@ export default function LandingClient() {
       {/* ── NAVBAR ── */}
       <nav className={styles.nav}>
         <div className={styles.navInner}>
-          <Link href="/" className={styles.navLogo} aria-label="Luma Inicio">
+          <Link href="/" className={styles.navLogo} aria-label="Lumbral Inicio">
             <LumaLogoMark size={30} />
-            <span className={styles.navLogoText}>Luma</span>
+            <span className={styles.navLogoText}>Lumbral</span>
           </Link>
 
           <ul className={styles.navLinks}>
@@ -484,7 +486,7 @@ export default function LandingClient() {
         <div className={styles.heroInner}>
           <div className={styles.heroTextCol}>
             <p className={`${styles.heroTrustTag} hero-stagger`}>
-              Planes desde $19.900/mes sin comisiones por venta
+              Planes desde $20.000/mes sin comisiones por venta
             </p>
 
             <h1 className={`${styles.heroTitle} hero-stagger`}>
@@ -549,7 +551,7 @@ export default function LandingClient() {
               {!heroImgMissing ? (
                 <img
                   src="/images/luma/hero-product.jpg"
-                  alt="Tenis Urbano Arena exhibido en catálogo Luma"
+                  alt="Tenis Urbano Arena exhibido en catálogo Lumbral"
                   className={styles.heroPhotoImg}
                   onError={() => setHeroImgMissing(true)}
                 />
@@ -919,7 +921,7 @@ export default function LandingClient() {
         <div className={styles.comparisonGrid}>
           <article className={`${styles.cardBefore} compare-panel`}>
             <div className={styles.cardHeaderRow}>
-              <span className={styles.badgeBefore}>Sin Luma</span>
+              <span className={styles.badgeBefore}>Sin Lumbral</span>
               <h3>Lo que pasa hoy por chat</h3>
             </div>
             <ul className={styles.compareList}>
@@ -956,7 +958,7 @@ export default function LandingClient() {
 
           <article className={`${styles.cardAfter} compare-panel`}>
             <div className={styles.cardHeaderRow}>
-              <span className={styles.badgeAfter}>Con Luma</span>
+              <span className={styles.badgeAfter}>Con Lumbral</span>
               <h3>Tu catálogo vivo, sin enredos</h3>
             </div>
             <ul className={styles.compareList}>
@@ -1221,7 +1223,7 @@ export default function LandingClient() {
       <section className={styles.ctaSection}>
         <div className={styles.ctaCard}>
           <p className={styles.ctaEyebrow}>
-            Digitaliza tu negocio desde $19.900/mes sin comisiones por venta
+            Digitaliza tu negocio desde $20.000/mes sin comisiones por venta
           </p>
           <h2 className={styles.ctaTitle}>
             Haz crecer tu emprendimiento con un catálogo de calidad
@@ -1251,7 +1253,7 @@ export default function LandingClient() {
           <div className={styles.footerBrand}>
             <div className={styles.footerLogo}>
               <LumaLogoMark size={28} />
-              <span className={styles.footerLogoText}>Luma</span>
+              <span className={styles.footerLogoText}>Lumbral</span>
             </div>
             <p className={styles.footerTagline}>
               Un producto de Adamind Labs. Catálogos online flexibles para
@@ -1309,7 +1311,7 @@ export default function LandingClient() {
 
         <div className={styles.footerBottom}>
           <p className={styles.footerCopy}>
-            © {new Date().getFullYear()} Luma — Un producto de Adamind Labs
+            © {new Date().getFullYear()} Lumbral — Un producto de Adamind Labs
           </p>
           <div className={styles.footerLegal}>
             <Link href="/privacy" className={styles.footerCopyLink}>

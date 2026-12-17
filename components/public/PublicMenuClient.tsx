@@ -685,12 +685,12 @@ export function PublicMenuClient({
               Lanza tu idea ahora con <strong>Restro</strong> · Carta digital gratis
             </span>
             <a
-              href="/register"
+              href="/"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.freeTierDiscreteBtn}
             >
-              Crear gratis →
+              Conocer más →
             </a>
           </div>
 
