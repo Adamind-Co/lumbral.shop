@@ -56,7 +56,15 @@ Antes de subir versión en `package.json` y crear un tag:
 
 ---
 
-## 4. Línea Base Actual (`0.6.0`)
+## 4. Línea Base Actual (`0.6.1`)
+
+- **Versión anterior:** `0.6.0`
+- **Versión actual:** `0.6.1`
+- **Hitos incluidos en `0.6.1`:**
+  - **Corrección de redirección canónica en producción (`ERR_TOO_MANY_REDIRECTS`):**
+    - Se eliminó `www.lumbral.shop` de `REDIRECT_SOURCE_HOSTS` en [canonical-host.ts](file:///c:/dev/luma.co/lib/routing/canonical-host.ts) para evitar bucles con la redirección apex ↔ `www` gestionada por Vercel Domains, manteniendo la redirección `308` de `lumbral.store` → `https://lumbral.shop`.
+
+### Versión `0.6.0`
 
 - **Versión anterior:** `0.5.0`
 - **Versión actual:** `0.6.0`
