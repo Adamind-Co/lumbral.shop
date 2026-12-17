@@ -7,12 +7,13 @@ import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { createTenantWithOwnerAction } from "@/app/actions/platform-admin-accounts";
 import { LUMA_TEMPLATES } from "@/lib/templates/registry";
 import { slugifyText } from "@/lib/slug";
-import { formatCurrencyCOP } from "@/lib/subscription-utils";
+import { addDaysToDate, formatCurrencyCOP, formatDateShort } from "@/lib/subscription-utils";
 import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
 import type { PlanKey } from "@/lib/types";
 import type { TemplateId } from "@/lib/types/landing";
 import { toast } from "sonner";
-import { Store, User, CreditCard, RefreshCw, ChevronDown, AlertTriangle } from "lucide-react";
+import { Store, User, CreditCard, RefreshCw, ChevronDown, Check } from "lucide-react";
+import sharedStyles from "../subscriptions/AdminModalShared.module.css";
 
 export interface CreateClientInitialValues {
   prospectId?: string;
@@ -31,7 +32,6 @@ interface CreateClientModalProps {
   initialValues?: CreateClientInitialValues | null;
   disabledTemplateIds?: string[];
   plans?: AdminPlanSummary[];
-  onGoToPlans?: () => void;
 }
 
 const PHONE_COUNTRIES = [
@@ -70,15 +70,17 @@ export function CreateClientModal({
   initialValues,
   disabledTemplateIds = [],
   plans = [],
-  onGoToPlans,
 }: CreateClientModalProps) {
-  const activePlans = useMemo(() => plans.filter((p) => p.isActive), [plans]);
+  const demoPlan = useMemo(() => plans.find((p) => p.key === "DEMO"), [plans]);
+  const paidPlan = useMemo(() => plans.find((p) => p.key === "EMPRENDEDOR"), [plans]);
+
   const availableTemplates = LUMA_TEMPLATES.filter(
     (tpl) => !disabledTemplateIds.includes(tpl.id)
   );
   const selectableTemplates =
     availableTemplates.length > 0 ? availableTemplates : LUMA_TEMPLATES;
   const defaultTemplateId = selectableTemplates[0].id;
+
   const [businessName, setBusinessName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -94,24 +96,17 @@ export function CreateClientModal({
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
 
-  const [planKey, setPlanKey] = useState<PlanKey>("");
+  const [planKey, setPlanKey] = useState<PlanKey>("DEMO");
+  const [durationDays, setDurationDays] = useState<string>("7");
   const [templateId, setTemplateId] = useState<TemplateId>(defaultTemplateId);
-  const [initialTerm, setInitialTerm] = useState<"ACTIVE_30" | "TRIAL_14" | "ACTIVE_UNLIMITED">("ACTIVE_30");
-  const [initialPaymentCop, setInitialPaymentCop] = useState<string | null>(null);
+  const [customPriceCop, setCustomPriceCop] = useState<string>("");
+  const [initialPaymentCop, setInitialPaymentCop] = useState<string>("20000");
 
   const [isPending, startTransition] = useTransition();
 
-  const selectedPlan = useMemo(
-    () => activePlans.find((p) => p.key === planKey) ?? activePlans[0] ?? null,
-    [activePlans, planKey]
-  );
-
-  const paymentFieldValue =
-    initialPaymentCop !== null
-      ? initialPaymentCop
-      : selectedPlan
-        ? String(selectedPlan.priceMonthly)
-        : "";
+  const defaultDemoDays = demoPlan?.defaultDays ?? 7;
+  const defaultPaidDays = paidPlan?.defaultDays ?? 30;
+  const defaultPaidPrice = paidPlan?.priceMonthly ?? 20000;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,7 +123,11 @@ export function CreateClientModal({
       setOwnerName(initialValues.ownerName ?? "");
       setOwnerEmail(initialValues.ownerEmail ?? "");
     }
-  }, [isOpen, initialValues]);
+    setPlanKey("DEMO");
+    setDurationDays(String(defaultDemoDays));
+    setCustomPriceCop("");
+    setInitialPaymentCop(String(defaultPaidPrice));
+  }, [isOpen, initialValues, defaultDemoDays, defaultPaidPrice]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -144,13 +143,29 @@ export function CreateClientModal({
 
   const activeCountry =
     PHONE_COUNTRIES.find((c) => c.code === phoneCountryCode) ?? PHONE_COUNTRIES[0];
+  const isDemo = planKey === "DEMO";
+  const parsedDays = Math.max(1, parseInt(durationDays || "1", 10) || (isDemo ? defaultDemoDays : defaultPaidDays));
+  const previewEnd = addDaysToDate(new Date(), parsedDays);
 
-  const handleNameChange = (value: string) => {
-    setBusinessName(value);
-    if (!slugEdited) {
-      setSlug(slugifyText(value));
+  const handleSelectPlan = (nextKey: PlanKey) => {
+    setPlanKey(nextKey);
+    if (nextKey === "DEMO") {
+      setDurationDays(String(defaultDemoDays));
+      setCustomPriceCop("");
+    } else {
+      setDurationDays(String(defaultPaidDays));
+      const effectiveMonthly =
+        customPriceCop.trim() !== "" && Number.isFinite(Number(customPriceCop))
+          ? Math.max(0, Math.round(Number(customPriceCop)))
+          : defaultPaidPrice;
+      setInitialPaymentCop(String(effectiveMonthly));
     }
   };
+
+  const effectiveMonthlyPrice =
+    customPriceCop.trim() !== "" && Number.isFinite(Number(customPriceCop))
+      ? Math.max(0, Math.round(Number(customPriceCop)))
+      : defaultPaidPrice;
 
   const generatePassword = () => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
@@ -163,26 +178,19 @@ export function CreateClientModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPlan) {
-      toast.error("Debes tener al menos un plan activo creado en el Gestor de Planes");
-      return;
-    }
-    if (!businessName.trim() || !ownerName.trim() || !ownerEmail.trim() || ownerPassword.length < 6) {
-      toast.error("Completa negocio, propietario, correo y contraseña (mín. 6 caracteres)");
+    if (!businessName.trim() || !ownerName.trim() || !ownerEmail.trim() || ownerPassword.length < 8) {
+      toast.error("Completa negocio, propietario, correo y contraseña (mín. 8 caracteres)");
       return;
     }
 
     const cleanDigits = whatsappLocal.replace(/\D/g, "");
     const fullWhatsApp = cleanDigits ? `${activeCountry.dial}${cleanDigits}` : undefined;
-    const termConfig =
-      initialTerm === "TRIAL_14"
-        ? { subscriptionStatus: "TRIAL" as const, cycleDays: 14 }
-        : initialTerm === "ACTIVE_UNLIMITED"
-          ? { subscriptionStatus: "ACTIVE" as const, cycleDays: 0 }
-          : { subscriptionStatus: "ACTIVE" as const, cycleDays: 30 };
+    const parsedCustomPrice =
+      !isDemo && customPriceCop.trim() !== "" ? Number(customPriceCop) : undefined;
+    const parsedPayment =
+      !isDemo && initialPaymentCop.trim() ? Number(initialPaymentCop) : undefined;
 
     startTransition(async () => {
-      const parsedPayment = paymentFieldValue.trim() ? Number(paymentFieldValue) : undefined;
       const res = await createTenantWithOwnerAction({
         businessName: businessName.trim(),
         slug: slug.trim() || undefined,
@@ -192,11 +200,17 @@ export function CreateClientModal({
         ownerName: ownerName.trim(),
         ownerEmail: ownerEmail.trim(),
         ownerPassword,
-        planKey: selectedPlan.key,
+        planKey,
+        durationDays: parsedDays,
         templateId,
-        subscriptionStatus: termConfig.subscriptionStatus,
-        cycleDays: termConfig.cycleDays,
-        initialPaymentCop: Number.isFinite(parsedPayment) ? parsedPayment : undefined,
+        customPriceCop:
+          parsedCustomPrice !== undefined && Number.isFinite(parsedCustomPrice) && parsedCustomPrice >= 0
+            ? Math.round(parsedCustomPrice)
+            : null,
+        initialPaymentCop:
+          parsedPayment !== undefined && Number.isFinite(parsedPayment)
+            ? parsedPayment
+            : undefined,
       });
 
       if (res.success) {
@@ -209,8 +223,7 @@ export function CreateClientModal({
         setOwnerName("");
         setOwnerEmail("");
         setOwnerPassword("");
-        setPlanKey("");
-        setInitialPaymentCop(null);
+        setCustomPriceCop("");
         onSuccess(
           res.data
             ? { tenantId: res.data.tenantId, prospectId: initialValues?.prospectId }
@@ -223,213 +236,191 @@ export function CreateClientModal({
     });
   };
 
+  const dayPresets = isDemo ? [7, 14, 30] : [30, 90, 180, 365];
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Crear Nuevo Negocio y Cuenta" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Nuevo cliente" size="lg" isLoading={isPending}>
       <form
         onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 22 }}
+        style={{ display: "flex", flexDirection: "column", gap: 20 }}
       >
-        {/* Bloque 1: Datos del Negocio */}
-        <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 13.5,
-              fontWeight: 700,
-              color: "#0F172A",
-            }}
-          >
-            <Store size={16} color="#2563EB" />
-            <span>1. Datos del Negocio</span>
+        {/* 1. Negocio */}
+        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: "#0F172A" }}>
+            <Store size={15} color="#0B3B2E" />
+            <span>Negocio</span>
           </div>
 
           <FloatingInput
             label="Nombre del negocio *"
             value={businessName}
-            onChange={(e) => handleNameChange(e.target.value)}
-            required
-          />
-
-          <FloatingInput
-            label="Enlace público (slug) *"
-            value={slug}
             onChange={(e) => {
-              setSlugEdited(true);
-              setSlug(slugifyText(e.target.value));
+              setBusinessName(e.target.value);
+              if (!slugEdited) setSlug(slugifyText(e.target.value));
             }}
-            hint={slug ? `La tienda quedará en /${slug}` : "Se genera automático desde el nombre"}
             required
           />
 
-          <FloatingSelect
-            label="Categoría del negocio"
-            value={businessCategory}
-            onChange={(e) => setBusinessCategory(e.target.value)}
-          >
-            <option value="GENERAL">Comercio General</option>
-            <option value="FASHION">Ropa y Moda</option>
-            <option value="FOOTWEAR">Calzado</option>
-            <option value="COSMETICS">Cosméticos y Belleza</option>
-            <option value="PETS">Mascotas</option>
-            <option value="FOOD">Alimentos y Bebidas</option>
-          </FloatingSelect>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <FloatingInput
+              label="Enlace (slug) *"
+              value={slug}
+              onChange={(e) => {
+                setSlugEdited(true);
+                setSlug(slugifyText(e.target.value));
+              }}
+              hint={slug ? `/${slug}` : "Se genera automático"}
+              required
+            />
 
-          {/* Selector de WhatsApp con bandera CO / US */}
-          <div style={{ display: "flex", gap: 10, alignItems: "stretch" }}>
-            <div ref={countryMenuRef} style={{ position: "relative", flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => setCountryDropdownOpen((prev) => !prev)}
-                aria-label="Seleccionar país de WhatsApp"
-                style={{
-                  height: 52,
-                  padding: "0 12px",
-                  borderRadius: 10,
-                  border: "1.5px solid #CBD5E1",
-                  background: "#FFFFFF",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  cursor: "pointer",
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: "#0F172A",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={activeCountry.flagUrl}
-                  alt={activeCountry.name}
-                  width={22}
-                  height={16}
-                  style={{ borderRadius: 3, objectFit: "cover" }}
-                />
-                <span>{activeCountry.prefix}</span>
-                <ChevronDown size={15} color="#64748B" />
-              </button>
+            <FloatingSelect
+              label="Categoría"
+              value={businessCategory}
+              onChange={(e) => setBusinessCategory(e.target.value)}
+            >
+              <option value="GENERAL">Comercio General</option>
+              <option value="FASHION">Ropa y Moda</option>
+              <option value="FOOTWEAR">Calzado</option>
+              <option value="COSMETICS">Cosméticos y Belleza</option>
+              <option value="PETS">Mascotas</option>
+              <option value="FOOD">Alimentos y Bebidas</option>
+            </FloatingSelect>
+          </div>
 
-              {countryDropdownOpen && (
-                <div
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+              <div ref={countryMenuRef} style={{ position: "relative", flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => setCountryDropdownOpen((prev) => !prev)}
+                  aria-label="Seleccionar país de WhatsApp"
                   style={{
-                    position: "absolute",
-                    top: "calc(100% + 6px)",
-                    left: 0,
-                    minWidth: 210,
-                    background: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
+                    height: 52,
+                    padding: "0 10px",
                     borderRadius: 10,
-                    boxShadow: "0 10px 25px rgba(15, 23, 42, 0.14)",
-                    padding: 6,
-                    zIndex: 50,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 4,
+                    border: "1px solid #CBD5E1",
+                    background: "#FFFFFF",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    cursor: "pointer",
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: "#0F172A",
                   }}
                 >
-                  {PHONE_COUNTRIES.map((c) => (
-                    <button
-                      key={c.code}
-                      type="button"
-                      onClick={() => {
-                        setPhoneCountryCode(c.code);
-                        setCountryDropdownOpen(false);
-                      }}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        padding: "10px 12px",
-                        borderRadius: 8,
-                        border: "none",
-                        background: c.code === phoneCountryCode ? "#EFF6FF" : "transparent",
-                        color: "#0F172A",
-                        fontSize: 14,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        textAlign: "left",
-                      }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={c.flagUrl}
-                        alt={c.name}
-                        width={22}
-                        height={16}
-                        style={{ borderRadius: 3, objectFit: "cover" }}
-                      />
-                      <span style={{ flex: 1 }}>{c.name}</span>
-                      <span style={{ color: "#64748B" }}>{c.prefix}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeCountry.flagUrl}
+                    alt={activeCountry.name}
+                    width={20}
+                    height={14}
+                    style={{ borderRadius: 2, objectFit: "cover" }}
+                  />
+                  <span>{activeCountry.prefix}</span>
+                  <ChevronDown size={14} color="#64748B" />
+                </button>
+
+                {countryDropdownOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "calc(100% + 6px)",
+                      left: 0,
+                      minWidth: 200,
+                      background: "#FFFFFF",
+                      border: "1px solid #E4E7EC",
+                      borderRadius: 10,
+                      boxShadow: "0 10px 25px rgba(15, 23, 42, 0.12)",
+                      padding: 6,
+                      zIndex: 50,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 4,
+                    }}
+                  >
+                    {PHONE_COUNTRIES.map((c) => (
+                      <button
+                        key={c.code}
+                        type="button"
+                        onClick={() => {
+                          setPhoneCountryCode(c.code);
+                          setCountryDropdownOpen(false);
+                        }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          padding: "8px 10px",
+                          borderRadius: 8,
+                          border: "none",
+                          background: c.code === phoneCountryCode ? "#E6F4EA" : "transparent",
+                          color: "#0F172A",
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          textAlign: "left",
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={c.flagUrl} alt={c.name} width={20} height={14} style={{ borderRadius: 2 }} />
+                        <span style={{ flex: 1 }}>{c.name}</span>
+                        <span style={{ color: "#64748B" }}>{c.prefix}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ flex: 1 }}>
+                <FloatingInput
+                  label="WhatsApp"
+                  type="tel"
+                  inputMode="numeric"
+                  value={whatsappLocal}
+                  onChange={(e) => setWhatsappLocal(e.target.value.replace(/[^\d\s-]/g, ""))}
+                />
+              </div>
             </div>
 
-            <div style={{ flex: 1 }}>
-              <FloatingInput
-                label="WhatsApp para pedidos"
-                type="tel"
-                inputMode="numeric"
-                value={whatsappLocal}
-                onChange={(e) => setWhatsappLocal(e.target.value.replace(/[^\d\s-]/g, ""))}
-              />
-            </div>
+            <FloatingInput
+              label="Ciudad"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
           </div>
-
-          <FloatingInput
-            label="Ciudad"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          />
         </section>
 
-        {/* Bloque 2: Cuenta del Propietario */}
-        <section
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-            paddingTop: 18,
-            borderTop: "1px solid #E2E8F0",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 13.5,
-              fontWeight: 700,
-              color: "#0F172A",
-            }}
-          >
-            <User size={16} color="#2563EB" />
-            <span>2. Cuenta del Propietario</span>
+        {/* 2. Propietario */}
+        <section style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 16, borderTop: "1px solid #E4E7EC" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: "#0F172A" }}>
+            <User size={15} color="#0B3B2E" />
+            <span>Cuenta del propietario</span>
           </div>
 
-          <FloatingInput
-            label="Nombre completo *"
-            value={ownerName}
-            onChange={(e) => setOwnerName(e.target.value)}
-            required
-          />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <FloatingInput
+              label="Nombre completo *"
+              value={ownerName}
+              onChange={(e) => setOwnerName(e.target.value)}
+              required
+            />
 
-          <FloatingInput
-            label="Correo de acceso *"
-            type="email"
-            value={ownerEmail}
-            onChange={(e) => setOwnerEmail(e.target.value)}
-            required
-          />
+            <FloatingInput
+              label="Correo de acceso *"
+              type="email"
+              value={ownerEmail}
+              onChange={(e) => setOwnerEmail(e.target.value)}
+              required
+            />
+          </div>
 
           <FloatingInput
             label="Contraseña inicial *"
             type="text"
             value={ownerPassword}
             onChange={(e) => setOwnerPassword(e.target.value)}
-            hint="Mínimo 6 caracteres"
+            hint="Mínimo 8 caracteres"
             required
             rightSlot={
               <Button
@@ -446,148 +437,127 @@ export function CreateClientModal({
           />
         </section>
 
-        {/* Bloque 3: Plan, Plantilla, Estado Inicial y Cobro */}
-        <section
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-            paddingTop: 18,
-            borderTop: "1px solid #E2E8F0",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 13.5,
-              fontWeight: 700,
-              color: "#0F172A",
-            }}
-          >
-            <CreditCard size={16} color="#2563EB" />
-            <span>3. Plan, Plantilla y Cobro Inicial</span>
+        {/* 3. Plan y días */}
+        <section style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 16, borderTop: "1px solid #E4E7EC" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: "#0F172A" }}>
+            <CreditCard size={15} color="#0B3B2E" />
+            <span>Plan y vigencia</span>
           </div>
 
-          {activePlans.length === 0 ? (
-            <div
-              role="alert"
-              style={{
-                padding: "14px 16px",
-                borderRadius: 10,
-                background: "#FFFBEB",
-                border: "1px solid #FDE68A",
-                color: "#92400E",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                fontSize: 13,
-              }}
+          <div className={sharedStyles.planCardsGrid}>
+            <button
+              type="button"
+              onClick={() => handleSelectPlan("DEMO")}
+              className={`${sharedStyles.planChoiceCard} ${
+                isDemo ? sharedStyles["planChoiceCard--active"] : ""
+              }`}
             >
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-                <div>
-                  <strong>No hay planes activos en la base de datos.</strong>
-                  <p style={{ margin: "4px 0 0 0" }}>
-                    Para registrar un cliente debes crear o activar al menos un plan en el Gestor
-                    de Planes.
-                  </p>
-                </div>
-              </div>
-              {onGoToPlans && (
-                <div>
-                  <Button type="button" variant="outline" size="sm" onClick={onGoToPlans}>
-                    Ir al Gestor de Planes
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : (
+              <span className={sharedStyles.planChoiceTitle}>Demo</span>
+              <span className={sharedStyles.planChoiceSub}>Gratis por X días</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectPlan("EMPRENDEDOR")}
+              className={`${sharedStyles.planChoiceCard} ${
+                !isDemo ? sharedStyles["planChoiceCard--active"] : ""
+              }`}
+            >
+              <span className={sharedStyles.planChoiceTitle}>Plan Emprendedor</span>
+              <span className={sharedStyles.planChoiceSub}>
+                {formatCurrencyCOP(defaultPaidPrice)}/mes · días pagados
+              </span>
+            </button>
+          </div>
+
+          <div className={sharedStyles.chipsGrid}>
+            {dayPresets.map((d) => {
+              const active = parsedDays === d;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => {
+                    setDurationDays(String(d));
+                    if (!isDemo) {
+                      const months = Math.max(1, Math.round(d / 30));
+                      setInitialPaymentCop(String(effectiveMonthlyPrice * months));
+                    }
+                  }}
+                  className={`${sharedStyles.chipBtn} ${active ? sharedStyles["chipBtn--active"] : ""}`}
+                >
+                  {active && <Check size={13} />}
+                  <span>{d} días</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: isDemo ? "1fr 1fr" : "1fr 1fr 1fr", gap: 12 }}>
+            <FloatingInput
+              label={isDemo ? "Días de demo *" : "Días pagados *"}
+              type="number"
+              min={1}
+              max={3650}
+              value={durationDays}
+              onChange={(e) => setDurationDays(e.target.value)}
+              hint={`Vence: ${formatDateShort(previewEnd)}`}
+              required
+            />
+
+            {!isDemo && (
+              <FloatingInput
+                label="Valor pagado (COP)"
+                type="number"
+                min={0}
+                value={initialPaymentCop}
+                onChange={(e) => setInitialPaymentCop(e.target.value)}
+              />
+            )}
+
             <FloatingSelect
-              label="Plan de suscripción"
-              value={selectedPlan?.key ?? ""}
-              onChange={(e) => {
-                const nextKey = e.target.value as PlanKey;
-                setPlanKey(nextKey);
-                const nextPlan = activePlans.find((p) => p.key === nextKey);
-                if (nextPlan) {
-                  setInitialPaymentCop(String(nextPlan.priceMonthly));
-                }
-              }}
+              label="Plantilla"
+              value={
+                selectableTemplates.some((t) => t.id === templateId)
+                  ? templateId
+                  : defaultTemplateId
+              }
+              onChange={(e) => setTemplateId(e.target.value as TemplateId)}
             >
-              {activePlans.map((p) => (
-                <option key={p.id} value={p.key}>
-                  {p.label} (
-                  {p.priceMonthly === 0
-                    ? "Gratis / $0"
-                    : `${formatCurrencyCOP(p.priceMonthly)}/mes`}
-                  )
+              {selectableTemplates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
                 </option>
               ))}
             </FloatingSelect>
+          </div>
+
+          {!isDemo && (
+            <FloatingInput
+              label="Tarifa mensual personalizada (COP · opcional)"
+              type="number"
+              min={0}
+              value={customPriceCop}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setCustomPriceCop(raw);
+                const parsed = raw.trim() !== "" ? Number(raw) : defaultPaidPrice;
+                if (Number.isFinite(parsed) && parsed >= 0) {
+                  const months = Math.max(1, Math.round(parsedDays / 30));
+                  setInitialPaymentCop(String(Math.round(parsed) * months));
+                }
+              }}
+              hint={`Vacío = tarifa estándar (${formatCurrencyCOP(defaultPaidPrice)}/mes)`}
+            />
           )}
-
-          <FloatingSelect
-            label="Plantilla inicial"
-            value={
-              selectableTemplates.some((t) => t.id === templateId)
-                ? templateId
-                : defaultTemplateId
-            }
-            onChange={(e) => setTemplateId(e.target.value as TemplateId)}
-          >
-            {selectableTemplates.map((tpl) => (
-              <option key={tpl.id} value={tpl.id}>
-                {tpl.name}
-              </option>
-            ))}
-          </FloatingSelect>
-
-          <FloatingSelect
-            label="Estado y vigencia inicial"
-            value={initialTerm}
-            onChange={(e) =>
-              setInitialTerm(e.target.value as "ACTIVE_30" | "TRIAL_14" | "ACTIVE_UNLIMITED")
-            }
-          >
-            <option value="ACTIVE_30">Activo (30 días)</option>
-            <option value="TRIAL_14">Prueba (14 días)</option>
-            <option value="ACTIVE_UNLIMITED">Activo sin vencimiento</option>
-          </FloatingSelect>
-
-          <FloatingInput
-            label="Precio / Pago recibido (COP — editable)"
-            type="number"
-            value={paymentFieldValue}
-            onChange={(e) => setInitialPaymentCop(e.target.value)}
-            disabled={!selectedPlan}
-            hint={
-              selectedPlan
-                ? `Tarifa base del plan ${selectedPlan.label}: ${
-                    selectedPlan.priceMonthly === 0
-                      ? "Gratis ($0)"
-                      : formatCurrencyCOP(selectedPlan.priceMonthly)
-                  }. Cámbialo si aplicas rebaja o cortesía ($0).`
-                : "Selecciona un plan activo primero."
-            }
-          />
         </section>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: 12,
-            paddingTop: 14,
-            borderTop: "1px solid #E2E8F0",
-          }}
-        >
+        <div className={sharedStyles.footer}>
           <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
             Cancelar
           </Button>
-          <Button type="submit" loading={isPending} disabled={isPending || !selectedPlan}>
-            Crear Cliente y Activar
+          <Button type="submit" loading={isPending} disabled={isPending}>
+            Crear cliente
           </Button>
         </div>
       </form>

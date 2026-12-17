@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { AlertTriangle, AlertCircle, Info } from "lucide-react";
@@ -16,6 +16,9 @@ export interface ConfirmationModalProps {
   cancelText?: string;
   variant?: "danger" | "warning" | "primary";
   isLoading?: boolean;
+  /** When set, user must type this exact text (case-insensitive) to unlock confirmation */
+  requiredConfirmText?: string;
+  confirmInputLabel?: React.ReactNode;
 }
 
 export function ConfirmationModal({
@@ -28,7 +31,22 @@ export function ConfirmationModal({
   cancelText = "Cancelar",
   variant = "primary",
   isLoading = false,
+  requiredConfirmText,
+  confirmInputLabel,
 }: ConfirmationModalProps) {
+  const [typedText, setTypedText] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) {
+      setTypedText("");
+    }
+  }, [isOpen]);
+
+  const requiresTyping = Boolean(requiredConfirmText && requiredConfirmText.trim().length > 0);
+  const isTextMatched =
+    !requiresTyping ||
+    typedText.trim().toLowerCase() === requiredConfirmText!.trim().toLowerCase();
+
   const getIcon = () => {
     switch (variant) {
       case "danger":
@@ -72,6 +90,29 @@ export function ConfirmationModal({
           </div>
         </div>
 
+        {requiresTyping && (
+          <div className={styles.confirmInputBox}>
+            <label htmlFor="confirm-typed-input" className={styles.confirmInputLabel}>
+              {confirmInputLabel || (
+                <>
+                  Escribe <code>{requiredConfirmText}</code> para confirmar
+                </>
+              )}
+            </label>
+            <input
+              id="confirm-typed-input"
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              className={styles.confirmInput}
+              placeholder={requiredConfirmText}
+              value={typedText}
+              onChange={(e) => setTypedText(e.target.value)}
+              disabled={isLoading}
+            />
+          </div>
+        )}
+
         <div className={styles.footer}>
           <Button
             type="button"
@@ -89,6 +130,7 @@ export function ConfirmationModal({
             size="sm"
             onClick={onConfirm}
             loading={isLoading}
+            disabled={isLoading || !isTextMatched}
           >
             {confirmText}
           </Button>

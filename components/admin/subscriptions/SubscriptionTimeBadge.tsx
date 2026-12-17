@@ -8,7 +8,6 @@ import { Clock, AlertTriangle, CheckCircle2, ShieldAlert, Infinity as InfinityIc
 interface Props {
   start?: Date | string | null;
   end?: Date | string | null;
-  trialEndsAt?: Date | string | null;
   status?: string | null;
   planKey?: string | null;
   showProgress?: boolean;
@@ -17,7 +16,6 @@ interface Props {
 export function SubscriptionTimeBadge({
   start,
   end,
-  trialEndsAt,
   status,
   planKey,
   showProgress = true,
@@ -25,7 +23,6 @@ export function SubscriptionTimeBadge({
   const calc = calculateSubscriptionTime({
     currentPeriodStart: start,
     currentPeriodEnd: end,
-    trialEndsAt,
     status,
     planKey,
   });
@@ -33,21 +30,18 @@ export function SubscriptionTimeBadge({
   const getIcon = (urgency: SubscriptionTimeCalculation["urgencyStatus"]) => {
     switch (urgency) {
       case "UNLIMITED":
-        return <InfinityIcon size={14} className={styles.icon} />;
+        return <InfinityIcon size={13} className={styles.icon} />;
       case "ACTIVE":
-        return <CheckCircle2 size={14} className={styles.icon} />;
+        return <CheckCircle2 size={13} className={styles.icon} />;
       case "EXPIRING_SOON":
-        return <Clock size={14} className={styles.icon} />;
+        return <Clock size={13} className={styles.icon} />;
       case "GRACE_PERIOD":
-        return <AlertTriangle size={14} className={styles.icon} />;
       case "EXPIRED":
-        return <AlertTriangle size={14} className={styles.icon} />;
-      case "CANCELLED":
-        return <ShieldAlert size={14} className={styles.icon} />;
-      case "TRIAL":
-        return <Clock size={14} className={styles.icon} />;
+        return <AlertTriangle size={13} className={styles.icon} />;
+      case "SUSPENDED":
+        return <ShieldAlert size={13} className={styles.icon} />;
       default:
-        return <Clock size={14} className={styles.icon} />;
+        return <Clock size={13} className={styles.icon} />;
     }
   };
 
@@ -59,7 +53,7 @@ export function SubscriptionTimeBadge({
       </div>
 
       {showProgress && calc.urgencyStatus !== "UNLIMITED" && calc.urgencyStatus !== "NOT_CONFIGURED" && (
-        <div className={styles.progressTrack} title={`Ciclo: ${calc.percentElapsed}% transcurrido`}>
+        <div className={styles.progressTrack} title={`${calc.percentElapsed}% transcurrido`}>
           <div
             className={`${styles.progressBar} ${styles[`progressBar--${calc.badgeVariant}`]}`}
             style={{ width: `${Math.min(100, Math.max(4, calc.percentElapsed))}%` }}

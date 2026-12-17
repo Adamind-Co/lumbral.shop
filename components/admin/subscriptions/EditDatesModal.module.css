@@ -26,7 +26,7 @@
 }
 
 .tenantPlan strong {
-  color: #2563EB;
+  color: #0B3B2E;
 }
 
 .fieldGroup {
@@ -55,13 +55,13 @@
 }
 
 .select:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #0B3B2E;
+  box-shadow: 0 0 0 3px rgba(11, 59, 46, 0.14);
 }
 
 .calcRow {
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: #E6F4EA;
+  border: 1px solid #A7F3D0;
   border-radius: 8px;
   padding: 10px 14px;
   display: flex;
@@ -75,7 +75,7 @@
   gap: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #1D4ED8;
+  color: #0B3B2E;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -88,8 +88,8 @@
 
 .calcBtn {
   background: #FFFFFF;
-  border: 1px solid #93C5FD;
-  color: #1E40AF;
+  border: 1px solid #A7F3D0;
+  color: #0B3B2E;
   font-size: 0.75rem;
   font-weight: 500;
   border-radius: 4px;
@@ -99,8 +99,8 @@
 }
 
 .calcBtn:hover {
-  background: #DBEAFE;
-  border-color: #2563EB;
+  background: #D1FAE5;
+  border-color: #0B3B2E;
 }
 
 .footerActions {

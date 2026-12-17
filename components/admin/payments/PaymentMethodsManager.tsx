@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { FloatingInput } from "@/components/ui/FloatingField";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { compressImageForUpload } from "@/lib/client-image";
 import { uploadImageAction } from "@/app/actions/storage";
 import {
@@ -54,6 +55,7 @@ export function PaymentMethodsManager({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<PaymentMethodDefinition | null>(null);
 
   const activeCount = methods.filter((m) => m.isActive !== false).length;
 
@@ -207,12 +209,15 @@ export function PaymentMethodsManager({
     }
   };
 
-  const handleDelete = async (method: PaymentMethodDefinition) => {
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    const method = deleteTarget;
     setBusyId(method.id);
     try {
       const res = await deletePaymentMethodAction(method.id);
       if (res.success) {
         setMethods((prev) => prev.filter((m) => m.id !== method.id));
+        setDeleteTarget(null);
         toast.success(res.message);
       } else {
         toast.error(res.message);
@@ -273,7 +278,7 @@ export function PaymentMethodsManager({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <CreditCard size={18} color="#2563EB" />
+          <CreditCard size={18} color="#0B3B2E" />
           <strong style={{ fontSize: "0.95rem", color: "#0F172A" }}>
             Agregar nuevo medio de pago
           </strong>
@@ -316,9 +321,9 @@ export function PaymentMethodsManager({
                 flex: 1,
                 minHeight: 46,
                 borderRadius: 10,
-                border: "1px dashed #2563EB",
-                background: "#EFF6FF",
-                color: "#1D4ED8",
+                border: "1px dashed #0B3B2E",
+                background: "#E6F4EA",
+                color: "#0B3B2E",
                 fontWeight: 600,
                 fontSize: "0.82rem",
                 display: "inline-flex",
@@ -567,9 +572,9 @@ export function PaymentMethodsManager({
                       flex: 1,
                       minHeight: 36,
                       borderRadius: 9,
-                      border: "1px dashed #2563EB",
-                      background: "#EFF6FF",
-                      color: "#1D4ED8",
+                      border: "1px dashed #0B3B2E",
+                      background: "#E6F4EA",
+                      color: "#0B3B2E",
                       fontWeight: 600,
                       fontSize: "0.78rem",
                       display: "inline-flex",
@@ -643,7 +648,7 @@ export function PaymentMethodsManager({
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => handleDelete(method)}
+                      onClick={() => setDeleteTarget(method)}
                       aria-label={`Eliminar ${method.label}`}
                       style={{
                         minHeight: 34,
@@ -670,6 +675,19 @@ export function PaymentMethodsManager({
           );
         })}
       </div>
+
+      {deleteTarget && (
+        <ConfirmationModal
+          isOpen
+          onClose={() => !busyId && setDeleteTarget(null)}
+          onConfirm={handleDeleteConfirm}
+          title="Eliminar medio de pago"
+          variant="danger"
+          confirmText="Eliminar medio"
+          isLoading={Boolean(busyId)}
+          message={`¿Eliminar "${deleteTarget.label}" del catálogo de medios de pago?`}
+        />
+      )}
     </div>
   );
 }

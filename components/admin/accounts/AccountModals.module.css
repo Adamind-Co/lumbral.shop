@@ -5,9 +5,9 @@
 }
 
 .userBanner {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
+  background: #F6F7F9;
+  border: 1px solid #E4E7EC;
+  border-radius: 10px;
   padding: 12px 14px;
   display: flex;
   align-items: center;
@@ -18,7 +18,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: #2563EB;
+  background-color: #0B3B2E;
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -42,7 +42,7 @@
 
 .userSub {
   font-size: 0.75rem;
-  color: #64748B;
+  color: #475569;
 }
 
 .userSub strong {
@@ -57,8 +57,8 @@
 
 .roleCard {
   background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
+  border: 1px solid #E4E7EC;
+  border-radius: 10px;
   padding: 10px 14px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -68,18 +68,18 @@
 }
 
 .roleCard:hover {
-  background: #F8FAFC;
-  border-color: #94A3B8;
+  background: #F6F7F9;
+  border-color: #CBD5E1;
 }
 
 .roleCard--selected {
-  background: #EFF6FF !important;
-  border-color: #2563EB !important;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  background: #E6F4EA !important;
+  border-color: #0B3B2E !important;
+  box-shadow: 0 0 0 2px rgba(11, 59, 46, 0.14);
 }
 
 .roleCard--super {
-  border-color: #FCA5A5;
+  border-color: #FDBA74;
 }
 
 .roleCardHeader {
@@ -99,19 +99,19 @@
 .currentTag {
   font-size: 0.625rem;
   font-weight: 700;
-  background: #E2E8F0;
+  background: #E4E7EC;
   color: #475569;
   padding: 2px 6px;
   border-radius: 4px;
 }
 
 .checkIcon {
-  color: #2563EB;
+  color: #0B3B2E;
 }
 
 .roleDesc {
   font-size: 0.75rem;
-  color: #64748B;
+  color: #475569;
   margin: 0;
 }
 
@@ -122,8 +122,8 @@
 }
 
 .fieldLabel {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: #334155;
 }
 
@@ -131,18 +131,18 @@
   height: 40px;
   padding: 0 12px;
   font-size: 0.875rem;
-  border-radius: 6px;
-  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  border: 1px solid #E4E7EC;
   background-color: #FFFFFF;
   color: #0F172A;
   outline: none;
   font-family: inherit;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .select:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #0B3B2E;
+  box-shadow: 0 0 0 3px rgba(11, 59, 46, 0.12);
 }
 
 /* Password helpers */
@@ -162,9 +162,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
-  color: #1D4ED8;
+  background: #E6F4EA;
+  border: 1px solid #A7F3D0;
+  color: #0B3B2E;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 5px 10px;
@@ -174,8 +174,8 @@
 }
 
 .generateBtn:hover {
-  background: #DBEAFE;
-  border-color: #2563EB;
+  background: #D1FAE5;
+  border-color: #0B3B2E;
 }
 
 .generateInlineBtn {
@@ -184,7 +184,7 @@
   gap: 4px;
   background: transparent;
   border: none;
-  color: #2563EB;
+  color: #0B3B2E;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0;
@@ -201,7 +201,7 @@
   align-items: center;
   gap: 4px;
   background: #FFFFFF;
-  border: 1px solid #CBD5E1;
+  border: 1px solid #E4E7EC;
   color: #475569;
   font-size: 0.75rem;
   padding: 5px 10px;
@@ -210,7 +210,57 @@
 }
 
 .copyBtn:hover {
-  background: #F8FAFC;
+  background: #F6F7F9;
+}
+
+/* Password modal mode tabs */
+.modeTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #F1F5F9;
+  border-radius: 8px;
+}
+
+.modeTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modeTab:hover:not(:disabled) {
+  color: #0F172A;
+}
+
+.modeTab--active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.infoBox {
+  background: #F6F7F9;
+  border: 1px solid #E4E7EC;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.infoBox strong {
+  color: #0F172A;
 }
 
 .footerActions {
