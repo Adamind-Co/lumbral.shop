@@ -58,7 +58,7 @@ function resolveAppBaseUrl(overrideBaseUrl?: string): string {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
       : "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : "") ||
-    "https://lumbral.store";
+    "https://lumbral.shop";
 
   return candidate.replace(/\/+$/, "");
 }

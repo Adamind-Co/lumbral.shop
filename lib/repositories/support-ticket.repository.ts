@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withPlatformAdmin, withTenant } from "@/lib/db/rls";
 
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
@@ -25,46 +25,53 @@ export interface SupportTicketRecord {
 }
 
 export const supportTicketRepository = {
-  async findByTenantId(tenantId: string): Promise<SupportTicketRecord[]> {
-    return prisma.supportTicket.findMany({
-      where: { tenantId },
-      orderBy: { createdAt: "desc" },
-      include: {
-        tenant: {
-          select: { id: true, name: true, slug: true },
+  async findByTenantId(tenantId: string, asAdmin = false): Promise<SupportTicketRecord[]> {
+    const run = (tx: Parameters<Parameters<typeof withTenant>[1]>[0]) =>
+      tx.supportTicket.findMany({
+        where: { tenantId },
+        orderBy: { createdAt: "desc" },
+        include: {
+          tenant: {
+            select: { id: true, name: true, slug: true },
+          },
         },
-      },
-    });
+      });
+
+    return asAdmin ? withPlatformAdmin(run) : withTenant(tenantId, run);
   },
 
   async findRecent(limit = 10): Promise<SupportTicketRecord[]> {
-    return prisma.supportTicket.findMany({
-      take: limit,
-      orderBy: { createdAt: "desc" },
-      include: {
-        tenant: {
-          select: { id: true, name: true, slug: true },
+    return withPlatformAdmin((tx) =>
+      tx.supportTicket.findMany({
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        include: {
+          tenant: {
+            select: { id: true, name: true, slug: true },
+          },
         },
-      },
-    });
+      })
+    );
   },
 
   async findOpenAndUrgent(limit = 10): Promise<SupportTicketRecord[]> {
-    return prisma.supportTicket.findMany({
-      where: {
-        status: { in: ["OPEN", "IN_PROGRESS"] },
-      },
-      take: limit,
-      orderBy: [
-        { priority: "desc" },
-        { createdAt: "desc" },
-      ],
-      include: {
-        tenant: {
-          select: { id: true, name: true, slug: true },
+    return withPlatformAdmin((tx) =>
+      tx.supportTicket.findMany({
+        where: {
+          status: { in: ["OPEN", "IN_PROGRESS"] },
         },
-      },
-    });
+        take: limit,
+        orderBy: [
+          { priority: "desc" },
+          { createdAt: "desc" },
+        ],
+        include: {
+          tenant: {
+            select: { id: true, name: true, slug: true },
+          },
+        },
+      })
+    );
   },
 
   async getStats(): Promise<{
@@ -74,48 +81,56 @@ export const supportTicketRepository = {
     resolved: number;
     urgent: number;
   }> {
-    const [total, open, inProgress, resolved, urgent] = await Promise.all([
-      prisma.supportTicket.count(),
-      prisma.supportTicket.count({ where: { status: "OPEN" } }),
-      prisma.supportTicket.count({ where: { status: "IN_PROGRESS" } }),
-      prisma.supportTicket.count({ where: { status: "RESOLVED" } }),
-      prisma.supportTicket.count({
-        where: {
-          priority: "URGENT",
-          status: { in: ["OPEN", "IN_PROGRESS"] },
-        },
-      }),
-    ]);
+    return withPlatformAdmin(async (tx) => {
+      const [total, open, inProgress, resolved, urgent] = await Promise.all([
+        tx.supportTicket.count(),
+        tx.supportTicket.count({ where: { status: "OPEN" } }),
+        tx.supportTicket.count({ where: { status: "IN_PROGRESS" } }),
+        tx.supportTicket.count({ where: { status: "RESOLVED" } }),
+        tx.supportTicket.count({
+          where: {
+            priority: "URGENT",
+            status: { in: ["OPEN", "IN_PROGRESS"] },
+          },
+        }),
+      ]);
 
-    return { total, open, inProgress, resolved, urgent };
+      return { total, open, inProgress, resolved, urgent };
+    });
   },
 
-  async create(data: {
-    tenantId: string;
-    title: string;
-    description: string;
-    priority?: TicketPriority;
-    category?: TicketCategory;
-    authorName?: string;
-    notes?: string;
-  }): Promise<SupportTicketRecord> {
-    return prisma.supportTicket.create({
-      data: {
-        tenantId: data.tenantId,
-        title: data.title.trim(),
-        description: data.description.trim(),
-        priority: data.priority || "MEDIUM",
-        category: data.category || "GENERAL",
-        authorName: data.authorName?.trim() || null,
-        notes: data.notes?.trim() || null,
-        status: "OPEN",
-      },
-      include: {
-        tenant: {
-          select: { id: true, name: true, slug: true },
+  async create(
+    data: {
+      tenantId: string;
+      title: string;
+      description: string;
+      priority?: TicketPriority;
+      category?: TicketCategory;
+      authorName?: string;
+      notes?: string;
+    },
+    asAdmin = false
+  ): Promise<SupportTicketRecord> {
+    const run = (tx: Parameters<Parameters<typeof withTenant>[1]>[0]) =>
+      tx.supportTicket.create({
+        data: {
+          tenantId: data.tenantId,
+          title: data.title.trim(),
+          description: data.description.trim(),
+          priority: data.priority || "MEDIUM",
+          category: data.category || "GENERAL",
+          authorName: data.authorName?.trim() || null,
+          notes: data.notes?.trim() || null,
+          status: "OPEN",
         },
-      },
-    });
+        include: {
+          tenant: {
+            select: { id: true, name: true, slug: true },
+          },
+        },
+      });
+
+    return asAdmin ? withPlatformAdmin(run) : withTenant(data.tenantId, run);
   },
 
   async update(
@@ -135,22 +150,26 @@ export const supportTicketRepository = {
         ? null
         : undefined;
 
-    return prisma.supportTicket.update({
-      where: { id },
-      data: {
-        ...data,
-        ...(resolvedAt !== undefined ? { resolvedAt } : {}),
-      },
-      include: {
-        tenant: {
-          select: { id: true, name: true, slug: true },
+    return withPlatformAdmin((tx) =>
+      tx.supportTicket.update({
+        where: { id },
+        data: {
+          ...data,
+          ...(resolvedAt !== undefined ? { resolvedAt } : {}),
         },
-      },
-    });
+        include: {
+          tenant: {
+            select: { id: true, name: true, slug: true },
+          },
+        },
+      })
+    );
   },
 
   async delete(id: string): Promise<boolean> {
-    await prisma.supportTicket.delete({ where: { id } });
-    return true;
+    return withPlatformAdmin(async (tx) => {
+      await tx.supportTicket.delete({ where: { id } });
+      return true;
+    });
   },
 };

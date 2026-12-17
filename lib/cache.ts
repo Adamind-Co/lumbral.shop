@@ -31,9 +31,9 @@ export const CACHE_TTL = {
  */
 export function revalidateTenantCache(slug: string) {
   try {
-    revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
-    revalidatePath(`/${slug}`, "page");
-    revalidatePath(`/${slug}/a/[productSlug]`, "page");
+    revalidateTag(CACHE_TAGS.tenantSlug(slug), { expire: 0 });
+    revalidatePath(`/${slug}`, "layout");
+    revalidatePath("/[slug]/a/[productSlug]", "page");
   } catch (error) {
     console.error(`Failed to revalidate tenant cache for slug: ${slug}`, error);
   }
@@ -44,11 +44,11 @@ export function revalidateTenantCache(slug: string) {
  */
 export function revalidateMenuCache(tenantId: string, slug?: string) {
   try {
-    revalidateTag(CACHE_TAGS.menuTenantId(tenantId), "default");
+    revalidateTag(CACHE_TAGS.menuTenantId(tenantId), { expire: 0 });
     if (slug) {
-      revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
-      revalidatePath(`/${slug}`, "page");
-      revalidatePath(`/${slug}/a/[productSlug]`, "page");
+      revalidateTag(CACHE_TAGS.tenantSlug(slug), { expire: 0 });
+      revalidatePath(`/${slug}`, "layout");
+      revalidatePath("/[slug]/a/[productSlug]", "page");
     }
   } catch (error) {
     console.error(`Failed to revalidate menu cache for tenantId: ${tenantId}`, error);
@@ -60,10 +60,10 @@ export function revalidateMenuCache(tenantId: string, slug?: string) {
  */
 export function revalidateLandingCache(tenantId: string, slug?: string) {
   try {
-    revalidateTag(CACHE_TAGS.landingTenantId(tenantId), "default");
+    revalidateTag(CACHE_TAGS.landingTenantId(tenantId), { expire: 0 });
     if (slug) {
-      revalidateTag(CACHE_TAGS.tenantSlug(slug), "default");
-      revalidatePath(`/${slug}`, "page");
+      revalidateTag(CACHE_TAGS.tenantSlug(slug), { expire: 0 });
+      revalidatePath(`/${slug}`, "layout");
     }
   } catch (error) {
     console.error(`Failed to revalidate landing cache for tenantId: ${tenantId}`, error);
@@ -75,7 +75,7 @@ export function revalidateLandingCache(tenantId: string, slug?: string) {
  */
 export function revalidatePlansCache() {
   try {
-    revalidateTag(CACHE_TAGS.plans, "default");
+    revalidateTag(CACHE_TAGS.plans, { expire: 0 });
   } catch (error) {
     console.error("Failed to revalidate plans cache", error);
   }
@@ -86,10 +86,10 @@ export function revalidatePlansCache() {
  */
 export function revalidatePaymentMethodsCache() {
   try {
-    revalidateTag(CACHE_TAGS.paymentMethods, "default");
+    revalidateTag(CACHE_TAGS.paymentMethods, { expire: 0 });
     revalidatePath("/a/g/s", "page");
     revalidatePath("/dashboard/tienda/diseno", "page");
-  revalidatePath("/landing", "page");
+    revalidatePath("/landing", "page");
   } catch (error) {
     console.error("Failed to revalidate payment methods cache", error);
   }
@@ -100,9 +100,9 @@ export function revalidatePaymentMethodsCache() {
  */
 export function revalidateAnalyticsCache(tenantId: string) {
   try {
-    revalidateTag(CACHE_TAGS.analyticsTenantId(tenantId), "default");
+    revalidateTag(CACHE_TAGS.analyticsTenantId(tenantId), { expire: 0 });
     revalidatePath("/dashboard/analitica", "page");
-  revalidatePath("/analytics", "page");
+    revalidatePath("/analytics", "page");
   } catch (error) {
     if (process.env.NODE_ENV !== "test") {
       console.error(`Failed to revalidate analytics cache for tenantId: ${tenantId}`, error);

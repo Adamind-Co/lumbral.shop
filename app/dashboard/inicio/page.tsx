@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { withTenant } from "@/lib/db/rls";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { getTemplateById } from "@/lib/templates/registry";
@@ -17,22 +17,26 @@ import { SharePageCard } from "@/components/dashboard/overview/SharePageCard";
 import styles from "@/app/(dashboard)/overview/page.module.css";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Inicio | Luma" };
+export const metadata: Metadata = { title: "Inicio | Lumbral" };
 
 export default async function DashboardInicioPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [tenant, landingState, productCount, prismaUser] = await Promise.all([
+  const [tenant, landingState, [productCount, prismaUser]] = await Promise.all([
     tenantRepository.findById(session.tenantId),
     landingRepository.getEditorLanding(session.tenantId),
-    prisma.product.count({
-      where: { category: { catalog: { tenantId: session.tenantId } } },
-    }),
-    prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { name: true },
-    }),
+    withTenant(session.tenantId, (tx) =>
+      Promise.all([
+        tx.product.count({
+          where: { category: { catalog: { tenantId: session.tenantId } } },
+        }),
+        tx.user.findUnique({
+          where: { id: session.userId },
+          select: { name: true },
+        }),
+      ])
+    ),
   ]);
 
   if (!tenant) redirect("/login");

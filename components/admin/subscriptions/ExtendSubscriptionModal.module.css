@@ -33,7 +33,7 @@
 }
 
 .tenantPlan strong {
-  color: #2563EB;
+  color: #0B3B2E;
 }
 
 .tenantInfoRight {
@@ -94,9 +94,9 @@
 }
 
 .presetBtn--active {
-  background: #EFF6FF !important;
-  border-color: #2563EB !important;
-  color: #1D4ED8 !important;
+  background: #E6F4EA !important;
+  border-color: #0B3B2E !important;
+  color: #0B3B2E !important;
   font-weight: 600;
 }
 

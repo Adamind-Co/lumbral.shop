@@ -115,7 +115,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
             <input
               type="text"
               className={styles.input}
-              placeholder="Ej: Duda con impresora de comandas / Solicitud de factura"
+              placeholder="Ej: Duda con catálogo o pedidos por WhatsApp / Solicitud de factura"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -130,7 +130,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
                 value={category}
                 onChange={(e) => setCategory(e.target.value as any)}
               >
-                <option value="TECHNICAL">Soporte Técnico / Comandas / QR</option>
+                <option value="TECHNICAL">Soporte Técnico / Catálogo / WhatsApp</option>
                 <option value="BILLING">Facturación / Suscripción / Pagos</option>
                 <option value="FEATURE_REQUEST">Solicitud de Nueva Función</option>
                 <option value="ONBOARDING">Configuración Inicial / Ayuda</option>
@@ -147,8 +147,8 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
               >
                 <option value="LOW">Baja — Consulta general sin impacto operativo</option>
                 <option value="MEDIUM">Media — Requiere atención en el transcurso del día</option>
-                <option value="HIGH">Alta — Afecta la toma de pedidos</option>
-                <option value="URGENT">Urgente — Restaurante detenido / Bloqueo crítico</option>
+                <option value="HIGH">Alta — Afecta la recepción de pedidos</option>
+                <option value="URGENT">Urgente — Catálogo caído / Bloqueo crítico</option>
               </select>
             </div>
           </div>
@@ -194,7 +194,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
           <LifeBuoy size={32} color="#94A3B8" />
           <h4 className={styles.emptyTitle}>No tienes tickets o novedades registradas</h4>
           <p className={styles.emptyText}>
-            Si presentas cualquier novedad con tu menú, mesas, pedidos o suscripción, crea un ticket con el botón superior para que nuestro equipo lo revise de inmediato.
+            Si presentas cualquier novedad con tu catálogo, productos, WhatsApp o suscripción, crea un ticket con el botón superior para que nuestro equipo lo revise de inmediato.
           </p>
           <Button
             size="sm"
@@ -236,7 +236,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
               {t.notes && (
                 <div className={styles.adminNoteBox}>
                   <span className={styles.adminNoteHeader}>
-                    <ShieldCheck size={12} /> Respuesta del Equipo de Soporte Restro:
+                    <ShieldCheck size={12} /> Respuesta del Equipo de Soporte Lumbral:
                   </span>
                   <span>{t.notes}</span>
                 </div>

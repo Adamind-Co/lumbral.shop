@@ -1,447 +1,573 @@
 "use client";
 
-import React, { useState, useMemo, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import React, { useMemo, useState } from "react";
 import {
-  Store,
-  Users,
   Search,
-  ExternalLink,
-  Eye,
-  CheckCircle2,
-  AlertTriangle,
   Plus,
-  CreditCard,
-  Ban,
-  RotateCcw,
+  X,
+  ArrowUpRight,
+  CalendarPlus,
+  CalendarRange,
+  History,
+  Lock,
+  Unlock,
+  Trash2,
+  Eye,
+  Store,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { AccountsTable } from "../accounts/AccountsTable";
-import { formatCurrencyCOP } from "@/lib/subscription-utils";
-import { blockForNonPaymentAction } from "@/app/actions/admin-subscriptions";
-import { toast } from "sonner";
 import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
-import type { UserAccountSummary } from "@/lib/repositories/platform-admin.repository";
-import type { PlatformMarketReport } from "@/lib/repositories/market-research.repository";
+import { calculateSubscriptionTime } from "@/lib/subscription-utils";
+import {
+  toggleTenantStatusAction,
+  deleteTenantAction,
+} from "@/app/actions/admin-subscriptions";
+import { SubscriptionTimeBadge } from "@/components/admin/subscriptions/SubscriptionTimeBadge";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { Button } from "@/components/ui/Button";
+import { toast } from "sonner";
 import styles from "./ClientsCRM.module.css";
 
-interface Props {
+interface ClientsCRMProps {
   tenants: TenantAdminSummary[];
-  accounts: UserAccountSummary[];
-  marketReport: PlatformMarketReport;
-  onOpenDetail: (tenant: TenantAdminSummary) => void;
-  onCreateClient?: () => void;
+  onCreateClient: () => void;
+  onConvertDemo: (tenant: TenantAdminSummary) => void;
   onExtend: (tenant: TenantAdminSummary) => void;
   onEditDates: (tenant: TenantAdminSummary) => void;
+  onViewHistory: (tenant: TenantAdminSummary) => void;
+  onOpenDetail: (tenant: TenantAdminSummary) => void;
+  onRefresh: () => Promise<void> | void;
 }
+
+type FilterKey = "ALL" | "DEMO" | "PAID" | "EXPIRING" | "EXPIRED" | "BLOCKED";
+type SortKey = "EXPIRY" | "RECENT" | "NAME";
+
+const SHORT_DATE_FMT = new Intl.DateTimeFormat("es-CO", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 
 export function ClientsCRM({
   tenants,
-  accounts,
-  marketReport,
-  onOpenDetail,
   onCreateClient,
+  onConvertDemo,
   onExtend,
-}: Props) {
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"restaurants" | "accounts">("restaurants");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [isPending, startTransition] = useTransition();
-  const [pendingTenantId, setPendingTenantId] = useState<string | null>(null);
+  onEditDates,
+  onViewHistory,
+  onOpenDetail,
+  onRefresh,
+}: ClientsCRMProps) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<FilterKey>("ALL");
+  const [sortBy, setSortBy] = useState<SortKey>("EXPIRY");
 
-  const benchmarksMap = useMemo(() => {
-    const map = new Map<string, (typeof marketReport.tenants)[0]>();
-    marketReport.tenants.forEach((b) => map.set(b.tenantId, b));
-    return map;
-  }, [marketReport.tenants]);
+  const [blockTarget, setBlockTarget] = useState<TenantAdminSummary | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TenantAdminSummary | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
-  const activeTenantsCount = tenants.filter((t) => t.isActive).length;
-  const suspendedTenantsCount = tenants.length - activeTenantsCount;
-
-  const filteredTenants = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-
-    return tenants.filter((t) => {
-      if (q) {
-        const matchName = t.name.toLowerCase().includes(q);
-        const matchSlug = t.slug.toLowerCase().includes(q);
-        const matchEmail = t.ownerUser?.email.toLowerCase().includes(q);
-        const matchCity = t.city?.toLowerCase().includes(q);
-        if (!matchName && !matchSlug && !matchEmail && !matchCity) return false;
-      }
-
-      if (statusFilter === "ACTIVE" && !t.isActive) return false;
-      if (statusFilter === "SUSPENDED" && t.isActive) return false;
-
-      return true;
-    });
-  }, [tenants, searchQuery, statusFilter]);
-
-  const tenantOptions = tenants.map((t) => ({
-    id: t.id,
-    name: t.name,
-    slug: t.slug,
-  }));
-
-  const handleToggleBlock = (tenant: TenantAdminSummary) => {
-    const willBlock = tenant.isActive;
-    const msg = willBlock
-      ? `¿Bloquear "${tenant.name}" por impago? Su tienda pública dejará de mostrarse.`
-      : `¿Reactivar "${tenant.name}" y habilitar su tienda?`;
-    if (!confirm(msg)) return;
-
-    setPendingTenantId(tenant.id);
-    startTransition(async () => {
-      const res = await blockForNonPaymentAction({
-        tenantId: tenant.id,
-        subscriptionId: tenant.subscription?.id,
-        block: willBlock,
+  const enriched = useMemo(() => {
+    return tenants.map((t) => {
+      const time = calculateSubscriptionTime({
+        currentPeriodStart: t.subscription?.currentPeriodStart,
+        currentPeriodEnd: t.subscription?.currentPeriodEnd,
+        status: !t.isActive ? "SUSPENDED" : t.subscription?.status,
+        planKey: t.subscription?.plan.key,
       });
-      setPendingTenantId(null);
-      if (res.success) {
-        toast.success(res.message);
-        router.refresh();
-      } else {
-        toast.error(res.message);
-      }
+      const isDemo = t.subscription?.plan.key === "DEMO";
+      const isPaid = t.subscription?.plan.key === "EMPRENDEDOR";
+      return {
+        tenant: t,
+        time,
+        isDemo,
+        isPaid,
+      };
     });
+  }, [tenants]);
+
+  const counts = useMemo(() => {
+    let demo = 0;
+    let paid = 0;
+    let expiring = 0;
+    let expired = 0;
+    let blocked = 0;
+
+    for (const item of enriched) {
+      if (!item.tenant.isActive) blocked++;
+      if (item.isDemo) demo++;
+      if (item.isPaid) paid++;
+      if (
+        item.tenant.isActive &&
+        (item.time.urgencyStatus === "EXPIRING_SOON" ||
+          item.time.urgencyStatus === "GRACE_PERIOD")
+      ) {
+        expiring++;
+      }
+      if (item.time.isExpired || item.time.isLockedOut) {
+        expired++;
+      }
+    }
+
+    return {
+      all: enriched.length,
+      demo,
+      paid,
+      expiring,
+      expired,
+      blocked,
+    };
+  }, [enriched]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    const list = enriched.filter(({ tenant, time, isDemo, isPaid }) => {
+      if (filter === "DEMO" && !isDemo) return false;
+      if (filter === "PAID" && !isPaid) return false;
+      if (
+        filter === "EXPIRING" &&
+        (!tenant.isActive ||
+          (time.urgencyStatus !== "EXPIRING_SOON" &&
+            time.urgencyStatus !== "GRACE_PERIOD"))
+      ) {
+        return false;
+      }
+      if (filter === "EXPIRED" && !time.isExpired && !time.isLockedOut) return false;
+      if (filter === "BLOCKED" && tenant.isActive) return false;
+
+      if (!q) return true;
+      return (
+        tenant.name.toLowerCase().includes(q) ||
+        tenant.slug.toLowerCase().includes(q) ||
+        (tenant.city?.toLowerCase().includes(q) ?? false) ||
+        (tenant.ownerUser?.email.toLowerCase().includes(q) ?? false) ||
+        (tenant.ownerUser?.name?.toLowerCase().includes(q) ?? false)
+      );
+    });
+
+    list.sort((a, b) => {
+      if (sortBy === "NAME") {
+        return a.tenant.name.localeCompare(b.tenant.name, "es");
+      }
+      if (sortBy === "RECENT") {
+        return new Date(b.tenant.createdAt).getTime() - new Date(a.tenant.createdAt).getTime();
+      }
+      const aEnd = a.tenant.subscription?.currentPeriodEnd
+        ? new Date(a.tenant.subscription.currentPeriodEnd).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      const bEnd = b.tenant.subscription?.currentPeriodEnd
+        ? new Date(b.tenant.subscription.currentPeriodEnd).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      return aEnd - bEnd;
+    });
+
+    return list;
+  }, [enriched, search, filter, sortBy]);
+
+  const handleToggleBlock = async () => {
+    if (!blockTarget) return;
+    setActionLoading(true);
+    const nextActive = !blockTarget.isActive;
+    const res = await toggleTenantStatusAction({
+      tenantId: blockTarget.id,
+      isActive: nextActive,
+      blockUsers: !nextActive,
+    });
+    setActionLoading(false);
+
+    if (res.success) {
+      toast.success(nextActive ? "Tienda reactivada." : "Tienda y accesos bloqueados.");
+      setBlockTarget(null);
+      await onRefresh();
+    } else {
+      toast.error(res.message ?? "No se pudo actualizar la tienda.");
+    }
   };
 
+  const handleDeleteTenant = async () => {
+    if (!deleteTarget) return;
+    setActionLoading(true);
+    const res = await deleteTenantAction({
+      tenantId: deleteTarget.id,
+      confirmationSlug: deleteTarget.slug,
+    });
+    setActionLoading(false);
+
+    if (res.success) {
+      toast.success(`Tienda "${deleteTarget.name}" eliminada.`);
+      setDeleteTarget(null);
+      await onRefresh();
+    } else {
+      toast.error(res.message ?? "No se pudo eliminar la tienda.");
+    }
+  };
+
+  const filters: { key: FilterKey; label: string; count: number }[] = [
+    { key: "ALL", label: "Todos", count: counts.all },
+    { key: "DEMO", label: "Demo", count: counts.demo },
+    { key: "PAID", label: "Plan Emprendedor", count: counts.paid },
+    { key: "EXPIRING", label: "Por vencer", count: counts.expiring },
+    { key: "EXPIRED", label: "Vencidos", count: counts.expired },
+    { key: "BLOCKED", label: "Bloqueados", count: counts.blocked },
+  ];
+
   return (
-    <div className={styles.wrapper}>
-      {/* Header */}
+    <div className={styles.root}>
       <div className={styles.header}>
-        <div>
-          <h2 className={styles.title}>Negocios y Cuentas (CRM Luma)</h2>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>Clientes</h1>
           <p className={styles.subtitle}>
-            Crea negocios reales al instante, registra cobros o suspende tiendas por impago desde cualquier dispositivo.
+            Tiendas en periodo demo, suscripciones activas y control de acceso.
           </p>
         </div>
 
-        {onCreateClient && (
-          <Button
-            variant="primary"
-            icon={<Plus size={16} />}
-            onClick={onCreateClient}
-          >
-            Nuevo Cliente
-          </Button>
-        )}
+        <Button variant="primary" size="md" icon={<Plus size={16} />} onClick={onCreateClient}>
+          Nuevo cliente
+        </Button>
       </div>
 
-      {/* KPI Summary Cards */}
-      <div className={styles.kpiRow}>
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>
-            Total Negocios
-            <Store size={14} />
-          </span>
-          <span className={styles.kpiValue}>{tenants.length}</span>
-          <span className={styles.kpiSub}>Tiendas en Luma</span>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>
-            Activos
-            <CheckCircle2 size={14} style={{ color: "#16A34A" }} />
-          </span>
-          <span className={styles.kpiValue} style={{ color: "#16A34A" }}>
-            {activeTenantsCount}
-          </span>
-          <span className={styles.kpiSub}>Catálogo público activo</span>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>
-            Suspendidos
-            <AlertTriangle size={14} style={{ color: "#DC2626" }} />
-          </span>
-          <span className={styles.kpiValue} style={{ color: "#DC2626" }}>
-            {suspendedTenantsCount}
-          </span>
-          <span className={styles.kpiSub}>Bloqueados / impago</span>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>
-            Cuentas de Acceso
-            <Users size={14} />
-          </span>
-          <span className={styles.kpiValue}>{accounts.length}</span>
-          <span className={styles.kpiSub}>Propietarios y equipo</span>
-        </div>
-      </div>
-
-      {/* View Switcher: Businesses vs Accounts */}
-      <div className={styles.viewSwitcher}>
-        <button
-          type="button"
-          className={`${styles.switcherBtn} ${activeTab === "restaurants" ? styles["switcherBtn--active"] : ""}`}
-          onClick={() => setActiveTab("restaurants")}
-        >
-          <Store size={14} />
-          <span>Negocios (Tiendas)</span>
-          <span className={styles.countTag}>{tenants.length}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`${styles.switcherBtn} ${activeTab === "accounts" ? styles["switcherBtn--active"] : ""}`}
-          onClick={() => setActiveTab("accounts")}
-        >
-          <Users size={14} />
-          <span>Cuentas de Usuarios</span>
-          <span className={styles.countTag}>{accounts.length}</span>
-        </button>
-      </div>
-
-      {/* SECTION 1: BUSINESSES DIRECTORY */}
-      {activeTab === "restaurants" && (
-        <>
-          {/* Controls */}
-          <div className={styles.controlsBar}>
-            <div className={styles.searchBox}>
-              <Search size={15} className={styles.searchIcon} />
-              <input
-                type="text"
-                className={styles.searchInput}
-                placeholder="Buscar por negocio, slug, ciudad o correo..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-
-            <select
-              className={styles.filterSelect}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="ALL">Todos los Estados</option>
-              <option value="ACTIVE">Solo Activos</option>
-              <option value="SUSPENDED">Solo Suspendidos</option>
-            </select>
+      <div className={styles.toolbar}>
+        <div className={styles.searchAndSortRow}>
+          <div className={styles.searchWrap}>
+            <Search size={16} className={styles.searchIcon} />
+            <input
+              type="text"
+              className={styles.searchInput}
+              placeholder="Buscar por negocio, slug, correo o ciudad..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                className={styles.clearBtn}
+                onClick={() => setSearch("")}
+                aria-label="Limpiar búsqueda"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
-          {filteredTenants.length === 0 ? (
-            <div className={styles.tableContainer}>
-              <div className={styles.emptyState}>
-                <p>No se encontraron negocios con los filtros aplicados.</p>
-                {onCreateClient && tenants.length === 0 && (
-                  <div style={{ marginTop: 12 }}>
-                    <Button variant="primary" icon={<Plus size={15} />} onClick={onCreateClient}>
-                      Crear Primer Cliente
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Desktop Table */}
-              <div className={`${styles.tableContainer} ${styles.desktopOnly}`}>
-                <div className={styles.tableScroll}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Negocio</th>
-                        <th>Estado</th>
-                        <th>Plan</th>
-                        <th>Ubicación</th>
-                        <th>Catálogo</th>
-                        <th>Pedidos</th>
-                        <th style={{ textAlign: "right" }}>Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredTenants.map((t) => {
-                        const bm = benchmarksMap.get(t.id);
-                        const isBusy = isPending && pendingTenantId === t.id;
-                        return (
-                          <tr key={t.id}>
-                            <td>
-                              <div className={styles.restaurantCell}>
-                                <span className={styles.restaurantName}>{t.name}</span>
-                                <div className={styles.restaurantSub}>
-                                  <Link
-                                    href={`/${t.slug}`}
-                                    target="_blank"
-                                    style={{
-                                      color: "#2563EB",
-                                      textDecoration: "none",
-                                      display: "inline-flex",
-                                      alignItems: "center",
-                                      gap: "2px",
-                                    }}
-                                  >
-                                    /{t.slug} <ExternalLink size={10} />
-                                  </Link>
-                                  {t.ownerUser?.email && <span>• {t.ownerUser.email}</span>}
-                                </div>
-                              </div>
-                            </td>
+          <div className={styles.sortRow}>
+            <label htmlFor="clients-sort" className={styles.sortLabel}>
+              Ordenar:
+            </label>
+            <select
+              id="clients-sort"
+              className={styles.sortSelect}
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortKey)}
+            >
+              <option value="EXPIRY">Próximo vencimiento</option>
+              <option value="RECENT">Más recientes</option>
+              <option value="NAME">Nombre A-Z</option>
+            </select>
+          </div>
+        </div>
 
-                            <td>
-                              <span
-                                className={`${styles.statusPill} ${
-                                  t.isActive
-                                    ? styles["statusPill--active"]
-                                    : styles["statusPill--suspended"]
-                                }`}
-                              >
-                                {t.isActive ? "Activo" : "Suspendido"}
-                              </span>
-                            </td>
+        <div className={styles.filtersRow}>
+          {filters.map((f) => {
+            const active = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                className={`${styles.filterPill} ${active ? styles.filterPillActive : ""}`}
+                onClick={() => setFilter(f.key)}
+              >
+                <span>{f.label}</span>
+                <span className={styles.filterCount}>{f.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-                            <td>
-                              <span className={styles.planTag}>
-                                {t.subscription?.plan.label || "Emprendedor"}
-                              </span>
-                            </td>
+      {filtered.length === 0 ? (
+        <div className={styles.emptyState}>
+          <Store size={28} color="#94A3B8" />
+          <strong>Sin resultados</strong>
+          <span>Ajusta el filtro o crea un nuevo cliente.</span>
+        </div>
+      ) : (
+        <>
+          <div className={styles.tableCard}>
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Negocio</th>
+                    <th>Plan</th>
+                    <th>Vigencia</th>
+                    <th>Productos</th>
+                    <th>Estado</th>
+                    <th style={{ textAlign: "right" }}>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map(({ tenant, isDemo }) => {
+                    const isBlocked = !tenant.isActive;
+                    const endDate = tenant.subscription?.currentPeriodEnd
+                      ? SHORT_DATE_FMT.format(new Date(tenant.subscription.currentPeriodEnd))
+                      : "Sin fecha";
 
-                            <td style={{ fontSize: "0.8125rem", color: "#64748B" }}>
-                              {t.city || "Colombia"}
-                            </td>
-
-                            <td style={{ fontSize: "0.8125rem", fontVariantNumeric: "tabular-nums" }}>
-                              <strong>{bm?.totalMenuItems || 0}</strong> productos
-                            </td>
-
-                            <td
-                              style={{
-                                fontSize: "0.875rem",
-                                fontWeight: 600,
-                                color: "#0F172A",
-                                fontVariantNumeric: "tabular-nums",
-                              }}
+                    return (
+                      <tr
+                        key={tenant.id}
+                        className={`${styles.tableRow} ${isBlocked ? styles.rowBlocked : ""}`}
+                      >
+                        <td>
+                          <div className={styles.businessCell}>
+                            <button
+                              type="button"
+                              className={styles.businessNameBtn}
+                              onClick={() => onOpenDetail(tenant)}
                             >
-                              {bm ? formatCurrencyCOP(bm.totalSalesCop) : formatCurrencyCOP(0)}
-                            </td>
+                              {tenant.name}
+                            </button>
+                            <div className={styles.businessMeta}>
+                              <span className={styles.slugBadge}>/{tenant.slug}</span>
+                              {tenant.city && <span>· {tenant.city}</span>}
+                            </div>
+                            {tenant.ownerUser && (
+                              <span className={styles.ownerSub}>{tenant.ownerUser.email}</span>
+                            )}
+                          </div>
+                        </td>
 
-                            <td style={{ textAlign: "right" }}>
-                              <div style={{ display: "inline-flex", gap: 6, justifyContent: "flex-end" }}>
-                                {t.subscription && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    icon={<CreditCard size={13} />}
-                                    onClick={() => onExtend(t)}
-                                  >
-                                    Pago
-                                  </Button>
-                                )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={isBusy}
-                                  icon={t.isActive ? <Ban size={13} /> : <RotateCcw size={13} />}
-                                  onClick={() => handleToggleBlock(t)}
-                                >
-                                  {t.isActive ? "Bloquear" : "Activar"}
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="primary"
-                                  icon={<Eye size={13} />}
-                                  onClick={() => onOpenDetail(t)}
-                                >
-                                  Ficha
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Mobile Card List (< 768px, touch-friendly) */}
-              <div className={styles.mobileCardList}>
-                {filteredTenants.map((t) => {
-                  const bm = benchmarksMap.get(t.id);
-                  const isBusy = isPending && pendingTenantId === t.id;
-                  return (
-                    <div key={t.id} className={styles.mobileCard}>
-                      <div className={styles.mobileCardTop}>
-                        <div>
-                          <div className={styles.restaurantName}>{t.name}</div>
-                          <Link
-                            href={`/${t.slug}`}
-                            target="_blank"
-                            style={{
-                              fontSize: 12,
-                              color: "#2563EB",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 3,
-                            }}
+                        <td>
+                          <span
+                            className={`${styles.planBadge} ${
+                              isDemo ? styles.planDemo : styles.planPaid
+                            }`}
                           >
-                            /{t.slug} <ExternalLink size={10} />
-                          </Link>
-                        </div>
-                        <span
-                          className={`${styles.statusPill} ${
-                            t.isActive
-                              ? styles["statusPill--active"]
-                              : styles["statusPill--suspended"]
-                          }`}
-                        >
-                          {t.isActive ? "Activo" : "Suspendido"}
-                        </span>
-                      </div>
+                            {isDemo ? "Demo" : "Plan Emprendedor"}
+                          </span>
+                        </td>
 
-                      <div className={styles.mobileCardMeta}>
-                        <span className={styles.planTag}>
-                          {t.subscription?.plan.label || "Emprendedor"}
-                        </span>
-                        <span>{bm?.totalMenuItems || 0} productos</span>
-                        {t.ownerUser?.email && <span>{t.ownerUser.email}</span>}
-                      </div>
+                        <td>
+                          <div className={styles.validityCell}>
+                            <SubscriptionTimeBadge
+                              start={tenant.subscription?.currentPeriodStart}
+                              end={tenant.subscription?.currentPeriodEnd}
+                              status={!tenant.isActive ? "SUSPENDED" : tenant.subscription?.status}
+                              planKey={tenant.subscription?.plan.key}
+                              showProgress={false}
+                            />
+                            <span className={styles.endDateText}>Vence {endDate}</span>
+                          </div>
+                        </td>
 
-                      <div className={styles.mobileCardActions}>
-                        {t.subscription && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            icon={<CreditCard size={14} />}
-                            onClick={() => onExtend(t)}
+                        <td className={styles.numCell}>{tenant.productsCount}</td>
+
+                        <td>
+                          <span
+                            className={`${styles.statusPill} ${
+                              isBlocked ? styles.statusBlocked : styles.statusActive
+                            }`}
                           >
-                            Pago
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={isBusy}
-                          icon={t.isActive ? <Ban size={14} /> : <RotateCcw size={14} />}
-                          onClick={() => handleToggleBlock(t)}
-                        >
-                          {t.isActive ? "Bloquear" : "Activar"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="primary"
-                          icon={<Eye size={14} />}
-                          onClick={() => onOpenDetail(t)}
-                        >
-                          Ficha
-                        </Button>
-                      </div>
+                            {isBlocked ? "Bloqueada" : "Activa"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className={styles.actionsCell}>
+                            {isDemo ? (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                icon={<ArrowUpRight size={14} />}
+                                onClick={() => onConvertDemo(tenant)}
+                              >
+                                Activar pago
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                icon={<CalendarPlus size={14} />}
+                                onClick={() => onExtend(tenant)}
+                              >
+                                + Días
+                              </Button>
+                            )}
+
+                            <button
+                              type="button"
+                              className={styles.iconBtn}
+                              title="Ver ficha"
+                              onClick={() => onOpenDetail(tenant)}
+                            >
+                              <Eye size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.iconBtn}
+                              title="Ajustar fechas"
+                              onClick={() => onEditDates(tenant)}
+                            >
+                              <CalendarRange size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.iconBtn}
+                              title="Historial de facturación"
+                              onClick={() => onViewHistory(tenant)}
+                            >
+                              <History size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.iconBtn}
+                              title={isBlocked ? "Reactivar tienda" : "Bloquear tienda"}
+                              onClick={() => setBlockTarget(tenant)}
+                            >
+                              {isBlocked ? <Unlock size={15} /> : <Lock size={15} />}
+                            </button>
+                            <button
+                              type="button"
+                              className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                              title="Eliminar tienda"
+                              onClick={() => setDeleteTarget(tenant)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className={styles.mobileList}>
+            {filtered.map(({ tenant, isDemo }) => {
+              const isBlocked = !tenant.isActive;
+              return (
+                <div key={tenant.id} className={styles.mobileCard}>
+                  <div className={styles.mobileHeader}>
+                    <div className={styles.businessCell}>
+                      <button
+                        type="button"
+                        className={styles.businessNameBtn}
+                        onClick={() => onOpenDetail(tenant)}
+                      >
+                        {tenant.name}
+                      </button>
+                      <span className={styles.slugBadge}>/{tenant.slug}</span>
+                      {tenant.ownerUser && (
+                        <span className={styles.ownerSub}>{tenant.ownerUser.email}</span>
+                      )}
                     </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
+                    <span
+                      className={`${styles.planBadge} ${isDemo ? styles.planDemo : styles.planPaid}`}
+                    >
+                      {isDemo ? "Demo" : "Plan Emprendedor"}
+                    </span>
+                  </div>
+
+                  <div className={styles.mobileStats}>
+                    <SubscriptionTimeBadge
+                      start={tenant.subscription?.currentPeriodStart}
+                      end={tenant.subscription?.currentPeriodEnd}
+                      status={!tenant.isActive ? "SUSPENDED" : tenant.subscription?.status}
+                      planKey={tenant.subscription?.plan.key}
+                      showProgress={false}
+                    />
+                    <span className={styles.numCell}>{tenant.productsCount} productos</span>
+                  </div>
+
+                  <div className={styles.mobileActions}>
+                    {isDemo ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        icon={<ArrowUpRight size={14} />}
+                        onClick={() => onConvertDemo(tenant)}
+                      >
+                        Activar pago
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={<CalendarPlus size={14} />}
+                        onClick={() => onExtend(tenant)}
+                      >
+                        + Días
+                      </Button>
+                    )}
+
+                    <div className={styles.actionsCell}>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => onOpenDetail(tenant)}
+                        aria-label="Ver ficha"
+                      >
+                        <Eye size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => setBlockTarget(tenant)}
+                        aria-label={isBlocked ? "Reactivar tienda" : "Bloquear tienda"}
+                      >
+                        {isBlocked ? <Unlock size={15} /> : <Lock size={15} />}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                        onClick={() => setDeleteTarget(tenant)}
+                        aria-label="Eliminar tienda"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </>
       )}
 
-      {/* SECTION 2: ACCOUNTS DIRECTORY */}
-      {activeTab === "accounts" && (
-        <AccountsTable accounts={accounts} tenants={tenantOptions} />
+      {blockTarget && (
+        <ConfirmationModal
+          isOpen
+          onClose={() => !actionLoading && setBlockTarget(null)}
+          onConfirm={handleToggleBlock}
+          title={blockTarget.isActive ? "Bloquear tienda" : "Reactivar tienda"}
+          variant={blockTarget.isActive ? "warning" : "primary"}
+          confirmText={blockTarget.isActive ? "Bloquear tienda" : "Reactivar tienda"}
+          isLoading={actionLoading}
+          message={
+            blockTarget.isActive
+              ? `¿Bloquear "${blockTarget.name}" y suspender sus usuarios? La tienda pública dejará de responder hasta reactivarla.`
+              : `¿Reactivar "${blockTarget.name}" y restaurar su acceso al catálogo y panel?`
+          }
+        />
+      )}
+
+      {deleteTarget && (
+        <ConfirmationModal
+          isOpen
+          onClose={() => !actionLoading && setDeleteTarget(null)}
+          onConfirm={handleDeleteTenant}
+          title="Eliminar tienda permanentemente"
+          variant="danger"
+          confirmText="Eliminar tienda"
+          isLoading={actionLoading}
+          requiredConfirmText={deleteTarget.slug}
+          confirmInputLabel={
+            <>
+              Escribe <code>{deleteTarget.slug}</code> para confirmar:
+            </>
+          }
+          message={`Se eliminarán "${deleteTarget.name}", sus productos, categorías, suscripción, usuarios y tickets asociados. Esta acción es irreversible.`}
+        />
       )}
     </div>
   );

@@ -7,7 +7,7 @@ import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mi Plan | Luma",
+  title: "Mi Plan | Lumbral",
 };
 
 export default async function DashboardPlanPage() {
@@ -27,7 +27,7 @@ export default async function DashboardPlanPage() {
           <div>
             <h1 className={styles.title}>Mi Plan</h1>
             <p className={styles.subtitle}>
-              Consulta los detalles de tu suscripción actual y las opciones disponibles para tu negocio.
+              Consulta la vigencia de tu suscripción y activa o renueva tu plan con nuestro equipo.
             </p>
           </div>
         </div>
@@ -38,6 +38,9 @@ export default async function DashboardPlanPage() {
           currentPlan={currentPlan}
           planLabel={planRecord?.label}
           priceMonthly={planRecord?.priceMonthly}
+          customPriceCop={tenant.subscription?.customPriceCop ?? null}
+          subscriptionStatus={tenant.subscription?.status}
+          currentPeriodEnd={tenant.subscription?.currentPeriodEnd}
           restaurantName={tenant.name}
           tenantSlug={tenant.slug}
         />

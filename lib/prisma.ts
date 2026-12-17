@@ -9,11 +9,15 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function getConnectionString(): string {
-  let connectionString = getEnv().database.url;
-  if (connectionString.includes("?pgbouncer=true")) {
-    connectionString = connectionString.replace("?pgbouncer=true", "");
+  const raw = getEnv().database.url;
+  if (!raw) return raw;
+  try {
+    const parsed = new URL(raw);
+    parsed.searchParams.delete("pgbouncer");
+    return parsed.toString();
+  } catch {
+    return raw.replace(/[?&]pgbouncer=true(&|$)/, (_m, tail) => (tail ? "?" : ""));
   }
-  return connectionString;
 }
 
 function getPoolSslConfig() {
@@ -22,14 +26,22 @@ function getPoolSslConfig() {
   return { rejectUnauthorized: sslRejectUnauthorized };
 }
 
+function getPoolMax(): number {
+  const raw = Number(process.env.DATABASE_POOL_MAX);
+  return Number.isFinite(raw) && raw > 0 ? Math.min(20, Math.round(raw)) : 5;
+}
+
 export const pgPool =
   globalForPrisma.pool ??
   new Pool({
     connectionString: getConnectionString(),
     ssl: getPoolSslConfig(),
+    max: getPoolMax(),
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
   });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.pool = pgPool;
+globalForPrisma.pool = pgPool;
 
 const adapter = new PrismaPg(pgPool);
 
@@ -46,4 +58,4 @@ export const prisma =
         log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
       });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+globalForPrisma.prisma = prisma;

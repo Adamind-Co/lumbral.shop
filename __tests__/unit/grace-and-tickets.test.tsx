@@ -1,26 +1,36 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SubscriptionGraceBanner } from "@/components/dashboard/SubscriptionGraceBanner";
 import { calculateSubscriptionTime } from "@/lib/subscription-utils";
 
 describe("Grace Period & Store Alert Banner", () => {
-  it("does not render banner for free STARTER plan even if past dates exist", () => {
-    const { container } = render(
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-22T12:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("renders danger banner when DEMO plan has expired", () => {
+    render(
       <SubscriptionGraceBanner
         subscription={{
-          status: "ACTIVE",
-          currentPeriodEnd: new Date("2026-10-15"),
-          plan: { key: "STARTER", label: "Starter" },
+          status: "TRIAL",
+          currentPeriodStart: new Date("2026-10-10T12:00:00Z"),
+          currentPeriodEnd: new Date("2026-10-20T12:00:00Z"),
+          plan: { key: "DEMO", label: "Demo" },
         }}
       />
     );
-    expect(container.firstChild).toBeNull();
+
+    expect(screen.getByText("Tu período Demo ha finalizado")).toBeInTheDocument();
   });
 
-  it("renders amber warning banner when paid subscription is in 7-day grace period", () => {
-    // 2 days past due
-    const end = new Date("2026-10-20T12:00:00Z");
+  it("renders amber warning banner when Plan Emprendedor is in 7-day grace period", () => {
+    const end = new Date("2026-10-20T12:00:00Z"); // 2 days past due
 
     render(
       <SubscriptionGraceBanner
@@ -28,7 +38,7 @@ describe("Grace Period & Store Alert Banner", () => {
           status: "ACTIVE",
           currentPeriodStart: new Date("2026-09-20T12:00:00Z"),
           currentPeriodEnd: end,
-          plan: { key: "RESTRO_IA", label: "Restro IA" },
+          plan: { key: "EMPRENDEDOR", label: "Plan Emprendedor" },
         }}
       />
     );
@@ -40,9 +50,8 @@ describe("Grace Period & Store Alert Banner", () => {
     expect(screen.getByText("Renovar suscripción")).toBeInTheDocument();
   });
 
-  it("renders red danger banner when paid subscription is expired past the 7-day grace period", () => {
-    // 15 days past due (8 days beyond grace)
-    const end = new Date("2026-10-07T12:00:00Z");
+  it("renders red danger banner when Plan Emprendedor is expired past the 7-day grace period", () => {
+    const end = new Date("2026-10-07T12:00:00Z"); // 15 days past due
 
     render(
       <SubscriptionGraceBanner
@@ -50,7 +59,7 @@ describe("Grace Period & Store Alert Banner", () => {
           status: "ACTIVE",
           currentPeriodStart: new Date("2026-09-07T12:00:00Z"),
           currentPeriodEnd: end,
-          plan: { key: "BUSINESS", label: "Business" },
+          plan: { key: "EMPRENDEDOR", label: "Plan Emprendedor" },
         }}
       />
     );
@@ -58,16 +67,15 @@ describe("Grace Period & Store Alert Banner", () => {
     expect(
       screen.getByText(/Suscripción suspendida: Periodo de gracia finalizado/)
     ).toBeInTheDocument();
-    expect(screen.getByText("Actualizar plan")).toBeInTheDocument();
+    expect(screen.getByText("Activar plan")).toBeInTheDocument();
   });
 
-  it("calculates correct grace days countdown for 1 to 7 days overdue", () => {
-    // Reference: now
+  it("calculates correct grace days countdown for 1 to 7 days overdue on EMPRENDEDOR", () => {
     const now = new Date("2026-10-22T12:00:00Z");
 
     // 1 day overdue -> 6 days remaining in grace
     const sub1 = calculateSubscriptionTime({
-      planKey: "RESTRO_IA",
+      planKey: "EMPRENDEDOR",
       currentPeriodEnd: new Date("2026-10-21T12:00:00Z"),
       referenceDate: now,
     });
@@ -78,7 +86,7 @@ describe("Grace Period & Store Alert Banner", () => {
 
     // 7 days overdue -> 0 days remaining in grace (last day of grace)
     const sub7 = calculateSubscriptionTime({
-      planKey: "RESTRO_IA",
+      planKey: "EMPRENDEDOR",
       currentPeriodEnd: new Date("2026-10-15T12:00:00Z"),
       referenceDate: now,
     });
@@ -89,7 +97,7 @@ describe("Grace Period & Store Alert Banner", () => {
 
     // 8 days overdue -> EXPIRED, locked out
     const sub8 = calculateSubscriptionTime({
-      planKey: "RESTRO_IA",
+      planKey: "EMPRENDEDOR",
       currentPeriodEnd: new Date("2026-10-14T12:00:00Z"),
       referenceDate: now,
     });

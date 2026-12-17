@@ -166,19 +166,20 @@ describe("Template Governance, Segmentation, Payment Methods & Centralized Lumbr
     }
   });
 
-  it("enforces centralized Lumbral copyright (no template file may hardcode lumbral.store outside LumaCopyrightBar.tsx)", () => {
+  it("enforces centralized Lumbral copyright (no template file may hardcode lumbral.shop or lumbral.store outside LumaCopyrightBar.tsx)", () => {
     const templatesRoot = path.resolve(process.cwd(), "luma_templates");
     const allTemplateFiles = readAllFilesInDir(templatesRoot);
 
     for (const file of allTemplateFiles) {
       const base = path.basename(file.filePath);
       if (base === "LumaCopyrightBar.tsx") {
-        expect(file.content).toContain("https://lumbral.store");
+        expect(file.content).toContain("https://lumbral.shop");
+        expect(file.content).not.toContain("lumbral.store");
         continue;
       }
       expect(
-        file.content.includes("lumbral.store"),
-        `File ${file.filePath} hardcodes lumbral.store instead of using centralized LumaCopyrightBar`
+        file.content.includes("lumbral.shop") || file.content.includes("lumbral.store"),
+        `File ${file.filePath} hardcodes lumbral domain instead of using centralized LumaCopyrightBar`
       ).toBe(false);
     }
   });

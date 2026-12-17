@@ -73,7 +73,7 @@ export function LumaCopyrightBar({ tenant, tone = "auto" }: LumaCopyrightBarProp
           <span>
             Catálogo impulsado por{" "}
             <a
-              href="https://lumbral.store"
+              href="https://lumbral.shop"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -102,7 +102,7 @@ export function LumaCopyrightBar({ tenant, tone = "auto" }: LumaCopyrightBarProp
           </span>
 
           <a
-            href="https://lumbral.store"
+            href="https://lumbral.shop"
             target="_blank"
             rel="noopener noreferrer"
             style={{

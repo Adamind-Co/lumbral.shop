@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { resolveCanonicalRedirectUrl } from "@/lib/routing/canonical-host";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/onboarding",
   "/overview",
   "/catalogo",
   "/menu",
@@ -15,6 +17,13 @@ const PROTECTED_PREFIXES = [
 ];
 
 export async function proxy(request: NextRequest) {
+  const hostHeader =
+    request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const canonicalTarget = resolveCanonicalRedirectUrl(request.nextUrl, hostHeader);
+  if (canonicalTarget) {
+    return NextResponse.redirect(canonicalTarget, 308);
+  }
+
   const { pathname } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
@@ -33,20 +42,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard",
-    "/dashboard/:path*",
-    "/overview/:path*",
-    "/catalogo/:path*",
-    "/menu/:path*",
-    "/landing/:path*",
-    "/analytics/:path*",
-    "/configuraciones/:path*",
-    "/settings/:path*",
-    "/support/:path*",
-    "/a/g/s/:path*",
-    "/login",
-    "/register",
-    "/onboarding",
-    "/mail/:path*",
+    "/((?!_next/static|_next/image|favicon\\.ico|images/|fonts/|android-chrome-|apple-touch-icon|site\\.webmanifest|api/health).*)",
   ],
 };

@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
+import { isSuperAdmin } from "@/lib/admin-auth";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { planRepository } from "@/lib/repositories/plan.repository";
+import { isTenantSubscriptionLockedOut } from "@/lib/storefront/storefront-data";
 import { getFallbackPlanLimits, getPlanLimits, type PlanKey, type PlanRecord } from "@/lib/types";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileDashboardNav } from "@/components/layout/MobileDashboardNav";
@@ -43,6 +45,9 @@ export default async function DashboardLayout({
 
   const planKey = (planInfo?.plan?.key ?? tenant.subscription?.plan?.key ?? session.plan ?? "EMPRENDEDOR") as PlanKey;
   const limits = planInfo?.limits ?? (tenant.subscription?.plan ? getPlanLimits(tenant.subscription.plan as unknown as PlanRecord) : getFallbackPlanLimits(planKey));
+  const isLockedOut =
+    !isSuperAdmin(session) &&
+    (!tenant.isActive || isTenantSubscriptionLockedOut(tenant));
 
   return (
     <div className={styles.shell}>
@@ -71,7 +76,7 @@ export default async function DashboardLayout({
               <path d="M13 12V27H27" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
-              <span className={styles.mobileHeaderTitle}>Luma</span>
+              <span className={styles.mobileHeaderTitle}>Lumbral</span>
               <span style={{ fontSize: "0.75rem", color: "#64748B", fontWeight: 500, maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {tenant.name}
               </span>
@@ -88,7 +93,10 @@ export default async function DashboardLayout({
         </div>
 
         <div className={styles.content}>
-          <SubscriptionGraceBanner subscription={tenant.subscription} />
+          <SubscriptionGraceBanner
+            subscription={tenant.subscription}
+            isLockedOut={isLockedOut}
+          />
           {children}
         </div>
       </main>

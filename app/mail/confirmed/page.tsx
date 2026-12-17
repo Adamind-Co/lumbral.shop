@@ -6,8 +6,8 @@ import { MailCheck, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Store } fro
 import styles from "./page.module.css";
 
 export const metadata = {
-  title: "Email Confirmado Exitosamente | Restro",
-  description: "Tu correo electrónico ha sido verificado con éxito en Restro.",
+  title: "Email Confirmado Exitosamente | Lumbral",
+  description: "Tu correo electrónico ha sido verificado con éxito en Lumbral.",
 };
 
 interface EmailConfirmedPageProps {
@@ -36,7 +36,7 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
 
   const isCompleted = tenant?.onboarding ?? false;
   const destinationUrl = isCompleted ? "/dashboard/inicio" : "/onboarding";
-  const buttonText = isCompleted ? "Ir a mi Dashboard" : "Configurar mi Restaurante";
+  const buttonText = isCompleted ? "Ir a mi Dashboard" : "Configurar mi Negocio";
 
   return (
     <div className={styles.page}>
@@ -57,7 +57,7 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
           <h1 className={styles.title}>¡Correo confirmado de manera satisfactoria!</h1>
           <p className={styles.subtitle}>
             Tu cuenta de correo electrónico ha sido verificada con éxito.
-            {tenant ? ` Tu restaurante "${tenant.name}" ya se encuentra activo.` : " Ya puedes acceder a todas las funciones de Restro."}
+            {tenant ? ` Tu negocio "${tenant.name}" ya se encuentra activo.` : " Ya puedes acceder a todas las funciones de Lumbral."}
           </p>
 
           {/* Info Checklist Box */}
@@ -68,11 +68,11 @@ export default async function EmailConfirmedPage({ searchParams }: EmailConfirme
             </div>
             <div className={styles.infoItem}>
               <CheckCircle2 size={18} className={styles.infoIcon} />
-              <span>Acceso seguro a la plataforma y herramientas de Restro</span>
+              <span>Acceso seguro a la plataforma y herramientas de Lumbral</span>
             </div>
             <div className={styles.infoItem}>
               <Store size={18} className={styles.infoIcon} />
-              <span>{isCompleted ? "Tu carta digital está activa y lista para vender" : "Listo para iniciar el asistente de configuración inicial"}</span>
+              <span>{isCompleted ? "Tu catálogo online está activo y listo para vender" : "Listo para iniciar el asistente de configuración inicial"}</span>
             </div>
           </div>
 

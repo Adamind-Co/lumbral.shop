@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { createAccountForTenantAction } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import styles from "./AccountModals.module.css";
-import { UserPlus, Sparkles } from "lucide-react";
+import { UserPlus, RefreshCw } from "lucide-react";
 import type { StaffRole } from "@/lib/types";
 
 interface TenantOption {
@@ -18,23 +18,36 @@ interface TenantOption {
 
 interface Props {
   tenants: TenantOption[];
+  defaultTenantId?: string;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Props) {
-  const [tenantId, setTenantId] = useState(tenants[0]?.id || "");
+export function CreateAccountModal({
+  tenants,
+  defaultTenantId,
+  isOpen,
+  onClose,
+  onSuccess,
+}: Props) {
+  const [tenantId, setTenantId] = useState(defaultTenantId || tenants[0]?.id || "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<StaffRole>("OWNER");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (isOpen) {
+      setTenantId(defaultTenantId || tenants[0]?.id || "");
+    }
+  }, [isOpen, defaultTenantId, tenants]);
+
   const generateRandomPassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     let pwd = "";
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 10; i++) {
       pwd += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setPassword(pwd);
@@ -43,7 +56,7 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tenantId || !email || !password || !name) {
-      toast.error("Por favor completa todos los campos");
+      toast.error("Completa todos los campos");
       return;
     }
 
@@ -62,6 +75,7 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
       setName("");
       setEmail("");
       setPassword("");
+      setRole("OWNER");
       onSuccess();
       onClose();
     } else {
@@ -73,13 +87,13 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Crear Nueva Cuenta de Usuario"
-      size="lg"
+      title="Nuevo usuario"
+      size="md"
       isLoading={isSubmitting}
     >
       <form onSubmit={handleSubmit} className={styles.form} style={{ gap: 16 }}>
         <FloatingSelect
-          label="Asignar al Negocio / Tienda"
+          label="Tienda asignada"
           value={tenantId}
           onChange={(e) => setTenantId(e.target.value)}
           required
@@ -92,7 +106,7 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
         </FloatingSelect>
 
         <FloatingInput
-          label="Nombre Completo *"
+          label="Nombre completo *"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -100,7 +114,7 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
         />
 
         <FloatingInput
-          label="Correo Electrónico *"
+          label="Correo electrónico *"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -108,7 +122,7 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
         />
 
         <FloatingInput
-          label="Contraseña Inicial *"
+          label="Contraseña inicial *"
           type="text"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -120,34 +134,31 @@ export function CreateAccountModal({ tenants, isOpen, onClose, onSuccess }: Prop
               className={styles.generateInlineBtn}
               onClick={generateRandomPassword}
             >
-              <Sparkles size={13} /> Generar
+              <RefreshCw size={13} /> Generar
             </button>
           }
         />
 
         <FloatingSelect
-          label="Rol asignado"
+          label="Rol"
           value={role}
           onChange={(e) => setRole(e.target.value as StaffRole)}
         >
-          <option value="OWNER">Propietario (Owner)</option>
-          <option value="MANAGER">Gerente (Manager)</option>
-          <option value="WAITER">Mesero</option>
-          <option value="KITCHEN">Cocina</option>
-          <option value="SUPERADMIN">Super Administrador (Plataforma)</option>
+          <option value="OWNER">Propietario</option>
+          <option value="SUPERADMIN">Super Admin</option>
         </FloatingSelect>
 
         <div className={styles.footerActions}>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancelar
           </Button>
           <Button
             type="submit"
             variant="primary"
             loading={isSubmitting}
-            icon={<UserPlus size={16} />}
+            icon={<UserPlus size={15} />}
           >
-            Crear Cuenta
+            Crear cuenta
           </Button>
         </div>
       </form>

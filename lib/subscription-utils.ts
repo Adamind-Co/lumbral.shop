@@ -1,6 +1,6 @@
 /**
  * Utilities for calculating subscription time remaining,
- * expiration dates, and lifecycle statuses.
+ * expiration dates, and lifecycle statuses for Luma's two plans (DEMO & EMPRENDEDOR).
  */
 
 export interface SubscriptionTimeCalculation {
@@ -14,7 +14,7 @@ export interface SubscriptionTimeCalculation {
     | "GRACE_PERIOD"
     | "EXPIRED"
     | "TRIAL"
-    | "CANCELLED"
+    | "SUSPENDED"
     | "NOT_CONFIGURED";
   statusLabel: string;
   badgeVariant: "success" | "warning" | "danger" | "info" | "neutral";
@@ -83,13 +83,14 @@ export function addDaysToDate(baseDate: Date | string, days: number): Date {
 export function calculateSubscriptionTime(params: {
   currentPeriodStart?: Date | string | null;
   currentPeriodEnd?: Date | string | null;
+  /** @deprecated Legacy fallback; currentPeriodEnd is canonical */
   trialEndsAt?: Date | string | null;
   status?: string | null;
   planKey?: string | null;
   referenceDate?: Date;
 }): SubscriptionTimeCalculation {
   const now = params.referenceDate || new Date();
-  const planKey = params.planKey || "EMPRENDEDOR";
+  const planKey = (params.planKey || "EMPRENDEDOR").toUpperCase();
   const status = (params.status || "ACTIVE").toUpperCase();
 
   const startDate = params.currentPeriodStart
@@ -98,81 +99,91 @@ export function calculateSubscriptionTime(params: {
       : params.currentPeriodStart
     : null;
 
-  const endDate = params.currentPeriodEnd
-    ? typeof params.currentPeriodEnd === "string"
-      ? new Date(params.currentPeriodEnd)
-      : params.currentPeriodEnd
-    : null;
-
-  const trialEndDate = params.trialEndsAt
-    ? typeof params.trialEndsAt === "string"
-      ? new Date(params.trialEndsAt)
-      : params.trialEndsAt
+  const rawEnd = params.currentPeriodEnd ?? params.trialEndsAt ?? null;
+  const endDate = rawEnd
+    ? typeof rawEnd === "string"
+      ? new Date(rawEnd)
+      : rawEnd
     : null;
 
   const formattedStartDate = formatDateShort(startDate);
   const formattedEndDate = formatDateShort(endDate);
 
-  // 1. Cancelled
-  if (status === "CANCELLED") {
+  // 1. Suspended / Cancelled / Past due manually
+  if (status === "SUSPENDED" || status === "CANCELLED" || status === "PAST_DUE") {
     return {
       daysRemaining: null,
       hoursRemaining: null,
       percentElapsed: 100,
-      urgencyStatus: "CANCELLED",
-      statusLabel: "Suscripción cancelada",
+      urgencyStatus: "SUSPENDED",
+      statusLabel: "Bloqueada",
       badgeVariant: "danger",
       isExpired: true,
       isExpiringSoon: false,
+      isLockedOut: true,
       formattedEndDate,
       formattedStartDate,
     };
   }
 
-  // 2. Initial plan with no expiration configured
-  if (planKey === "EMPRENDEDOR" && !endDate) {
+  // 2. Explicitly marked EXPIRED
+  if (status === "EXPIRED") {
+    return {
+      daysRemaining: endDate ? Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : 0,
+      hoursRemaining: 0,
+      percentElapsed: 100,
+      urgencyStatus: "EXPIRED",
+      statusLabel: planKey === "DEMO" ? "Demo vencida" : "Vencida",
+      badgeVariant: "danger",
+      isExpired: true,
+      isExpiringSoon: false,
+      isLockedOut: true,
+      formattedEndDate,
+      formattedStartDate,
+    };
+  }
+
+  // 3. No expiration date configured
+  if (!endDate) {
+    if (planKey === "DEMO" || status === "TRIAL") {
+      return {
+        daysRemaining: null,
+        hoursRemaining: null,
+        percentElapsed: 0,
+        urgencyStatus: "NOT_CONFIGURED",
+        statusLabel: "Sin fecha de vencimiento",
+        badgeVariant: "warning",
+        isExpired: false,
+        isExpiringSoon: true,
+        isLockedOut: false,
+        formattedEndDate: "Sin configurar",
+        formattedStartDate,
+      };
+    }
+
     return {
       daysRemaining: null,
       hoursRemaining: null,
       percentElapsed: 0,
       urgencyStatus: "UNLIMITED",
-      statusLabel: "Plan Inicial (Sin vencimiento)",
+      statusLabel: "Sin vencimiento",
       badgeVariant: "neutral",
       isExpired: false,
       isExpiringSoon: false,
-      formattedEndDate: "Ilimitado",
+      isLockedOut: false,
+      formattedEndDate: "Sin límite",
       formattedStartDate,
     };
   }
 
-  // 3. Paid plan with no dates configured yet
-  if (!endDate && !trialEndDate) {
-    return {
-      daysRemaining: null,
-      hoursRemaining: null,
-      percentElapsed: 0,
-      urgencyStatus: "NOT_CONFIGURED",
-      statusLabel: "Sin fecha de inicio/fin",
-      badgeVariant: "warning",
-      isExpired: false,
-      isExpiringSoon: true,
-      formattedEndDate: "Sin configurar",
-      formattedStartDate,
-    };
-  }
-
-  // Target date for calculation (trial or period end)
-  const isTrial = status === "TRIAL" || (trialEndDate && trialEndDate > now);
-  const targetDate = isTrial && trialEndDate ? trialEndDate : (endDate || trialEndDate)!;
-
-  const diffMs = targetDate.getTime() - now.getTime();
+  const isDemo = planKey === "DEMO" || status === "TRIAL";
+  const diffMs = endDate.getTime() - now.getTime();
   const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
   const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
 
-  // Cycle progress calculation
   let percentElapsed = 0;
-  if (startDate && targetDate > startDate) {
-    const totalCycleMs = targetDate.getTime() - startDate.getTime();
+  if (startDate && endDate > startDate) {
+    const totalCycleMs = endDate.getTime() - startDate.getTime();
     const elapsedMs = now.getTime() - startDate.getTime();
     percentElapsed = Math.min(100, Math.max(0, Math.round((elapsedMs / totalCycleMs) * 100)));
   } else if (diffDays < 0) {
@@ -186,34 +197,48 @@ export function calculateSubscriptionTime(params: {
       hoursRemaining: Math.max(0, diffHours),
       percentElapsed: 98,
       urgencyStatus: "EXPIRING_SOON",
-      statusLabel: "¡Vence hoy!",
+      statusLabel: isDemo ? "Demo vence hoy" : "Vence hoy",
       badgeVariant: "danger",
       isExpired: false,
       isExpiringSoon: true,
-      formattedEndDate: formatDateShort(targetDate),
+      isLockedOut: false,
+      formattedEndDate,
       formattedStartDate,
     };
   }
 
-  // Expired / Grace Period (7 days allowance before hard lockout)
+  // Overdue
   if (diffMs < 0 || diffDays < 0) {
     const absDays = Math.abs(diffDays);
-    const GRACE_DAYS = 7;
 
-    // Within 7 days grace period: store is NOT locked out, alert shown with remaining days
+    // Demo expires immediately without 7-day paid grace
+    if (isDemo) {
+      return {
+        daysRemaining: diffDays,
+        hoursRemaining: diffHours,
+        percentElapsed: 100,
+        urgencyStatus: "EXPIRED",
+        statusLabel: absDays === 0 ? "Demo vencida" : `Demo vencida (${absDays}d)`,
+        badgeVariant: "danger",
+        isExpired: true,
+        isExpiringSoon: false,
+        isInGracePeriod: false,
+        isLockedOut: true,
+        formattedEndDate,
+        formattedStartDate,
+      };
+    }
+
+    // Paid plan: 7-day grace period before lockout
+    const GRACE_DAYS = 7;
     if (absDays <= GRACE_DAYS) {
       const daysRemainingInGrace = Math.max(0, GRACE_DAYS - absDays);
-      const label =
-        absDays === 0
-          ? "Venció hoy (7 días de gracia)"
-          : `En gracia (Vencida hace ${absDays}d • ${daysRemainingInGrace}d restan)`;
-
       return {
         daysRemaining: diffDays,
         hoursRemaining: diffHours,
         percentElapsed: 100,
         urgencyStatus: "GRACE_PERIOD",
-        statusLabel: isTrial ? `Prueba vencida • ${daysRemainingInGrace}d gracia` : label,
+        statusLabel: `En gracia (${daysRemainingInGrace}d)`,
         badgeVariant: "warning",
         isExpired: true,
         isExpiringSoon: true,
@@ -221,21 +246,18 @@ export function calculateSubscriptionTime(params: {
         isLockedOut: false,
         daysRemainingInGrace,
         graceDaysTotal: GRACE_DAYS,
-        formattedEndDate: formatDateShort(targetDate),
+        formattedEndDate,
         formattedStartDate,
       };
     }
 
-    // Beyond 7 days: hard expired / lockout
     const overdueDays = absDays - GRACE_DAYS;
-    const label = `Bloqueada (Gracia venció hace ${overdueDays} ${overdueDays === 1 ? "día" : "días"})`;
-
     return {
       daysRemaining: diffDays,
       hoursRemaining: diffHours,
       percentElapsed: 100,
       urgencyStatus: "EXPIRED",
-      statusLabel: isTrial ? `Prueba vencida hace ${absDays}d (Bloqueada)` : label,
+      statusLabel: `Vencida (${overdueDays}d)`,
       badgeVariant: "danger",
       isExpired: true,
       isExpiringSoon: false,
@@ -243,57 +265,57 @@ export function calculateSubscriptionTime(params: {
       isLockedOut: true,
       daysRemainingInGrace: 0,
       graceDaysTotal: GRACE_DAYS,
-      formattedEndDate: formatDateShort(targetDate),
+      formattedEndDate,
       formattedStartDate,
     };
   }
 
   // Expiring soon (1 to 7 days)
   if (diffDays <= 7) {
-    const prefix = isTrial ? "Prueba vence en" : "Vence en";
-    const label = `${prefix} ${diffDays} ${diffDays === 1 ? "día" : "días"}`;
-
     return {
       daysRemaining: diffDays,
       hoursRemaining: diffHours,
       percentElapsed,
       urgencyStatus: "EXPIRING_SOON",
-      statusLabel: label,
+      statusLabel: `${isDemo ? "Demo" : "Vence"} en ${diffDays}d`,
       badgeVariant: "warning",
       isExpired: false,
       isExpiringSoon: true,
-      formattedEndDate: formatDateShort(targetDate),
+      isLockedOut: false,
+      formattedEndDate,
       formattedStartDate,
     };
   }
 
-  // Trial active (> 7 days)
-  if (isTrial) {
+  // Active Demo (> 7 days)
+  if (isDemo) {
     return {
       daysRemaining: diffDays,
       hoursRemaining: diffHours,
       percentElapsed,
       urgencyStatus: "TRIAL",
-      statusLabel: `En prueba (${diffDays} días)`,
+      statusLabel: `Demo · ${diffDays}d`,
       badgeVariant: "info",
       isExpired: false,
       isExpiringSoon: false,
-      formattedEndDate: formatDateShort(targetDate),
+      isLockedOut: false,
+      formattedEndDate,
       formattedStartDate,
     };
   }
 
-  // Healthy active (> 7 days)
+  // Active Paid (> 7 days)
   return {
     daysRemaining: diffDays,
     hoursRemaining: diffHours,
     percentElapsed,
     urgencyStatus: "ACTIVE",
-    statusLabel: `${diffDays} días restantes`,
+    statusLabel: `${diffDays}d restantes`,
     badgeVariant: "success",
     isExpired: false,
     isExpiringSoon: false,
-    formattedEndDate: formatDateShort(targetDate),
+    isLockedOut: false,
+    formattedEndDate,
     formattedStartDate,
   };
 }

@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../generated/prisma/client";
+import { withPublicStorefront, withTenant } from "@/lib/db/rls";
 import {
   buildDefaultLandingPayload,
   normalizeLandingPayload,
@@ -13,18 +13,20 @@ export const landingRepository = {
    * Returns normalized published configuration, or null if not found.
    */
   async getPublicLanding(tenantId: string): Promise<LandingPayload | null> {
-    const config = await prisma.landingConfig.findUnique({
-      where: { tenantId },
-      select: {
-        templateId: true,
-        heroConfig: true,
-        slidesConfig: true,
-        themeConfig: true,
-        sectionsConfig: true,
-        settingsConfig: true,
-        isPublished: true,
-      },
-    });
+    const config = await withPublicStorefront(tenantId, (tx) =>
+      tx.landingConfig.findUnique({
+        where: { tenantId },
+        select: {
+          templateId: true,
+          heroConfig: true,
+          slidesConfig: true,
+          themeConfig: true,
+          sectionsConfig: true,
+          settingsConfig: true,
+          isPublished: true,
+        },
+      })
+    );
 
     if (!config || !config.isPublished) return null;
 
@@ -41,20 +43,22 @@ export const landingRepository = {
     hasDraft: boolean;
     publishedAt: Date | null;
   }> {
-    const config = await prisma.landingConfig.findUnique({
-      where: { tenantId },
-      select: {
-        templateId: true,
-        heroConfig: true,
-        slidesConfig: true,
-        themeConfig: true,
-        sectionsConfig: true,
-        settingsConfig: true,
-        draftConfig: true,
-        isPublished: true,
-        publishedAt: true,
-      },
-    });
+    const config = await withTenant(tenantId, (tx) =>
+      tx.landingConfig.findUnique({
+        where: { tenantId },
+        select: {
+          templateId: true,
+          heroConfig: true,
+          slidesConfig: true,
+          themeConfig: true,
+          sectionsConfig: true,
+          settingsConfig: true,
+          draftConfig: true,
+          isPublished: true,
+          publishedAt: true,
+        },
+      })
+    );
 
     if (!config) {
       return {
@@ -107,41 +111,43 @@ export const landingRepository = {
         paymentMethods: rawNormalized.footerConfig.paymentMethods,
       },
     };
-    const existing = await prisma.landingConfig.findUnique({
-      where: { tenantId },
-      select: { settingsConfig: true },
-    });
-    const prevSettings =
-      existing?.settingsConfig &&
-      typeof existing.settingsConfig === "object" &&
-      !Array.isArray(existing.settingsConfig)
-        ? (existing.settingsConfig as Record<string, unknown>)
-        : {};
-    const preservedFooter =
-      prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
-        ? prevSettings.footerConfig
-        : normalized.footerConfig;
+    return withTenant(tenantId, async (tx) => {
+      const existing = await tx.landingConfig.findUnique({
+        where: { tenantId },
+        select: { settingsConfig: true },
+      });
+      const prevSettings =
+        existing?.settingsConfig &&
+        typeof existing.settingsConfig === "object" &&
+        !Array.isArray(existing.settingsConfig)
+          ? (existing.settingsConfig as Record<string, unknown>)
+          : {};
+      const preservedFooter =
+        prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
+          ? prevSettings.footerConfig
+          : normalized.footerConfig;
 
-    return prisma.landingConfig.upsert({
-      where: { tenantId },
-      create: {
-        tenantId,
-        templateId: normalized.templateId,
-        heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
-        slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
-        themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
-        sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
-        settingsConfig: {
-          ...prevSettings,
-          popupConfig: normalized.popupConfig,
-          footerConfig: preservedFooter,
-        } as unknown as Prisma.InputJsonValue,
-        draftConfig: normalized as unknown as Prisma.InputJsonValue,
-        isPublished: false,
-      },
-      update: {
-        draftConfig: normalized as unknown as Prisma.InputJsonValue,
-      },
+      return tx.landingConfig.upsert({
+        where: { tenantId },
+        create: {
+          tenantId,
+          templateId: normalized.templateId,
+          heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
+          slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
+          sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
+          settingsConfig: {
+            ...prevSettings,
+            popupConfig: normalized.popupConfig,
+            footerConfig: preservedFooter,
+          } as unknown as Prisma.InputJsonValue,
+          draftConfig: normalized as unknown as Prisma.InputJsonValue,
+          isPublished: false,
+        },
+        update: {
+          draftConfig: normalized as unknown as Prisma.InputJsonValue,
+        },
+      });
     });
   },
 
@@ -158,51 +164,53 @@ export const landingRepository = {
       },
     };
     const now = new Date();
-    const existing = await prisma.landingConfig.findUnique({
-      where: { tenantId },
-      select: { settingsConfig: true },
-    });
-    const prevSettings =
-      existing?.settingsConfig &&
-      typeof existing.settingsConfig === "object" &&
-      !Array.isArray(existing.settingsConfig)
-        ? (existing.settingsConfig as Record<string, unknown>)
-        : {};
-    const preservedFooter =
-      prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
-        ? prevSettings.footerConfig
-        : normalized.footerConfig;
-    const nextSettings = {
-      ...prevSettings,
-      popupConfig: normalized.popupConfig,
-      footerConfig: preservedFooter,
-    };
+    return withTenant(tenantId, async (tx) => {
+      const existing = await tx.landingConfig.findUnique({
+        where: { tenantId },
+        select: { settingsConfig: true },
+      });
+      const prevSettings =
+        existing?.settingsConfig &&
+        typeof existing.settingsConfig === "object" &&
+        !Array.isArray(existing.settingsConfig)
+          ? (existing.settingsConfig as Record<string, unknown>)
+          : {};
+      const preservedFooter =
+        prevSettings.footerConfig && typeof prevSettings.footerConfig === "object"
+          ? prevSettings.footerConfig
+          : normalized.footerConfig;
+      const nextSettings = {
+        ...prevSettings,
+        popupConfig: normalized.popupConfig,
+        footerConfig: preservedFooter,
+      };
 
-    return prisma.landingConfig.upsert({
-      where: { tenantId },
-      create: {
-        tenantId,
-        templateId: normalized.templateId,
-        heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
-        slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
-        themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
-        sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
-        settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
-        draftConfig: undefined,
-        isPublished: true,
-        publishedAt: now,
-      },
-      update: {
-        templateId: normalized.templateId,
-        heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
-        slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
-        themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
-        sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
-        settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
-        draftConfig: null as unknown as Prisma.NullableJsonNullValueInput,
-        isPublished: true,
-        publishedAt: now,
-      },
+      return tx.landingConfig.upsert({
+        where: { tenantId },
+        create: {
+          tenantId,
+          templateId: normalized.templateId,
+          heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
+          slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
+          sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
+          settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
+          draftConfig: undefined,
+          isPublished: true,
+          publishedAt: now,
+        },
+        update: {
+          templateId: normalized.templateId,
+          heroConfig: normalized.heroConfig as unknown as Prisma.InputJsonValue,
+          slidesConfig: normalized.slidesConfig as unknown as Prisma.InputJsonValue,
+          themeConfig: normalized.themeConfig as unknown as Prisma.InputJsonValue,
+          sectionsConfig: normalized.sectionsConfig as unknown as Prisma.InputJsonValue,
+          settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
+          draftConfig: null as unknown as Prisma.NullableJsonNullValueInput,
+          isPublished: true,
+          publishedAt: now,
+        },
+      });
     });
   },
 
@@ -210,12 +218,14 @@ export const landingRepository = {
    * Discards unpublished mobile edits and reverts to the live version.
    */
   async discardDraft(tenantId: string) {
-    return prisma.landingConfig.update({
-      where: { tenantId },
-      data: {
-        draftConfig: null as unknown as Prisma.NullableJsonNullValueInput,
-      },
-    });
+    return withTenant(tenantId, (tx) =>
+      tx.landingConfig.update({
+        where: { tenantId },
+        data: {
+          draftConfig: null as unknown as Prisma.NullableJsonNullValueInput,
+        },
+      })
+    );
   },
 
   /**
@@ -226,60 +236,62 @@ export const landingRepository = {
     tenantId: string,
     footerConfig: LandingPayload["footerConfig"]
   ) {
-    const existing = await prisma.landingConfig.findUnique({
-      where: { tenantId },
-      select: { settingsConfig: true, draftConfig: true },
-    });
+    return withTenant(tenantId, async (tx) => {
+      const existing = await tx.landingConfig.findUnique({
+        where: { tenantId },
+        select: { settingsConfig: true, draftConfig: true },
+      });
 
-    const prevSettings =
-      existing?.settingsConfig &&
-      typeof existing.settingsConfig === "object" &&
-      !Array.isArray(existing.settingsConfig)
-        ? (existing.settingsConfig as Record<string, unknown>)
-        : {};
+      const prevSettings =
+        existing?.settingsConfig &&
+        typeof existing.settingsConfig === "object" &&
+        !Array.isArray(existing.settingsConfig)
+          ? (existing.settingsConfig as Record<string, unknown>)
+          : {};
 
-    const nextSettings = {
-      ...prevSettings,
-      footerConfig,
-    };
+      const nextSettings = {
+        ...prevSettings,
+        footerConfig,
+      };
 
-    const nextDraft =
-      existing?.draftConfig &&
-      typeof existing.draftConfig === "object" &&
-      !Array.isArray(existing.draftConfig)
-        ? {
-            ...(existing.draftConfig as Record<string, unknown>),
-            footerConfig,
-          }
-        : undefined;
+      const nextDraft =
+        existing?.draftConfig &&
+        typeof existing.draftConfig === "object" &&
+        !Array.isArray(existing.draftConfig)
+          ? {
+              ...(existing.draftConfig as Record<string, unknown>),
+              footerConfig,
+            }
+          : undefined;
 
-    if (!existing) {
-      const defaults = buildDefaultLandingPayload();
-      return prisma.landingConfig.create({
+      if (!existing) {
+        const defaults = buildDefaultLandingPayload();
+        return tx.landingConfig.create({
+          data: {
+            tenantId,
+            templateId: defaults.templateId,
+            heroConfig: defaults.heroConfig as unknown as Prisma.InputJsonValue,
+            slidesConfig: defaults.slidesConfig as unknown as Prisma.InputJsonValue,
+            themeConfig: defaults.themeConfig as unknown as Prisma.InputJsonValue,
+            sectionsConfig: defaults.sectionsConfig as unknown as Prisma.InputJsonValue,
+            settingsConfig: {
+              popupConfig: defaults.popupConfig,
+              footerConfig,
+            } as unknown as Prisma.InputJsonValue,
+            isPublished: false,
+          },
+        });
+      }
+
+      return tx.landingConfig.update({
+        where: { tenantId },
         data: {
-          tenantId,
-          templateId: defaults.templateId,
-          heroConfig: defaults.heroConfig as unknown as Prisma.InputJsonValue,
-          slidesConfig: defaults.slidesConfig as unknown as Prisma.InputJsonValue,
-          themeConfig: defaults.themeConfig as unknown as Prisma.InputJsonValue,
-          sectionsConfig: defaults.sectionsConfig as unknown as Prisma.InputJsonValue,
-          settingsConfig: {
-            popupConfig: defaults.popupConfig,
-            footerConfig,
-          } as unknown as Prisma.InputJsonValue,
-          isPublished: false,
+          settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
+          ...(nextDraft
+            ? { draftConfig: nextDraft as unknown as Prisma.InputJsonValue }
+            : {}),
         },
       });
-    }
-
-    return prisma.landingConfig.update({
-      where: { tenantId },
-      data: {
-        settingsConfig: nextSettings as unknown as Prisma.InputJsonValue,
-        ...(nextDraft
-          ? { draftConfig: nextDraft as unknown as Prisma.InputJsonValue }
-          : {}),
-      },
     });
   },
 };

@@ -2,430 +2,271 @@
 
 import React, { useMemo } from "react";
 import {
-  LayoutDashboard,
-  Clock,
+  Plus,
   Store,
-  DollarSign,
-  TrendingUp,
-  ShoppingBag,
-  Users,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  History,
-  ShieldCheck,
-  LifeBuoy,
-  Eye,
+  Clock,
+  BadgeCheck,
+  Wallet,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { AttentionQueue } from "../common/AttentionQueue";
-import { formatCurrencyCOP, formatDateShort, formatDateTime } from "@/lib/subscription-utils";
-import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
 import type { PlatformGlobalMetrics } from "@/lib/repositories/platform-admin.repository";
-import type { AdminPlanSummary } from "@/lib/plans/plan-validation";
+import type { TenantAdminSummary } from "@/lib/repositories/subscription-admin.repository";
+import { AttentionQueue } from "@/components/admin/common/AttentionQueue";
+import { Button } from "@/components/ui/Button";
 import styles from "./CommandCenterOverview.module.css";
 
-interface Props {
-  tenants: TenantAdminSummary[];
+interface CommandCenterOverviewProps {
   metrics: PlatformGlobalMetrics;
-  plans?: AdminPlanSummary[];
-  onNavigate: (section: "subscriptions" | "clients" | "tickets" | "bi" | "plans") => void;
+  tenants: TenantAdminSummary[];
+  onCreateClient: () => void;
+  onNavigate: (tab: "clients" | "accounts" | "tickets") => void;
+  onConvertDemo: (tenant: TenantAdminSummary) => void;
   onExtend: (tenant: TenantAdminSummary) => void;
   onEditDates: (tenant: TenantAdminSummary) => void;
   onOpenDetail: (tenant: TenantAdminSummary) => void;
 }
 
+const COP_FMT = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
+
+const DATE_FMT = new Intl.DateTimeFormat("es-CO", {
+  day: "2-digit",
+  month: "short",
+});
+
+const EVENT_LABELS: Record<string, string> = {
+  DEMO_CONVERTED: "Paso a Plan Emprendedor",
+  TRIAL_STARTED: "Demo iniciado",
+  DEMO_EXTENDED: "Demo extendido",
+  SUBSCRIPTION_EXTENDED: "Días agregados",
+  PAYMENT_RECORDED: "Pago registrado",
+  RENEWAL: "Renovación",
+  SUSPENDED: "Tienda bloqueada",
+  REACTIVATED: "Tienda reactivada",
+  PLAN_CHANGED: "Cambio de plan",
+  DATES_ADJUSTED: "Fechas ajustadas",
+};
+
 export function CommandCenterOverview({
-  tenants,
   metrics,
-  plans = [],
+  tenants,
+  onCreateClient,
   onNavigate,
+  onConvertDemo,
   onExtend,
   onEditDates,
   onOpenDetail,
-}: Props) {
-  // Aggregate recent billing and audit events from tenants
-  const recentEvents = useMemo(() => {
-    const list: Array<{
+}: CommandCenterOverviewProps) {
+  const openTickets = useMemo(() => {
+    const items: Array<{
       id: string;
-      tenantName: string;
-      tenant: TenantAdminSummary;
-      type: string;
-      createdAt: Date;
-      note: string | null;
-    }> = [];
-
-    tenants.forEach((t) => {
-      t.subscription?.billingEvents?.forEach((ev) => {
-        list.push({
-          id: ev.id,
-          tenantName: t.name,
-          tenant: t,
-          type: ev.type,
-          createdAt: new Date(ev.createdAt),
-          note: ev.note,
-        });
-      });
-    });
-
-    return list
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, 5);
-  }, [tenants]);
-
-  // Aggregate support tickets across tenants
-  const allTickets = useMemo(() => {
-    const list: Array<{
-      id: string;
-      tenantName: string;
-      tenant: TenantAdminSummary;
       title: string;
-      description: string;
       status: string;
-      priority: string;
-      category: string;
-      createdAt: Date;
+      tenant: TenantAdminSummary;
+      createdAt: Date | string;
     }> = [];
 
-    tenants.forEach((t) => {
-      t.supportTickets?.forEach((st) => {
-        list.push({
-          id: st.id,
-          tenantName: t.name,
-          tenant: t,
-          title: st.title,
-          description: st.description,
-          status: st.status,
-          priority: st.priority,
-          category: st.category,
-          createdAt: new Date(st.createdAt),
-        });
-      });
-    });
+    for (const t of tenants) {
+      for (const tk of t.supportTickets) {
+        if (tk.status === "OPEN" || tk.status === "IN_PROGRESS") {
+          items.push({
+            id: tk.id,
+            title: tk.title,
+            status: tk.status,
+            tenant: t,
+            createdAt: tk.createdAt,
+          });
+        }
+      }
+    }
 
-    return list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    items.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+    return items.slice(0, 5);
   }, [tenants]);
 
-  const openTickets = useMemo(
-    () => allTickets.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS"),
-    [allTickets]
-  );
+  const recentEvents = useMemo(() => {
+    const items: Array<{
+      id: string;
+      type: string;
+      amount: number | null;
+      createdAt: Date | string;
+      tenant: TenantAdminSummary;
+    }> = [];
+
+    for (const t of tenants) {
+      for (const ev of t.subscription?.billingEvents ?? []) {
+        items.push({
+          id: ev.id,
+          type: ev.type,
+          amount: ev.amount,
+          createdAt: ev.createdAt,
+          tenant: t,
+        });
+      }
+    }
+
+    items.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+    return items.slice(0, 5);
+  }, [tenants]);
 
   return (
-    <div className={styles.wrapper}>
-      {/* Header */}
+    <div className={styles.root}>
       <div className={styles.header}>
-        <div>
-          <h2 className={styles.title}>Centro de Control de Operaciones SaaS</h2>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>Resumen</h1>
           <p className={styles.subtitle}>
-            Estado general de las tiendas, vigencias prioritarias y actividad en tiempo real.
+            Estado de tiendas demo, suscripciones pagas y vencimientos próximos.
           </p>
         </div>
 
-        <div className={styles.shortcutsRow}>
-          <Button
-            size="sm"
-            variant="outline"
-            icon={<Clock size={14} />}
-            onClick={() => onNavigate("subscriptions")}
-          >
-            Suscripciones
-          </Button>
+        <Button variant="primary" size="md" icon={<Plus size={16} />} onClick={onCreateClient}>
+          Nuevo cliente
+        </Button>
+      </div>
 
-          <Button
-            size="sm"
-            variant="outline"
-            icon={<Store size={14} />}
-            onClick={() => onNavigate("clients")}
-          >
-            Directorio Clientes
-          </Button>
+      <div className={styles.kpiGrid}>
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiHeader}>
+            <span className={styles.kpiLabel}>Tiendas activas</span>
+            <span className={styles.kpiIcon}>
+              <Store size={16} />
+            </span>
+          </div>
+          <div className={styles.kpiValue}>{metrics.activeTenants}</div>
+          <div className={styles.kpiMeta}>
+            {metrics.totalTenants} registradas · {metrics.suspendedTenants} bloqueadas
+          </div>
+        </div>
 
-          <Button
-            size="sm"
-            variant="outline"
-            icon={<TrendingUp size={14} />}
-            onClick={() => onNavigate("bi")}
-          >
-            Benchmarking BI
-          </Button>
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiHeader}>
+            <span className={styles.kpiLabel}>En Demo</span>
+            <span className={`${styles.kpiIcon} ${styles.kpiIconDemo}`}>
+              <Clock size={16} />
+            </span>
+          </div>
+          <div className={styles.kpiValue}>{metrics.demoTenants}</div>
+          <div className={styles.kpiMeta}>
+            {metrics.expiringSoonCount} por vencer · {metrics.expiredCount} vencidas
+          </div>
+        </div>
+
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiHeader}>
+            <span className={styles.kpiLabel}>Plan Emprendedor</span>
+            <span className={`${styles.kpiIcon} ${styles.kpiIconPaid}`}>
+              <BadgeCheck size={16} />
+            </span>
+          </div>
+          <div className={styles.kpiValue}>{metrics.paidTenants}</div>
+          <div className={styles.kpiMeta}>
+            {metrics.totalProducts} productos publicados · {metrics.blockedUsers} usuarios bloqueados
+          </div>
+        </div>
+
+        <div className={styles.kpiCard}>
+          <div className={styles.kpiHeader}>
+            <span className={styles.kpiLabel}>Recaudado este mes</span>
+            <span className={`${styles.kpiIcon} ${styles.kpiIconRevenue}`}>
+              <Wallet size={16} />
+            </span>
+          </div>
+          <div className={styles.kpiValue}>{COP_FMT.format(metrics.collectedThisMonthCop)}</div>
+          <div className={styles.kpiMeta}>
+            MRR estimado {COP_FMT.format(metrics.mrrEstimatedCop)}
+          </div>
         </div>
       </div>
 
-      {/* 1. Prioritized Actionable Attention Queue */}
       <AttentionQueue
         tenants={tenants}
+        onConvertDemo={onConvertDemo}
         onExtend={onExtend}
         onEditDates={onEditDates}
         onOpenDetail={onOpenDetail}
-        title="Cola de Atención Prioritaria (Acciones Requeridas)"
-        maxInitial={4}
       />
 
-      {/* 2. Operational Health & MRR KPI Cards */}
-      <div className={styles.healthGrid}>
-        {/* Active Restaurants */}
-        <div
-          className={`${styles.healthCard} ${styles["healthCard--clickable"]}`}
-          onClick={() => onNavigate("clients")}
-        >
-          <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>Tiendas Activas</span>
-            <div className={styles.iconCircle} style={{ background: "#DCFCE7", color: "#15803D" }}>
-              <Store size={15} />
-            </div>
-          </div>
-          <span className={styles.cardValue}>
-            {metrics.activeTenants} / {metrics.totalTenants}
-          </span>
-          <span className={styles.cardSub}>
-            {metrics.activeTenants} operando activamente ({metrics.suspendedTenants} suspendidos)
-          </span>
-        </div>
-
-        {/* Normalized MRR */}
-        <div
-          className={`${styles.healthCard} ${styles["healthCard--clickable"]}`}
-          onClick={() => onNavigate("subscriptions")}
-        >
-          <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>MRR Recurrente Estimado</span>
-            <div className={styles.iconCircle} style={{ background: "#DBEAFE", color: "#1D4ED8" }}>
-              <DollarSign size={15} />
-            </div>
-          </div>
-          <span className={styles.cardValue} style={{ color: "#2563EB" }}>
-            {formatCurrencyCOP(metrics.mrrTotalCop)}
-          </span>
-          <span className={styles.cardSub}>
-            De {metrics.totalSubscriptions} suscripciones activas en planes de pago
-          </span>
-        </div>
-
-        {/* Total Orders Volume */}
-        <div
-          className={`${styles.healthCard} ${styles["healthCard--clickable"]}`}
-          onClick={() => onNavigate("bi")}
-        >
-          <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>Pedidos Registrados</span>
-            <div className={styles.iconCircle} style={{ background: "#FEF3C7", color: "#B45309" }}>
-              <ShoppingBag size={15} />
-            </div>
-          </div>
-          <span className={styles.cardValue}>{metrics.totalOrders.toLocaleString()}</span>
-          <span className={styles.cardSub}>
-            {metrics.ordersToday} hoy • {metrics.ordersThisMonth} este mes
-          </span>
-        </div>
-
-        {/* Platform GMV */}
-        <div
-          className={`${styles.healthCard} ${styles["healthCard--clickable"]}`}
-          onClick={() => onNavigate("bi")}
-        >
-          <div className={styles.cardHeader}>
-            <span className={styles.cardLabel}>Facturación Total (GMV)</span>
-            <div className={styles.iconCircle} style={{ background: "#F1F5F9", color: "#0F172A" }}>
-              <TrendingUp size={15} />
-            </div>
-          </div>
-          <span className={styles.cardValue}>{formatCurrencyCOP(metrics.totalGmvCop)}</span>
-          <span className={styles.cardSub}>
-            Ticket promedio: {formatCurrencyCOP(metrics.averageTicketCop)}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. Secondary Split: Plan Breakdown & Recent Activity */}
-      <div className={styles.splitGrid}>
-        {/* Distribution of SaaS Plans */}
-        <div className={styles.panelCard}>
+      <div className={styles.bottomGrid}>
+        <section className={styles.panelCard}>
           <div className={styles.panelHeader}>
-            <span className={styles.panelTitle}>
-              <ShieldCheck size={16} /> Distribución de Planes SaaS
-            </span>
-            <Button size="sm" variant="ghost" onClick={() => onNavigate("subscriptions")}>
-              Ver vigencias <ArrowRight size={12} />
-            </Button>
+            <h2 className={styles.panelTitle}>Tickets pendientes</h2>
+            <button
+              type="button"
+              className={styles.panelLink}
+              onClick={() => onNavigate("tickets")}
+            >
+              Ver todos ({metrics.openTicketsCount})
+            </button>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.8125rem" }}>
-            {(() => {
-              const items =
-                metrics.planBreakdown && metrics.planBreakdown.length > 0
-                  ? metrics.planBreakdown
-                  : plans.length > 0
-                    ? plans.map((p) => ({
-                        id: p.id,
-                        key: p.key,
-                        label: p.label,
-                        priceMonthly: p.priceMonthly,
-                        count: metrics.planDistribution?.[p.key] ?? 0,
-                      }))
-                    : Object.entries(metrics.planDistribution ?? {}).map(([key, count]) => ({
-                        id: key,
-                        key,
-                        label: key,
-                        priceMonthly: null as number | null,
-                        count,
-                      }));
-
-              if (items.length === 0) {
-                return (
-                  <p style={{ margin: 0, color: "#64748B" }}>
-                    No hay planes registrados todavía.
-                  </p>
-                );
-              }
-
-              return items.map((item) => (
-                <div key={item.id} style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>
-                    {item.label}
-                    {typeof item.priceMonthly === "number"
-                      ? item.priceMonthly === 0
-                        ? " (Gratis)"
-                        : ` (${formatCurrencyCOP(item.priceMonthly)}/mes)`
-                      : ""}
-                    :
-                  </span>
-                  <strong>
-                    {item.count} {item.count === 1 ? "negocio" : "negocios"}
-                  </strong>
-                </div>
-              ));
-            })()}
-          </div>
-        </div>
-
-        {/* Recent Audit / Billing Activity */}
-        <div className={styles.panelCard}>
-          <div className={styles.panelHeader}>
-            <span className={styles.panelTitle}>
-              <History size={16} /> Movimientos Recientes de Suscripciones
-            </span>
-          </div>
-
-          {recentEvents.length === 0 ? (
-            <p style={{ fontSize: "0.8125rem", color: "#64748B", margin: 0 }}>
-              No se han registrado movimientos recientes en las suscripciones.
-            </p>
+          {openTickets.length === 0 ? (
+            <div className={styles.emptyInline}>No hay tickets pendientes.</div>
           ) : (
-            <div className={styles.recentList}>
-              {recentEvents.map((ev) => (
-                <div key={ev.id} className={styles.recentItem}>
-                  <div>
-                    <strong>{ev.tenantName}</strong>: {ev.note || ev.type}
+            <div className={styles.list}>
+              {openTickets.map((tk) => (
+                <div key={tk.id} className={styles.listItem}>
+                  <div className={styles.listItemInfo}>
+                    <span className={styles.listItemTitle}>{tk.title}</span>
+                    <span className={styles.listItemSub}>
+                      {tk.tenant.name} · {DATE_FMT.format(new Date(tk.createdAt))}
+                    </span>
                   </div>
-                  <span className={styles.recentDate}>{formatDateShort(ev.createdAt)}</span>
+                  <span
+                    className={`${styles.statusBadge} ${
+                      tk.status === "IN_PROGRESS" ? styles.statusProgress : styles.statusOpen
+                    }`}
+                  >
+                    {tk.status === "IN_PROGRESS" ? "En curso" : "Abierto"}
+                  </span>
                 </div>
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </section>
 
-      {/* 4. Tracking of Tenant Support Tickets & Novedades */}
-      <div className={styles.panelCard}>
-        <div className={styles.panelHeader}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span className={styles.panelTitle}>
-              <LifeBuoy size={16} /> Seguimiento de Novedades & Tickets de Soporte
-            </span>
-            <span
-              style={{
-                fontSize: "0.6875rem",
-                fontWeight: 700,
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                backgroundColor: openTickets.length > 0 ? "#FEE2E2" : "#DCFCE7",
-                color: openTickets.length > 0 ? "#DC2626" : "#15803D",
-                border: openTickets.length > 0 ? "1px solid #FCA5A5" : "1px solid #86EFAC",
-              }}
+        <section className={styles.panelCard}>
+          <div className={styles.panelHeader}>
+            <h2 className={styles.panelTitle}>Últimos movimientos</h2>
+            <button
+              type="button"
+              className={styles.panelLink}
+              onClick={() => onNavigate("clients")}
             >
-              {openTickets.length} {openTickets.length === 1 ? "novedad activa" : "novedades activas"}
-            </span>
+              Ir a clientes
+            </button>
           </div>
 
-          <Button size="sm" variant="outline" onClick={() => onNavigate("tickets")}>
-            Gestor de Tickets <ArrowRight size={12} />
-          </Button>
-        </div>
-
-        {openTickets.length === 0 ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#15803D", fontSize: "0.8125rem", padding: "8px 0" }}>
-            <CheckCircle2 size={16} />
-            <span>Todas las tiendas al día — No hay incidencias ni solicitudes pendientes.</span>
-          </div>
-        ) : (
-          <div className={styles.recentList}>
-            {openTickets.slice(0, 6).map((ticket) => (
-              <div
-                key={ticket.id}
-                className={styles.recentItem}
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}
-              >
-                <div style={{ display: "flex", flexDirection: "column", gap: "3px", flex: 1, minWidth: "220px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <strong>{ticket.tenantName}</strong>
-                    <span
-                      style={{
-                        fontSize: "0.6875rem",
-                        fontWeight: 600,
-                        padding: "1px 6px",
-                        borderRadius: "4px",
-                        backgroundColor: "#F1F5F9",
-                        color: "#475569",
-                        border: "1px solid #E2E8F0",
-                      }}
-                    >
-                      {ticket.category}
+          {recentEvents.length === 0 ? (
+            <div className={styles.emptyInline}>Sin movimientos registrados aún.</div>
+          ) : (
+            <div className={styles.list}>
+              {recentEvents.map((ev) => (
+                <div key={ev.id} className={styles.listItem}>
+                  <div className={styles.listItemInfo}>
+                    <span className={styles.listItemTitle}>
+                      {EVENT_LABELS[ev.type] ?? ev.type}
                     </span>
-                    <span
-                      style={{
-                        fontSize: "0.6875rem",
-                        fontWeight: 700,
-                        padding: "1px 6px",
-                        borderRadius: "4px",
-                        backgroundColor:
-                          ticket.priority === "URGENT"
-                            ? "#FEE2E2"
-                            : ticket.priority === "HIGH"
-                            ? "#FEF3C7"
-                            : "#EFF6FF",
-                        color:
-                          ticket.priority === "URGENT"
-                            ? "#DC2626"
-                            : ticket.priority === "HIGH"
-                            ? "#D97706"
-                            : "#2563EB",
-                      }}
-                    >
-                      {ticket.priority}
+                    <span className={styles.listItemSub}>{ev.tenant.name}</span>
+                  </div>
+                  <div className={styles.listItemRight}>
+                    <span className={styles.amountText}>
+                      {(ev.amount ?? 0) > 0 ? COP_FMT.format(ev.amount!) : "$0"}
+                    </span>
+                    <span className={styles.dateText}>
+                      {DATE_FMT.format(new Date(ev.createdAt))}
                     </span>
                   </div>
-                  <span style={{ fontSize: "0.8125rem", color: "#334155" }}>
-                    {ticket.title} — {ticket.description.slice(0, 80)}
-                    {ticket.description.length > 80 ? "..." : ""}
-                  </span>
                 </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span className={styles.recentDate}>{formatDateShort(ticket.createdAt)}</span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    icon={<Eye size={12} />}
-                    onClick={() => onOpenDetail(ticket.tenant)}
-                  >
-                    Ficha
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

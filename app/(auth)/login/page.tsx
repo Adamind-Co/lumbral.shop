@@ -1,14 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { Suspense, useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
+import { resolveSafeRedirectPath } from "@/lib/auth-redirect";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, Eye, EyeOff, ImagePlus } from "lucide-react";
 import styles from "./page.module.css";
 
-function LumaLogoMark({ size = 30 }: { size?: number }) {
+function LumbralLogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -28,7 +30,17 @@ function LumaLogoMark({ size = 30 }: { size?: number }) {
   );
 }
 
-export default function LoginPage() {
+const QUERY_ERROR_MESSAGES: Record<string, string> = {
+  invalid_confirmation_code:
+    "El enlace de confirmación es inválido o ya expiró. Inicia sesión o solicita un nuevo enlace a soporte.",
+};
+
+function LoginFormContent() {
+  const searchParams = useSearchParams();
+  const safeRedirect = resolveSafeRedirectPath(searchParams.get("redirect"));
+  const queryErrorCode = searchParams.get("error");
+  const queryErrorMessage = queryErrorCode ? QUERY_ERROR_MESSAGES[queryErrorCode] : undefined;
+
   const [state, action, pending] = useActionState(loginAction, undefined);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -37,18 +49,20 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (state?.success && state?.redirectUrl) {
-      window.location.href = state.redirectUrl;
+      window.location.href = resolveSafeRedirectPath(state.redirectUrl);
     }
   }, [state]);
+
+  const errorMessage = state?.message || (!state?.errors ? queryErrorMessage : undefined);
 
   return (
     <div className={styles.page}>
       <div className={styles.container}>
         {/* Top Bar: Logo + Back to Landing */}
         <div className={styles.topBar}>
-          <Link href="/" className={styles.brandLink} aria-label="Luma Inicio">
-            <LumaLogoMark size={30} />
-            <span className={styles.brandText}>Luma</span>
+          <Link href="/" className={styles.brandLink} aria-label="Lumbral Inicio">
+            <LumbralLogoMark size={30} />
+            <span className={styles.brandText}>Lumbral</span>
           </Link>
           <Link href="/" className={styles.backLink}>
             <ArrowLeft size={15} />
@@ -58,18 +72,20 @@ export default function LoginPage() {
 
         {/* Split Card */}
         <div className={styles.card}>
-          {/* ── Left Column: Form ── */}
+          {/* Left Column: Form */}
           <div className={styles.leftCol}>
             <div className={styles.cardHeader}>
               <p className={styles.eyebrow}>Acceso a tu cuenta</p>
               <h1 className={styles.title}>Iniciar sesión</h1>
               <p className={styles.subtitle}>
                 Ingresa con tu correo y contraseña para administrar tu catálogo en{" "}
-                <span className={styles.subtitleHighlight}>Luma</span>.
+                <span className={styles.subtitleHighlight}>Lumbral</span>.
               </p>
             </div>
 
             <form action={action} className={styles.form}>
+              <input type="hidden" name="redirect" value={safeRedirect} />
+
               <Input
                 label="Correo electrónico"
                 type="email"
@@ -109,9 +125,9 @@ export default function LoginPage() {
                 }
               />
 
-              {state?.message && (
+              {errorMessage && (
                 <div className={styles.errorAlert} role="alert">
-                  {state.message}
+                  {errorMessage}
                 </div>
               )}
 
@@ -129,12 +145,12 @@ export default function LoginPage() {
             </form>
           </div>
 
-          {/* ── Right Column: Hero Photo Visual ── */}
+          {/* Right Column: Hero Photo Visual */}
           <div className={styles.rightCol}>
             {!heroImgMissing ? (
               <img
                 src="/images/luma/hero-product.jpg"
-                alt="Luma"
+                alt="Lumbral"
                 className={styles.rightColImg}
                 onError={() => setHeroImgMissing(true)}
               />
@@ -151,9 +167,17 @@ export default function LoginPage() {
         </div>
 
         <p className={styles.poweredBy}>
-          © {new Date().getFullYear()} Luma · Un producto de Adamind Labs
+          © {new Date().getFullYear()} Lumbral · Un producto de Adamind Labs
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className={styles.page} />}>
+      <LoginFormContent />
+    </Suspense>
   );
 }

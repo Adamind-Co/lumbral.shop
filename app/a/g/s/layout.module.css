@@ -2,5 +2,7 @@
   min-height: 100vh;
   width: 100%;
   display: flex;
-  background-color: #F8FAFC;
+  background-color: #F6F7F9;
+  color: #0F172A;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
 }

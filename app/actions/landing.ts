@@ -1,8 +1,7 @@
 "use server";
 
-import { getSession } from "@/lib/session";
+import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { landingRepository } from "@/lib/repositories/landing.repository";
-import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 import { revalidateLandingCache } from "@/lib/cache";
 import { getTemplateById } from "@/lib/templates/registry";
@@ -46,21 +45,21 @@ function enforceSectionPolicy(payload: LandingPayload): LandingPayload {
 
 export async function saveLandingDraftAction(payload: LandingPayload) {
   try {
-    const session = await getSession();
-    if (!session?.tenantId) {
-      return { success: false, message: "Sesión no válida" };
+    const guard = await requireActiveTenantSession();
+    if (!guard.ok) {
+      return { success: false, message: guard.error };
     }
 
     const sanitized = enforceSectionPolicy(payload);
     const templateError = await validateTemplateSelection(
-      session.tenantId,
+      guard.session.tenantId,
       sanitized.templateId
     );
     if (templateError) {
       return { success: false, message: templateError };
     }
 
-    await landingRepository.saveDraft(session.tenantId, sanitized);
+    await landingRepository.saveDraft(guard.session.tenantId, sanitized);
     return { success: true, message: "Borrador guardado" };
   } catch (error) {
     console.error("Error saving landing draft:", error);
@@ -70,27 +69,22 @@ export async function saveLandingDraftAction(payload: LandingPayload) {
 
 export async function publishLandingAction(payload: LandingPayload) {
   try {
-    const session = await getSession();
-    if (!session?.tenantId) {
-      return { success: false, message: "Sesión no válida" };
-    }
-
-    const tenant = await tenantRepository.findById(session.tenantId);
-    if (!tenant) {
-      return { success: false, message: "Negocio no encontrado" };
+    const guard = await requireActiveTenantSession();
+    if (!guard.ok) {
+      return { success: false, message: guard.error };
     }
 
     const sanitized = enforceSectionPolicy(payload);
     const templateError = await validateTemplateSelection(
-      session.tenantId,
+      guard.session.tenantId,
       sanitized.templateId
     );
     if (templateError) {
       return { success: false, message: templateError };
     }
 
-    await landingRepository.publishLanding(session.tenantId, sanitized);
-    revalidateLandingCache(session.tenantId, tenant.slug);
+    await landingRepository.publishLanding(guard.session.tenantId, sanitized);
+    revalidateLandingCache(guard.session.tenantId, guard.tenant.slug);
 
     return { success: true, message: "Landing publicada en vivo" };
   } catch (error) {
@@ -101,12 +95,12 @@ export async function publishLandingAction(payload: LandingPayload) {
 
 export async function discardLandingDraftAction() {
   try {
-    const session = await getSession();
-    if (!session?.tenantId) {
-      return { success: false, message: "Sesión no válida" };
+    const guard = await requireActiveTenantSession();
+    if (!guard.ok) {
+      return { success: false, message: guard.error };
     }
 
-    await landingRepository.discardDraft(session.tenantId);
+    await landingRepository.discardDraft(guard.session.tenantId);
     return { success: true, message: "Borrador descartado" };
   } catch (error) {
     console.error("Error discarding landing draft:", error);

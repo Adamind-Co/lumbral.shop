@@ -11,10 +11,28 @@ jobs:
     name: Run Tests, Typecheck & Build
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lumbral_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     env:
-      DATABASE_URL: "file:./dev.db"
-      DIRECT_URL: "file:./dev.db"
-      NEXTAUTH_SECRET: "ci-testing-secret-key-12345"
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/lumbral_ci"
+      DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/lumbral_ci"
+      DATABASE_SSL: "false"
+      BETTER_AUTH_SECRET: "ci-testing-secret-key-minimum-32-characters-long"
+      BETTER_AUTH_URL: "http://localhost:3000"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { FloatingInput } from "@/components/ui/FloatingField";
+import { FloatingInput, FloatingSelect } from "@/components/ui/FloatingField";
 import { updateUserDetailsAction } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import styles from "./AccountModals.module.css";
 import { UserCheck } from "lucide-react";
 import type { UserAccountSummary } from "@/lib/repositories/platform-admin.repository";
+import type { StaffRole } from "@/lib/types";
 
 interface Props {
   user: UserAccountSummary | null;
@@ -20,12 +21,14 @@ interface Props {
 export function EditUserModal({ user, isOpen, onClose, onSuccess }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<StaffRole>("OWNER");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (user) {
       setName(user.name);
       setEmail(user.email);
+      setRole(user.role);
     }
   }, [user, isOpen]);
 
@@ -43,6 +46,7 @@ export function EditUserModal({ user, isOpen, onClose, onSuccess }: Props) {
       userId: user.id,
       name: name.trim(),
       email: email.trim(),
+      role,
     });
     setIsSubmitting(false);
 
@@ -59,13 +63,13 @@ export function EditUserModal({ user, isOpen, onClose, onSuccess }: Props) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Editar Datos de Cuenta"
+      title="Editar usuario"
       size="md"
       isLoading={isSubmitting}
     >
       <form onSubmit={handleSubmit} className={styles.form} style={{ gap: 16 }}>
         <FloatingInput
-          label="Nombre Completo *"
+          label="Nombre completo *"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -73,25 +77,33 @@ export function EditUserModal({ user, isOpen, onClose, onSuccess }: Props) {
         />
 
         <FloatingInput
-          label="Correo Electrónico *"
+          label="Correo electrónico *"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          hint="Si cambias el correo, el usuario deberá iniciar sesión con el nuevo correo"
         />
 
+        <FloatingSelect
+          label="Rol"
+          value={role}
+          onChange={(e) => setRole(e.target.value as StaffRole)}
+        >
+          <option value="OWNER">Propietario</option>
+          <option value="SUPERADMIN">Super Admin</option>
+        </FloatingSelect>
+
         <div className={styles.footerActions}>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancelar
           </Button>
           <Button
             type="submit"
             variant="primary"
             loading={isSubmitting}
-            icon={<UserCheck size={16} />}
+            icon={<UserCheck size={15} />}
           >
-            Guardar Cambios
+            Guardar cambios
           </Button>
         </div>
       </form>

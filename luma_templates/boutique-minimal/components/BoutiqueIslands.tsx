@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ChevronLeft, ChevronRight, Menu, Search, X } from "lucide-react";
@@ -106,7 +106,14 @@ export function BoutiqueSidebar({
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const close = () => dialog.current?.close();
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
 
   useGSAP(() => {
     const target = panel.current;
@@ -137,10 +144,7 @@ export function BoutiqueSidebar({
     <>
       <button type="button" className={styles.iconBtn} aria-label="Abrir menú"
         aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
-        onClick={() => {
-          dialog.current?.showModal();
-          setOpen(true);
-        }}>
+        onClick={() => setOpen(true)}>
         <Menu size={20} strokeWidth={1.75} />
       </button>
       <dialog id={id} ref={dialog} className={styles.editorialSidebar}

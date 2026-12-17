@@ -5,24 +5,16 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 const {
   mockRefresh,
   mockPrismaPlan,
-  mockCreatePlanAction,
   mockUpdatePlanAction,
-  mockTogglePlanActiveAction,
-  mockDeletePlanAction,
   mockCreateTenantWithOwnerAction,
 } = vi.hoisted(() => ({
   mockRefresh: vi.fn(),
   mockPrismaPlan: {
     findMany: vi.fn(),
     findUnique: vi.fn(),
-    create: vi.fn(),
     update: vi.fn(),
-    delete: vi.fn(),
   },
-  mockCreatePlanAction: vi.fn(),
   mockUpdatePlanAction: vi.fn(),
-  mockTogglePlanActiveAction: vi.fn(),
-  mockDeletePlanAction: vi.fn(),
   mockCreateTenantWithOwnerAction: vi.fn(),
 }));
 
@@ -44,14 +36,17 @@ vi.mock("sonner", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     plan: mockPrismaPlan,
+    $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+      cb({
+        plan: mockPrismaPlan,
+        $executeRaw: vi.fn().mockResolvedValue(1),
+      })
+    ),
   },
 }));
 
 vi.mock("@/app/actions/admin-plans", () => ({
-  createPlanAdminAction: (...args: unknown[]) => mockCreatePlanAction(...args),
   updatePlanAdminAction: (...args: unknown[]) => mockUpdatePlanAction(...args),
-  togglePlanActiveAdminAction: (...args: unknown[]) => mockTogglePlanActiveAction(...args),
-  deletePlanAdminAction: (...args: unknown[]) => mockDeletePlanAction(...args),
 }));
 
 vi.mock("@/app/actions/platform-admin-accounts", () => ({
@@ -60,348 +55,268 @@ vi.mock("@/app/actions/platform-admin-accounts", () => ({
 }));
 
 import {
-  normalizePlanKey,
-  validatePlanInput,
+  validatePlanUpdateInput,
   type AdminPlanSummary,
-  type UpsertPlanInput,
 } from "@/lib/plans/plan-validation";
 import { planRepository } from "@/lib/repositories/plan.repository";
 import { PlansManager } from "@/components/admin/plans/PlansManager";
 import { CreateClientModal } from "@/components/admin/clients/CreateClientModal";
 
-function makePlanInput(overrides: Partial<UpsertPlanInput> = {}): UpsertPlanInput {
-  return {
-    key: "PLAN_MENSUAL",
-    label: "Plan Mensual",
-    tag: "MENSUAL",
-    description: "Catálogo con pedidos por WhatsApp",
-    priceMonthly: 25000,
-    priceYearly: null,
-    maxProducts: -1,
-    maxStaff: 2,
-    maxCatalogs: 1,
-    analyticsDays: 30,
-    hasAI: false,
-    hasInventory: false,
-    hasMultiLanguage: false,
-    hasExportPDF: false,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: false,
-    sortOrder: 0,
-    isActive: true,
-    ...overrides,
-  };
+function makeCanonicalPlans(): AdminPlanSummary[] {
+  return [
+    {
+      id: "plan-demo",
+      key: "DEMO",
+      label: "Demo",
+      description: "Prueba gratis por X días",
+      priceMonthly: 0,
+      defaultDays: 7,
+      sortOrder: 1,
+      isActive: true,
+      subscriptionsCount: 4,
+    },
+    {
+      id: "plan-emp",
+      key: "EMPRENDEDOR",
+      label: "Plan Emprendedor",
+      description: "Suscripción paga según los días contratados",
+      priceMonthly: 20000,
+      defaultDays: 30,
+      sortOrder: 2,
+      isActive: true,
+      subscriptionsCount: 12,
+    },
+  ];
 }
 
-function makeDbPlanRow(overrides: Record<string, unknown> = {}) {
-  return {
-    id: "plan-1",
-    key: "CATALOGO_MENSUAL",
-    label: "Catálogo Mensual",
-    tag: "MENSUAL",
-    description: "Plan completo mensual",
-    priceMonthly: 25000,
-    priceYearly: null,
-    maxProducts: -1,
-    maxStaff: 2,
-    maxCatalogs: 1,
-    analyticsDays: 30,
-    hasAI: false,
-    hasInventory: false,
-    hasMultiLanguage: false,
-    hasExportPDF: false,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: false,
-    sortOrder: 0,
-    isActive: true,
-    _count: { subscriptions: 0 },
-    ...overrides,
-  };
-}
-
-function makeAdminPlan(overrides: Partial<AdminPlanSummary> = {}): AdminPlanSummary {
-  return {
-    id: "plan-1",
-    key: "CATALOGO_MENSUAL",
-    label: "Catálogo Mensual",
-    tag: "MENSUAL",
-    description: "Plan mensual real de BD",
-    priceMonthly: 25000,
-    priceYearly: null,
-    maxTables: 0,
-    maxMenuItems: -1,
-    maxProducts: -1,
-    maxStaff: 2,
-    maxMenus: 1,
-    maxCatalogs: 1,
-    analyticsDays: 30,
-    hasAI: false,
-    hasInventory: false,
-    hasMultiLanguage: false,
-    hasExportPDF: false,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: false,
-    sortOrder: 0,
-    isActive: true,
-    subscriptionsCount: 0,
-    ...overrides,
-  };
-}
-
-describe("plan-validation helpers", () => {
-  it("normalizes diacritics, spaces, and punctuation into uppercase key", () => {
-    expect(normalizePlanKey("Catálogo Básico 2026!")).toBe("CATALOGO_BASICO_2026");
-    expect(normalizePlanKey("  ___plan   pro  ")).toBe("PLAN_PRO");
-  });
-
-  it("validates price, key, and -1 vs positive integer resource limits", () => {
-    const valid = validatePlanInput(
-      makePlanInput({
-        key: "plan_piloto",
-        tag: "",
-        maxProducts: -1,
-        maxCatalogs: 3,
-      })
-    );
-    expect(valid.key).toBe("PLAN_PILOTO");
-    expect(valid.tag).toBe("ESTÁNDAR");
-    expect(valid.maxProducts).toBe(-1);
-    expect(valid.maxCatalogs).toBe(3);
-
-    expect(() => validatePlanInput(makePlanInput({ priceMonthly: -100 }))).toThrow();
-    expect(() => validatePlanInput(makePlanInput({ key: "A" }))).toThrow();
-    expect(() => validatePlanInput(makePlanInput({ maxProducts: 0 }))).toThrow();
-    expect(() => validatePlanInput(makePlanInput({ maxStaff: -2 }))).toThrow();
-  });
-});
-
-describe("planRepository CRUD rules", () => {
+describe("Two-Plan Validation, Repository & UI", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("creates a plan and rejects duplicate keys", async () => {
-    mockPrismaPlan.findUnique.mockResolvedValueOnce(null);
-    mockPrismaPlan.create.mockResolvedValueOnce(makeDbPlanRow({ key: "PLAN_MENSUAL" }));
-
-    const created = await planRepository.createPlan(makePlanInput());
-    expect(created.key).toBe("PLAN_MENSUAL");
-    expect(mockPrismaPlan.create).toHaveBeenCalledTimes(1);
-
-    mockPrismaPlan.findUnique.mockResolvedValueOnce({ id: "existing-id" });
-    await expect(planRepository.createPlan(makePlanInput())).rejects.toThrow(
-      /Ya existe un plan con el código/
-    );
-  });
-
-  it("blocks changing key when plan already has subscribers, and updates when valid", async () => {
-    mockPrismaPlan.findUnique.mockResolvedValueOnce(
-      makeDbPlanRow({ key: "PLAN_VIEJO", _count: { subscriptions: 2 } })
-    );
-
-    await expect(
-      planRepository.updatePlan("plan-1", makePlanInput({ key: "PLAN_NUEVO" }))
-    ).rejects.toThrow(/No se puede modificar el código único/);
-
-    mockPrismaPlan.findUnique.mockResolvedValueOnce(
-      makeDbPlanRow({ key: "PLAN_MENSUAL", _count: { subscriptions: 2 } })
-    );
-    mockPrismaPlan.update.mockResolvedValueOnce(
-      makeDbPlanRow({ key: "PLAN_MENSUAL", label: "Mensual Editado", _count: { subscriptions: 2 } })
-    );
-
-    const updated = await planRepository.updatePlan(
-      "plan-1",
-      makePlanInput({ key: "PLAN_MENSUAL", label: "Mensual Editado" })
-    );
-    expect(updated.label).toBe("Mensual Editado");
-  });
-
-  it("blocks deleting a plan with active subscribers and deletes when unused", async () => {
-    mockPrismaPlan.findUnique.mockResolvedValueOnce(
-      makeDbPlanRow({ label: "Plan Ocupado", _count: { subscriptions: 3 } })
-    );
-
-    await expect(planRepository.deletePlan("plan-1")).rejects.toThrow(/3 cliente/);
-    expect(mockPrismaPlan.delete).not.toHaveBeenCalled();
-
-    mockPrismaPlan.findUnique.mockResolvedValueOnce(
-      makeDbPlanRow({ _count: { subscriptions: 0 } })
-    );
-    mockPrismaPlan.delete.mockResolvedValueOnce(makeDbPlanRow());
-
-    await planRepository.deletePlan("plan-1");
-    expect(mockPrismaPlan.delete).toHaveBeenCalledWith({ where: { id: "plan-1" } });
-  });
-});
-
-describe("PlansManager component", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("shows honest empty state without invented plans when DB has 0 plans", () => {
-    render(<PlansManager plans={[]} />);
-
-    expect(
-      screen.getByText("No hay planes registrados en la base de datos")
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Lumbral Emprendedor")).not.toBeInTheDocument();
-    expect(screen.queryByText("Negocio Pro")).not.toBeInTheDocument();
-  });
-
-  it("renders DB plans and creates a new plan with auto-generated key", async () => {
-    mockCreatePlanAction.mockResolvedValueOnce({
-      success: true,
-      message: 'Plan "Boutique Floristería" (BOUTIQUE_FLORISTERIA) creado correctamente',
+  it("validatePlanUpdateInput locks DEMO price to 0 and validates defaultDays bounds", () => {
+    const demoNormalized = validatePlanUpdateInput("DEMO", {
+      label: "  Demo Oficial  ",
+      description: "Acceso completo por 14 días",
+      priceMonthly: 99999,
+      defaultDays: 14,
+      isActive: true,
     });
 
-    render(<PlansManager plans={[makeAdminPlan()]} />);
-    expect(screen.getByText("Catálogo Mensual")).toBeInTheDocument();
-    expect(screen.getByText("CATALOGO_MENSUAL")).toBeInTheDocument();
+    expect(demoNormalized.label).toBe("Demo Oficial");
+    expect(demoNormalized.priceMonthly).toBe(0);
+    expect(demoNormalized.defaultDays).toBe(14);
 
-    fireEvent.click(screen.getByRole("button", { name: /Nuevo Plan/i }));
+    const paidNormalized = validatePlanUpdateInput("EMPRENDEDOR", {
+      label: "Plan Emprendedor",
+      description: "Catalogo completo",
+      priceMonthly: 25000,
+      defaultDays: 30,
+    });
+    expect(paidNormalized.priceMonthly).toBe(25000);
 
-    const labelInput = screen.getByLabelText("Nombre visible *");
-    fireEvent.change(labelInput, { target: { value: "Boutique Floristería" } });
+    expect(() =>
+      validatePlanUpdateInput("EMPRENDEDOR", {
+        label: "X",
+        priceMonthly: 20000,
+        defaultDays: 30,
+      })
+    ).toThrow();
+    expect(() =>
+      validatePlanUpdateInput("EMPRENDEDOR", {
+        label: "Plan Emprendedor",
+        priceMonthly: -100,
+        defaultDays: 30,
+      })
+    ).toThrow();
+    expect(() =>
+      validatePlanUpdateInput("DEMO", {
+        label: "Demo",
+        priceMonthly: 0,
+        defaultDays: 0,
+      })
+    ).toThrow();
+  });
 
-    const keyInput = screen.getByLabelText("Código único (BD) *") as HTMLInputElement;
-    expect(keyInput.value).toBe("BOUTIQUE_FLORISTERIA");
+  it("planRepository.updatePlan updates a canonical plan cleanly", async () => {
+    mockPrismaPlan.findUnique.mockResolvedValueOnce({
+      id: "plan-emp",
+      key: "EMPRENDEDOR",
+      label: "Plan Emprendedor",
+      description: null,
+      priceMonthly: 20000,
+      defaultDays: 30,
+      sortOrder: 2,
+      isActive: true,
+      _count: { subscriptions: 5 },
+    });
 
-    const priceInput = screen.getByLabelText("Tarifa mensual (COP) *");
-    fireEvent.change(priceInput, { target: { value: "35000" } });
+    mockPrismaPlan.update.mockResolvedValueOnce({
+      id: "plan-emp",
+      key: "EMPRENDEDOR",
+      label: "Plan Emprendedor",
+      description: "Actualizado",
+      priceMonthly: 24000,
+      defaultDays: 30,
+      sortOrder: 2,
+      isActive: true,
+      _count: { subscriptions: 5 },
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: "Crear Plan" }));
+    const updated = await planRepository.updatePlan("plan-emp", {
+      label: "Plan Emprendedor",
+      description: "Actualizado",
+      priceMonthly: 24000,
+      defaultDays: 30,
+    });
+
+    expect(updated.priceMonthly).toBe(24000);
+    expect(updated.subscriptionsCount).toBe(5);
+    expect(mockPrismaPlan.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "plan-emp" },
+        data: expect.objectContaining({
+          label: "Plan Emprendedor",
+          priceMonthly: 24000,
+          defaultDays: 30,
+        }),
+      })
+    );
+  });
+
+  it("PlansManager renders only DEMO & EMPRENDEDOR and allows editing config", async () => {
+    mockUpdatePlanAction.mockResolvedValueOnce({
+      success: true,
+      message: "Plan actualizado",
+    });
+
+    const plans = makeCanonicalPlans();
+    render(<PlansManager plans={plans} />);
+
+    expect(screen.getByText("DEMO")).toBeInTheDocument();
+    expect(screen.getByText("EMPRENDEDOR")).toBeInTheDocument();
+    expect(screen.getByText("7 días")).toBeInTheDocument();
+    expect(screen.getByText("30 días")).toBeInTheDocument();
+
+    const editBtns = screen.getAllByRole("button", { name: /Editar configuración/i });
+    expect(editBtns).toHaveLength(2);
+
+    fireEvent.click(editBtns[1]); // Open Plan Emprendedor modal
+
+    fireEvent.change(screen.getByLabelText(/Precio referencia mensual \(COP\)/i), {
+      target: { value: "25000" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Guardar cambios/i }));
 
     await waitFor(() => {
-      expect(mockCreatePlanAction).toHaveBeenCalledWith(
+      expect(mockUpdatePlanAction).toHaveBeenCalledWith(
+        "plan-emp",
         expect.objectContaining({
-          label: "Boutique Floristería",
-          key: "BOUTIQUE_FLORISTERIA",
-          priceMonthly: 35000,
+          label: "Plan Emprendedor",
+          priceMonthly: 25000,
+          defaultDays: 30,
         })
       );
     });
   });
-});
 
-describe("CreateClientModal driven exclusively by DB plans", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("shows warning, invents zero plans, and disables submit when there are no active plans", () => {
-    const inactiveOnly = makeAdminPlan({ id: "p-off", key: "INACTIVO", label: "Plan Viejo", isActive: false });
-    const onGoToPlans = vi.fn();
-
-    render(
-      <CreateClientModal
-        isOpen={true}
-        onClose={vi.fn()}
-        onSuccess={vi.fn()}
-        plans={[inactiveOnly]}
-        onGoToPlans={onGoToPlans}
-      />
-    );
-
-    expect(screen.getByText(/No hay planes activos en la base de datos/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Lumbral Emprendedor/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Negocio Pro/i)).not.toBeInTheDocument();
-
-    const submitBtn = screen.getByRole("button", { name: /Crear Cliente y Activar/i });
-    expect(submitBtn).toBeDisabled();
-
-    fireEvent.click(screen.getByRole("button", { name: /Ir al Gestor de Planes/i }));
-    expect(onGoToPlans).toHaveBeenCalledTimes(1);
-  });
-
-  it("lists only active DB plans, syncs payment on plan change, and submits real planKey & cycleDays", async () => {
+  it("CreateClientModal renders Demo and Plan Emprendedor and submits custom duration", async () => {
     mockCreateTenantWithOwnerAction.mockResolvedValueOnce({
       success: true,
       message: "Cliente creado",
-      data: { tenantId: "t-1", slug: "florerias-ana", email: "ana@flores.co" },
+      data: { userId: "u-1", tenantId: "t-1", slug: "floreria-ana" },
     });
 
-    const planA = makeAdminPlan({
-      id: "p-a",
-      key: "PLAN_FLORES_BASICO",
-      label: "Flores Básico",
-      priceMonthly: 22000,
-      isActive: true,
-    });
-    const planB = makeAdminPlan({
-      id: "p-b",
-      key: "PLAN_ANUAL_VIP",
-      label: "Plan Anual VIP",
-      priceMonthly: 45000,
-      isActive: true,
-    });
-    const planInactive = makeAdminPlan({
-      id: "p-c",
-      key: "PLAN_OCULTO",
-      label: "Plan Oculto",
-      priceMonthly: 99000,
-      isActive: false,
-    });
+    const plans = makeCanonicalPlans();
+    const onSuccess = vi.fn();
 
     render(
       <CreateClientModal
-        isOpen={true}
+        isOpen
         onClose={vi.fn()}
-        onSuccess={vi.fn()}
-        plans={[planA, planB, planInactive]}
+        onSuccess={onSuccess}
+        plans={plans}
       />
     );
 
-    const planSelect = screen.getByLabelText("Plan de suscripción") as HTMLSelectElement;
-    const optionTexts = Array.from(planSelect.options).map((o) => o.text);
-    expect(optionTexts).toHaveLength(2);
-    expect(optionTexts.some((t) => t.includes("Flores Básico"))).toBe(true);
-    expect(optionTexts.some((t) => t.includes("Plan Anual VIP"))).toBe(true);
-    expect(optionTexts.some((t) => t.includes("Plan Oculto"))).toBe(false);
+    expect(screen.getByText("Gratis por X días")).toBeInTheDocument();
+    expect(screen.getByText("Plan Emprendedor")).toBeInTheDocument();
 
-    const paymentInput = screen.getByLabelText(
-      "Precio / Pago recibido (COP — editable)"
-    ) as HTMLInputElement;
-    expect(paymentInput.value).toBe("22000");
-
-    // Switch to Plan B -> payment auto-updates to 45000
-    fireEvent.change(planSelect, { target: { value: "PLAN_ANUAL_VIP" } });
-    expect(paymentInput.value).toBe("45000");
-
-    // Fill required business & owner fields
-    fireEvent.change(screen.getByLabelText("Nombre del negocio *"), {
+    fireEvent.change(screen.getByLabelText(/Nombre del negocio/i), {
       target: { value: "Florería Ana" },
     });
-    fireEvent.change(screen.getByLabelText("Nombre completo *"), {
-      target: { value: "Ana María" },
+    fireEvent.change(screen.getByLabelText(/Nombre completo/i), {
+      target: { value: "Ana Gómez" },
     });
-    fireEvent.change(screen.getByLabelText("Correo de acceso *"), {
+    fireEvent.change(screen.getByLabelText(/Correo de acceso/i), {
       target: { value: "ana@flores.co" },
     });
-    fireEvent.change(screen.getByLabelText("Contraseña inicial *"), {
-      target: { value: "clave123" },
+    fireEvent.change(screen.getByLabelText(/Contraseña inicial/i), {
+      target: { value: "ClaveSegura123" },
+    });
+    fireEvent.change(screen.getByLabelText(/Días de demo/i), {
+      target: { value: "10" },
     });
 
-    const termSelect = screen.getByLabelText("Estado y vigencia inicial");
-    fireEvent.change(termSelect, { target: { value: "ACTIVE_UNLIMITED" } });
-
-    fireEvent.click(screen.getByRole("button", { name: /Crear Cliente y Activar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Crear cliente/i }));
 
     await waitFor(() => {
       expect(mockCreateTenantWithOwnerAction).toHaveBeenCalledWith(
         expect.objectContaining({
           businessName: "Florería Ana",
-          planKey: "PLAN_ANUAL_VIP",
-          subscriptionStatus: "ACTIVE",
-          cycleDays: 0,
-          initialPaymentCop: 45000,
+          ownerName: "Ana Gómez",
+          ownerEmail: "ana@flores.co",
+          planKey: "DEMO",
+          durationDays: 10,
+        })
+      );
+    });
+  });
+
+  it("CreateClientModal submits negotiated customPriceCop for Plan Emprendedor", async () => {
+    mockCreateTenantWithOwnerAction.mockResolvedValueOnce({
+      success: true,
+      message: "Cliente creado",
+      data: { userId: "u-2", tenantId: "t-2", slug: "cafe-norte" },
+    });
+
+    const plans = makeCanonicalPlans();
+    render(
+      <CreateClientModal
+        isOpen
+        onClose={vi.fn()}
+        onSuccess={vi.fn()}
+        plans={plans}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/Nombre del negocio/i), {
+      target: { value: "Café Norte" },
+    });
+    fireEvent.change(screen.getByLabelText(/Nombre completo/i), {
+      target: { value: "Luis Ruiz" },
+    });
+    fireEvent.change(screen.getByLabelText(/Correo de acceso/i), {
+      target: { value: "luis@cafenorte.co" },
+    });
+    fireEvent.change(screen.getByLabelText(/Contraseña inicial/i), {
+      target: { value: "ClaveSegura123" },
+    });
+
+    fireEvent.click(screen.getByText("Plan Emprendedor"));
+
+    const priceInput = screen.getByLabelText(/Tarifa mensual personalizada/i);
+    fireEvent.change(priceInput, { target: { value: "15000" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Crear cliente/i }));
+
+    await waitFor(() => {
+      expect(mockCreateTenantWithOwnerAction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          businessName: "Café Norte",
+          planKey: "EMPRENDEDOR",
+          customPriceCop: 15000,
         })
       );
     });

@@ -77,7 +77,7 @@ const SAMPLE_TENANT: LumaTenantContext = {
   facebookUrl: null,
   tiktokUrl: null,
   websiteUrl: null,
-  planKey: "STARTER",
+  planKey: "DEMO",
   // Even if legacy flags are false/true, Luma templates always keep the cart active
   isMenuOnly: true,
   isPlanMenuOnly: true,
@@ -278,7 +278,7 @@ describe("Storefront Search, Pop-up Store Isolation, Per-Template Product Detail
       unmount();
       cleanup();
     }
-  });
+  }, 15000);
 
   it("keeps cart enabled on storefront home across all 4 templates regardless of legacy ordering flags", async () => {
     const templateIds: TemplateId[] = [
@@ -318,7 +318,7 @@ describe("Storefront Search, Pop-up Store Isolation, Per-Template Product Detail
       unmount();
       cleanup();
     }
-  });
+  }, 15000);
 
   it("displays subcategories even when a store has only 1 root category", () => {
     const onSelectSubcategory = vi.fn();

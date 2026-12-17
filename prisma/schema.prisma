@@ -1,4 +1,4 @@
-// Luma / Lumbral — Prisma Schema
+// Luma — Prisma Schema
 // Prod: PostgreSQL (DATABASE_URL="postgresql://...")
 
 generator client {
@@ -11,43 +11,23 @@ datasource db {
 }
 
 // ─── PLAN ─────────────────────────────────────────────────────────────────────
+// Only two canonical plans exist in Luma:
+// 1. "DEMO"        -> free trial for X days (defaultDays = 7)
+// 2. "EMPRENDEDOR" -> paid plan for X days (defaultDays = 30, priceMonthly = 20000 COP)
 
 model Plan {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Identity
-  key         String  @unique // "EMPRENDEDOR" | "CRECIMIENTO" | "NEGOCIO_PRO" | "A_MEDIDA"
-  label       String // "Emprendedor", "Crecimiento", "Negocio Pro", "A Medida"
-  tag         String // "INICIAL", "ESENCIAL", "PRO", "A MEDIDA"
-  description String?
+  key          String  @unique // "DEMO" | "EMPRENDEDOR"
+  label        String // "Demo" | "Plan Emprendedor"
+  description  String?
+  priceMonthly Int     @default(0) // COP integer (0 for DEMO, 20000 for EMPRENDEDOR)
+  defaultDays  Int     @default(30) // Default cycle duration in days
+  sortOrder    Int     @default(0)
+  isActive     Boolean @default(true)
 
-  // Pricing (COP — integer, e.g. 49900 = $49.900)
-  priceMonthly Int  @default(0)
-  priceYearly  Int?
-
-  // Resource limits (-1 = unlimited)
-  maxProducts   Int @default(20)
-  maxStaff      Int @default(1)
-  maxCatalogs   Int @default(1)
-  analyticsDays Int @default(7)
-
-  // Feature flags
-  hasAI              Boolean @default(false)
-  hasInventory       Boolean @default(false)
-  hasMultiLanguage   Boolean @default(false)
-  hasExportPDF       Boolean @default(false)
-  hasExportExcel     Boolean @default(false)
-  hasCustomBranding  Boolean @default(false)
-  hasWhatsApp        Boolean @default(false)
-  hasPrioritySupport Boolean @default(false)
-
-  // Ordering & visibility
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
-
-  // Relations
   subscriptions Subscription[]
 }
 
@@ -60,32 +40,26 @@ model Tenant {
 
   // Business info
   name             String
-  slug             String    @unique
-  slugLockedAt     DateTime?
-  slugChangedAt    DateTime?
-  businessCategory String    @default("GENERAL")
+  slug             String  @unique
+  businessCategory String  @default("GENERAL")
   description      String?
   logoUrl          String?
   coverUrl         String?
   phone            String?
   address          String?
   city             String?
-  country          String    @default("CO")
-  timezone         String    @default("America/Bogota")
-  currency         String    @default("COP")
-  language         String    @default("es")
+  country          String  @default("CO")
+  timezone         String  @default("America/Bogota")
 
-  // Branding
-  brandColor  String @default("#2563EB")
-  accentColor String @default("#1E40AF")
+  // Branding fallback
+  brandColor  String @default("#0B3B2E")
+  accentColor String @default("#D94E1F")
 
-  // Storefront modes & channels
+  // Storefront delivery & WhatsApp channels
   allowTakeout          Boolean @default(true)
   allowDelivery         Boolean @default(true)
-  isMenuOnly            Boolean @default(true)
   allowWhatsAppOrdering Boolean @default(true)
   whatsappNumber        String?
-  whatsappWaitlistEmail String?
 
   // Social links
   instagramUrl String?
@@ -93,22 +67,20 @@ model Tenant {
   tiktokUrl    String?
   websiteUrl   String?
 
-  // Onboarding & Account status
-  isActive          Boolean @default(true)
-  onboarding        Boolean @default(false)
-  monthlyOrders     String?
-  notificationsRead Boolean @default(false)
+  // Account & Onboarding status
+  isActive   Boolean @default(true)
+  onboarding Boolean @default(false)
 
   // Relations
-  catalogs         Catalog[]
-  landingConfig    LandingConfig?
-  orders           Order[]
-  subscription     Subscription?
-  users            User[]
-  featureOverrides TenantFeatureOverride[]
-  businessHours    BusinessHour[]
-  supportTickets   SupportTicket[]
-  mediaAssets      MediaAsset[]
+  catalogs       Catalog[]
+  landingConfig  LandingConfig?
+  subscription   Subscription?
+  users          User[]
+  businessHours  BusinessHour[]
+  supportTickets SupportTicket[]
+  mediaAssets    MediaAsset[]
+
+  @@index([isActive, createdAt(sort: Desc)])
 }
 
 // ─── LANDING & TEMPLATES (LUMA) ───────────────────────────────────────────────
@@ -121,8 +93,7 @@ model LandingConfig {
   tenantId String @unique
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  templateId      String @default("editorial-clean")
-  templateVersion Int    @default(1)
+  templateId String @default("editorial-clean")
 
   heroConfig     Json
   slidesConfig   Json
@@ -152,7 +123,11 @@ model User {
   tenantId String?
   tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  role String @default("OWNER") // OWNER | MANAGER | EDITOR | VIEWER | SUPERADMIN
+  role String @default("OWNER") // OWNER | SUPERADMIN
+
+  isBlocked     Boolean   @default(false)
+  blockedAt     DateTime?
+  blockedReason String?
 
   lastLoginAt DateTime?
 
@@ -160,6 +135,7 @@ model User {
   accounts Account[]
 
   @@index([tenantId])
+  @@index([isBlocked])
 }
 
 model Session {
@@ -175,6 +151,7 @@ model Session {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
 model Account {
@@ -194,6 +171,7 @@ model Account {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  @@index([providerId, accountId])
 }
 
 model Verification {
@@ -205,6 +183,7 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+  @@index([expiresAt])
 }
 
 // ─── BUSINESS HOURS ───────────────────────────────────────────────────────────
@@ -220,7 +199,6 @@ model BusinessHour {
   dayOfWeek Int // 0 = Sunday .. 6 = Saturday
   openTime  String // "09:00"
   closeTime String // "18:00"
-  isClosed  Boolean @default(false)
 
   @@index([tenantId])
 }
@@ -259,7 +237,6 @@ model Category {
 
   name        String
   description String?
-  emoji       String?
   imageUrl    String?
   isActive    Boolean @default(true)
   sortOrder   Int     @default(0)
@@ -287,15 +264,10 @@ model Product {
   imagesJson     Json?
   discountJson   Json?
   detailsJson    Json?
-  galleryUrls    String[] @default([])
-  sku            String?
-  stockQuantity  Int?
-  isAvailable    Boolean  @default(true)
-  isHighlighted  Boolean  @default(false)
-  sortOrder      Int      @default(0)
-  tags           String?
+  isAvailable    Boolean @default(true)
+  isHighlighted  Boolean @default(false)
+  sortOrder      Int     @default(0)
 
-  orderItems   OrderItem[]
   optionGroups ProductOptionGroup[]
 
   @@index([categoryId, isAvailable, sortOrder])
@@ -358,6 +330,8 @@ model SharedOptionGroup {
 
   options             SharedOption[]
   linkedProductGroups ProductOptionGroup[]
+
+  @@index([catalogId])
 }
 
 model SharedOption {
@@ -372,73 +346,8 @@ model SharedOption {
   priceExtra  Float   @default(0)
   isAvailable Boolean @default(true)
   sortOrder   Int     @default(0)
-}
 
-// ─── ORDERS (E-COMMERCE) ──────────────────────────────────────────────────────
-
-model Order {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  type   String @default("DELIVERY") // "TAKEOUT" | "DELIVERY"
-  status String @default("PENDING") // "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED"
-
-  customerName  String?
-  customerPhone String?
-
-  deliveryAddress String?
-  deliveryNotes   String?
-
-  orderNumber Int
-  notes       String?
-
-  subtotal Float
-  total    Float
-
-  preparingAt        DateTime?
-  readyAt            DateTime?
-  deliveredAt        DateTime?
-  cancelledAt        DateTime?
-  cancellationReason String?
-
-  isPriority   Boolean   @default(false)
-  incidentNote String?
-  incidentAt   DateTime?
-
-  hourOfDay Int?
-  dayOfWeek Int?
-
-  items OrderItem[]
-
-  @@index([tenantId, status, createdAt])
-  @@index([tenantId, orderNumber])
-}
-
-model OrderItem {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  productId String?
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-
-  productName   String
-  price         Float
-  quantity      Int
-  notes         String?
-  modifiersJson String?
-  subtotal      Float
-
-  status String @default("PENDING")
-
-  @@index([orderId])
+  @@index([groupId])
 }
 
 // ─── SUBSCRIPTION ─────────────────────────────────────────────────────────────
@@ -454,20 +363,11 @@ model Subscription {
   planId String
   plan   Plan   @relation(fields: [planId], references: [id])
 
-  status String @default("ACTIVE") // ACTIVE | CANCELLED | PAST_DUE | TRIAL | EXPIRED
+  status String @default("TRIAL") // TRIAL | ACTIVE | EXPIRED | SUSPENDED
 
+  customPriceCop     Int? // Optional negotiated monthly/cycle price in COP (null = Plan.priceMonthly)
   currentPeriodStart DateTime  @default(now())
   currentPeriodEnd   DateTime?
-  trialEndsAt        DateTime?
-  cancelledAt        DateTime?
-  cancelReason       String?
-
-  wompiSubscriptionId String?
-  wompiCustomerId     String?
-
-  customMonthlyPrice Int?
-  discountPercent    Int    @default(0)
-  notes              String?
 
   billingEvents BillingEvent[]
 
@@ -483,22 +383,20 @@ model BillingEvent {
   subscriptionId String
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
-  type          String
-  amount        Int?
-  currency      String  @default("COP")
-  fromPlanKey   String?
-  toPlanKey     String?
-  paymentMethod String?
-  reference     String?
-  note          String?
-  metadata      String?
+  type        String
+  amount      Int?
+  currency    String  @default("COP")
+  fromPlanKey String?
+  toPlanKey   String?
+  note        String?
+  metadata    String?
 
   @@index([subscriptionId, createdAt])
 }
 
-// ─── TENANT FEATURE OVERRIDES ─────────────────────────────────────────────────
+// ─── SUPPORT TICKETS ──────────────────────────────────────────────────────────
 
-model TenantFeatureOverride {
+model SupportTicket {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -506,29 +404,11 @@ model TenantFeatureOverride {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  feature   String
-  value     String
-  reason    String?
-  expiresAt DateTime?
-
-  @@unique([tenantId, feature])
-}
-
-// ─── SUPPORT TICKETS ──────────────────────────────────────────────────────────
-
-model SupportTicket {
-  id          String   @id @default(cuid())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
   title       String
   description String
-  status      String   @default("OPEN")
-  priority    String   @default("MEDIUM")
-  category    String   @default("GENERAL")
+  status      String    @default("OPEN")
+  priority    String    @default("MEDIUM")
+  category    String    @default("GENERAL")
   authorName  String?
   notes       String?
   resolvedAt  DateTime?
@@ -585,6 +465,8 @@ model Prospect {
 
   @@index([status])
   @@index([createdAt])
+  @@index([nextFollowUpAt])
+  @@index([convertedTenantId])
 }
 
 // ─── MEDIA LIBRARY (GALLERY) ──────────────────────────────────────────────────

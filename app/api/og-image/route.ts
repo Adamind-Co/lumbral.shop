@@ -1,46 +1,59 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
+import { checkRateLimit, extractClientIpFromHeaders } from "@/lib/rate-limit";
+import { isAllowedOgHostname, isPrivateOrLocalHostname } from "@/lib/security/og-url";
 
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 5000;
 
-function isPrivateOrLocalHostname(hostname: string): boolean {
-  const lower = hostname.toLowerCase().trim();
-  if (
-    lower === "localhost" ||
-    lower === "127.0.0.1" ||
-    lower === "::1" ||
-    lower === "0.0.0.0" ||
-    lower.endsWith(".local") ||
-    lower.endsWith(".internal")
-  ) {
-    return true;
-  }
+async function readStreamWithLimit(
+  body: ReadableStream<Uint8Array>,
+  maxBytes: number
+): Promise<Buffer | null> {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
 
-  // Block private IPv4 ranges
-  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(lower);
-  if (ipv4Match) {
-    const [, a, b] = ipv4Match.map(Number);
-    if (
-      a === 10 ||
-      a === 127 ||
-      a === 0 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    ) {
-      return true;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
     }
+  } finally {
+    reader.releaseLock();
   }
 
-  return false;
+  if (totalBytes === 0) return null;
+  return Buffer.concat(chunks, totalBytes);
 }
 
 /**
  * Transcodes WebP/remote catalog images into a 1200x630 JPEG for WhatsApp & Open Graph crawlers,
- * which frequently reject WebP or images without explicit dimensions.
+ * restricted strictly to allowlisted storage/platform domains with redirect blocking and bounded streaming.
  */
 export async function GET(request: Request) {
+  const ip = extractClientIpFromHeaders(request.headers);
+  const rl = checkRateLimit({
+    namespace: "og-image",
+    key: ip,
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const rawUrl = searchParams.get("url")?.trim();
 
@@ -55,17 +68,19 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid url" }, { status: 400 });
   }
 
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+  const allowHttpInDev = process.env.NODE_ENV !== "production" && parsed.protocol === "http:";
+  if (parsed.protocol !== "https:" && !allowHttpInDev) {
     return NextResponse.json({ error: "Unsupported protocol" }, { status: 400 });
   }
 
-  if (isPrivateOrLocalHostname(parsed.hostname)) {
+  if (isPrivateOrLocalHostname(parsed.hostname) || !isAllowedOgHostname(parsed.hostname)) {
     return NextResponse.json({ error: "Blocked host" }, { status: 403 });
   }
 
   try {
     const upstream = await fetch(parsed.toString(), {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      redirect: "error",
       headers: {
         Accept: "image/jpeg,image/png,image/webp,image/*;q=0.8",
       },
@@ -76,16 +91,28 @@ export async function GET(request: Request) {
     }
 
     const contentType = upstream.headers.get("content-type")?.toLowerCase() ?? "";
-    if (!contentType.startsWith("image/")) {
-      return NextResponse.json({ error: "Not an image" }, { status: 415 });
+    if (!contentType.startsWith("image/") || contentType.includes("svg")) {
+      return NextResponse.json({ error: "Not a supported raster image" }, { status: 415 });
     }
 
-    const arrayBuf = await upstream.arrayBuffer();
-    if (arrayBuf.byteLength === 0 || arrayBuf.byteLength > MAX_SOURCE_BYTES) {
+    const contentLengthHeader = upstream.headers.get("content-length");
+    if (contentLengthHeader) {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_SOURCE_BYTES) {
+        return NextResponse.json({ error: "Invalid image size" }, { status: 413 });
+      }
+    }
+
+    if (!upstream.body) {
+      return NextResponse.json({ error: "Empty upstream body" }, { status: 502 });
+    }
+
+    const buffer = await readStreamWithLimit(upstream.body, MAX_SOURCE_BYTES);
+    if (!buffer) {
       return NextResponse.json({ error: "Invalid image size" }, { status: 413 });
     }
 
-    const jpegBuffer = await sharp(Buffer.from(arrayBuf), { failOn: "error" })
+    const jpegBuffer = await sharp(buffer, { failOn: "error" })
       .rotate()
       .resize(1200, 630, {
         fit: "contain",

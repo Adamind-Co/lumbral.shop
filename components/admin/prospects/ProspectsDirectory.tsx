@@ -21,6 +21,7 @@ import {
   FloatingTextarea,
 } from "@/components/ui/FloatingField";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import {
   createProspectAction,
   deleteProspectAction,
@@ -70,6 +71,7 @@ export function ProspectsDirectory({ prospects, onConvertToClient }: Props) {
   const [priority, setPriority] = useState<ProspectPriority>("MEDIUM");
   const [source, setSource] = useState("");
   const [notes, setNotes] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<ProspectRecord | null>(null);
 
   const openCreateModal = () => {
     setEditing(null);
@@ -151,12 +153,14 @@ export function ProspectsDirectory({ prospects, onConvertToClient }: Props) {
     });
   };
 
-  const handleDelete = (p: ProspectRecord) => {
-    if (!confirm(`¿Eliminar el prospecto "${p.businessName}"?`)) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
     startTransition(async () => {
-      const res = await deleteProspectAction(p.id);
+      const res = await deleteProspectAction(target.id);
       if (res.success) {
         toast.success(res.message);
+        setDeleteTarget(null);
         router.refresh();
       } else {
         toast.error(res.message);
@@ -222,9 +226,9 @@ export function ProspectsDirectory({ prospects, onConvertToClient }: Props) {
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>
-            En Piloto <Rocket size={14} style={{ color: "#2563EB" }} />
+            En Piloto <Rocket size={14} style={{ color: "#0B3B2E" }} />
           </span>
-          <span className={styles.kpiValue} style={{ color: "#2563EB" }}>
+          <span className={styles.kpiValue} style={{ color: "#0B3B2E" }}>
             {pilotCount}
           </span>
         </div>
@@ -392,7 +396,7 @@ export function ProspectsDirectory({ prospects, onConvertToClient }: Props) {
                               size="sm"
                               variant="outline"
                               icon={<Trash2 size={13} />}
-                              onClick={() => handleDelete(p)}
+                              onClick={() => setDeleteTarget(p)}
                             >
                               Eliminar
                             </Button>
@@ -591,6 +595,19 @@ export function ProspectsDirectory({ prospects, onConvertToClient }: Props) {
           </div>
         </form>
       </Modal>
+
+      {deleteTarget && (
+        <ConfirmationModal
+          isOpen
+          onClose={() => !isPending && setDeleteTarget(null)}
+          onConfirm={confirmDelete}
+          title="Eliminar prospecto"
+          variant="danger"
+          confirmText="Eliminar prospecto"
+          isLoading={isPending}
+          message={`¿Eliminar el prospecto "${deleteTarget.businessName}" del directorio?`}
+        />
+      )}
     </div>
   );
 }

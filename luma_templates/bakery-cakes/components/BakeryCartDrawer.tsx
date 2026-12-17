@@ -174,8 +174,8 @@ export function BakeryCartDrawer({
   }
 
   const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  const showDeliveryOption = Boolean(allowDelivery || allowWhatsAppOrdering);
-  const showTakeoutOption = Boolean(allowTakeout || allowWhatsAppOrdering);
+  const showDeliveryOption = Boolean(allowDelivery);
+  const showTakeoutOption = Boolean(allowTakeout) || !showDeliveryOption;
   const showSegmentedToggle = showDeliveryOption && showTakeoutOption;
   const showNotesArea = notesExpanded || orderNotes.trim().length > 0;
 
