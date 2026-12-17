@@ -17,6 +17,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:clean": "tsx -r dotenv/config scripts/reset-db.ts",
     "admin:manage": "tsx -r dotenv/config scripts/manage-superadmin.ts",
+    "ops:check-env": "tsx -r dotenv/config scripts/check-prod-env.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
@@ -50,6 +51,7 @@
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "resend": "^6.45.0",
     "sharp": "^0.35.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0",

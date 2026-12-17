@@ -1,22 +1,27 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://restro.adamind.co";
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://lumbral.shop";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/register", "/login"],
+        allow: ["/", "/login"],
         disallow: [
           "/dashboard",
           "/overview",
           "/catalogo",
-          "/orders",
-          "/tables",
+          "/menu",
+          "/landing",
           "/analytics",
-          "/whatsapp",
           "/configuraciones",
+          "/settings",
+          "/support",
+          "/onboarding",
+          "/reset-password",
+          "/preview",
+          "/a/g/s",
           "/api/",
         ],
       },
