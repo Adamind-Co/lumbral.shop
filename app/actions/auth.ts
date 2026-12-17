@@ -2,11 +2,12 @@
 
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { getEnv } from "@/lib/config/env";
-import { prisma } from "@/lib/prisma";
-import { tenantRepository } from "@/lib/repositories/tenant.repository";
-import { deleteSession, revalidateUserSession } from "@/lib/session";
+import { withPlatformAdmin } from "@/lib/db/rls";
+import { revalidateUserSession } from "@/lib/session";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
+import { consumeAdminPasswordResetTokenAndUpdatePassword } from "@/lib/password-reset";
+import { checkRateLimit, extractClientIpFromHeaders } from "@/lib/rate-limit";
+import { resolveSafeRedirectPath } from "@/lib/auth-redirect";
 
 const DB_UNAVAILABLE_MESSAGE =
   "No pudimos conectarnos con nuestros servidores. Por favor intenta de nuevo en unos minutos.";
@@ -26,28 +27,64 @@ export async function loginAction(
 ): Promise<AuthActionResult> {
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = formData.get("password") as string;
+  const redirectTarget = resolveSafeRedirectPath(formData.get("redirect") as string | null);
 
   if (!email || !password) {
     return { errors: { email: ["Email y contraseña requeridos"] } };
   }
 
+  const reqHeaders = await headers();
+  const ip = extractClientIpFromHeaders(reqHeaders);
+  const rl = checkRateLimit({
+    namespace: "auth-login",
+    key: `${ip}:${email}`,
+    limit: 10,
+    windowMs: 5 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return {
+      errors: {
+        email: [
+          `Demasiados intentos. Intenta nuevamente en ${rl.retryAfterSeconds} segundos.`,
+        ],
+      },
+    };
+  }
+
   try {
     const result = await auth.api.signInEmail({
       body: { email, password },
-      headers: await headers(),
+      headers: reqHeaders,
     });
 
     if (!result?.user) {
       return { errors: { email: ["Credenciales incorrectas. Verifica tu email y contraseña."] } };
     }
 
-    await prisma.user.update({
-      where: { id: result.user.id },
-      data: { lastLoginAt: new Date() },
-    });
+    const dbUser = await withPlatformAdmin((tx) =>
+      tx.user.findUnique({
+        where: { id: result.user.id },
+        select: { isBlocked: true },
+      })
+    );
+
+    if (dbUser?.isBlocked) {
+      return {
+        errors: {
+          email: ["Tu cuenta está bloqueada. Contacta al equipo de soporte."],
+        },
+      };
+    }
+
+    await withPlatformAdmin((tx) =>
+      tx.user.update({
+        where: { id: result.user.id },
+        data: { lastLoginAt: new Date() },
+      })
+    );
 
     revalidateUserSession(result.user.id);
-    return { success: true, redirectUrl: "/dashboard/inicio" };
+    return { success: true, redirectUrl: redirectTarget };
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
       return { message: DB_UNAVAILABLE_MESSAGE };
@@ -56,173 +93,63 @@ export async function loginAction(
   }
 }
 
-export type RestaurantAvailabilityResult = {
-  available: boolean;
-  isNameTaken: boolean;
-  isSlugTaken: boolean;
-  slug: string;
-  message?: string;
-};
-
-function normalizeSlug(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-export async function checkRestaurantAvailabilityAction(
-  restaurantName: string,
-  customSlug?: string
-): Promise<RestaurantAvailabilityResult> {
-  const trimmedName = (restaurantName ?? "").trim();
-  const slug = normalizeSlug(customSlug?.trim() ? customSlug : trimmedName);
-
-  if (!trimmedName || !slug) {
-    return {
-      available: false,
-      isNameTaken: false,
-      isSlugTaken: false,
-      slug: "",
-    };
-  }
-
-  try {
-    const { isNameTaken, isSlugTaken, available } =
-      await tenantRepository.checkNameAndSlugAvailability(trimmedName, slug);
-
-    let message = "Nombre y enlace disponibles";
-    if (isNameTaken && isSlugTaken) {
-      message = "Este nombre de negocio y su enlace ya están registrados.";
-    } else if (isNameTaken) {
-      message = "Este nombre de negocio ya está tomado.";
-    } else if (isSlugTaken) {
-      message = `El enlace "/restaurant/${slug}" ya está tomado. Prueba otro nombre.`;
-    }
-
-    return {
-      available,
-      isNameTaken,
-      isSlugTaken,
-      slug,
-      message,
-    };
-  } catch (err) {
-    console.error("checkRestaurantAvailabilityAction failed:", err);
-    return {
-      available: true,
-      isNameTaken: false,
-      isSlugTaken: false,
-      slug,
-    };
-  }
-}
-
-export async function registerAction(
+export async function completePasswordResetAction(
   _prev: AuthActionResult,
   formData: FormData
 ): Promise<AuthActionResult> {
-  const env = getEnv();
-  const name = formData.get("name") as string;
-  const email = (formData.get("email") as string)?.trim().toLowerCase();
-  const password = formData.get("password") as string;
-  const restaurantName = formData.get("restaurantName") as string;
-  const rawSlug = formData.get("slug") as string;
-  const slug = normalizeSlug(rawSlug || restaurantName || "");
-  const country = (formData.get("country") as string) || env.defaultCountry;
-  const whatsapp = formData.get("whatsapp") as string;
-  const monthlyOrders = (formData.get("monthlyOrders") as string) || "none";
+  const token = (formData.get("token") as string)?.trim() || "";
+  const password = (formData.get("password") as string) || "";
+  const confirmPassword = (formData.get("confirmPassword") as string) || "";
 
-  const errors: Record<string, string[]> = {};
-  if (!name?.trim()) errors.name = ["Nombre requerido"];
-  if (!email?.includes("@")) errors.email = ["Email inválido"];
-  if (!password || password.length < 6) errors.password = ["Mínimo 6 caracteres"];
-  if (!restaurantName?.trim()) errors.restaurantName = ["Nombre del restaurante requerido"];
-  if (!slug || !/^[a-z0-9-]+$/.test(slug)) errors.slug = ["Solo letras minúsculas, números y guiones"];
-
-  if (Object.keys(errors).length > 0) return { errors };
-
-  try {
-    const { available, isNameTaken } = await tenantRepository.checkNameAndSlugAvailability(
-      restaurantName.trim(),
-      slug
-    );
-    if (!available) {
-      const takenMsg = isNameTaken
-        ? `El nombre "${restaurantName.trim()}" ya está tomado. Prueba agregando tu ciudad o sede.`
-        : `El enlace "/restaurant/${slug}" ya está en uso. Prueba con otro nombre.`;
-      return {
-        errors: {
-          restaurantName: [takenMsg],
-          slug: [takenMsg],
-        },
-      };
-    }
-
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      return { errors: { email: ["Ya existe una cuenta con este email"] } };
-    }
-  } catch (dbError) {
-    console.error("registerAction: pre-signup DB check failed:", dbError);
-    if (isDatabaseUnavailableError(dbError)) return { message: DB_UNAVAILABLE_MESSAGE };
-    return { message: "Ocurrió un error inesperado. Intenta de nuevo." };
+  if (!token) {
+    return { message: "El enlace de restablecimiento es inválido o ha expirado." };
   }
 
-  await deleteSession();
+  const reqHeaders = await headers();
+  const ip = extractClientIpFromHeaders(reqHeaders);
+  const rl = checkRateLimit({
+    namespace: "auth-reset",
+    key: ip,
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return {
+      message: `Demasiados intentos. Intenta nuevamente en ${rl.retryAfterSeconds} segundos.`,
+    };
+  }
 
-  let createdUserId: string | null = null;
+  const errors: Record<string, string[]> = {};
+  if (password.length < 8) {
+    errors.password = ["La contraseña debe tener al menos 8 caracteres"];
+  }
+  if (password !== confirmPassword) {
+    errors.confirmPassword = ["Las contraseñas no coinciden"];
+  }
+  if (Object.keys(errors).length > 0) {
+    return { errors };
+  }
 
   try {
-    const signUpResult = await auth.api.signUpEmail({
-      body: {
-        email,
-        password,
-        name: name.trim(),
-      },
-      headers: await headers(),
+    const result = await consumeAdminPasswordResetTokenAndUpdatePassword({
+      rawToken: token,
+      newPassword: password,
     });
 
-    if (!signUpResult?.user?.id) {
-      return { message: "Error al crear la cuenta. Intenta de nuevo." };
-    }
-
-    createdUserId = signUpResult.user.id;
-
-    await tenantRepository.create({
-      userId: createdUserId,
-      attachToExistingUser: true,
-      userEmail: email,
-      userName: name.trim(),
-      name: restaurantName.trim(),
-      slug: slug.toLowerCase().trim(),
-      country,
-      phone: whatsapp,
-      onboarding: false,
-      monthlyOrders,
-    });
-
-    revalidateUserSession(createdUserId);
-
-    if (env.auth.requireEmailVerification && !signUpResult.token) {
-      return {
-        success: true,
-        message: `Te hemos enviado un correo de confirmación a ${email}. Por favor revisa tu bandeja de entrada para verificar tu cuenta y comenzar el onboarding.`,
-      };
-    }
-
-    return { success: true, redirectUrl: "/onboarding" };
+    revalidateUserSession(result.userId);
+    return {
+      success: true,
+      message: "Tu contraseña ha sido actualizada correctamente. Ya puedes iniciar sesión.",
+    };
   } catch (error) {
-    console.error("registerAction failed:", error);
-    if (createdUserId) {
-      await prisma.user.delete({ where: { id: createdUserId } }).catch(() => {});
+    if (isDatabaseUnavailableError(error)) {
+      return { message: DB_UNAVAILABLE_MESSAGE };
     }
-    if (isDatabaseUnavailableError(error)) return { message: DB_UNAVAILABLE_MESSAGE };
-    return { message: "Error creando el restaurante en la base de datos." };
+    return {
+      message:
+        error instanceof Error
+          ? error.message
+          : "El enlace de restablecimiento es inválido o ha expirado.",
+    };
   }
 }

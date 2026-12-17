@@ -79,8 +79,12 @@ export class SupabaseStorageAdapter implements StorageProvider {
       const rest = fileUrlOrKey.substring(idx + publicPrefix.length);
       const slashIdx = rest.indexOf("/");
       if (slashIdx !== -1) {
+        const parsedBucket = rest.substring(0, slashIdx);
+        if (parsedBucket !== this.bucket) {
+          throw new Error("Cross-bucket deletion is not permitted.");
+        }
         return {
-          bucket: rest.substring(0, slashIdx),
+          bucket: this.bucket,
           filePath: rest.substring(slashIdx + 1),
         };
       }

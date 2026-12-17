@@ -1,11 +1,26 @@
 "use server";
 
 import { getEnv } from "@/lib/config/env";
-import { prisma } from "@/lib/prisma";
-import { optimizeImageBuffer } from "@/lib/server-image";
+import { withTenant } from "@/lib/db/rls";
+import { isSuperAdmin } from "@/lib/admin-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { InvalidImageError, optimizeImageBuffer } from "@/lib/server-image";
 import { getSession } from "@/lib/session";
 import { getStorageProvider } from "@/lib/storage";
+import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { v4 as uuidv4 } from "uuid";
+
+const ADMIN_UPLOAD_FOLDERS = new Set(["payment-methods", "template-previews"]);
+const TENANT_UPLOAD_FOLDERS = new Set([
+  "catalogo",
+  "category",
+  "landing-hero",
+  "landing-popup",
+  "landing-slides",
+  "logos",
+  "logo",
+  "cover",
+]);
 
 export interface MediaAssetItem {
   id: string;
@@ -25,6 +40,52 @@ function normalizeAssetUrl(url: string): string {
   return url.trim();
 }
 
+function resolveStorageKeyFromInput(rawInput: string): string | null {
+  const trimmed = rawInput.trim();
+  if (!trimmed || trimmed.includes("\\")) return null;
+
+  let candidate = trimmed;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    try {
+      const parsed = new URL(trimmed);
+      const publicBase = getEnv().storage.publicBaseUrl;
+      if (publicBase) {
+        const baseParsed = new URL(publicBase);
+        if (parsed.hostname !== baseParsed.hostname) {
+          return null;
+        }
+        const basePath = baseParsed.pathname.replace(/\/$/, "");
+        if (basePath && parsed.pathname.startsWith(`${basePath}/`)) {
+          candidate = parsed.pathname.slice(basePath.length + 1);
+        } else {
+          candidate = parsed.pathname.replace(/^\/+/, "");
+        }
+      } else {
+        const publicMarker = "/storage/v1/object/public/";
+        const idx = parsed.pathname.indexOf(publicMarker);
+        if (idx !== -1) {
+          const rest = parsed.pathname.slice(idx + publicMarker.length);
+          const slashIdx = rest.indexOf("/");
+          candidate = slashIdx !== -1 ? rest.slice(slashIdx + 1) : "";
+        } else {
+          candidate = parsed.pathname.replace(/^\/+/, "");
+        }
+      }
+    } catch {
+      return null;
+    }
+  } else {
+    candidate = trimmed.replace(/^\/+/, "");
+  }
+
+  if (!candidate) return null;
+  const segments = candidate.split("/");
+  if (segments.some((seg) => !seg || seg === "." || seg === "..")) {
+    return null;
+  }
+  return candidate;
+}
+
 /**
  * Registers an uploaded image in MediaAsset, matching by (tenantId, url) to prevent duplicates.
  */
@@ -40,30 +101,32 @@ async function registerMediaAsset(params: {
   const normalizedUrl = normalizeAssetUrl(params.url);
   if (!normalizedUrl) return;
 
-  await prisma.mediaAsset.upsert({
-    where: {
-      tenantId_url: {
+  await withTenant(params.tenantId, (tx) =>
+    tx.mediaAsset.upsert({
+      where: {
+        tenantId_url: {
+          tenantId: params.tenantId,
+          url: normalizedUrl,
+        },
+      },
+      update: {
+        key: params.key,
+        folder: params.folder,
+        ...(params.fileName ? { fileName: params.fileName } : {}),
+        ...(params.mimeType ? { mimeType: params.mimeType } : {}),
+        ...(typeof params.sizeBytes === "number" ? { sizeBytes: params.sizeBytes } : {}),
+      },
+      create: {
         tenantId: params.tenantId,
         url: normalizedUrl,
+        key: params.key,
+        folder: params.folder,
+        fileName: params.fileName ?? null,
+        mimeType: params.mimeType ?? null,
+        sizeBytes: params.sizeBytes ?? null,
       },
-    },
-    update: {
-      key: params.key,
-      folder: params.folder,
-      ...(params.fileName ? { fileName: params.fileName } : {}),
-      ...(params.mimeType ? { mimeType: params.mimeType } : {}),
-      ...(typeof params.sizeBytes === "number" ? { sizeBytes: params.sizeBytes } : {}),
-    },
-    create: {
-      tenantId: params.tenantId,
-      url: normalizedUrl,
-      key: params.key,
-      folder: params.folder,
-      fileName: params.fileName ?? null,
-      mimeType: params.mimeType ?? null,
-      sizeBytes: params.sizeBytes ?? null,
-    },
-  });
+    })
+  );
 }
 
 /**
@@ -71,79 +134,135 @@ async function registerMediaAsset(params: {
  * so previously uploaded cloud images appear without duplicates.
  */
 async function syncExistingTenantMedia(tenantId: string) {
-  const [products, categories, tenant] = await Promise.all([
-    prisma.product.findMany({
-      where: { category: { catalog: { tenantId } } },
-      select: { name: true, imageUrl: true, imagesJson: true },
-    }),
-    prisma.category.findMany({
-      where: { catalog: { tenantId }, imageUrl: { not: null } },
-      select: { name: true, imageUrl: true },
-    }),
-    prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { logoUrl: true, coverUrl: true },
-    }),
-  ]);
+  await withTenant(tenantId, async (tx) => {
+    const [products, categories, tenant] = await Promise.all([
+      tx.product.findMany({
+        where: { category: { catalog: { tenantId } } },
+        select: { name: true, imageUrl: true, imagesJson: true },
+      }),
+      tx.category.findMany({
+        where: { catalog: { tenantId }, imageUrl: { not: null } },
+        select: { name: true, imageUrl: true },
+      }),
+      tx.tenant.findUnique({
+        where: { id: tenantId },
+        select: { logoUrl: true, coverUrl: true },
+      }),
+    ]);
 
-  const seenUrls = new Set<string>();
-  const toInsert: {
-    tenantId: string;
-    url: string;
-    key: string;
-    folder: string;
-    fileName: string | null;
-  }[] = [];
+    const seenUrls = new Set<string>();
+    const toInsert: {
+      tenantId: string;
+      url: string;
+      key: string;
+      folder: string;
+      fileName: string | null;
+    }[] = [];
 
-  const addCandidate = (rawUrl: string | null | undefined, folder: string, fileName: string | null) => {
-    if (!rawUrl || typeof rawUrl !== "string") return;
-    const url = normalizeAssetUrl(rawUrl);
-    if (!url || !url.startsWith("http") || seenUrls.has(url)) return;
-    seenUrls.add(url);
-    toInsert.push({
-      tenantId,
-      url,
-      key: url,
-      folder,
-      fileName,
-    });
-  };
+    const addCandidate = (
+      rawUrl: string | null | undefined,
+      folder: string,
+      fileName: string | null
+    ) => {
+      if (!rawUrl || typeof rawUrl !== "string") return;
+      const url = normalizeAssetUrl(rawUrl);
+      if (!url || !url.startsWith("http") || seenUrls.has(url)) return;
+      seenUrls.add(url);
+      toInsert.push({
+        tenantId,
+        url,
+        key: url,
+        folder,
+        fileName,
+      });
+    };
 
-  for (const product of products) {
-    addCandidate(product.imageUrl, "catalogo", product.name);
-    if (Array.isArray(product.imagesJson)) {
-      for (const img of product.imagesJson) {
-        if (typeof img === "string") {
-          addCandidate(img, "catalogo", product.name);
+    for (const product of products) {
+      addCandidate(product.imageUrl, "catalogo", product.name);
+      if (Array.isArray(product.imagesJson)) {
+        for (const img of product.imagesJson) {
+          if (typeof img === "string") {
+            addCandidate(img, "catalogo", product.name);
+          }
         }
       }
     }
-  }
 
-  for (const category of categories) {
-    addCandidate(category.imageUrl, "categorias", category.name);
-  }
+    for (const category of categories) {
+      addCandidate(category.imageUrl, "categorias", category.name);
+    }
 
-  if (tenant) {
-    addCandidate(tenant.logoUrl, "perfil", "Logo");
-    addCandidate(tenant.coverUrl, "perfil", "Portada");
-  }
+    if (tenant) {
+      addCandidate(tenant.logoUrl, "perfil", "Logo");
+      addCandidate(tenant.coverUrl, "perfil", "Portada");
+    }
 
-  if (toInsert.length > 0) {
-    await prisma.mediaAsset.createMany({
-      data: toInsert,
-      skipDuplicates: true,
-    });
-  }
+    if (toInsert.length > 0) {
+      await tx.mediaAsset.createMany({
+        data: toInsert,
+        skipDuplicates: true,
+      });
+    }
+  });
 }
 
 /**
  * Uploads an image through the configured StorageProvider (Supabase, S3/R2, Cloudinary)
- * under `{tenantId}/{folder}/{filename}` while enforcing size, MIME and extension rules from env,
- * and registers it in MediaAsset without duplicating existing URLs.
+ * under `{tenantId}/{folder}/{filename}` (or `platform/{folder}/{filename}` for SuperAdmin)
+ * while enforcing authentication, active subscription, folder allowlist, size, MIME, extension,
+ * and magic-byte validation.
  */
 export async function uploadImageAction(formData: FormData, folder: string) {
   try {
+    const safeFolder = (folder ?? "").replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (
+      !safeFolder ||
+      safeFolder.includes("..") ||
+      safeFolder.includes("\\") ||
+      safeFolder.includes("/")
+    ) {
+      return { error: "Carpeta de destino inválida" };
+    }
+
+    const isAdminFolder = ADMIN_UPLOAD_FOLDERS.has(safeFolder);
+    const isTenantFolder = TENANT_UPLOAD_FOLDERS.has(safeFolder);
+    if (!isAdminFolder && !isTenantFolder) {
+      return { error: "Carpeta de carga no permitida" };
+    }
+
+    let userId = "";
+    let tenantIdForAsset: string | null = null;
+    let keyPrefix = "";
+
+    if (isAdminFolder) {
+      const session = await getSession();
+      if (!session || !isSuperAdmin(session)) {
+        return { error: "No autorizado para subir archivos en esta carpeta" };
+      }
+      userId = session.userId;
+      keyPrefix = "platform/";
+    } else {
+      const guard = await requireActiveTenantSession();
+      if (!guard.ok) {
+        return { error: guard.error };
+      }
+      userId = guard.session.userId;
+      tenantIdForAsset = guard.session.tenantId;
+      keyPrefix = `${guard.session.tenantId}/`;
+    }
+
+    const rl = checkRateLimit({
+      namespace: "storage-upload",
+      key: userId,
+      limit: 30,
+      windowMs: 5 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return {
+        error: `Demasiadas subidas en poco tiempo. Espera ${rl.retryAfterSeconds} segundos.`,
+      };
+    }
+
     const file = formData.get("file") as File | null;
     if (!file) {
       return { error: "No se proporcionó ningún archivo" };
@@ -151,7 +270,7 @@ export async function uploadImageAction(formData: FormData, folder: string) {
 
     const { storage: storageEnv } = getEnv();
 
-    if (file.size > storageEnv.maxFileSizeBytes) {
+    if (file.size <= 0 || file.size > storageEnv.maxFileSizeBytes) {
       const maxMb = (storageEnv.maxFileSizeBytes / (1024 * 1024)).toFixed(1);
       return { error: `El archivo excede el tamaño máximo permitido (${maxMb} MB).` };
     }
@@ -162,29 +281,25 @@ export async function uploadImageAction(formData: FormData, folder: string) {
     const isValidMime = storageEnv.allowedMimeTypes.includes(mimeType);
     const isValidExt = storageEnv.allowedExtensions.includes(fileExt);
 
-    if (!isValidMime && !isValidExt) {
+    if (!isValidMime || !isValidExt || mimeType === "image/svg+xml" || fileExt === "svg") {
       return {
-        error: "Formato no permitido. Solo se permiten imágenes (PNG, JPG, WEBP, GIF, SVG).",
+        error: "Formato no permitido. Solo se permiten imágenes (PNG, JPG, WEBP, GIF).",
       };
     }
-
-    const session = await getSession();
-    const tenantPrefix = session?.tenantId ? `${session.tenantId}/` : "";
-    const safeFolder = folder.replace(/^\/+|\/+$/g, "") || "catalogo";
 
     const arrayBuffer = await file.arrayBuffer();
     const rawBody = Buffer.from(arrayBuffer);
 
     const processed = await optimizeImageBuffer({
       body: rawBody,
-      mimeType: mimeType || "image/jpeg",
-      ext: fileExt || "png",
+      mimeType,
+      ext: fileExt,
       fileName: file.name || "image",
       folder: safeFolder,
     });
 
     const fileName = `${uuidv4()}.${processed.ext || "webp"}`;
-    const key = `${tenantPrefix}${safeFolder}/${fileName}`;
+    const key = `${keyPrefix}${safeFolder}/${fileName}`;
 
     const provider = getStorageProvider();
     const result = await provider.upload({
@@ -194,10 +309,10 @@ export async function uploadImageAction(formData: FormData, folder: string) {
       cacheControl: "3600",
     });
 
-    if (session?.tenantId) {
+    if (tenantIdForAsset) {
       try {
         await registerMediaAsset({
-          tenantId: session.tenantId,
+          tenantId: tenantIdForAsset,
           url: result.publicUrl,
           key: result.key,
           folder: safeFolder,
@@ -212,6 +327,9 @@ export async function uploadImageAction(formData: FormData, folder: string) {
 
     return { publicUrl: result.publicUrl, key: result.key, provider: result.provider };
   } catch (error) {
+    if (error instanceof InvalidImageError) {
+      return { error: error.message };
+    }
     console.error("Unexpected error during upload:", error);
     return { error: "Error inesperado al subir la imagen" };
   }
@@ -230,22 +348,26 @@ export async function listTenantMediaAction(folder?: string): Promise<{
       return { assets: [], error: "Sesión no autorizada" };
     }
 
-    const existingCount = await prisma.mediaAsset.count({
-      where: { tenantId: session.tenantId },
-    });
+    const existingCount = await withTenant(session.tenantId, (tx) =>
+      tx.mediaAsset.count({
+        where: { tenantId: session.tenantId },
+      })
+    );
 
     if (existingCount === 0) {
       await syncExistingTenantMedia(session.tenantId);
     }
 
-    const rows = await prisma.mediaAsset.findMany({
-      where: {
-        tenantId: session.tenantId,
-        ...(folder && folder !== "all" ? { folder } : {}),
-      },
-      orderBy: { createdAt: "desc" },
-      take: 150,
-    });
+    const rows = await withTenant(session.tenantId, (tx) =>
+      tx.mediaAsset.findMany({
+        where: {
+          tenantId: session.tenantId,
+          ...(folder && folder !== "all" ? { folder } : {}),
+        },
+        orderBy: { createdAt: "desc" },
+        take: 150,
+      })
+    );
 
     const uniqueByUrl = new Map<string, MediaAssetItem>();
     for (const row of rows) {
@@ -271,14 +393,36 @@ export async function listTenantMediaAction(folder?: string): Promise<{
 }
 
 /**
- * Deletes an uploaded image through the configured StorageProvider by its public URL or key.
+ * Deletes an uploaded image through the configured StorageProvider, strictly enforcing
+ * authentication and tenant key ownership (unless SuperAdmin).
  */
 export async function deleteImageAction(publicUrlOrKey: string) {
   try {
-    if (!publicUrlOrKey) return { success: false, message: "URL no proporcionada" };
+    const session = await getSession();
+    if (!session) {
+      return { success: false, message: "Sesión no autorizada" };
+    }
+    if (!publicUrlOrKey) {
+      return { success: false, message: "URL no proporcionada" };
+    }
+
+    const resolvedKey = resolveStorageKeyFromInput(publicUrlOrKey);
+    if (!resolvedKey) {
+      return { success: false, message: "Ruta de archivo inválida" };
+    }
+
+    if (!isSuperAdmin(session)) {
+      const guard = await requireActiveTenantSession();
+      if (!guard.ok) {
+        return { success: false, message: guard.error };
+      }
+      if (!resolvedKey.startsWith(`${guard.session.tenantId}/`)) {
+        return { success: false, message: "No tienes permisos para eliminar este archivo" };
+      }
+    }
 
     const provider = getStorageProvider();
-    const success = await provider.delete(publicUrlOrKey);
+    const success = await provider.delete(resolvedKey);
     return { success };
   } catch (error) {
     console.error("Error deleting storage file:", error);
@@ -295,47 +439,74 @@ export async function deleteTenantMediaAction(assetId: string): Promise<{
   message?: string;
 }> {
   try {
-    const session = await getSession();
-    if (!session?.tenantId) {
-      return { success: false, message: "Sesión no autorizada" };
+    const guard = await requireActiveTenantSession();
+    if (!guard.ok) {
+      return { success: false, message: guard.error };
     }
+    const tenantId = guard.session.tenantId;
 
-    const asset = await prisma.mediaAsset.findFirst({
-      where: { id: assetId, tenantId: session.tenantId },
+    const { asset, usedInCatalogOrProfile } = await withTenant(tenantId, async (tx) => {
+      const foundAsset = await tx.mediaAsset.findFirst({
+        where: { id: assetId, tenantId },
+      });
+      if (!foundAsset) {
+        return { asset: null, usedInCatalogOrProfile: false };
+      }
+
+      const targetUrl = normalizeAssetUrl(foundAsset.url);
+
+      const [products, categoryCount, tenantMatch, landingConfig] = await Promise.all([
+        tx.product.findMany({
+          where: { category: { catalog: { tenantId } } },
+          select: { imageUrl: true, imagesJson: true },
+        }),
+        tx.category.count({
+          where: { catalog: { tenantId }, imageUrl: targetUrl },
+        }),
+        tx.tenant.findFirst({
+          where: {
+            id: tenantId,
+            OR: [{ logoUrl: targetUrl }, { coverUrl: targetUrl }],
+          },
+          select: { id: true },
+        }),
+        tx.landingConfig.findUnique({
+          where: { tenantId },
+          select: {
+            heroConfig: true,
+            slidesConfig: true,
+            settingsConfig: true,
+            draftConfig: true,
+          },
+        }),
+      ]);
+
+      const usedInProducts = products.some((p) => {
+        if (p.imageUrl && normalizeAssetUrl(p.imageUrl) === targetUrl) return true;
+        if (Array.isArray(p.imagesJson)) {
+          return p.imagesJson.some(
+            (u) => typeof u === "string" && normalizeAssetUrl(u) === targetUrl
+          );
+        }
+        return false;
+      });
+
+      const usedInLanding = landingConfig
+        ? JSON.stringify(landingConfig).includes(targetUrl)
+        : false;
+
+      return {
+        asset: foundAsset,
+        usedInCatalogOrProfile:
+          usedInProducts || categoryCount > 0 || Boolean(tenantMatch) || usedInLanding,
+      };
     });
 
     if (!asset) {
       return { success: false, message: "Imagen no encontrada en tu galería" };
     }
 
-    const targetUrl = normalizeAssetUrl(asset.url);
-
-    const [products, categoryCount, tenantMatch] = await Promise.all([
-      prisma.product.findMany({
-        where: { category: { catalog: { tenantId: session.tenantId } } },
-        select: { imageUrl: true, imagesJson: true },
-      }),
-      prisma.category.count({
-        where: { catalog: { tenantId: session.tenantId }, imageUrl: targetUrl },
-      }),
-      prisma.tenant.findFirst({
-        where: {
-          id: session.tenantId,
-          OR: [{ logoUrl: targetUrl }, { coverUrl: targetUrl }],
-        },
-        select: { id: true },
-      }),
-    ]);
-
-    const usedInProducts = products.some((p) => {
-      if (p.imageUrl && normalizeAssetUrl(p.imageUrl) === targetUrl) return true;
-      if (Array.isArray(p.imagesJson)) {
-        return p.imagesJson.some((u) => typeof u === "string" && normalizeAssetUrl(u) === targetUrl);
-      }
-      return false;
-    });
-
-    if (usedInProducts || categoryCount > 0 || tenantMatch) {
+    if (usedInCatalogOrProfile) {
       return {
         success: false,
         inUse: true,
@@ -345,7 +516,9 @@ export async function deleteTenantMediaAction(assetId: string): Promise<{
 
     const provider = getStorageProvider();
     await provider.delete(asset.url);
-    await prisma.mediaAsset.delete({ where: { id: asset.id } });
+    await withTenant(tenantId, (tx) =>
+      tx.mediaAsset.delete({ where: { id: asset.id } })
+    );
 
     return { success: true };
   } catch (error) {

@@ -1,5 +1,12 @@
 import sharp from "sharp";
 
+export class InvalidImageError extends Error {
+  constructor(message = "El archivo no es una imagen válida o está dañado.") {
+    super(message);
+    this.name = "InvalidImageError";
+  }
+}
+
 export interface OptimizeImageInput {
   body: Buffer;
   mimeType: string;
@@ -17,8 +24,7 @@ export interface OptimizeImageResult {
   optimized: boolean;
 }
 
-const PASSTHROUGH_MIME_TYPES = new Set(["image/svg+xml", "image/gif"]);
-const PASSTHROUGH_EXTENSIONS = new Set(["svg", "gif"]);
+const SUPPORTED_RASTER_FORMATS = new Set(["jpeg", "png", "webp", "gif"]);
 
 const FOLDER_MAX_WIDTH: Record<string, number> = {
   "payment-methods": 800,
@@ -28,6 +34,9 @@ const FOLDER_MAX_WIDTH: Record<string, number> = {
   "landing-slides": 1920,
   category: 1400,
   catalogo: 1600,
+  logos: 800,
+  logo: 800,
+  cover: 1920,
 };
 
 const DEFAULT_MAX_WIDTH = 1600;
@@ -47,8 +56,8 @@ function replaceExtension(fileName: string, newExt: string): string {
 }
 
 /**
- * Optimizes raster images on the server using sharp (EXIF auto-rotate, Lanczos3 resize,
- * and high-quality WebP encoding). Preserves SVGs, GIFs, and falls back safely on error.
+ * Validates image magic bytes with sharp (fail-closed) and optimizes raster images
+ * (EXIF auto-rotate, resize, WebP encoding). Rejects SVGs and corrupted/non-image payloads.
  */
 export async function optimizeImageBuffer(
   input: OptimizeImageInput
@@ -56,12 +65,29 @@ export async function optimizeImageBuffer(
   const mime = input.mimeType.toLowerCase().trim();
   const ext = input.ext.toLowerCase().trim();
 
-  if (PASSTHROUGH_MIME_TYPES.has(mime) || PASSTHROUGH_EXTENSIONS.has(ext)) {
+  if (mime === "image/svg+xml" || ext === "svg") {
+    throw new InvalidImageError("Por seguridad, los archivos SVG no están permitidos.");
+  }
+
+  let detectedFormat: string | undefined;
+  try {
+    const metadata = await sharp(input.body, { failOn: "error" }).metadata();
+    detectedFormat = metadata.format;
+  } catch {
+    throw new InvalidImageError("El archivo no es una imagen válida o está dañado.");
+  }
+
+  if (!detectedFormat || !SUPPORTED_RASTER_FORMATS.has(detectedFormat)) {
+    throw new InvalidImageError("Formato de imagen no soportado.");
+  }
+
+  // Preserve verified GIFs without converting to static WebP (animación)
+  if (detectedFormat === "gif") {
     return {
       body: input.body,
-      mimeType: mime || `image/${ext || "svg+xml"}`,
-      ext: ext || "svg",
-      fileName: input.fileName,
+      mimeType: "image/gif",
+      ext: "gif",
+      fileName: replaceExtension(input.fileName, "gif"),
       sizeBytes: input.body.length,
       optimized: false,
     };
@@ -84,12 +110,12 @@ export async function optimizeImageBuffer(
     const optimizedBuffer = await pipeline.toBuffer();
 
     // Avoid bloating an already-WebP image that did not need downscaling
-    if (mime === "image/webp" && optimizedBuffer.length >= input.body.length) {
+    if (detectedFormat === "webp" && optimizedBuffer.length >= input.body.length) {
       return {
         body: input.body,
-        mimeType: mime,
+        mimeType: "image/webp",
         ext: "webp",
-        fileName: input.fileName,
+        fileName: replaceExtension(input.fileName, "webp"),
         sizeBytes: input.body.length,
         optimized: false,
       };
@@ -103,15 +129,7 @@ export async function optimizeImageBuffer(
       sizeBytes: optimizedBuffer.length,
       optimized: true,
     };
-  } catch (error) {
-    console.warn("sharp optimization failed, uploading original image:", error);
-    return {
-      body: input.body,
-      mimeType: mime || "image/jpeg",
-      ext: ext || "jpg",
-      fileName: input.fileName,
-      sizeBytes: input.body.length,
-      optimized: false,
-    };
+  } catch {
+    throw new InvalidImageError("No se pudo procesar la imagen subida.");
   }
 }
