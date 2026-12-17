@@ -188,7 +188,7 @@ export function UrbanCartDrawer({
               <div className={styles.sectionBlock}>
                 <span className={styles.sectionHeading}>Entrega</span>
                 <div className={styles.radioGroup}>
-                  {(allowDelivery || allowWhatsAppOrdering) && (
+                  {Boolean(allowDelivery) && (
                     <button
                       type="button"
                       onClick={() => setOrderType("DELIVERY")}
@@ -208,7 +208,7 @@ export function UrbanCartDrawer({
                     </button>
                   )}
 
-                  {(allowTakeout || allowWhatsAppOrdering) && (
+                  {(Boolean(allowTakeout) || !allowDelivery) && (
                     <button
                       type="button"
                       onClick={() => setOrderType("TAKEOUT")}

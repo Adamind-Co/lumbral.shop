@@ -7,11 +7,11 @@ import { calculateSubscriptionTime } from "@/lib/subscription-utils";
 import styles from "./SubscriptionGraceBanner.module.css";
 
 interface Props {
+  isLockedOut?: boolean;
   subscription?: {
     status?: string | null;
     currentPeriodStart?: Date | string | null;
     currentPeriodEnd?: Date | string | null;
-    trialEndsAt?: Date | string | null;
     plan?: {
       key: string;
       label: string;
@@ -19,29 +19,29 @@ interface Props {
   } | null;
 }
 
-export function SubscriptionGraceBanner({ subscription }: Props) {
+export function SubscriptionGraceBanner({ subscription, isLockedOut = false }: Props) {
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed || !subscription) return null;
+  if ((!isLockedOut && dismissed) || !subscription) return null;
 
-  const planKey = subscription.plan?.key ?? "STARTER";
-  // Starter is free and indefinite — no warning needed
-  if (planKey === "STARTER") return null;
-
+  const planKey = subscription.plan?.key ?? "EMPRENDEDOR";
   const calc = calculateSubscriptionTime({
     currentPeriodStart: subscription.currentPeriodStart,
     currentPeriodEnd: subscription.currentPeriodEnd,
-    trialEndsAt: subscription.trialEndsAt,
     status: subscription.status,
     planKey,
   });
 
-  // Only render for grace period or hard expired
-  if (calc.urgencyStatus !== "GRACE_PERIOD" && calc.urgencyStatus !== "EXPIRED") {
+  if (
+    calc.urgencyStatus !== "GRACE_PERIOD" &&
+    calc.urgencyStatus !== "EXPIRED" &&
+    calc.urgencyStatus !== "SUSPENDED"
+  ) {
     return null;
   }
 
   const isGrace = calc.urgencyStatus === "GRACE_PERIOD";
+  const isDemo = planKey === "DEMO";
   const daysLeft = calc.daysRemainingInGrace ?? 7;
 
   return (
@@ -57,14 +57,18 @@ export function SubscriptionGraceBanner({ subscription }: Props) {
           <h4 className={styles.title}>
             {isGrace
               ? "Periodo de gracia activo: Tu suscripción ha vencido"
+              : isDemo
+              ? "Tu período Demo ha finalizado"
               : "Suscripción suspendida: Periodo de gracia finalizado"}
           </h4>
           <p className={styles.description}>
             {isGrace
               ? `Tu cuenta dispone de un periodo de tolerancia de 7 días. Te quedan ${daysLeft} ${
                   daysLeft === 1 ? "día" : "días"
-                } de gracia para renovar tu suscripción antes de la suspensión de tus pedidos y funciones.`
-              : "El periodo de tolerancia de 7 días ha expirado. Renueva o actualiza tu suscripción para rehabilitar el acceso a todas las operaciones de tu restaurante."}
+                } de gracia para renovar tu plan antes de pausar tu tienda.`
+              : isDemo
+              ? "Activa el Plan Emprendedor para mantener tu catálogo público y pedidos por WhatsApp activos."
+              : "El periodo de tolerancia ha expirado. Renueva tu Plan Emprendedor para rehabilitar tu tienda."}
           </p>
         </div>
       </div>
@@ -83,17 +87,19 @@ export function SubscriptionGraceBanner({ subscription }: Props) {
           Reportar novedad
         </Link>
         <Link href="/dashboard/plan" className={styles.renewBtn}>
-          <span>{isGrace ? "Renovar suscripción" : "Actualizar plan"}</span>
+          <span>{isGrace ? "Renovar suscripción" : "Activar plan"}</span>
           <ArrowRight size={14} />
         </Link>
-        <button
-          type="button"
-          className={styles.dismissBtn}
-          title="Descartar aviso temporalmente"
-          onClick={() => setDismissed(true)}
-        >
-          <X size={16} />
-        </button>
+        {!isLockedOut && (
+          <button
+            type="button"
+            className={styles.dismissBtn}
+            title="Descartar aviso temporalmente"
+            onClick={() => setDismissed(true)}
+          >
+            <X size={16} />
+          </button>
+        )}
       </div>
     </div>
   );

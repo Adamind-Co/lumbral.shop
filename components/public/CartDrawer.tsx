@@ -53,6 +53,9 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
+  const showDeliveryOption = Boolean(allowDelivery);
+  const showTakeoutOption = Boolean(allowTakeout) || !showDeliveryOption;
+
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.drawer} onClick={(e) => e.stopPropagation()}>
@@ -76,7 +79,7 @@ export function CartDrawer({
                   ¿CÓMO DESEAS RECIBIR TU PEDIDO?
                 </label>
                 <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                  {(allowTakeout || allowWhatsAppOrdering) && (
+                  {showTakeoutOption && (
                     <button
                       type="button"
                       onClick={() => setOrderType("TAKEOUT")}
@@ -99,7 +102,7 @@ export function CartDrawer({
                       <ShoppingBag size={15} /> Para Recoger
                     </button>
                   )}
-                  {(allowDelivery || allowWhatsAppOrdering) && (
+                  {showDeliveryOption && (
                     <button
                       type="button"
                       onClick={() => setOrderType("DELIVERY")}

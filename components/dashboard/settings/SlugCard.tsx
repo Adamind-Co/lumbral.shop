@@ -39,7 +39,7 @@ export function SlugCard({ slug }: SlugCardProps) {
       </div>
 
       <p className={styles.cardSub} style={{ marginBottom: 16 }}>
-        Esta es la dirección pública de tu página Luma para compartir en tus redes sociales o por WhatsApp.
+        Esta es la dirección pública de tu catálogo Lumbral para compartir en tus redes sociales o por WhatsApp.
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -110,7 +110,7 @@ export function SlugCard({ slug }: SlugCardProps) {
               }}
             >
               <ExternalLink size={16} />
-              Abrir carta
+              Ver tienda
             </a>
           </div>
         </div>
@@ -126,7 +126,7 @@ export function SlugCard({ slug }: SlugCardProps) {
             lineHeight: 1.5,
           }}
         >
-          <strong style={{ color: "#334155" }}>Para tus clientes:</strong> Puedes pegar este enlace en tu perfil de Instagram, enviarlo por chat de WhatsApp a tus clientes habituales o imprimirlo en tus cartas físicas.
+          <strong style={{ color: "#334155" }}>Para tus clientes:</strong> Puedes pegar este enlace en tu perfil de Instagram, enviarlo por chat de WhatsApp a tus clientes habituales o compartirlo como código QR en tu punto de venta.
         </div>
       </div>
     </div>

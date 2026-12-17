@@ -1,7 +1,7 @@
 const RAW_CATALOG_BASE_URL =
   process.env.NEXT_PUBLIC_CATALOG_BASE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
-  "luma.adamind.cloud";
+  "lumbral.shop";
 
 export const CATALOG_BASE_DOMAIN = RAW_CATALOG_BASE_URL.replace(
   /^https?:\/\//,
@@ -16,7 +16,7 @@ const CATALOG_ORIGIN = /^https?:\/\//i.test(RAW_CATALOG_BASE_URL)
   ? RAW_CATALOG_BASE_URL.replace(/\/+$/, "")
   : `https://${CATALOG_BASE_DOMAIN}`;
 
-/** Display URL without protocol, e.g. `luma.adamind.cloud/mi-negocio`. */
+/** Display URL without protocol, e.g. `lumbral.shop/mi-negocio`. */
 export function buildCatalogDisplayUrl(slug: string): string {
   return `${CATALOG_BASE_DOMAIN}${CATALOG_PATH_PREFIX}/${slug}`;
 }

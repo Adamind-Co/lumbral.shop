@@ -75,39 +75,68 @@ function projectLightCategories(categories: LumaCatalogCategory[]): LumaCatalogC
 }
 
 export function isTenantSubscriptionLockedOut(tenant: {
+  slug?: string | null;
   subscription?: {
     status?: string | null;
     currentPeriodStart?: Date | string | null;
     currentPeriodEnd?: Date | string | null;
-    trialEndsAt?: Date | string | null;
     plan?: { key?: string | null } | null;
   } | null;
 }): boolean {
-  if (!tenant.subscription) return false;
+  if (!tenant.subscription) {
+    return tenant.slug !== "luma-platform";
+  }
   const sub = tenant.subscription;
   const planKey = sub.plan?.key ?? "EMPRENDEDOR";
   const status = (sub.status || "ACTIVE").toUpperCase();
-  if (planKey === "EMPRENDEDOR" && status !== "CANCELLED") return false;
+
+  if (status === "SUSPENDED" || status === "CANCELLED" || status === "EXPIRED" || status === "PAST_DUE") {
+    return true;
+  }
 
   const calc = calculateSubscriptionTime({
     currentPeriodStart: sub.currentPeriodStart,
     currentPeriodEnd: sub.currentPeriodEnd,
-    trialEndsAt: sub.trialEndsAt,
     status: sub.status,
     planKey,
   });
   return Boolean(calc.isLockedOut);
 }
 
+export type StorefrontLookupResult =
+  | { status: "active"; data: StorefrontPageData }
+  | { status: "paused"; storeName: string }
+  | { status: "not_found" };
+
+export type StorefrontProductLookupResult =
+  | { status: "active"; data: StorefrontProductData }
+  | { status: "paused"; storeName: string }
+  | { status: "not_found" };
+
+async function resolveStorefrontLanding(
+  tenant: NonNullable<Awaited<ReturnType<typeof getCachedTenantBySlug>>>,
+  landing: Awaited<ReturnType<typeof getCachedPublicLanding>>
+) {
+  return paymentMethodRepository.enrichLandingPayload(
+    landing ??
+      buildDefaultLandingPayload(
+        tenant.name,
+        tenant.brandColor ?? "#4F46E5",
+        tenant.accentColor ?? "#0D9488"
+      )
+  );
+}
+
 /**
- * Unified cached storefront loader for /[slug].
- * Deduplicates per-request via React `cache()` and uses tag-cached repository calls underneath.
- * Projects lightweight catalog cards to minimize RSC payload size on the buyer's device.
+ * Resolves a public storefront lookup distinguishing between missing slug and paused/locked tenant.
  */
-export const getStorefrontData = cache(
-  async (slug: string): Promise<StorefrontPageData | null> => {
+export const getStorefrontLookup = cache(
+  async (slug: string): Promise<StorefrontLookupResult> => {
     const tenant = await getCachedTenantBySlug(slug);
-    if (!tenant || !tenant.isActive || isTenantSubscriptionLockedOut(tenant)) return null;
+    if (!tenant) return { status: "not_found" };
+    if (!tenant.isActive || isTenantSubscriptionLockedOut(tenant)) {
+      return { status: "paused", storeName: tenant.name };
+    }
 
     const [menu, landing] = await Promise.all([
       getCachedPublicMenu(tenant.id),
@@ -117,31 +146,41 @@ export const getStorefrontData = cache(
     const fullCategories = buildCatalogCategoriesFromMenu(menu);
     const categories = projectLightCategories(fullCategories);
     const tenantContext = buildLumaTenantContext(tenant);
-
-    const resolvedLanding = await paymentMethodRepository.enrichLandingPayload(
-      landing ??
-        buildDefaultLandingPayload(
-          tenant.name,
-          tenant.brandColor ?? "#4F46E5",
-          tenant.accentColor ?? "#0D9488"
-        )
-    );
+    const resolvedLanding = await resolveStorefrontLanding(tenant, landing);
 
     return {
-      tenant: tenantContext,
-      landing: resolvedLanding,
-      categories,
+      status: "active",
+      data: {
+        tenant: tenantContext,
+        landing: resolvedLanding,
+        categories,
+      },
     };
   }
 );
 
 /**
- * Unified cached product detail loader for /[slug]/a/[productSlug].
+ * Unified cached storefront loader for /[slug].
+ * Deduplicates per-request via React `cache()` and uses tag-cached repository calls underneath.
+ * Projects lightweight catalog cards to minimize RSC payload size on the buyer's device.
  */
-export const getStorefrontProductData = cache(
-  async (slug: string, productSlug: string): Promise<StorefrontProductData | null> => {
+export const getStorefrontData = cache(
+  async (slug: string): Promise<StorefrontPageData | null> => {
+    const lookup = await getStorefrontLookup(slug);
+    return lookup.status === "active" ? lookup.data : null;
+  }
+);
+
+/**
+ * Resolves a public product detail lookup distinguishing missing slug/product vs paused tenant.
+ */
+export const getStorefrontProductLookup = cache(
+  async (slug: string, productSlug: string): Promise<StorefrontProductLookupResult> => {
     const tenant = await getCachedTenantBySlug(slug);
-    if (!tenant || !tenant.isActive || isTenantSubscriptionLockedOut(tenant)) return null;
+    if (!tenant) return { status: "not_found" };
+    if (!tenant.isActive || isTenantSubscriptionLockedOut(tenant)) {
+      return { status: "paused", storeName: tenant.name };
+    }
 
     const [menu, landing] = await Promise.all([
       getCachedPublicMenu(tenant.id),
@@ -151,7 +190,7 @@ export const getStorefrontProductData = cache(
     const categories = buildCatalogCategoriesFromMenu(menu);
     const allItems = flattenCatalogItems(categories);
     const matched = findCatalogItemBySlug(allItems, productSlug);
-    if (!matched) return null;
+    if (!matched) return { status: "not_found" };
 
     const relatedItems = allItems
       .filter(
@@ -164,20 +203,26 @@ export const getStorefrontProductData = cache(
       .slice(0, 4)
       .map(projectLightItem);
 
-    const resolvedLanding = await paymentMethodRepository.enrichLandingPayload(
-      landing ??
-        buildDefaultLandingPayload(
-          tenant.name,
-          tenant.brandColor ?? "#4F46E5",
-          tenant.accentColor ?? "#0D9488"
-        )
-    );
+    const resolvedLanding = await resolveStorefrontLanding(tenant, landing);
 
     return {
-      tenant: buildLumaTenantContext(tenant),
-      landing: resolvedLanding,
-      item: matched,
-      relatedItems,
+      status: "active",
+      data: {
+        tenant: buildLumaTenantContext(tenant),
+        landing: resolvedLanding,
+        item: matched,
+        relatedItems,
+      },
     };
+  }
+);
+
+/**
+ * Unified cached product detail loader for /[slug]/a/[productSlug].
+ */
+export const getStorefrontProductData = cache(
+  async (slug: string, productSlug: string): Promise<StorefrontProductData | null> => {
+    const lookup = await getStorefrontProductLookup(slug, productSlug);
+    return lookup.status === "active" ? lookup.data : null;
   }
 );
