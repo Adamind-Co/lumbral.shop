@@ -29,14 +29,12 @@ export type AggregateProduct = {
 export type ProductAvgAggregateOutputType = {
   price: number | null
   compareAtPrice: number | null
-  stockQuantity: number | null
   sortOrder: number | null
 }
 
 export type ProductSumAggregateOutputType = {
   price: number | null
   compareAtPrice: number | null
-  stockQuantity: number | null
   sortOrder: number | null
 }
 
@@ -51,12 +49,9 @@ export type ProductMinAggregateOutputType = {
   price: number | null
   compareAtPrice: number | null
   imageUrl: string | null
-  sku: string | null
-  stockQuantity: number | null
   isAvailable: boolean | null
   isHighlighted: boolean | null
   sortOrder: number | null
-  tags: string | null
 }
 
 export type ProductMaxAggregateOutputType = {
@@ -70,12 +65,9 @@ export type ProductMaxAggregateOutputType = {
   price: number | null
   compareAtPrice: number | null
   imageUrl: string | null
-  sku: string | null
-  stockQuantity: number | null
   isAvailable: boolean | null
   isHighlighted: boolean | null
   sortOrder: number | null
-  tags: string | null
 }
 
 export type ProductCountAggregateOutputType = {
@@ -92,13 +84,9 @@ export type ProductCountAggregateOutputType = {
   imagesJson: number
   discountJson: number
   detailsJson: number
-  galleryUrls: number
-  sku: number
-  stockQuantity: number
   isAvailable: number
   isHighlighted: number
   sortOrder: number
-  tags: number
   _all: number
 }
 
@@ -106,14 +94,12 @@ export type ProductCountAggregateOutputType = {
 export type ProductAvgAggregateInputType = {
   price?: true
   compareAtPrice?: true
-  stockQuantity?: true
   sortOrder?: true
 }
 
 export type ProductSumAggregateInputType = {
   price?: true
   compareAtPrice?: true
-  stockQuantity?: true
   sortOrder?: true
 }
 
@@ -128,12 +114,9 @@ export type ProductMinAggregateInputType = {
   price?: true
   compareAtPrice?: true
   imageUrl?: true
-  sku?: true
-  stockQuantity?: true
   isAvailable?: true
   isHighlighted?: true
   sortOrder?: true
-  tags?: true
 }
 
 export type ProductMaxAggregateInputType = {
@@ -147,12 +130,9 @@ export type ProductMaxAggregateInputType = {
   price?: true
   compareAtPrice?: true
   imageUrl?: true
-  sku?: true
-  stockQuantity?: true
   isAvailable?: true
   isHighlighted?: true
   sortOrder?: true
-  tags?: true
 }
 
 export type ProductCountAggregateInputType = {
@@ -169,13 +149,9 @@ export type ProductCountAggregateInputType = {
   imagesJson?: true
   discountJson?: true
   detailsJson?: true
-  galleryUrls?: true
-  sku?: true
-  stockQuantity?: true
   isAvailable?: true
   isHighlighted?: true
   sortOrder?: true
-  tags?: true
   _all?: true
 }
 
@@ -279,13 +255,9 @@ export type ProductGroupByOutputType = {
   imagesJson: runtime.JsonValue | null
   discountJson: runtime.JsonValue | null
   detailsJson: runtime.JsonValue | null
-  galleryUrls: string[]
-  sku: string | null
-  stockQuantity: number | null
   isAvailable: boolean
   isHighlighted: boolean
   sortOrder: number
-  tags: string | null
   _count: ProductCountAggregateOutputType | null
   _avg: ProductAvgAggregateOutputType | null
   _sum: ProductSumAggregateOutputType | null
@@ -325,15 +297,10 @@ export type ProductWhereInput = {
   imagesJson?: Prisma.JsonNullableFilter<"Product">
   discountJson?: Prisma.JsonNullableFilter<"Product">
   detailsJson?: Prisma.JsonNullableFilter<"Product">
-  galleryUrls?: Prisma.StringNullableListFilter<"Product">
-  sku?: Prisma.StringNullableFilter<"Product"> | string | null
-  stockQuantity?: Prisma.IntNullableFilter<"Product"> | number | null
   isAvailable?: Prisma.BoolFilter<"Product"> | boolean
   isHighlighted?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
-  tags?: Prisma.StringNullableFilter<"Product"> | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
-  orderItems?: Prisma.OrderItemListRelationFilter
   optionGroups?: Prisma.ProductOptionGroupListRelationFilter
 }
 
@@ -351,15 +318,10 @@ export type ProductOrderByWithRelationInput = {
   imagesJson?: Prisma.SortOrderInput | Prisma.SortOrder
   discountJson?: Prisma.SortOrderInput | Prisma.SortOrder
   detailsJson?: Prisma.SortOrderInput | Prisma.SortOrder
-  galleryUrls?: Prisma.SortOrder
-  sku?: Prisma.SortOrderInput | Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  tags?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
-  orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   optionGroups?: Prisma.ProductOptionGroupOrderByRelationAggregateInput
 }
 
@@ -380,15 +342,10 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   imagesJson?: Prisma.JsonNullableFilter<"Product">
   discountJson?: Prisma.JsonNullableFilter<"Product">
   detailsJson?: Prisma.JsonNullableFilter<"Product">
-  galleryUrls?: Prisma.StringNullableListFilter<"Product">
-  sku?: Prisma.StringNullableFilter<"Product"> | string | null
-  stockQuantity?: Prisma.IntNullableFilter<"Product"> | number | null
   isAvailable?: Prisma.BoolFilter<"Product"> | boolean
   isHighlighted?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
-  tags?: Prisma.StringNullableFilter<"Product"> | string | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
-  orderItems?: Prisma.OrderItemListRelationFilter
   optionGroups?: Prisma.ProductOptionGroupListRelationFilter
 }, "id">
 
@@ -406,13 +363,9 @@ export type ProductOrderByWithAggregationInput = {
   imagesJson?: Prisma.SortOrderInput | Prisma.SortOrder
   discountJson?: Prisma.SortOrderInput | Prisma.SortOrder
   detailsJson?: Prisma.SortOrderInput | Prisma.SortOrder
-  galleryUrls?: Prisma.SortOrder
-  sku?: Prisma.SortOrderInput | Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  tags?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProductCountOrderByAggregateInput
   _avg?: Prisma.ProductAvgOrderByAggregateInput
   _max?: Prisma.ProductMaxOrderByAggregateInput
@@ -437,13 +390,9 @@ export type ProductScalarWhereWithAggregatesInput = {
   imagesJson?: Prisma.JsonNullableWithAggregatesFilter<"Product">
   discountJson?: Prisma.JsonNullableWithAggregatesFilter<"Product">
   detailsJson?: Prisma.JsonNullableWithAggregatesFilter<"Product">
-  galleryUrls?: Prisma.StringNullableListFilter<"Product">
-  sku?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
-  stockQuantity?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   isAvailable?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   isHighlighted?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Product"> | number
-  tags?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
 }
 
 export type ProductCreateInput = {
@@ -459,15 +408,10 @@ export type ProductCreateInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
-  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
 }
 
@@ -485,14 +429,9 @@ export type ProductUncheckedCreateInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
-  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
 }
 
@@ -509,15 +448,10 @@ export type ProductUpdateInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
-  orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
 }
 
@@ -535,14 +469,9 @@ export type ProductUncheckedUpdateInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
 }
 
@@ -560,13 +489,9 @@ export type ProductCreateManyInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
 }
 
 export type ProductUpdateManyMutationInput = {
@@ -582,13 +507,9 @@ export type ProductUpdateManyMutationInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProductUncheckedUpdateManyInput = {
@@ -605,13 +526,9 @@ export type ProductUncheckedUpdateManyInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProductListRelationFilter = {
@@ -622,14 +539,6 @@ export type ProductListRelationFilter = {
 
 export type ProductOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StringNullableListFilter<$PrismaModel = never> = {
-  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
-  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
-  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  isEmpty?: boolean
 }
 
 export type ProductCountOrderByAggregateInput = {
@@ -646,19 +555,14 @@ export type ProductCountOrderByAggregateInput = {
   imagesJson?: Prisma.SortOrder
   discountJson?: Prisma.SortOrder
   detailsJson?: Prisma.SortOrder
-  galleryUrls?: Prisma.SortOrder
-  sku?: Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  tags?: Prisma.SortOrder
 }
 
 export type ProductAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   compareAtPrice?: Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -673,12 +577,9 @@ export type ProductMaxOrderByAggregateInput = {
   price?: Prisma.SortOrder
   compareAtPrice?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  sku?: Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  tags?: Prisma.SortOrder
 }
 
 export type ProductMinOrderByAggregateInput = {
@@ -692,29 +593,20 @@ export type ProductMinOrderByAggregateInput = {
   price?: Prisma.SortOrder
   compareAtPrice?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  sku?: Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isHighlighted?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  tags?: Prisma.SortOrder
 }
 
 export type ProductSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   compareAtPrice?: Prisma.SortOrder
-  stockQuantity?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
 export type ProductScalarRelationFilter = {
   is?: Prisma.ProductWhereInput
   isNot?: Prisma.ProductWhereInput
-}
-
-export type ProductNullableScalarRelationFilter = {
-  is?: Prisma.ProductWhereInput | null
-  isNot?: Prisma.ProductWhereInput | null
 }
 
 export type ProductCreateNestedManyWithoutCategoryInput = {
@@ -759,10 +651,6 @@ export type ProductUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
 }
 
-export type ProductCreategalleryUrlsInput = {
-  set: string[]
-}
-
 export type FloatFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -779,11 +667,6 @@ export type NullableFloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type ProductUpdategalleryUrlsInput = {
-  set?: string[]
-  push?: string | string[]
-}
-
 export type ProductCreateNestedOneWithoutOptionGroupsInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutOptionGroupsInput, Prisma.ProductUncheckedCreateWithoutOptionGroupsInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutOptionGroupsInput
@@ -796,22 +679,6 @@ export type ProductUpdateOneRequiredWithoutOptionGroupsNestedInput = {
   upsert?: Prisma.ProductUpsertWithoutOptionGroupsInput
   connect?: Prisma.ProductWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutOptionGroupsInput, Prisma.ProductUpdateWithoutOptionGroupsInput>, Prisma.ProductUncheckedUpdateWithoutOptionGroupsInput>
-}
-
-export type ProductCreateNestedOneWithoutOrderItemsInput = {
-  create?: Prisma.XOR<Prisma.ProductCreateWithoutOrderItemsInput, Prisma.ProductUncheckedCreateWithoutOrderItemsInput>
-  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutOrderItemsInput
-  connect?: Prisma.ProductWhereUniqueInput
-}
-
-export type ProductUpdateOneWithoutOrderItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.ProductCreateWithoutOrderItemsInput, Prisma.ProductUncheckedCreateWithoutOrderItemsInput>
-  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutOrderItemsInput
-  upsert?: Prisma.ProductUpsertWithoutOrderItemsInput
-  disconnect?: Prisma.ProductWhereInput | boolean
-  delete?: Prisma.ProductWhereInput | boolean
-  connect?: Prisma.ProductWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.ProductUpdateWithoutOrderItemsInput>, Prisma.ProductUncheckedUpdateWithoutOrderItemsInput>
 }
 
 export type ProductCreateWithoutCategoryInput = {
@@ -827,14 +694,9 @@ export type ProductCreateWithoutCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
-  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
 }
 
@@ -851,14 +713,9 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
-  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
 }
 
@@ -905,13 +762,9 @@ export type ProductScalarWhereInput = {
   imagesJson?: Prisma.JsonNullableFilter<"Product">
   discountJson?: Prisma.JsonNullableFilter<"Product">
   detailsJson?: Prisma.JsonNullableFilter<"Product">
-  galleryUrls?: Prisma.StringNullableListFilter<"Product">
-  sku?: Prisma.StringNullableFilter<"Product"> | string | null
-  stockQuantity?: Prisma.IntNullableFilter<"Product"> | number | null
   isAvailable?: Prisma.BoolFilter<"Product"> | boolean
   isHighlighted?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
-  tags?: Prisma.StringNullableFilter<"Product"> | string | null
 }
 
 export type ProductCreateWithoutOptionGroupsInput = {
@@ -927,15 +780,10 @@ export type ProductCreateWithoutOptionGroupsInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
   category: Prisma.CategoryCreateNestedOneWithoutProductsInput
-  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutOptionGroupsInput = {
@@ -952,14 +800,9 @@ export type ProductUncheckedCreateWithoutOptionGroupsInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
-  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutOptionGroupsInput = {
@@ -991,15 +834,10 @@ export type ProductUpdateWithoutOptionGroupsInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
-  orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutOptionGroupsInput = {
@@ -1016,126 +854,9 @@ export type ProductUncheckedUpdateWithoutOptionGroupsInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
-}
-
-export type ProductCreateWithoutOrderItemsInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  name: string
-  slug?: string | null
-  description?: string | null
-  price: number
-  compareAtPrice?: number | null
-  imageUrl?: string | null
-  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
-  isAvailable?: boolean
-  isHighlighted?: boolean
-  sortOrder?: number
-  tags?: string | null
-  category: Prisma.CategoryCreateNestedOneWithoutProductsInput
-  optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
-}
-
-export type ProductUncheckedCreateWithoutOrderItemsInput = {
-  id?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  categoryId: string
-  name: string
-  slug?: string | null
-  description?: string | null
-  price: number
-  compareAtPrice?: number | null
-  imageUrl?: string | null
-  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
-  isAvailable?: boolean
-  isHighlighted?: boolean
-  sortOrder?: number
-  tags?: string | null
-  optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
-}
-
-export type ProductCreateOrConnectWithoutOrderItemsInput = {
-  where: Prisma.ProductWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProductCreateWithoutOrderItemsInput, Prisma.ProductUncheckedCreateWithoutOrderItemsInput>
-}
-
-export type ProductUpsertWithoutOrderItemsInput = {
-  update: Prisma.XOR<Prisma.ProductUpdateWithoutOrderItemsInput, Prisma.ProductUncheckedUpdateWithoutOrderItemsInput>
-  create: Prisma.XOR<Prisma.ProductCreateWithoutOrderItemsInput, Prisma.ProductUncheckedCreateWithoutOrderItemsInput>
-  where?: Prisma.ProductWhereInput
-}
-
-export type ProductUpdateToOneWithWhereWithoutOrderItemsInput = {
-  where?: Prisma.ProductWhereInput
-  data: Prisma.XOR<Prisma.ProductUpdateWithoutOrderItemsInput, Prisma.ProductUncheckedUpdateWithoutOrderItemsInput>
-}
-
-export type ProductUpdateWithoutOrderItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  price?: Prisma.FloatFieldUpdateOperationsInput | number
-  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
-  optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
-}
-
-export type ProductUncheckedUpdateWithoutOrderItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  price?: Prisma.FloatFieldUpdateOperationsInput | number
-  compareAtPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyCategoryInput = {
@@ -1151,13 +872,9 @@ export type ProductCreateManyCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductCreategalleryUrlsInput | string[]
-  sku?: string | null
-  stockQuantity?: number | null
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: number
-  tags?: string | null
 }
 
 export type ProductUpdateWithoutCategoryInput = {
@@ -1173,14 +890,9 @@ export type ProductUpdateWithoutCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
 }
 
@@ -1197,14 +909,9 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
 }
 
@@ -1221,13 +928,9 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   discountJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  galleryUrls?: Prisma.ProductUpdategalleryUrlsInput | string[]
-  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  stockQuantity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHighlighted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1236,12 +939,10 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
  */
 
 export type ProductCountOutputType = {
-  orderItems: number
   optionGroups: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  orderItems?: boolean | ProductCountOutputTypeCountOrderItemsArgs
   optionGroups?: boolean | ProductCountOutputTypeCountOptionGroupsArgs
 }
 
@@ -1253,13 +954,6 @@ export type ProductCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the ProductCountOutputType
    */
   select?: Prisma.ProductCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * ProductCountOutputType without action
- */
-export type ProductCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OrderItemWhereInput
 }
 
 /**
@@ -1284,15 +978,10 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   imagesJson?: boolean
   discountJson?: boolean
   detailsJson?: boolean
-  galleryUrls?: boolean
-  sku?: boolean
-  stockQuantity?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
-  tags?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
-  orderItems?: boolean | Prisma.Product$orderItemsArgs<ExtArgs>
   optionGroups?: boolean | Prisma.Product$optionGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
@@ -1311,13 +1000,9 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   imagesJson?: boolean
   discountJson?: boolean
   detailsJson?: boolean
-  galleryUrls?: boolean
-  sku?: boolean
-  stockQuantity?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
-  tags?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1335,13 +1020,9 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   imagesJson?: boolean
   discountJson?: boolean
   detailsJson?: boolean
-  galleryUrls?: boolean
-  sku?: boolean
-  stockQuantity?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
-  tags?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1359,19 +1040,14 @@ export type ProductSelectScalar = {
   imagesJson?: boolean
   discountJson?: boolean
   detailsJson?: boolean
-  galleryUrls?: boolean
-  sku?: boolean
-  stockQuantity?: boolean
   isAvailable?: boolean
   isHighlighted?: boolean
   sortOrder?: boolean
-  tags?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "categoryId" | "name" | "slug" | "description" | "price" | "compareAtPrice" | "imageUrl" | "imagesJson" | "discountJson" | "detailsJson" | "galleryUrls" | "sku" | "stockQuantity" | "isAvailable" | "isHighlighted" | "sortOrder" | "tags", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "categoryId" | "name" | "slug" | "description" | "price" | "compareAtPrice" | "imageUrl" | "imagesJson" | "discountJson" | "detailsJson" | "isAvailable" | "isHighlighted" | "sortOrder", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
-  orderItems?: boolean | Prisma.Product$orderItemsArgs<ExtArgs>
   optionGroups?: boolean | Prisma.Product$optionGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1386,7 +1062,6 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Product"
   objects: {
     category: Prisma.$CategoryPayload<ExtArgs>
-    orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     optionGroups: Prisma.$ProductOptionGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1403,13 +1078,9 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     imagesJson: runtime.JsonValue | null
     discountJson: runtime.JsonValue | null
     detailsJson: runtime.JsonValue | null
-    galleryUrls: string[]
-    sku: string | null
-    stockQuantity: number | null
     isAvailable: boolean
     isHighlighted: boolean
     sortOrder: number
-    tags: string | null
   }, ExtArgs["result"]["product"]>
   composites: {}
 }
@@ -1805,7 +1476,6 @@ readonly fields: ProductFieldRefs;
 export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  orderItems<T extends Prisma.Product$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   optionGroups<T extends Prisma.Product$optionGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$optionGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOptionGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1849,13 +1519,9 @@ export interface ProductFieldRefs {
   readonly imagesJson: Prisma.FieldRef<"Product", 'Json'>
   readonly discountJson: Prisma.FieldRef<"Product", 'Json'>
   readonly detailsJson: Prisma.FieldRef<"Product", 'Json'>
-  readonly galleryUrls: Prisma.FieldRef<"Product", 'String[]'>
-  readonly sku: Prisma.FieldRef<"Product", 'String'>
-  readonly stockQuantity: Prisma.FieldRef<"Product", 'Int'>
   readonly isAvailable: Prisma.FieldRef<"Product", 'Boolean'>
   readonly isHighlighted: Prisma.FieldRef<"Product", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Product", 'Int'>
-  readonly tags: Prisma.FieldRef<"Product", 'String'>
 }
     
 
@@ -2254,30 +1920,6 @@ export type ProductDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Products to delete.
    */
   limit?: number
-}
-
-/**
- * Product.orderItems
- */
-export type Product$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the OrderItem
-   */
-  select?: Prisma.OrderItemSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the OrderItem
-   */
-  omit?: Prisma.OrderItemOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OrderItemInclude<ExtArgs> | null
-  where?: Prisma.OrderItemWhereInput
-  orderBy?: Prisma.OrderItemOrderByWithRelationInput | Prisma.OrderItemOrderByWithRelationInput[]
-  cursor?: Prisma.OrderItemWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
 }
 
 /**

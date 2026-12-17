@@ -1,8 +1,8 @@
 /**
- * Clean Database Reset for Luma / Lumbral
+ * Clean Database Reset for Luma
  *
- * Deletes all tenant, catalog, product, order, user, session, ticket, and billing data
- * while preserving/ensuring the 4 base SaaS Plans so you can start from zero.
+ * Deletes all tenant, catalog, product, user, session, ticket, and billing data
+ * while preserving/ensuring the 2 canonical Plans (DEMO, EMPRENDEDOR).
  *
  * Usage:
  *   npm run db:clean
@@ -20,10 +20,19 @@ import { hashPassword } from "better-auth/crypto";
 import { randomUUID } from "crypto";
 import { getEnv } from "../lib/config/env";
 
+if (process.env.NODE_ENV === "production") {
+  console.error("ABORTED: scripts/reset-db.ts cannot be executed in NODE_ENV=production.");
+  process.exit(1);
+}
+
 const env = getEnv();
 let connectionString = env.database.url;
-if (connectionString.includes("?pgbouncer=true")) {
-  connectionString = connectionString.replace("?pgbouncer=true", "");
+try {
+  const parsed = new URL(connectionString);
+  parsed.searchParams.delete("pgbouncer");
+  connectionString = parsed.toString();
+} catch {
+  // leave raw string if unparseable
 }
 
 const pool = new Pool({
@@ -35,91 +44,21 @@ const prisma = new PrismaClient({ adapter });
 
 const BASE_PLANS = [
   {
+    key: "DEMO",
+    label: "Demo",
+    description: "Prueba gratuita por días configurables con acceso completo a Luma.",
+    priceMonthly: 0,
+    defaultDays: 7,
+    sortOrder: 0,
+    isActive: true,
+  },
+  {
     key: "EMPRENDEDOR",
-    label: "Lumbral Emprendedor",
-    tag: "ÚNICO",
-    description: "Plan principal Lumbral Emprendedor: catálogo ilimitado, plantillas y pedidos por WhatsApp.",
+    label: "Plan Emprendedor",
+    description: "Plan completo con catálogo ilimitado, diseño de tienda y pedidos por WhatsApp.",
     priceMonthly: 20000,
-    priceYearly: 200000,
-    maxProducts: -1,
-    maxStaff: 5,
-    maxCatalogs: 3,
-    analyticsDays: 30,
-    hasAI: true,
-    hasInventory: true,
-    hasMultiLanguage: true,
-    hasExportPDF: true,
-    hasExportExcel: true,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: true,
+    defaultDays: 30,
     sortOrder: 1,
-    isActive: true,
-  },
-  {
-    key: "CRECIMIENTO",
-    label: "Crecimiento",
-    tag: "ESENCIAL",
-    description: "Para negocios en expansión con catálogo amplio y personalización.",
-    priceMonthly: 29900,
-    priceYearly: 299000,
-    maxProducts: 100,
-    maxStaff: 3,
-    maxCatalogs: 2,
-    analyticsDays: 30,
-    hasAI: false,
-    hasInventory: true,
-    hasMultiLanguage: false,
-    hasExportPDF: true,
-    hasExportExcel: false,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: false,
-    sortOrder: 2,
-    isActive: true,
-  },
-  {
-    key: "NEGOCIO_PRO",
-    label: "Negocio Pro",
-    tag: "PRO",
-    description: "Catálogo ilimitado, analítica avanzada y soporte prioritario.",
-    priceMonthly: 49900,
-    priceYearly: 499000,
-    maxProducts: -1,
-    maxStaff: 10,
-    maxCatalogs: 5,
-    analyticsDays: 90,
-    hasAI: true,
-    hasInventory: true,
-    hasMultiLanguage: true,
-    hasExportPDF: true,
-    hasExportExcel: true,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: true,
-    sortOrder: 3,
-    isActive: true,
-  },
-  {
-    key: "A_MEDIDA",
-    label: "A Medida",
-    tag: "A MEDIDA",
-    description: "Solución personalizada para marcas con múltiples sedes o requerimientos especiales.",
-    priceMonthly: 99900,
-    priceYearly: 999000,
-    maxProducts: -1,
-    maxStaff: -1,
-    maxCatalogs: -1,
-    analyticsDays: 365,
-    hasAI: true,
-    hasInventory: true,
-    hasMultiLanguage: true,
-    hasExportPDF: true,
-    hasExportExcel: true,
-    hasCustomBranding: true,
-    hasWhatsApp: true,
-    hasPrioritySupport: true,
-    sortOrder: 4,
     isActive: true,
   },
 ];
@@ -128,8 +67,6 @@ async function main() {
   console.log("Limpiando datos de la base de datos...");
 
   await prisma.$transaction(async (tx) => {
-    await tx.orderItem.deleteMany();
-    await tx.order.deleteMany();
     await tx.productOption.deleteMany();
     await tx.productOptionGroup.deleteMany();
     await tx.product.deleteMany();
@@ -140,7 +77,7 @@ async function main() {
     await tx.landingConfig.deleteMany();
     await tx.businessHour.deleteMany();
     await tx.supportTicket.deleteMany();
-    await tx.tenantFeatureOverride.deleteMany();
+    await tx.mediaAsset.deleteMany();
     await tx.billingEvent.deleteMany();
     await tx.subscription.deleteMany();
     await tx.session.deleteMany();
@@ -152,7 +89,10 @@ async function main() {
     await tx.prospect.deleteMany();
   });
 
-  console.log("Tablas de negocio limpiadas. Asegurando planes base...");
+  console.log("Tablas de negocio limpiadas. Asegurando los 2 planes base (DEMO y EMPRENDEDOR)...");
+  await prisma.plan.deleteMany({
+    where: { key: { notIn: ["DEMO", "EMPRENDEDOR"] } },
+  });
   for (const plan of BASE_PLANS) {
     await prisma.plan.upsert({
       where: { key: plan.key },
@@ -172,22 +112,21 @@ async function main() {
       throw new Error("Uso: --with-admin <email> <password(min 6)> [nombre]");
     }
 
-    const starterPlan = await prisma.plan.findUnique({ where: { key: "EMPRENDEDOR" } });
+    const emprendedorPlan = await prisma.plan.findUnique({ where: { key: "EMPRENDEDOR" } });
     const hqTenant = await prisma.tenant.create({
       data: {
         name: "Luma Platform HQ",
         slug: "luma-platform",
         country: env.defaultCountry,
-        isMenuOnly: true,
         onboarding: true,
       },
     });
 
-    if (starterPlan) {
+    if (emprendedorPlan) {
       await prisma.subscription.create({
         data: {
           tenantId: hqTenant.id,
-          planId: starterPlan.id,
+          planId: emprendedorPlan.id,
           status: "ACTIVE",
         },
       });

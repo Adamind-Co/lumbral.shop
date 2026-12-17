@@ -42,7 +42,6 @@ export type BusinessHourMinAggregateOutputType = {
   dayOfWeek: number | null
   openTime: string | null
   closeTime: string | null
-  isClosed: boolean | null
 }
 
 export type BusinessHourMaxAggregateOutputType = {
@@ -53,7 +52,6 @@ export type BusinessHourMaxAggregateOutputType = {
   dayOfWeek: number | null
   openTime: string | null
   closeTime: string | null
-  isClosed: boolean | null
 }
 
 export type BusinessHourCountAggregateOutputType = {
@@ -64,7 +62,6 @@ export type BusinessHourCountAggregateOutputType = {
   dayOfWeek: number
   openTime: number
   closeTime: number
-  isClosed: number
   _all: number
 }
 
@@ -85,7 +82,6 @@ export type BusinessHourMinAggregateInputType = {
   dayOfWeek?: true
   openTime?: true
   closeTime?: true
-  isClosed?: true
 }
 
 export type BusinessHourMaxAggregateInputType = {
@@ -96,7 +92,6 @@ export type BusinessHourMaxAggregateInputType = {
   dayOfWeek?: true
   openTime?: true
   closeTime?: true
-  isClosed?: true
 }
 
 export type BusinessHourCountAggregateInputType = {
@@ -107,7 +102,6 @@ export type BusinessHourCountAggregateInputType = {
   dayOfWeek?: true
   openTime?: true
   closeTime?: true
-  isClosed?: true
   _all?: true
 }
 
@@ -205,7 +199,6 @@ export type BusinessHourGroupByOutputType = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed: boolean
   _count: BusinessHourCountAggregateOutputType | null
   _avg: BusinessHourAvgAggregateOutputType | null
   _sum: BusinessHourSumAggregateOutputType | null
@@ -239,7 +232,6 @@ export type BusinessHourWhereInput = {
   dayOfWeek?: Prisma.IntFilter<"BusinessHour"> | number
   openTime?: Prisma.StringFilter<"BusinessHour"> | string
   closeTime?: Prisma.StringFilter<"BusinessHour"> | string
-  isClosed?: Prisma.BoolFilter<"BusinessHour"> | boolean
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }
 
@@ -251,7 +243,6 @@ export type BusinessHourOrderByWithRelationInput = {
   dayOfWeek?: Prisma.SortOrder
   openTime?: Prisma.SortOrder
   closeTime?: Prisma.SortOrder
-  isClosed?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
 }
 
@@ -266,7 +257,6 @@ export type BusinessHourWhereUniqueInput = Prisma.AtLeast<{
   dayOfWeek?: Prisma.IntFilter<"BusinessHour"> | number
   openTime?: Prisma.StringFilter<"BusinessHour"> | string
   closeTime?: Prisma.StringFilter<"BusinessHour"> | string
-  isClosed?: Prisma.BoolFilter<"BusinessHour"> | boolean
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }, "id">
 
@@ -278,7 +268,6 @@ export type BusinessHourOrderByWithAggregationInput = {
   dayOfWeek?: Prisma.SortOrder
   openTime?: Prisma.SortOrder
   closeTime?: Prisma.SortOrder
-  isClosed?: Prisma.SortOrder
   _count?: Prisma.BusinessHourCountOrderByAggregateInput
   _avg?: Prisma.BusinessHourAvgOrderByAggregateInput
   _max?: Prisma.BusinessHourMaxOrderByAggregateInput
@@ -297,7 +286,6 @@ export type BusinessHourScalarWhereWithAggregatesInput = {
   dayOfWeek?: Prisma.IntWithAggregatesFilter<"BusinessHour"> | number
   openTime?: Prisma.StringWithAggregatesFilter<"BusinessHour"> | string
   closeTime?: Prisma.StringWithAggregatesFilter<"BusinessHour"> | string
-  isClosed?: Prisma.BoolWithAggregatesFilter<"BusinessHour"> | boolean
 }
 
 export type BusinessHourCreateInput = {
@@ -307,7 +295,6 @@ export type BusinessHourCreateInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
   tenant: Prisma.TenantCreateNestedOneWithoutBusinessHoursInput
 }
 
@@ -319,7 +306,6 @@ export type BusinessHourUncheckedCreateInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
 }
 
 export type BusinessHourUpdateInput = {
@@ -329,7 +315,6 @@ export type BusinessHourUpdateInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tenant?: Prisma.TenantUpdateOneRequiredWithoutBusinessHoursNestedInput
 }
 
@@ -341,7 +326,6 @@ export type BusinessHourUncheckedUpdateInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BusinessHourCreateManyInput = {
@@ -352,7 +336,6 @@ export type BusinessHourCreateManyInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
 }
 
 export type BusinessHourUpdateManyMutationInput = {
@@ -362,7 +345,6 @@ export type BusinessHourUpdateManyMutationInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BusinessHourUncheckedUpdateManyInput = {
@@ -373,7 +355,6 @@ export type BusinessHourUncheckedUpdateManyInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BusinessHourListRelationFilter = {
@@ -394,7 +375,6 @@ export type BusinessHourCountOrderByAggregateInput = {
   dayOfWeek?: Prisma.SortOrder
   openTime?: Prisma.SortOrder
   closeTime?: Prisma.SortOrder
-  isClosed?: Prisma.SortOrder
 }
 
 export type BusinessHourAvgOrderByAggregateInput = {
@@ -409,7 +389,6 @@ export type BusinessHourMaxOrderByAggregateInput = {
   dayOfWeek?: Prisma.SortOrder
   openTime?: Prisma.SortOrder
   closeTime?: Prisma.SortOrder
-  isClosed?: Prisma.SortOrder
 }
 
 export type BusinessHourMinOrderByAggregateInput = {
@@ -420,7 +399,6 @@ export type BusinessHourMinOrderByAggregateInput = {
   dayOfWeek?: Prisma.SortOrder
   openTime?: Prisma.SortOrder
   closeTime?: Prisma.SortOrder
-  isClosed?: Prisma.SortOrder
 }
 
 export type BusinessHourSumOrderByAggregateInput = {
@@ -476,7 +454,6 @@ export type BusinessHourCreateWithoutTenantInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
 }
 
 export type BusinessHourUncheckedCreateWithoutTenantInput = {
@@ -486,7 +463,6 @@ export type BusinessHourUncheckedCreateWithoutTenantInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
 }
 
 export type BusinessHourCreateOrConnectWithoutTenantInput = {
@@ -526,7 +502,6 @@ export type BusinessHourScalarWhereInput = {
   dayOfWeek?: Prisma.IntFilter<"BusinessHour"> | number
   openTime?: Prisma.StringFilter<"BusinessHour"> | string
   closeTime?: Prisma.StringFilter<"BusinessHour"> | string
-  isClosed?: Prisma.BoolFilter<"BusinessHour"> | boolean
 }
 
 export type BusinessHourCreateManyTenantInput = {
@@ -536,7 +511,6 @@ export type BusinessHourCreateManyTenantInput = {
   dayOfWeek: number
   openTime: string
   closeTime: string
-  isClosed?: boolean
 }
 
 export type BusinessHourUpdateWithoutTenantInput = {
@@ -546,7 +520,6 @@ export type BusinessHourUpdateWithoutTenantInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BusinessHourUncheckedUpdateWithoutTenantInput = {
@@ -556,7 +529,6 @@ export type BusinessHourUncheckedUpdateWithoutTenantInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BusinessHourUncheckedUpdateManyWithoutTenantInput = {
@@ -566,7 +538,6 @@ export type BusinessHourUncheckedUpdateManyWithoutTenantInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openTime?: Prisma.StringFieldUpdateOperationsInput | string
   closeTime?: Prisma.StringFieldUpdateOperationsInput | string
-  isClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -579,7 +550,6 @@ export type BusinessHourSelect<ExtArgs extends runtime.Types.Extensions.Internal
   dayOfWeek?: boolean
   openTime?: boolean
   closeTime?: boolean
-  isClosed?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHour"]>
 
@@ -591,7 +561,6 @@ export type BusinessHourSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   dayOfWeek?: boolean
   openTime?: boolean
   closeTime?: boolean
-  isClosed?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHour"]>
 
@@ -603,7 +572,6 @@ export type BusinessHourSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   dayOfWeek?: boolean
   openTime?: boolean
   closeTime?: boolean
-  isClosed?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHour"]>
 
@@ -615,10 +583,9 @@ export type BusinessHourSelectScalar = {
   dayOfWeek?: boolean
   openTime?: boolean
   closeTime?: boolean
-  isClosed?: boolean
 }
 
-export type BusinessHourOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "dayOfWeek" | "openTime" | "closeTime" | "isClosed", ExtArgs["result"]["businessHour"]>
+export type BusinessHourOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "dayOfWeek" | "openTime" | "closeTime", ExtArgs["result"]["businessHour"]>
 export type BusinessHourInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -642,7 +609,6 @@ export type $BusinessHourPayload<ExtArgs extends runtime.Types.Extensions.Intern
     dayOfWeek: number
     openTime: string
     closeTime: string
-    isClosed: boolean
   }, ExtArgs["result"]["businessHour"]>
   composites: {}
 }
@@ -1074,7 +1040,6 @@ export interface BusinessHourFieldRefs {
   readonly dayOfWeek: Prisma.FieldRef<"BusinessHour", 'Int'>
   readonly openTime: Prisma.FieldRef<"BusinessHour", 'String'>
   readonly closeTime: Prisma.FieldRef<"BusinessHour", 'String'>
-  readonly isClosed: Prisma.FieldRef<"BusinessHour", 'Boolean'>
 }
     
 

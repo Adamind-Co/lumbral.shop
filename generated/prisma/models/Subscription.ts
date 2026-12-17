@@ -27,13 +27,11 @@ export type AggregateSubscription = {
 }
 
 export type SubscriptionAvgAggregateOutputType = {
-  customMonthlyPrice: number | null
-  discountPercent: number | null
+  customPriceCop: number | null
 }
 
 export type SubscriptionSumAggregateOutputType = {
-  customMonthlyPrice: number | null
-  discountPercent: number | null
+  customPriceCop: number | null
 }
 
 export type SubscriptionMinAggregateOutputType = {
@@ -43,16 +41,9 @@ export type SubscriptionMinAggregateOutputType = {
   tenantId: string | null
   planId: string | null
   status: string | null
+  customPriceCop: number | null
   currentPeriodStart: Date | null
   currentPeriodEnd: Date | null
-  trialEndsAt: Date | null
-  cancelledAt: Date | null
-  cancelReason: string | null
-  wompiSubscriptionId: string | null
-  wompiCustomerId: string | null
-  customMonthlyPrice: number | null
-  discountPercent: number | null
-  notes: string | null
 }
 
 export type SubscriptionMaxAggregateOutputType = {
@@ -62,16 +53,9 @@ export type SubscriptionMaxAggregateOutputType = {
   tenantId: string | null
   planId: string | null
   status: string | null
+  customPriceCop: number | null
   currentPeriodStart: Date | null
   currentPeriodEnd: Date | null
-  trialEndsAt: Date | null
-  cancelledAt: Date | null
-  cancelReason: string | null
-  wompiSubscriptionId: string | null
-  wompiCustomerId: string | null
-  customMonthlyPrice: number | null
-  discountPercent: number | null
-  notes: string | null
 }
 
 export type SubscriptionCountAggregateOutputType = {
@@ -81,28 +65,19 @@ export type SubscriptionCountAggregateOutputType = {
   tenantId: number
   planId: number
   status: number
+  customPriceCop: number
   currentPeriodStart: number
   currentPeriodEnd: number
-  trialEndsAt: number
-  cancelledAt: number
-  cancelReason: number
-  wompiSubscriptionId: number
-  wompiCustomerId: number
-  customMonthlyPrice: number
-  discountPercent: number
-  notes: number
   _all: number
 }
 
 
 export type SubscriptionAvgAggregateInputType = {
-  customMonthlyPrice?: true
-  discountPercent?: true
+  customPriceCop?: true
 }
 
 export type SubscriptionSumAggregateInputType = {
-  customMonthlyPrice?: true
-  discountPercent?: true
+  customPriceCop?: true
 }
 
 export type SubscriptionMinAggregateInputType = {
@@ -112,16 +87,9 @@ export type SubscriptionMinAggregateInputType = {
   tenantId?: true
   planId?: true
   status?: true
+  customPriceCop?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
-  trialEndsAt?: true
-  cancelledAt?: true
-  cancelReason?: true
-  wompiSubscriptionId?: true
-  wompiCustomerId?: true
-  customMonthlyPrice?: true
-  discountPercent?: true
-  notes?: true
 }
 
 export type SubscriptionMaxAggregateInputType = {
@@ -131,16 +99,9 @@ export type SubscriptionMaxAggregateInputType = {
   tenantId?: true
   planId?: true
   status?: true
+  customPriceCop?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
-  trialEndsAt?: true
-  cancelledAt?: true
-  cancelReason?: true
-  wompiSubscriptionId?: true
-  wompiCustomerId?: true
-  customMonthlyPrice?: true
-  discountPercent?: true
-  notes?: true
 }
 
 export type SubscriptionCountAggregateInputType = {
@@ -150,16 +111,9 @@ export type SubscriptionCountAggregateInputType = {
   tenantId?: true
   planId?: true
   status?: true
+  customPriceCop?: true
   currentPeriodStart?: true
   currentPeriodEnd?: true
-  trialEndsAt?: true
-  cancelledAt?: true
-  cancelReason?: true
-  wompiSubscriptionId?: true
-  wompiCustomerId?: true
-  customMonthlyPrice?: true
-  discountPercent?: true
-  notes?: true
   _all?: true
 }
 
@@ -256,16 +210,9 @@ export type SubscriptionGroupByOutputType = {
   tenantId: string
   planId: string
   status: string
+  customPriceCop: number | null
   currentPeriodStart: Date
   currentPeriodEnd: Date | null
-  trialEndsAt: Date | null
-  cancelledAt: Date | null
-  cancelReason: string | null
-  wompiSubscriptionId: string | null
-  wompiCustomerId: string | null
-  customMonthlyPrice: number | null
-  discountPercent: number
-  notes: string | null
   _count: SubscriptionCountAggregateOutputType | null
   _avg: SubscriptionAvgAggregateOutputType | null
   _sum: SubscriptionSumAggregateOutputType | null
@@ -298,16 +245,9 @@ export type SubscriptionWhereInput = {
   tenantId?: Prisma.StringFilter<"Subscription"> | string
   planId?: Prisma.StringFilter<"Subscription"> | string
   status?: Prisma.StringFilter<"Subscription"> | string
+  customPriceCop?: Prisma.IntNullableFilter<"Subscription"> | number | null
   currentPeriodStart?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelReason?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiSubscriptionId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiCustomerId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  customMonthlyPrice?: Prisma.IntNullableFilter<"Subscription"> | number | null
-  discountPercent?: Prisma.IntFilter<"Subscription"> | number
-  notes?: Prisma.StringNullableFilter<"Subscription"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   billingEvents?: Prisma.BillingEventListRelationFilter
@@ -320,16 +260,9 @@ export type SubscriptionOrderByWithRelationInput = {
   tenantId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
-  trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
-  customMonthlyPrice?: Prisma.SortOrderInput | Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   plan?: Prisma.PlanOrderByWithRelationInput
   billingEvents?: Prisma.BillingEventOrderByRelationAggregateInput
@@ -345,16 +278,9 @@ export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   planId?: Prisma.StringFilter<"Subscription"> | string
   status?: Prisma.StringFilter<"Subscription"> | string
+  customPriceCop?: Prisma.IntNullableFilter<"Subscription"> | number | null
   currentPeriodStart?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelReason?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiSubscriptionId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiCustomerId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  customMonthlyPrice?: Prisma.IntNullableFilter<"Subscription"> | number | null
-  discountPercent?: Prisma.IntFilter<"Subscription"> | number
-  notes?: Prisma.StringNullableFilter<"Subscription"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   plan?: Prisma.XOR<Prisma.PlanScalarRelationFilter, Prisma.PlanWhereInput>
   billingEvents?: Prisma.BillingEventListRelationFilter
@@ -367,16 +293,9 @@ export type SubscriptionOrderByWithAggregationInput = {
   tenantId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrderInput | Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
-  trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  wompiCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
-  customMonthlyPrice?: Prisma.SortOrderInput | Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SubscriptionCountOrderByAggregateInput
   _avg?: Prisma.SubscriptionAvgOrderByAggregateInput
   _max?: Prisma.SubscriptionMaxOrderByAggregateInput
@@ -394,16 +313,9 @@ export type SubscriptionScalarWhereWithAggregatesInput = {
   tenantId?: Prisma.StringWithAggregatesFilter<"Subscription"> | string
   planId?: Prisma.StringWithAggregatesFilter<"Subscription"> | string
   status?: Prisma.StringWithAggregatesFilter<"Subscription"> | string
+  customPriceCop?: Prisma.IntNullableWithAggregatesFilter<"Subscription"> | number | null
   currentPeriodStart?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   currentPeriodEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
-  trialEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
-  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
-  cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Subscription"> | string | null
-  wompiSubscriptionId?: Prisma.StringNullableWithAggregatesFilter<"Subscription"> | string | null
-  wompiCustomerId?: Prisma.StringNullableWithAggregatesFilter<"Subscription"> | string | null
-  customMonthlyPrice?: Prisma.IntNullableWithAggregatesFilter<"Subscription"> | number | null
-  discountPercent?: Prisma.IntWithAggregatesFilter<"Subscription"> | number
-  notes?: Prisma.StringNullableWithAggregatesFilter<"Subscription"> | string | null
 }
 
 export type SubscriptionCreateInput = {
@@ -411,16 +323,9 @@ export type SubscriptionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutSubscriptionInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
   billingEvents?: Prisma.BillingEventCreateNestedManyWithoutSubscriptionInput
@@ -433,16 +338,9 @@ export type SubscriptionUncheckedCreateInput = {
   tenantId: string
   planId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -451,16 +349,9 @@ export type SubscriptionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutSubscriptionNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   billingEvents?: Prisma.BillingEventUpdateManyWithoutSubscriptionNestedInput
@@ -473,16 +364,9 @@ export type SubscriptionUncheckedUpdateInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -493,16 +377,9 @@ export type SubscriptionCreateManyInput = {
   tenantId: string
   planId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
 }
 
 export type SubscriptionUpdateManyMutationInput = {
@@ -510,16 +387,9 @@ export type SubscriptionUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SubscriptionUncheckedUpdateManyInput = {
@@ -529,16 +399,9 @@ export type SubscriptionUncheckedUpdateManyInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SubscriptionListRelationFilter = {
@@ -563,21 +426,13 @@ export type SubscriptionCountOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
-  trialEndsAt?: Prisma.SortOrder
-  cancelledAt?: Prisma.SortOrder
-  cancelReason?: Prisma.SortOrder
-  wompiSubscriptionId?: Prisma.SortOrder
-  wompiCustomerId?: Prisma.SortOrder
-  customMonthlyPrice?: Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
 }
 
 export type SubscriptionAvgOrderByAggregateInput = {
-  customMonthlyPrice?: Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrder
 }
 
 export type SubscriptionMaxOrderByAggregateInput = {
@@ -587,16 +442,9 @@ export type SubscriptionMaxOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
-  trialEndsAt?: Prisma.SortOrder
-  cancelledAt?: Prisma.SortOrder
-  cancelReason?: Prisma.SortOrder
-  wompiSubscriptionId?: Prisma.SortOrder
-  wompiCustomerId?: Prisma.SortOrder
-  customMonthlyPrice?: Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
 }
 
 export type SubscriptionMinOrderByAggregateInput = {
@@ -606,21 +454,13 @@ export type SubscriptionMinOrderByAggregateInput = {
   tenantId?: Prisma.SortOrder
   planId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrder
   currentPeriodStart?: Prisma.SortOrder
   currentPeriodEnd?: Prisma.SortOrder
-  trialEndsAt?: Prisma.SortOrder
-  cancelledAt?: Prisma.SortOrder
-  cancelReason?: Prisma.SortOrder
-  wompiSubscriptionId?: Prisma.SortOrder
-  wompiCustomerId?: Prisma.SortOrder
-  customMonthlyPrice?: Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
 }
 
 export type SubscriptionSumOrderByAggregateInput = {
-  customMonthlyPrice?: Prisma.SortOrder
-  discountPercent?: Prisma.SortOrder
+  customPriceCop?: Prisma.SortOrder
 }
 
 export type SubscriptionScalarRelationFilter = {
@@ -702,6 +542,14 @@ export type SubscriptionUncheckedUpdateOneWithoutTenantNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutTenantInput, Prisma.SubscriptionUpdateWithoutTenantInput>, Prisma.SubscriptionUncheckedUpdateWithoutTenantInput>
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type SubscriptionCreateNestedOneWithoutBillingEventsInput = {
   create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutBillingEventsInput, Prisma.SubscriptionUncheckedCreateWithoutBillingEventsInput>
   connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutBillingEventsInput
@@ -721,16 +569,9 @@ export type SubscriptionCreateWithoutPlanInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutSubscriptionInput
   billingEvents?: Prisma.BillingEventCreateNestedManyWithoutSubscriptionInput
 }
@@ -741,16 +582,9 @@ export type SubscriptionUncheckedCreateWithoutPlanInput = {
   updatedAt?: Date | string
   tenantId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -790,16 +624,9 @@ export type SubscriptionScalarWhereInput = {
   tenantId?: Prisma.StringFilter<"Subscription"> | string
   planId?: Prisma.StringFilter<"Subscription"> | string
   status?: Prisma.StringFilter<"Subscription"> | string
+  customPriceCop?: Prisma.IntNullableFilter<"Subscription"> | number | null
   currentPeriodStart?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   currentPeriodEnd?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  trialEndsAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
-  cancelReason?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiSubscriptionId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  wompiCustomerId?: Prisma.StringNullableFilter<"Subscription"> | string | null
-  customMonthlyPrice?: Prisma.IntNullableFilter<"Subscription"> | number | null
-  discountPercent?: Prisma.IntFilter<"Subscription"> | number
-  notes?: Prisma.StringNullableFilter<"Subscription"> | string | null
 }
 
 export type SubscriptionCreateWithoutTenantInput = {
@@ -807,16 +634,9 @@ export type SubscriptionCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
   billingEvents?: Prisma.BillingEventCreateNestedManyWithoutSubscriptionInput
 }
@@ -827,16 +647,9 @@ export type SubscriptionUncheckedCreateWithoutTenantInput = {
   updatedAt?: Date | string
   planId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -861,16 +674,9 @@ export type SubscriptionUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
   billingEvents?: Prisma.BillingEventUpdateManyWithoutSubscriptionNestedInput
 }
@@ -881,16 +687,9 @@ export type SubscriptionUncheckedUpdateWithoutTenantInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -899,16 +698,9 @@ export type SubscriptionCreateWithoutBillingEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutSubscriptionInput
   plan: Prisma.PlanCreateNestedOneWithoutSubscriptionsInput
 }
@@ -920,16 +712,9 @@ export type SubscriptionUncheckedCreateWithoutBillingEventsInput = {
   tenantId: string
   planId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
 }
 
 export type SubscriptionCreateOrConnectWithoutBillingEventsInput = {
@@ -953,16 +738,9 @@ export type SubscriptionUpdateWithoutBillingEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutSubscriptionNestedInput
   plan?: Prisma.PlanUpdateOneRequiredWithoutSubscriptionsNestedInput
 }
@@ -974,16 +752,9 @@ export type SubscriptionUncheckedUpdateWithoutBillingEventsInput = {
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SubscriptionCreateManyPlanInput = {
@@ -992,16 +763,9 @@ export type SubscriptionCreateManyPlanInput = {
   updatedAt?: Date | string
   tenantId: string
   status?: string
+  customPriceCop?: number | null
   currentPeriodStart?: Date | string
   currentPeriodEnd?: Date | string | null
-  trialEndsAt?: Date | string | null
-  cancelledAt?: Date | string | null
-  cancelReason?: string | null
-  wompiSubscriptionId?: string | null
-  wompiCustomerId?: string | null
-  customMonthlyPrice?: number | null
-  discountPercent?: number
-  notes?: string | null
 }
 
 export type SubscriptionUpdateWithoutPlanInput = {
@@ -1009,16 +773,9 @@ export type SubscriptionUpdateWithoutPlanInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutSubscriptionNestedInput
   billingEvents?: Prisma.BillingEventUpdateManyWithoutSubscriptionNestedInput
 }
@@ -1029,16 +786,9 @@ export type SubscriptionUncheckedUpdateWithoutPlanInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -1048,16 +798,9 @@ export type SubscriptionUncheckedUpdateManyWithoutPlanInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  customPriceCop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   currentPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   currentPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  wompiCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  customMonthlyPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1098,16 +841,9 @@ export type SubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   tenantId?: boolean
   planId?: boolean
   status?: boolean
+  customPriceCop?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
-  trialEndsAt?: boolean
-  cancelledAt?: boolean
-  cancelReason?: boolean
-  wompiSubscriptionId?: boolean
-  wompiCustomerId?: boolean
-  customMonthlyPrice?: boolean
-  discountPercent?: boolean
-  notes?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
   billingEvents?: boolean | Prisma.Subscription$billingEventsArgs<ExtArgs>
@@ -1121,16 +857,9 @@ export type SubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   planId?: boolean
   status?: boolean
+  customPriceCop?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
-  trialEndsAt?: boolean
-  cancelledAt?: boolean
-  cancelReason?: boolean
-  wompiSubscriptionId?: boolean
-  wompiCustomerId?: boolean
-  customMonthlyPrice?: boolean
-  discountPercent?: boolean
-  notes?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
@@ -1142,16 +871,9 @@ export type SubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   tenantId?: boolean
   planId?: boolean
   status?: boolean
+  customPriceCop?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
-  trialEndsAt?: boolean
-  cancelledAt?: boolean
-  cancelReason?: boolean
-  wompiSubscriptionId?: boolean
-  wompiCustomerId?: boolean
-  customMonthlyPrice?: boolean
-  discountPercent?: boolean
-  notes?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
@@ -1163,19 +885,12 @@ export type SubscriptionSelectScalar = {
   tenantId?: boolean
   planId?: boolean
   status?: boolean
+  customPriceCop?: boolean
   currentPeriodStart?: boolean
   currentPeriodEnd?: boolean
-  trialEndsAt?: boolean
-  cancelledAt?: boolean
-  cancelReason?: boolean
-  wompiSubscriptionId?: boolean
-  wompiCustomerId?: boolean
-  customMonthlyPrice?: boolean
-  discountPercent?: boolean
-  notes?: boolean
 }
 
-export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "planId" | "status" | "currentPeriodStart" | "currentPeriodEnd" | "trialEndsAt" | "cancelledAt" | "cancelReason" | "wompiSubscriptionId" | "wompiCustomerId" | "customMonthlyPrice" | "discountPercent" | "notes", ExtArgs["result"]["subscription"]>
+export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "planId" | "status" | "customPriceCop" | "currentPeriodStart" | "currentPeriodEnd", ExtArgs["result"]["subscription"]>
 export type SubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.PlanDefaultArgs<ExtArgs>
@@ -1205,16 +920,9 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     tenantId: string
     planId: string
     status: string
+    customPriceCop: number | null
     currentPeriodStart: Date
     currentPeriodEnd: Date | null
-    trialEndsAt: Date | null
-    cancelledAt: Date | null
-    cancelReason: string | null
-    wompiSubscriptionId: string | null
-    wompiCustomerId: string | null
-    customMonthlyPrice: number | null
-    discountPercent: number
-    notes: string | null
   }, ExtArgs["result"]["subscription"]>
   composites: {}
 }
@@ -1647,16 +1355,9 @@ export interface SubscriptionFieldRefs {
   readonly tenantId: Prisma.FieldRef<"Subscription", 'String'>
   readonly planId: Prisma.FieldRef<"Subscription", 'String'>
   readonly status: Prisma.FieldRef<"Subscription", 'String'>
+  readonly customPriceCop: Prisma.FieldRef<"Subscription", 'Int'>
   readonly currentPeriodStart: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly currentPeriodEnd: Prisma.FieldRef<"Subscription", 'DateTime'>
-  readonly trialEndsAt: Prisma.FieldRef<"Subscription", 'DateTime'>
-  readonly cancelledAt: Prisma.FieldRef<"Subscription", 'DateTime'>
-  readonly cancelReason: Prisma.FieldRef<"Subscription", 'String'>
-  readonly wompiSubscriptionId: Prisma.FieldRef<"Subscription", 'String'>
-  readonly wompiCustomerId: Prisma.FieldRef<"Subscription", 'String'>
-  readonly customMonthlyPrice: Prisma.FieldRef<"Subscription", 'Int'>
-  readonly discountPercent: Prisma.FieldRef<"Subscription", 'Int'>
-  readonly notes: Prisma.FieldRef<"Subscription", 'String'>
 }
     
 

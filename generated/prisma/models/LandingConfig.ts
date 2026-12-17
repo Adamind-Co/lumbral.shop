@@ -20,18 +20,8 @@ export type LandingConfigModel = runtime.Types.Result.DefaultSelection<Prisma.$L
 
 export type AggregateLandingConfig = {
   _count: LandingConfigCountAggregateOutputType | null
-  _avg: LandingConfigAvgAggregateOutputType | null
-  _sum: LandingConfigSumAggregateOutputType | null
   _min: LandingConfigMinAggregateOutputType | null
   _max: LandingConfigMaxAggregateOutputType | null
-}
-
-export type LandingConfigAvgAggregateOutputType = {
-  templateVersion: number | null
-}
-
-export type LandingConfigSumAggregateOutputType = {
-  templateVersion: number | null
 }
 
 export type LandingConfigMinAggregateOutputType = {
@@ -40,7 +30,6 @@ export type LandingConfigMinAggregateOutputType = {
   updatedAt: Date | null
   tenantId: string | null
   templateId: string | null
-  templateVersion: number | null
   isPublished: boolean | null
   publishedAt: Date | null
 }
@@ -51,7 +40,6 @@ export type LandingConfigMaxAggregateOutputType = {
   updatedAt: Date | null
   tenantId: string | null
   templateId: string | null
-  templateVersion: number | null
   isPublished: boolean | null
   publishedAt: Date | null
 }
@@ -62,7 +50,6 @@ export type LandingConfigCountAggregateOutputType = {
   updatedAt: number
   tenantId: number
   templateId: number
-  templateVersion: number
   heroConfig: number
   slidesConfig: number
   themeConfig: number
@@ -75,21 +62,12 @@ export type LandingConfigCountAggregateOutputType = {
 }
 
 
-export type LandingConfigAvgAggregateInputType = {
-  templateVersion?: true
-}
-
-export type LandingConfigSumAggregateInputType = {
-  templateVersion?: true
-}
-
 export type LandingConfigMinAggregateInputType = {
   id?: true
   createdAt?: true
   updatedAt?: true
   tenantId?: true
   templateId?: true
-  templateVersion?: true
   isPublished?: true
   publishedAt?: true
 }
@@ -100,7 +78,6 @@ export type LandingConfigMaxAggregateInputType = {
   updatedAt?: true
   tenantId?: true
   templateId?: true
-  templateVersion?: true
   isPublished?: true
   publishedAt?: true
 }
@@ -111,7 +88,6 @@ export type LandingConfigCountAggregateInputType = {
   updatedAt?: true
   tenantId?: true
   templateId?: true
-  templateVersion?: true
   heroConfig?: true
   slidesConfig?: true
   themeConfig?: true
@@ -161,18 +137,6 @@ export type LandingConfigAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: LandingConfigAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: LandingConfigSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: LandingConfigMinAggregateInputType
@@ -203,8 +167,6 @@ export type LandingConfigGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: LandingConfigCountAggregateInputType | true
-  _avg?: LandingConfigAvgAggregateInputType
-  _sum?: LandingConfigSumAggregateInputType
   _min?: LandingConfigMinAggregateInputType
   _max?: LandingConfigMaxAggregateInputType
 }
@@ -215,7 +177,6 @@ export type LandingConfigGroupByOutputType = {
   updatedAt: Date
   tenantId: string
   templateId: string
-  templateVersion: number
   heroConfig: runtime.JsonValue
   slidesConfig: runtime.JsonValue
   themeConfig: runtime.JsonValue
@@ -225,8 +186,6 @@ export type LandingConfigGroupByOutputType = {
   isPublished: boolean
   publishedAt: Date | null
   _count: LandingConfigCountAggregateOutputType | null
-  _avg: LandingConfigAvgAggregateOutputType | null
-  _sum: LandingConfigSumAggregateOutputType | null
   _min: LandingConfigMinAggregateOutputType | null
   _max: LandingConfigMaxAggregateOutputType | null
 }
@@ -255,7 +214,6 @@ export type LandingConfigWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"LandingConfig"> | Date | string
   tenantId?: Prisma.StringFilter<"LandingConfig"> | string
   templateId?: Prisma.StringFilter<"LandingConfig"> | string
-  templateVersion?: Prisma.IntFilter<"LandingConfig"> | number
   heroConfig?: Prisma.JsonFilter<"LandingConfig">
   slidesConfig?: Prisma.JsonFilter<"LandingConfig">
   themeConfig?: Prisma.JsonFilter<"LandingConfig">
@@ -273,7 +231,6 @@ export type LandingConfigOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  templateVersion?: Prisma.SortOrder
   heroConfig?: Prisma.SortOrder
   slidesConfig?: Prisma.SortOrder
   themeConfig?: Prisma.SortOrder
@@ -294,7 +251,6 @@ export type LandingConfigWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"LandingConfig"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LandingConfig"> | Date | string
   templateId?: Prisma.StringFilter<"LandingConfig"> | string
-  templateVersion?: Prisma.IntFilter<"LandingConfig"> | number
   heroConfig?: Prisma.JsonFilter<"LandingConfig">
   slidesConfig?: Prisma.JsonFilter<"LandingConfig">
   themeConfig?: Prisma.JsonFilter<"LandingConfig">
@@ -312,7 +268,6 @@ export type LandingConfigOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  templateVersion?: Prisma.SortOrder
   heroConfig?: Prisma.SortOrder
   slidesConfig?: Prisma.SortOrder
   themeConfig?: Prisma.SortOrder
@@ -322,10 +277,8 @@ export type LandingConfigOrderByWithAggregationInput = {
   isPublished?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.LandingConfigCountOrderByAggregateInput
-  _avg?: Prisma.LandingConfigAvgOrderByAggregateInput
   _max?: Prisma.LandingConfigMaxOrderByAggregateInput
   _min?: Prisma.LandingConfigMinOrderByAggregateInput
-  _sum?: Prisma.LandingConfigSumOrderByAggregateInput
 }
 
 export type LandingConfigScalarWhereWithAggregatesInput = {
@@ -337,7 +290,6 @@ export type LandingConfigScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LandingConfig"> | Date | string
   tenantId?: Prisma.StringWithAggregatesFilter<"LandingConfig"> | string
   templateId?: Prisma.StringWithAggregatesFilter<"LandingConfig"> | string
-  templateVersion?: Prisma.IntWithAggregatesFilter<"LandingConfig"> | number
   heroConfig?: Prisma.JsonWithAggregatesFilter<"LandingConfig">
   slidesConfig?: Prisma.JsonWithAggregatesFilter<"LandingConfig">
   themeConfig?: Prisma.JsonWithAggregatesFilter<"LandingConfig">
@@ -353,7 +305,6 @@ export type LandingConfigCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   templateId?: string
-  templateVersion?: number
   heroConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -371,7 +322,6 @@ export type LandingConfigUncheckedCreateInput = {
   updatedAt?: Date | string
   tenantId: string
   templateId?: string
-  templateVersion?: number
   heroConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -387,7 +337,6 @@ export type LandingConfigUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -405,7 +354,6 @@ export type LandingConfigUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -422,7 +370,6 @@ export type LandingConfigCreateManyInput = {
   updatedAt?: Date | string
   tenantId: string
   templateId?: string
-  templateVersion?: number
   heroConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -438,7 +385,6 @@ export type LandingConfigUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -455,7 +401,6 @@ export type LandingConfigUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -477,7 +422,6 @@ export type LandingConfigCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  templateVersion?: Prisma.SortOrder
   heroConfig?: Prisma.SortOrder
   slidesConfig?: Prisma.SortOrder
   themeConfig?: Prisma.SortOrder
@@ -488,17 +432,12 @@ export type LandingConfigCountOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
 }
 
-export type LandingConfigAvgOrderByAggregateInput = {
-  templateVersion?: Prisma.SortOrder
-}
-
 export type LandingConfigMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  templateVersion?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
 }
@@ -509,13 +448,8 @@ export type LandingConfigMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  templateVersion?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
-}
-
-export type LandingConfigSumOrderByAggregateInput = {
-  templateVersion?: Prisma.SortOrder
 }
 
 export type LandingConfigCreateNestedOneWithoutTenantInput = {
@@ -550,12 +484,15 @@ export type LandingConfigUncheckedUpdateOneWithoutTenantNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LandingConfigUpdateToOneWithWhereWithoutTenantInput, Prisma.LandingConfigUpdateWithoutTenantInput>, Prisma.LandingConfigUncheckedUpdateWithoutTenantInput>
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type LandingConfigCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   templateId?: string
-  templateVersion?: number
   heroConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -571,7 +508,6 @@ export type LandingConfigUncheckedCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   templateId?: string
-  templateVersion?: number
   heroConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -603,7 +539,6 @@ export type LandingConfigUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -619,7 +554,6 @@ export type LandingConfigUncheckedUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.IntFieldUpdateOperationsInput | number
   heroConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   slidesConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   themeConfig?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -638,7 +572,6 @@ export type LandingConfigSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedAt?: boolean
   tenantId?: boolean
   templateId?: boolean
-  templateVersion?: boolean
   heroConfig?: boolean
   slidesConfig?: boolean
   themeConfig?: boolean
@@ -656,7 +589,6 @@ export type LandingConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   updatedAt?: boolean
   tenantId?: boolean
   templateId?: boolean
-  templateVersion?: boolean
   heroConfig?: boolean
   slidesConfig?: boolean
   themeConfig?: boolean
@@ -674,7 +606,6 @@ export type LandingConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   updatedAt?: boolean
   tenantId?: boolean
   templateId?: boolean
-  templateVersion?: boolean
   heroConfig?: boolean
   slidesConfig?: boolean
   themeConfig?: boolean
@@ -692,7 +623,6 @@ export type LandingConfigSelectScalar = {
   updatedAt?: boolean
   tenantId?: boolean
   templateId?: boolean
-  templateVersion?: boolean
   heroConfig?: boolean
   slidesConfig?: boolean
   themeConfig?: boolean
@@ -703,7 +633,7 @@ export type LandingConfigSelectScalar = {
   publishedAt?: boolean
 }
 
-export type LandingConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "templateId" | "templateVersion" | "heroConfig" | "slidesConfig" | "themeConfig" | "sectionsConfig" | "settingsConfig" | "draftConfig" | "isPublished" | "publishedAt", ExtArgs["result"]["landingConfig"]>
+export type LandingConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "templateId" | "heroConfig" | "slidesConfig" | "themeConfig" | "sectionsConfig" | "settingsConfig" | "draftConfig" | "isPublished" | "publishedAt", ExtArgs["result"]["landingConfig"]>
 export type LandingConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -725,7 +655,6 @@ export type $LandingConfigPayload<ExtArgs extends runtime.Types.Extensions.Inter
     updatedAt: Date
     tenantId: string
     templateId: string
-    templateVersion: number
     heroConfig: runtime.JsonValue
     slidesConfig: runtime.JsonValue
     themeConfig: runtime.JsonValue
@@ -1163,7 +1092,6 @@ export interface LandingConfigFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"LandingConfig", 'DateTime'>
   readonly tenantId: Prisma.FieldRef<"LandingConfig", 'String'>
   readonly templateId: Prisma.FieldRef<"LandingConfig", 'String'>
-  readonly templateVersion: Prisma.FieldRef<"LandingConfig", 'Int'>
   readonly heroConfig: Prisma.FieldRef<"LandingConfig", 'Json'>
   readonly slidesConfig: Prisma.FieldRef<"LandingConfig", 'Json'>
   readonly themeConfig: Prisma.FieldRef<"LandingConfig", 'Json'>

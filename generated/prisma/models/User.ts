@@ -34,6 +34,9 @@ export type UserMinAggregateOutputType = {
   image: string | null
   tenantId: string | null
   role: string | null
+  isBlocked: boolean | null
+  blockedAt: Date | null
+  blockedReason: string | null
   lastLoginAt: Date | null
 }
 
@@ -47,6 +50,9 @@ export type UserMaxAggregateOutputType = {
   image: string | null
   tenantId: string | null
   role: string | null
+  isBlocked: boolean | null
+  blockedAt: Date | null
+  blockedReason: string | null
   lastLoginAt: Date | null
 }
 
@@ -60,6 +66,9 @@ export type UserCountAggregateOutputType = {
   image: number
   tenantId: number
   role: number
+  isBlocked: number
+  blockedAt: number
+  blockedReason: number
   lastLoginAt: number
   _all: number
 }
@@ -75,6 +84,9 @@ export type UserMinAggregateInputType = {
   image?: true
   tenantId?: true
   role?: true
+  isBlocked?: true
+  blockedAt?: true
+  blockedReason?: true
   lastLoginAt?: true
 }
 
@@ -88,6 +100,9 @@ export type UserMaxAggregateInputType = {
   image?: true
   tenantId?: true
   role?: true
+  isBlocked?: true
+  blockedAt?: true
+  blockedReason?: true
   lastLoginAt?: true
 }
 
@@ -101,6 +116,9 @@ export type UserCountAggregateInputType = {
   image?: true
   tenantId?: true
   role?: true
+  isBlocked?: true
+  blockedAt?: true
+  blockedReason?: true
   lastLoginAt?: true
   _all?: true
 }
@@ -187,6 +205,9 @@ export type UserGroupByOutputType = {
   image: string | null
   tenantId: string | null
   role: string
+  isBlocked: boolean
+  blockedAt: Date | null
+  blockedReason: string | null
   lastLoginAt: Date | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
@@ -221,6 +242,9 @@ export type UserWhereInput = {
   image?: Prisma.StringNullableFilter<"User"> | string | null
   tenantId?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
+  isBlocked?: Prisma.BoolFilter<"User"> | boolean
+  blockedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  blockedReason?: Prisma.StringNullableFilter<"User"> | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
@@ -237,6 +261,9 @@ export type UserOrderByWithRelationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBlocked?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  blockedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
@@ -256,6 +283,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   image?: Prisma.StringNullableFilter<"User"> | string | null
   tenantId?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
+  isBlocked?: Prisma.BoolFilter<"User"> | boolean
+  blockedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  blockedReason?: Prisma.StringNullableFilter<"User"> | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
@@ -272,6 +302,9 @@ export type UserOrderByWithAggregationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   tenantId?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBlocked?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  blockedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -291,6 +324,9 @@ export type UserScalarWhereWithAggregatesInput = {
   image?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   tenantId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.StringWithAggregatesFilter<"User"> | string
+  isBlocked?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  blockedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  blockedReason?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
 
@@ -303,6 +339,9 @@ export type UserCreateInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   tenant?: Prisma.TenantCreateNestedOneWithoutUsersInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -319,6 +358,9 @@ export type UserUncheckedCreateInput = {
   image?: string | null
   tenantId?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
@@ -333,6 +375,9 @@ export type UserUpdateInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneWithoutUsersNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -349,6 +394,9 @@ export type UserUncheckedUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -364,6 +412,9 @@ export type UserCreateManyInput = {
   image?: string | null
   tenantId?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
 }
 
@@ -376,6 +427,9 @@ export type UserUpdateManyMutationInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -389,6 +443,9 @@ export type UserUncheckedUpdateManyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -412,6 +469,9 @@ export type UserCountOrderByAggregateInput = {
   image?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBlocked?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  blockedReason?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
 }
 
@@ -425,6 +485,9 @@ export type UserMaxOrderByAggregateInput = {
   image?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBlocked?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  blockedReason?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
 }
 
@@ -438,6 +501,9 @@ export type UserMinOrderByAggregateInput = {
   image?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBlocked?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  blockedReason?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
 }
 
@@ -525,6 +591,9 @@ export type UserCreateWithoutTenantInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -539,6 +608,9 @@ export type UserUncheckedCreateWithoutTenantInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
@@ -583,6 +655,9 @@ export type UserScalarWhereInput = {
   image?: Prisma.StringNullableFilter<"User"> | string | null
   tenantId?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
+  isBlocked?: Prisma.BoolFilter<"User"> | boolean
+  blockedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  blockedReason?: Prisma.StringNullableFilter<"User"> | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
 }
 
@@ -595,6 +670,9 @@ export type UserCreateWithoutSessionsInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   tenant?: Prisma.TenantCreateNestedOneWithoutUsersInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -610,6 +688,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   image?: string | null
   tenantId?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
 }
@@ -639,6 +720,9 @@ export type UserUpdateWithoutSessionsInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneWithoutUsersNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -654,6 +738,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -667,6 +754,9 @@ export type UserCreateWithoutAccountsInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   tenant?: Prisma.TenantCreateNestedOneWithoutUsersInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
@@ -682,6 +772,9 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   image?: string | null
   tenantId?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -711,6 +804,9 @@ export type UserUpdateWithoutAccountsInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneWithoutUsersNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
@@ -726,6 +822,9 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -739,6 +838,9 @@ export type UserCreateManyTenantInput = {
   emailVerified?: boolean
   image?: string | null
   role?: string
+  isBlocked?: boolean
+  blockedAt?: Date | string | null
+  blockedReason?: string | null
   lastLoginAt?: Date | string | null
 }
 
@@ -751,6 +853,9 @@ export type UserUpdateWithoutTenantInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -765,6 +870,9 @@ export type UserUncheckedUpdateWithoutTenantInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -779,6 +887,9 @@ export type UserUncheckedUpdateManyWithoutTenantInput = {
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  isBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  blockedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
@@ -832,6 +943,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   image?: boolean
   tenantId?: boolean
   role?: boolean
+  isBlocked?: boolean
+  blockedAt?: boolean
+  blockedReason?: boolean
   lastLoginAt?: boolean
   tenant?: boolean | Prisma.User$tenantArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -849,6 +963,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   image?: boolean
   tenantId?: boolean
   role?: boolean
+  isBlocked?: boolean
+  blockedAt?: boolean
+  blockedReason?: boolean
   lastLoginAt?: boolean
   tenant?: boolean | Prisma.User$tenantArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -863,6 +980,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   image?: boolean
   tenantId?: boolean
   role?: boolean
+  isBlocked?: boolean
+  blockedAt?: boolean
+  blockedReason?: boolean
   lastLoginAt?: boolean
   tenant?: boolean | Prisma.User$tenantArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -877,10 +997,13 @@ export type UserSelectScalar = {
   image?: boolean
   tenantId?: boolean
   role?: boolean
+  isBlocked?: boolean
+  blockedAt?: boolean
+  blockedReason?: boolean
   lastLoginAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "email" | "name" | "emailVerified" | "image" | "tenantId" | "role" | "lastLoginAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "email" | "name" | "emailVerified" | "image" | "tenantId" | "role" | "isBlocked" | "blockedAt" | "blockedReason" | "lastLoginAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.User$tenantArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -911,6 +1034,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     image: string | null
     tenantId: string | null
     role: string
+    isBlocked: boolean
+    blockedAt: Date | null
+    blockedReason: string | null
     lastLoginAt: Date | null
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -1347,6 +1473,9 @@ export interface UserFieldRefs {
   readonly image: Prisma.FieldRef<"User", 'String'>
   readonly tenantId: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'String'>
+  readonly isBlocked: Prisma.FieldRef<"User", 'Boolean'>
+  readonly blockedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly blockedReason: Prisma.FieldRef<"User", 'String'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
