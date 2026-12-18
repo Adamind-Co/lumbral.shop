@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getSanitizedCatalogForTenant } from "@/lib/catalog/catalog-data";
+import { productService } from "@/lib/modules/products/application/product.service";
 import { planRepository } from "@/lib/repositories/plan.repository";
 import { getFallbackPlanLimits, type PlanKey } from "@/lib/types";
 import { MenuPageClient } from "@/components/dashboard/menu/MenuPageClient";
@@ -12,9 +13,13 @@ export default async function DashboardCatalogoPage() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [sanitizedMenu, planInfo] = await Promise.all([
+  const [sanitizedMenu, planInfo, masterList] = await Promise.all([
     getSanitizedCatalogForTenant(session.tenantId),
     planRepository.getPlanForTenant(session.tenantId),
+    productService.listByTenant(session.tenantId, {
+      status: "ACTIVE",
+      catalogState: "UNPUBLISHED",
+    }),
   ]);
 
   const plan = (planInfo?.plan.key ?? session.plan ?? "EMPRENDEDOR") as PlanKey;
@@ -23,6 +28,7 @@ export default async function DashboardCatalogoPage() {
   return (
     <MenuPageClient
       initialMenu={sanitizedMenu}
+      unmountedMasterProducts={masterList.products}
       plan={plan}
       planLabel={limits.label}
       maxMenuItems={null}

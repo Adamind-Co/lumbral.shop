@@ -27,6 +27,8 @@ export interface LumaCatalogModifierGroup {
 
 export interface LumaCatalogItem {
   id: string;
+  catalogItemId?: string;
+  internalCode?: string;
   slug: string;
   name: string;
   description: string | null;
@@ -43,6 +45,9 @@ export interface LumaCatalogItem {
   subcategoryName?: string | null;
   isAvailable: boolean;
   isHighlighted: boolean;
+  trackInventory?: boolean;
+  stockAvailable?: number;
+  stockPolicy?: string;
   requiresOptionSelection?: boolean;
   modifierGroups?: LumaCatalogModifierGroup[];
 }

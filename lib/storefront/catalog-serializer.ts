@@ -25,6 +25,8 @@ interface RawModifierGroup {
 
 interface RawMenuItem {
   id: string;
+  catalogItemId?: string;
+  internalCode?: string;
   name: string;
   slug?: string | null;
   description?: string | null;
@@ -36,6 +38,9 @@ interface RawMenuItem {
   detailsJson?: unknown;
   isAvailable: boolean;
   isHighlighted: boolean;
+  trackInventory?: boolean;
+  stockAvailable?: number;
+  stockPolicy?: string;
   modifierGroups?: RawModifierGroup[];
 }
 
@@ -69,6 +74,8 @@ function serializeItem(
 
   return {
     id: item.id,
+    catalogItemId: item.catalogItemId,
+    internalCode: item.internalCode,
     slug: item.slug?.trim() || buildProductSlug(item.name, item.id),
     name: item.name,
     description: item.description ?? null,
@@ -87,6 +94,9 @@ function serializeItem(
     subcategoryName,
     isAvailable: Boolean(item.isAvailable),
     isHighlighted: Boolean(item.isHighlighted),
+    trackInventory: item.trackInventory,
+    stockAvailable: item.stockAvailable,
+    stockPolicy: item.stockPolicy,
     modifierGroups: Array.isArray(item.modifierGroups)
       ? item.modifierGroups.map((g) => ({
           id: g.id,

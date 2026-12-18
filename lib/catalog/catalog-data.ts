@@ -28,6 +28,8 @@ export interface SerializedModifierGroup {
 
 export interface SerializedMenuItem {
   id: string;
+  catalogItemId?: string;
+  internalCode?: string;
   slug: string | null;
   name: string;
   description: string | null;
@@ -38,6 +40,9 @@ export interface SerializedMenuItem {
   discount: ProductDiscountConfig | null;
   details: ProductDetailsConfig;
   isAvailable: boolean;
+  trackInventory?: boolean;
+  stockAvailable?: number;
+  stockPolicy?: string;
   modifierGroups: SerializedModifierGroup[];
 }
 
@@ -108,8 +113,18 @@ export async function getSanitizedCatalogForTenant(
             }
           ).modifierGroups ?? [];
 
+        const rawItem = item as unknown as {
+          catalogItemId?: string;
+          internalCode?: string;
+          trackInventory?: boolean;
+          stockAvailable?: number;
+          stockPolicy?: string;
+        };
+
         return {
           id: item.id,
+          catalogItemId: rawItem.catalogItemId,
+          internalCode: rawItem.internalCode,
           slug: item.slug ?? null,
           name: item.name,
           description: item.description ?? null,
@@ -123,6 +138,9 @@ export async function getSanitizedCatalogForTenant(
           discount: normalizeProductDiscount(item.discountJson),
           details: normalizeProductDetails(item.detailsJson),
           isAvailable: Boolean(item.isAvailable),
+          trackInventory: rawItem.trackInventory,
+          stockAvailable: rawItem.stockAvailable,
+          stockPolicy: rawItem.stockPolicy,
           modifierGroups: rawGroups.map((g) => ({
             id: g.id,
             name: g.name,

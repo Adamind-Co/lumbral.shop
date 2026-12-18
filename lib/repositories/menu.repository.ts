@@ -1,6 +1,8 @@
 import type { Prisma } from "../../generated/prisma/client";
 import { withPublicStorefront, withTenant } from "@/lib/db/rls";
 import { ensureUniqueProductSlug } from "@/lib/slug";
+import { evaluateCatalogStockPolicy } from "@/lib/modules/products/domain/product.types";
+import { generateNextInternalCodeInTx } from "@/lib/modules/products/infrastructure/prisma-product.repository";
 import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 
 export interface RepoModifierGroup {
@@ -57,12 +59,12 @@ async function fetchReusableModifierGroups(
 async function fetchCatalogSlugs(
   tx: Prisma.TransactionClient,
   catalogId: string,
-  excludeItemId?: string
+  excludeProductId?: string
 ): Promise<string[]> {
-  const rows = await tx.product.findMany({
+  const rows = await tx.catalogItem.findMany({
     where: {
-      category: { catalogId },
-      ...(excludeItemId ? { id: { not: excludeItemId } } : {}),
+      catalogId,
+      ...(excludeProductId ? { productId: { not: excludeProductId } } : {}),
     },
     select: { slug: true },
   });
@@ -98,7 +100,7 @@ async function upsertReusableModifierGroupInTx(
     const derivedGroup = await tx.productOptionGroup.findFirst({
       where: {
         id: derivedGroupId,
-        product: { category: { catalog: { tenantId } } },
+        product: { tenantId },
       },
       select: { name: true },
     });
@@ -205,8 +207,8 @@ async function upsertReusableModifierGroupInTx(
   const matchingItemGroups = await tx.productOptionGroup.findMany({
     where: {
       product: {
-        category: {
-          catalogId,
+        catalogItems: {
+          some: { catalogId },
         },
       },
       OR: [
@@ -256,6 +258,62 @@ async function upsertReusableModifierGroupInTx(
   return { id: targetGroupId, name: cleanName };
 }
 
+type ReusableGroupDTO = Awaited<ReturnType<typeof fetchReusableModifierGroups>>[number];
+
+function resolveProductModifierGroups<
+  TGroup extends {
+    id: string;
+    sharedGroupId: string | null;
+    name: string;
+    isRequired: boolean;
+    minSelections: number;
+    maxSelections: number;
+    createdAt: Date;
+    updatedAt: Date;
+    options: Array<{
+      id: string;
+      groupId: string;
+      name: string;
+      priceExtra: number;
+      isAvailable: boolean;
+      sortOrder: number;
+      createdAt: Date;
+      updatedAt: Date;
+    }>;
+  }
+>(
+  optionGroups: TGroup[],
+  reusableById: Map<string, ReusableGroupDTO>,
+  reusableByName: Map<string, ReusableGroupDTO>,
+  onlyAvailable: boolean
+) {
+  return optionGroups.map((mg) => {
+    const reusable =
+      (mg.sharedGroupId ? reusableById.get(mg.sharedGroupId) : undefined) ??
+      reusableByName.get(mg.name.trim().toLowerCase());
+    if (!reusable) return mg;
+    return {
+      ...mg,
+      name: reusable.name,
+      isRequired: reusable.isRequired,
+      minSelections: reusable.minSelections,
+      maxSelections: reusable.maxSelections,
+      options: reusable.options
+        .filter((o) => !onlyAvailable || o.isAvailable)
+        .map((o) => ({
+          id: o.id,
+          groupId: mg.id,
+          name: o.name,
+          priceExtra: o.priceExtra,
+          isAvailable: o.isAvailable,
+          sortOrder: o.sortOrder,
+          createdAt: mg.createdAt,
+          updatedAt: mg.updatedAt,
+        })),
+    };
+  });
+}
+
 export const menuRepository = {
   async createDefaultMenu(tenantId: string) {
     return withTenant(tenantId, async (tx) => {
@@ -275,6 +333,10 @@ export const menuRepository = {
     });
   },
 
+  /**
+   * Public storefront read: 100% pure PostgreSQL projection from CatalogItem + Product.
+   * Zero calls to Python WMS — uses CQRS materialized `stockAvailable`.
+   */
   async getPublicMenu(tenantId: string) {
     return withPublicStorefront(tenantId, async (tx) => {
       const catalog = await tx.catalog.findFirst({
@@ -284,16 +346,27 @@ export const menuRepository = {
             where: { isActive: true },
             orderBy: { sortOrder: "asc" },
             include: {
-              products: {
-                where: { isAvailable: true },
+              catalogItems: {
+                where: {
+                  isPublished: true,
+                  isAvailable: true,
+                  product: {
+                    status: "ACTIVE",
+                    deletedAt: null,
+                  },
+                },
                 orderBy: { sortOrder: "asc" },
                 include: {
-                  optionGroups: {
-                    orderBy: { sortOrder: "asc" },
+                  product: {
                     include: {
-                      options: {
-                        where: { isAvailable: true },
+                      optionGroups: {
                         orderBy: { sortOrder: "asc" },
+                        include: {
+                          options: {
+                            where: { isAvailable: true },
+                            orderBy: { sortOrder: "asc" },
+                          },
+                        },
                       },
                     },
                   },
@@ -313,37 +386,69 @@ export const menuRepository = {
 
       return {
         ...catalog,
-        categories: catalog.categories.map((cat) => ({
-          ...cat,
-          items: cat.products.map((product) => ({
-            ...product,
-            modifierGroups: product.optionGroups.map((mg) => {
-              const reusable =
-                (mg.sharedGroupId ? reusableById.get(mg.sharedGroupId) : undefined) ??
-                reusableByName.get(mg.name.trim().toLowerCase());
-              if (!reusable) return mg;
+        categories: catalog.categories.map((cat) => {
+          const items = cat.catalogItems
+            .map((ci) => {
+              const p = ci.product;
+              const stockAvailable = Number(p.stockAvailable ?? 0);
+              const stockEval = evaluateCatalogStockPolicy({
+                isPublished: ci.isPublished,
+                isCatalogAvailable: ci.isAvailable,
+                trackInventory: p.trackInventory,
+                stockAvailable,
+                stockPolicy: ci.stockPolicy,
+              });
+              if (!stockEval.visibleInStorefront) return null;
+
+              const price = Number(ci.displayPrice ?? p.basePrice ?? 0);
+              const compareAtPrice =
+                ci.compareAtPrice !== null && ci.compareAtPrice !== undefined
+                  ? Number(ci.compareAtPrice)
+                  : null;
+
               return {
-                ...mg,
-                name: reusable.name,
-                isRequired: reusable.isRequired,
-                minSelections: reusable.minSelections,
-                maxSelections: reusable.maxSelections,
-                options: reusable.options
-                  .filter((o) => o.isAvailable)
-                  .map((o) => ({
-                    id: o.id,
-                    groupId: mg.id,
-                    name: o.name,
-                    priceExtra: o.priceExtra,
-                    isAvailable: o.isAvailable,
-                    sortOrder: o.sortOrder,
-                    createdAt: mg.createdAt,
-                    updatedAt: mg.updatedAt,
-                  })),
+                id: p.id,
+                catalogItemId: ci.id,
+                internalCode: p.internalCode,
+                slug: ci.slug,
+                name: ci.displayName?.trim() || p.name,
+                description: p.description,
+                price,
+                compareAtPrice,
+                imageUrl: p.imageUrl,
+                imagesJson: p.imagesJson,
+                discountJson: ci.discountJson,
+                detailsJson: p.detailsJson,
+                isAvailable: stockEval.effectiveIsAvailable,
+                isHighlighted: ci.isHighlighted,
+                sortOrder: ci.sortOrder,
+                trackInventory: p.trackInventory,
+                stockAvailable,
+                stockPolicy: ci.stockPolicy,
+                modifierGroups: resolveProductModifierGroups(
+                  p.optionGroups,
+                  reusableById,
+                  reusableByName,
+                  true
+                ),
               };
-            }),
-          })),
-        })),
+            })
+            .filter((item): item is NonNullable<typeof item> => item !== null);
+
+          return {
+            id: cat.id,
+            catalogId: cat.catalogId,
+            parentId: cat.parentId,
+            name: cat.name,
+            description: cat.description,
+            imageUrl: cat.imageUrl,
+            isActive: cat.isActive,
+            sortOrder: cat.sortOrder,
+            createdAt: cat.createdAt,
+            updatedAt: cat.updatedAt,
+            items,
+          };
+        }),
       };
     });
   },
@@ -356,13 +461,20 @@ export const menuRepository = {
           categories: {
             orderBy: { sortOrder: "asc" },
             include: {
-              products: {
+              catalogItems: {
+                where: {
+                  product: { deletedAt: null },
+                },
                 orderBy: { sortOrder: "asc" },
                 include: {
-                  optionGroups: {
-                    orderBy: { sortOrder: "asc" },
+                  product: {
                     include: {
-                      options: { orderBy: { sortOrder: "asc" } },
+                      optionGroups: {
+                        orderBy: { sortOrder: "asc" },
+                        include: {
+                          options: { orderBy: { sortOrder: "asc" } },
+                        },
+                      },
                     },
                   },
                 },
@@ -383,33 +495,51 @@ export const menuRepository = {
         ...catalog,
         reusableModifierGroups,
         categories: catalog.categories.map((cat) => ({
-          ...cat,
-          items: cat.products.map((product) => ({
-            ...product,
-            modifierGroups: product.optionGroups.map((mg) => {
-              const reusable =
-                (mg.sharedGroupId ? reusableById.get(mg.sharedGroupId) : undefined) ??
-                reusableByName.get(mg.name.trim().toLowerCase());
-              if (!reusable) return mg;
-              return {
-                ...mg,
-                name: reusable.name,
-                isRequired: reusable.isRequired,
-                minSelections: reusable.minSelections,
-                maxSelections: reusable.maxSelections,
-                options: reusable.options.map((o) => ({
-                  id: o.id,
-                  groupId: mg.id,
-                  name: o.name,
-                  priceExtra: o.priceExtra,
-                  isAvailable: o.isAvailable,
-                  sortOrder: o.sortOrder,
-                  createdAt: mg.createdAt,
-                  updatedAt: mg.updatedAt,
-                })),
-              };
-            }),
-          })),
+          id: cat.id,
+          catalogId: cat.catalogId,
+          parentId: cat.parentId,
+          name: cat.name,
+          description: cat.description,
+          imageUrl: cat.imageUrl,
+          isActive: cat.isActive,
+          sortOrder: cat.sortOrder,
+          createdAt: cat.createdAt,
+          updatedAt: cat.updatedAt,
+          items: cat.catalogItems.map((ci) => {
+            const p = ci.product;
+            const price = Number(ci.displayPrice ?? p.basePrice ?? 0);
+            const compareAtPrice =
+              ci.compareAtPrice !== null && ci.compareAtPrice !== undefined
+                ? Number(ci.compareAtPrice)
+                : null;
+
+            return {
+              id: p.id,
+              catalogItemId: ci.id,
+              internalCode: p.internalCode,
+              slug: ci.slug,
+              name: ci.displayName?.trim() || p.name,
+              description: p.description,
+              price,
+              compareAtPrice,
+              imageUrl: p.imageUrl,
+              imagesJson: p.imagesJson,
+              discountJson: ci.discountJson,
+              detailsJson: p.detailsJson,
+              isAvailable: ci.isAvailable,
+              isHighlighted: ci.isHighlighted,
+              sortOrder: ci.sortOrder,
+              trackInventory: p.trackInventory,
+              stockAvailable: Number(p.stockAvailable ?? 0),
+              stockPolicy: ci.stockPolicy,
+              modifierGroups: resolveProductModifierGroups(
+                p.optionGroups,
+                reusableById,
+                reusableByName,
+                false
+              ),
+            };
+          }),
         })),
       };
     });
@@ -498,13 +628,10 @@ export const menuRepository = {
 
   async countMenuItemsByTenant(tenantId: string): Promise<number> {
     return withTenant(tenantId, (tx) =>
-      tx.product.count({
+      tx.catalogItem.count({
         where: {
-          category: {
-            catalog: {
-              tenantId,
-            },
-          },
+          tenantId,
+          isPublished: true,
         },
       })
     );
@@ -564,7 +691,7 @@ export const menuRepository = {
         throw new Error("Categoría no encontrada o sin permisos.");
       }
 
-      const lastItem = await tx.product.findFirst({
+      const lastItem = await tx.catalogItem.findFirst({
         where: { categoryId },
         orderBy: { sortOrder: "desc" },
         select: { sortOrder: true },
@@ -621,19 +748,44 @@ export const menuRepository = {
         }
       }
 
+      const internalCode = await generateNextInternalCodeInTx(tx, tenantId);
+
       return tx.product.create({
         data: {
-          categoryId,
+          tenantId,
+          internalCode,
           name: data.name,
-          slug: resolvedSlug,
           description: data.description ?? null,
-          price: data.price,
-          compareAtPrice: data.compareAtPrice ?? null,
+          basePrice: data.price,
           imageUrl: primaryImageUrl,
           imagesJson: (normalizedGallery.length > 0 ? normalizedGallery : undefined) as unknown as Prisma.InputJsonValue | undefined,
-          discountJson: (data.discountJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
           detailsJson: (data.detailsJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
-          sortOrder: (lastItem?.sortOrder ?? -1) + 1,
+          variants: {
+            create: {
+              tenantId,
+              sku: internalCode,
+              title: "Estándar",
+              unitCost: 0,
+              price: data.price,
+              isDefault: true,
+              isActive: true,
+            },
+          },
+          catalogItems: {
+            create: {
+              tenantId,
+              catalogId: category.catalogId,
+              categoryId,
+              slug: resolvedSlug,
+              displayPrice: data.price,
+              compareAtPrice: data.compareAtPrice ?? null,
+              discountJson: (data.discountJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
+              isPublished: true,
+              isAvailable: true,
+              isHighlighted: false,
+              sortOrder: (lastItem?.sortOrder ?? -1) + 1,
+            },
+          },
           optionGroups:
             cleanGroups.length > 0
               ? {
@@ -682,41 +834,56 @@ export const menuRepository = {
     }>
   ) {
     return withTenant(tenantId, async (tx) => {
-      const existingItem = await tx.product.findFirst({
+      const existingProduct = await tx.product.findFirst({
         where: {
           id: itemId,
-          category: { catalog: { tenantId } },
+          tenantId,
+          deletedAt: null,
         },
-        include: { category: { select: { catalogId: true } } },
+        include: {
+          catalogItems: {
+            take: 1,
+            orderBy: { createdAt: "asc" },
+          },
+        },
       });
-      if (!existingItem) {
+      if (!existingProduct) {
         throw new Error("Producto no encontrado o sin permisos.");
       }
 
-      if (data.categoryId && data.categoryId !== existingItem.categoryId) {
+      const existingCatalogItem = existingProduct.catalogItems[0] ?? null;
+      let catalogId: string | null = existingCatalogItem?.catalogId ?? null;
+
+      if (data.categoryId) {
         const targetCategory = await tx.category.findFirst({
           where: { id: data.categoryId, catalog: { tenantId } },
-          select: { id: true },
+          select: { id: true, catalogId: true },
         });
         if (!targetCategory) {
           throw new Error("La categoría destino no pertenece a tu tienda.");
         }
+        catalogId = targetCategory.catalogId;
+      } else if (!catalogId) {
+        const defaultCatalog = await tx.catalog.findFirst({
+          where: { tenantId },
+          select: { id: true },
+        });
+        catalogId = defaultCatalog?.id ?? null;
       }
 
       const rawGroups = data.modifierGroups
         ? data.modifierGroups.filter((g) => g.name.trim().length > 0)
         : undefined;
 
-      const catalogId = existingItem.category.catalogId;
-
       let nextSlug: string | undefined;
       if (
-        data.slug !== undefined ||
-        (data.name && (!existingItem.slug || existingItem.name !== data.name))
+        catalogId &&
+        (data.slug !== undefined ||
+          (data.name && (!existingCatalogItem?.slug || existingProduct.name !== data.name)))
       ) {
         const existingSlugs = await fetchCatalogSlugs(tx, catalogId, itemId);
         nextSlug = ensureUniqueProductSlug(
-          data.slug?.trim() || data.name || existingItem.name || "articulo",
+          data.slug?.trim() || data.name || existingProduct.name || "articulo",
           existingSlugs,
           itemId
         );
@@ -736,14 +903,14 @@ export const menuRepository = {
       }
 
       const existingReusable =
-        rawGroups && rawGroups.length > 0
+        rawGroups && rawGroups.length > 0 && catalogId
           ? await fetchReusableModifierGroups(tx, catalogId)
           : [];
       const reusableByName = new Map(
         existingReusable.map((r) => [r.name.trim().toLowerCase(), r])
       );
 
-      if (rawGroups && rawGroups.length > 0) {
+      if (rawGroups && rawGroups.length > 0 && catalogId) {
         for (const group of rawGroups) {
           if (
             group.saveAsReusable &&
@@ -780,31 +947,21 @@ export const menuRepository = {
         });
       }
 
-      return tx.product.update({
+      const updatedProduct = await tx.product.update({
         where: { id: itemId },
         data: {
-          categoryId: data.categoryId,
           name: data.name,
-          ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
           description: data.description,
-          price: data.price,
-          ...(data.compareAtPrice !== undefined ? { compareAtPrice: data.compareAtPrice } : {}),
+          ...(data.price !== undefined ? { basePrice: data.price } : {}),
           imageUrl: resolvedImageUrl,
           ...(normalizedGallery !== undefined
             ? { imagesJson: normalizedGallery as unknown as Prisma.InputJsonValue }
-            : {}),
-          ...(data.discountJson !== undefined
-            ? {
-                discountJson: (data.discountJson ?? null) as unknown as Prisma.InputJsonValue,
-              }
             : {}),
           ...(data.detailsJson !== undefined
             ? {
                 detailsJson: (data.detailsJson ?? null) as unknown as Prisma.InputJsonValue,
               }
             : {}),
-          isAvailable: data.isAvailable,
-          isHighlighted: data.isHighlighted,
           ...(cleanGroups
             ? {
                 optionGroups: {
@@ -831,43 +988,142 @@ export const menuRepository = {
             : {}),
         },
       });
+
+      if (catalogId && existingCatalogItem) {
+        await tx.catalogItem.update({
+          where: { id: existingCatalogItem.id },
+          data: {
+            ...(data.categoryId ? { categoryId: data.categoryId } : {}),
+            ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
+            ...(data.price !== undefined ? { displayPrice: data.price } : {}),
+            ...(data.compareAtPrice !== undefined ? { compareAtPrice: data.compareAtPrice } : {}),
+            ...(data.discountJson !== undefined
+              ? { discountJson: (data.discountJson ?? null) as unknown as Prisma.InputJsonValue }
+              : {}),
+            ...(data.isAvailable !== undefined ? { isAvailable: data.isAvailable } : {}),
+            ...(data.isHighlighted !== undefined ? { isHighlighted: data.isHighlighted } : {}),
+          },
+        });
+      } else if (catalogId && data.categoryId) {
+        await tx.catalogItem.create({
+          data: {
+            tenantId,
+            catalogId,
+            categoryId: data.categoryId,
+            productId: itemId,
+            slug: nextSlug ?? null,
+            displayPrice: data.price ?? Number(existingProduct.basePrice),
+            compareAtPrice: data.compareAtPrice ?? null,
+            discountJson: (data.discountJson ?? undefined) as unknown as Prisma.InputJsonValue | undefined,
+            isPublished: true,
+            isAvailable: data.isAvailable ?? true,
+            isHighlighted: data.isHighlighted ?? false,
+          },
+        });
+      }
+
+      return updatedProduct;
     });
   },
 
   async toggleItemAvailability(tenantId: string, itemId: string) {
     return withTenant(tenantId, async (tx) => {
-      const item = await tx.product.findFirst({
+      const catalogItem = await tx.catalogItem.findFirst({
         where: {
-          id: itemId,
-          category: { catalog: { tenantId } },
+          tenantId,
+          OR: [{ productId: itemId }, { id: itemId }],
         },
-        select: { isAvailable: true },
+        select: { id: true, isAvailable: true },
       });
-      if (!item) {
-        throw new Error("Producto no encontrado o sin permisos.");
+      if (!catalogItem) {
+        throw new Error("Producto no encontrado en el catálogo.");
       }
 
-      return tx.product.update({
-        where: { id: itemId },
-        data: { isAvailable: !item.isAvailable },
+      return tx.catalogItem.update({
+        where: { id: catalogItem.id },
+        data: { isAvailable: !catalogItem.isAvailable },
       });
     });
   },
 
+  /**
+   * Unmounts a product from the catalog WITHOUT deleting the master Product or its variants/stock.
+   */
   async deleteMenuItem(tenantId: string, itemId: string) {
     return withTenant(tenantId, async (tx) => {
-      const item = await tx.product.findFirst({
+      const catalogItem = await tx.catalogItem.findFirst({
         where: {
-          id: itemId,
-          category: { catalog: { tenantId } },
+          tenantId,
+          OR: [{ productId: itemId }, { id: itemId }],
         },
         select: { id: true },
       });
-      if (!item) {
-        throw new Error("Producto no encontrado o sin permisos.");
+      if (!catalogItem) {
+        throw new Error("Producto no encontrado en el catálogo.");
       }
 
-      return tx.product.delete({ where: { id: itemId } });
+      return tx.catalogItem.delete({ where: { id: catalogItem.id } });
+    });
+  },
+
+  async setItemsAvailabilityBatch(
+    tenantId: string,
+    updates: Array<{ itemId: string; isAvailable: boolean }>
+  ): Promise<{ updatedCount: number }> {
+    const enableIds = Array.from(
+      new Set(updates.filter((u) => u.isAvailable).map((u) => u.itemId.trim()).filter(Boolean))
+    );
+    const disableIds = Array.from(
+      new Set(updates.filter((u) => !u.isAvailable).map((u) => u.itemId.trim()).filter(Boolean))
+    );
+    if (enableIds.length === 0 && disableIds.length === 0) {
+      return { updatedCount: 0 };
+    }
+
+    return withTenant(tenantId, async (tx) => {
+      let updatedCount = 0;
+
+      if (enableIds.length > 0) {
+        const res = await tx.catalogItem.updateMany({
+          where: {
+            tenantId,
+            OR: [{ productId: { in: enableIds } }, { id: { in: enableIds } }],
+          },
+          data: { isAvailable: true },
+        });
+        updatedCount += res.count;
+      }
+
+      if (disableIds.length > 0) {
+        const res = await tx.catalogItem.updateMany({
+          where: {
+            tenantId,
+            OR: [{ productId: { in: disableIds } }, { id: { in: disableIds } }],
+          },
+          data: { isAvailable: false },
+        });
+        updatedCount += res.count;
+      }
+
+      return { updatedCount };
+    });
+  },
+
+  async deleteMenuItemsBatch(
+    tenantId: string,
+    itemIds: string[]
+  ): Promise<{ deletedCount: number }> {
+    const cleanIds = Array.from(new Set(itemIds.map((id) => id.trim()).filter(Boolean)));
+    if (cleanIds.length === 0) return { deletedCount: 0 };
+
+    return withTenant(tenantId, async (tx) => {
+      const deleted = await tx.catalogItem.deleteMany({
+        where: {
+          tenantId,
+          OR: [{ productId: { in: cleanIds } }, { id: { in: cleanIds } }],
+        },
+      });
+      return { deletedCount: deleted.count };
     });
   },
 
@@ -902,7 +1158,7 @@ export const menuRepository = {
       const product = await tx.product.findFirst({
         where: {
           id: productId,
-          category: { catalog: { tenantId } },
+          tenantId,
         },
         select: { id: true },
       });
@@ -943,7 +1199,7 @@ export const menuRepository = {
       const group = await tx.productOptionGroup.findFirst({
         where: {
           id: groupId,
-          product: { category: { catalog: { tenantId } } },
+          product: { tenantId },
         },
         select: { id: true },
       });
@@ -963,7 +1219,7 @@ export const menuRepository = {
       const group = await tx.productOptionGroup.findFirst({
         where: {
           id: groupId,
-          product: { category: { catalog: { tenantId } } },
+          product: { tenantId },
         },
         select: { id: true },
       });
@@ -988,7 +1244,7 @@ export const menuRepository = {
       const group = await tx.productOptionGroup.findFirst({
         where: {
           id: groupId,
-          product: { category: { catalog: { tenantId } } },
+          product: { tenantId },
         },
         select: { id: true },
       });
@@ -1027,7 +1283,7 @@ export const menuRepository = {
       const option = await tx.productOption.findFirst({
         where: {
           id: optionId,
-          group: { product: { category: { catalog: { tenantId } } } },
+          group: { product: { tenantId } },
         },
         select: { id: true },
       });
@@ -1047,7 +1303,7 @@ export const menuRepository = {
       const option = await tx.productOption.findFirst({
         where: {
           id: optionId,
-          group: { product: { category: { catalog: { tenantId } } } },
+          group: { product: { tenantId } },
         },
         select: { id: true },
       });

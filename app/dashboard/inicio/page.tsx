@@ -29,7 +29,7 @@ export default async function DashboardInicioPage() {
     withTenant(session.tenantId, (tx) =>
       Promise.all([
         tx.product.count({
-          where: { category: { catalog: { tenantId: session.tenantId } } },
+          where: { tenantId: session.tenantId, deletedAt: null },
         }),
         tx.user.findUnique({
           where: { id: session.userId },

@@ -21,11 +21,11 @@ function sanitizeImageUrls(urls?: string[]): string[] | undefined {
     .slice(0, 6);
 }
 
-async function triggerMenuRevalidation(tenantId: string) {
+async function triggerMenuRevalidation(tenantId: string, slug?: string) {
   try {
-    const tenant = await tenantRepository.findById(tenantId);
-    if (tenant?.slug) {
-      revalidateMenuCache(tenantId, tenant.slug);
+    const resolvedSlug = slug ?? (await tenantRepository.findById(tenantId))?.slug;
+    if (resolvedSlug) {
+      revalidateMenuCache(tenantId, resolvedSlug);
     } else {
       revalidateMenuCache(tenantId);
     }
@@ -58,7 +58,7 @@ export async function toggleAvailabilityAction(
 
   try {
     await menuRepository.toggleItemAvailability(guard.session.tenantId, itemId.trim());
-    await triggerMenuRevalidation(guard.session.tenantId);
+    await triggerMenuRevalidation(guard.session.tenantId, guard.tenant.slug);
     revalidatePath("/dashboard/catalogo");
     return { success: true, message: "Disponibilidad actualizada" };
   } catch (error) {
@@ -69,6 +69,53 @@ export async function toggleAvailabilityAction(
           ? error.message
           : "No se pudo actualizar la disponibilidad",
     };
+  }
+}
+
+export async function setAvailabilityBatchAction(
+  updates: Array<{ itemId: string; isAvailable: boolean }>
+): Promise<MenuActionResult> {
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
+  if (!Array.isArray(updates) || updates.length === 0) {
+    return { success: true, message: "Sin cambios pendientes" };
+  }
+
+  try {
+    const res = await menuRepository.setItemsAvailabilityBatch(guard.session.tenantId, updates);
+    await triggerMenuRevalidation(guard.session.tenantId, guard.tenant.slug);
+    revalidatePath("/dashboard/productos");
+    return {
+      success: true,
+      message: `${res.updatedCount} ${res.updatedCount === 1 ? "producto actualizado" : "productos actualizados"}`,
+    };
+  } catch (error) {
+    console.error("setAvailabilityBatchAction error:", error);
+    return { success: false, message: "No se pudo actualizar la disponibilidad." };
+  }
+}
+
+export async function deleteItemsBatchAction(
+  itemIds: string[]
+): Promise<MenuActionResult> {
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
+  if (!Array.isArray(itemIds) || itemIds.length === 0) {
+    return { success: true, message: "Sin elementos por desmontar" };
+  }
+
+  try {
+    const res = await menuRepository.deleteMenuItemsBatch(guard.session.tenantId, itemIds);
+    await triggerMenuRevalidation(guard.session.tenantId, guard.tenant.slug);
+    revalidatePath("/dashboard/productos");
+    revalidatePath("/dashboard/inicio");
+    return {
+      success: true,
+      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto desmontado" : "productos desmontados"}`,
+    };
+  } catch (error) {
+    console.error("deleteItemsBatchAction error:", error);
+    return { success: false, message: "No se pudieron desmontar los productos." };
   }
 }
 
