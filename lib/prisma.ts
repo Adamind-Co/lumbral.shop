@@ -28,7 +28,7 @@ function getPoolSslConfig() {
 
 function getPoolMax(): number {
   const raw = Number(process.env.DATABASE_POOL_MAX);
-  return Number.isFinite(raw) && raw > 0 ? Math.min(20, Math.round(raw)) : 5;
+  return Number.isFinite(raw) && raw > 0 ? Math.min(20, Math.round(raw)) : 10;
 }
 
 export const pgPool =
@@ -38,17 +38,33 @@ export const pgPool =
     ssl: getPoolSslConfig(),
     max: getPoolMax(),
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000,
   });
 
 globalForPrisma.pool = pgPool;
 
 const adapter = new PrismaPg(pgPool);
 
+const REQUIRED_PRISMA_MODELS = [
+  "sharedOptionGroup",
+  "templateAsset",
+  "productVariant",
+  "catalogItem",
+  "warehouse",
+  "storageLocation",
+  "inventoryLot",
+  "stockBalance",
+  "stockMovement",
+  "inventoryCountSession",
+  "inventoryAlertRule",
+  "outboxEvent",
+] as const;
+
 const hasLatestSchemaModels =
-  globalForPrisma.prisma &&
-  "sharedOptionGroup" in (globalForPrisma.prisma as unknown as Record<string, unknown>) &&
-  "templateAsset" in (globalForPrisma.prisma as unknown as Record<string, unknown>);
+  Boolean(globalForPrisma.prisma) &&
+  REQUIRED_PRISMA_MODELS.every(
+    (model) => model in (globalForPrisma.prisma as unknown as Record<string, unknown>)
+  );
 
 export const prisma =
   hasLatestSchemaModels && globalForPrisma.prisma
