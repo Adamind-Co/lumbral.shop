@@ -9,7 +9,7 @@
   border-right: 1px solid #E2E8F0;
   display: flex;
   flex-direction: column;
-  padding: 20px 0 16px;
+  padding: 14px 0 16px;
   transition: width 150ms cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
@@ -18,98 +18,124 @@
   width: 72px;
 }
 
-/* ── Logo ───────────────────────────────────────────────────── */
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 20px 16px;
-}
-
-.logoIcon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.logoText {
-  font-family: 'Inter', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #0F172A;
-  letter-spacing: -0.02em;
-}
-
-/* ── Restaurant chip ────────────────────────────────────────── */
-.restaurant {
+/* ── Store identity header (Shopify Admin style) ───────────── */
+.storeCard {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 12px 8px;
-  padding: 8px 12px;
+  margin: 0 12px 2px;
+  padding: 8px 10px;
   background: #F8FAFC;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid #E2E8F0;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
-.restaurantAvatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+.storeCard:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.storeCard:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
+}
+
+.storeCardCollapsed {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 2px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.storeCardCollapsed:hover {
+  background: #F1F5F9;
+}
+
+.storeCardCollapsed:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
+}
+
+.storeAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #0F172A;
+  color: #FFFFFF;
   font-family: 'Inter', sans-serif;
   font-weight: 700;
-  font-size: 15px;
-  color: #FFFFFF;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.restaurantAvatarImg {
+.storeAvatarImg {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 9px;
   object-fit: cover;
   border: 1px solid #E2E8F0;
   background: #FFFFFF;
   flex-shrink: 0;
 }
 
-.restaurantInfo {
+.storeInfo {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.restaurantName {
+.storeName {
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #0F172A;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 3px;
 }
 
-.statusPill {
-  display: inline-flex;
+.storeMeta {
+  display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #15803D;
-  font-family: 'Inter', sans-serif;
+  min-width: 0;
 }
 
 .statusDot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 9999px;
   background: #16A34A;
   flex-shrink: 0;
+}
+
+.statusDot--inactive {
+  background: #94A3B8;
+}
+
+.storeHandle {
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .plan--starter {

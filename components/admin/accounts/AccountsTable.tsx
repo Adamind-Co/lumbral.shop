@@ -235,7 +235,7 @@ export function AccountsTable({ accounts, tenants, currentAdminId }: Props) {
                           <div className={styles.tenantCell}>
                             <span className={styles.tenantName}>{acc.tenant.name}</span>
                             <div className={styles.tenantSub}>
-                              <span>/{acc.tenant.slug}</span>
+                              {acc.tenant.slug && <span>/{acc.tenant.slug}</span>}
                               <span className={styles.planMiniBadge}>{acc.tenant.planLabel}</span>
                             </div>
                           </div>

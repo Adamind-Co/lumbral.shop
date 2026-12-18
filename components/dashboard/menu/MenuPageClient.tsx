@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,14 +12,16 @@ import {
   Settings,
   Bookmark,
   ChevronRight,
+  Loader2,
+  PackagePlus,
 } from "lucide-react";
 import {
   createDefaultMenuAction,
-  toggleAvailabilityAction,
+  setAvailabilityBatchAction,
   addCategoryAction,
   updateCategoryAction,
   deleteCategoryAction,
-  deleteItemAction,
+  deleteItemsBatchAction,
   saveReusableModifierGroupAction,
   deleteReusableModifierGroupAction,
 } from "@/app/actions/menu";
@@ -32,7 +34,12 @@ import styles from "@/app/(dashboard)/catalogo/page.module.css";
 
 import { ManageCategoriesModal } from "./ManageCategoriesModal";
 import { ManageReusableGroupsModal } from "./ManageReusableGroupsModal";
+import { MountFromMasterModal } from "./MountFromMasterModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { SyncStatusPill } from "@/components/dashboard/SyncStatusPill";
+import { BatchQueueTray } from "@/components/dashboard/BatchQueueTray";
+import { useOptimisticBatchQueue } from "@/lib/client/use-optimistic-queue";
+import type { MasterProductDTO } from "@/lib/modules/products/domain/product.types";
 
 export interface ModifierOptionData {
   id: string;
@@ -54,6 +61,7 @@ export interface ModifierGroupData {
 
 interface MenuItemData {
   id: string;
+  internalCode?: string;
   slug?: string | null;
   name: string;
   description: string | null;
@@ -64,6 +72,8 @@ interface MenuItemData {
   discount?: ProductDiscountConfig | null;
   details?: ProductDetailsConfig | null;
   isAvailable: boolean;
+  trackInventory?: boolean;
+  stockAvailable?: number;
   modifierGroups?: ModifierGroupData[];
 }
 
@@ -82,6 +92,7 @@ interface Props {
     reusableModifierGroups?: ModifierGroupData[];
     categories: CategoryData[];
   } | null;
+  unmountedMasterProducts?: MasterProductDTO[];
   plan?: PlanKey;
   planLabel?: string;
   maxMenuItems?: number | null;
@@ -89,6 +100,7 @@ interface Props {
 
 export function MenuPageClient({
   initialMenu,
+  unmountedMasterProducts = [],
   plan = "EMPRENDEDOR",
   planLabel = "Emprendedor",
   maxMenuItems = null,
@@ -100,9 +112,62 @@ export function MenuPageClient({
   // Modals state
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isReusableModalOpen, setIsReusableModalOpen] = useState(false);
+  const [isMountModalOpen, setIsMountModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; name: string } | null>(null);
-  
-  const [isPending, startTransition] = useTransition();
+
+  const [optimisticAvailability, setOptimisticAvailability] = useState<Record<string, boolean>>({});
+  const [committedAvailability, setCommittedAvailability] = useState<Record<string, boolean>>({});
+  const [optimisticDeletedIds, setOptimisticDeletedIds] = useState<string[]>([]);
+
+  const availabilityBatch = useOptimisticBatchQueue<{ itemId: string; isAvailable: boolean }>({
+    debounceMs: 1200,
+    maxWaitMs: 4000,
+    commitBatch: async (updates) => {
+      const res = await setAvailabilityBatchAction(updates);
+      return { ok: res.success, error: res.message };
+    },
+    onBatchSuccess: (updates) => {
+      setCommittedAvailability((prev) => {
+        const next = { ...prev };
+        for (const u of updates) next[u.itemId] = u.isAvailable;
+        return next;
+      });
+    },
+    onBatchError: (msg) => {
+      toast.error(`No se pudo actualizar disponibilidad: ${msg}`);
+    },
+  });
+
+  const deleteBatch = useOptimisticBatchQueue<string>({
+    debounceMs: 1200,
+    maxWaitMs: 4000,
+    commitBatch: async (itemIds) => {
+      const res = await deleteItemsBatchAction(itemIds);
+      return { ok: res.success, error: res.message };
+    },
+    onBatchError: (msg) => {
+      toast.error(`No se pudieron desmontar algunos productos: ${msg}`);
+    },
+  });
+
+  const pendingCount = availabilityBatch.pendingCount + deleteBatch.pendingCount;
+  const mergedActivities = useMemo(
+    () =>
+      [...availabilityBatch.activities, ...deleteBatch.activities].sort(
+        (a, b) => b.updatedAt - a.updatedAt
+      ),
+    [availabilityBatch.activities, deleteBatch.activities]
+  );
+
+  const baseAvailabilityMap = useMemo(() => {
+    const map = new Map<string, boolean>();
+    initialMenu?.categories.forEach((cat) => {
+      cat.items.forEach((item) => {
+        map.set(item.id, item.id in committedAvailability ? committedAvailability[item.id] : item.isAvailable);
+      });
+    });
+    return map;
+  }, [initialMenu, committedAvailability]);
 
   const categories = initialMenu?.categories || [];
   const rootCategories = useMemo(
@@ -121,9 +186,10 @@ export function MenuPageClient({
     [categories, selectedCategoryFilter]
   );
 
-  // Extract a flat list of all items, attaching root category & subcategory details to each
+  // Extract a flat list of all items, attaching root category & subcategory details + optimistic overlays
   const allItems = useMemo(() => {
     if (!initialMenu) return [];
+    const deletedSet = new Set(optimisticDeletedIds);
     const flatItems: (MenuItemData & {
       categoryId: string;
       rootCategoryId: string;
@@ -133,8 +199,12 @@ export function MenuPageClient({
     initialMenu.categories.forEach((cat) => {
       const parent = cat.parentId ? categoryNameById.get(cat.parentId) : null;
       cat.items.forEach((item) => {
+        if (deletedSet.has(item.id)) return;
+        const nextAvail =
+          item.id in optimisticAvailability ? optimisticAvailability[item.id] : item.isAvailable;
         flatItems.push({
           ...item,
+          isAvailable: nextAvail,
           categoryId: cat.id,
           rootCategoryId: parent ? parent.id : cat.id,
           categoryName: parent ? parent.name : cat.name,
@@ -143,7 +213,7 @@ export function MenuPageClient({
       });
     });
     return flatItems;
-  }, [initialMenu, categoryNameById]);
+  }, [initialMenu, categoryNameById, optimisticAvailability, optimisticDeletedIds]);
 
   const countsByRootCategory = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -232,26 +302,42 @@ export function MenuPageClient({
   // --- Actions ---
 
   const handleToggleAvailability = (itemId: string) => {
-    startTransition(async () => {
-      const res = await toggleAvailabilityAction(itemId);
-      if (res.success) {
-        toast.success(res.message);
-      } else {
-        toast.error(res.message);
-      }
+    const target = allItems.find((i) => i.id === itemId);
+    if (!target) return;
+    const nextValue = !target.isAvailable;
+    const baselineValue = baseAvailabilityMap.get(itemId) ?? target.isAvailable;
+
+    availabilityBatch.enqueue({
+      key: itemId,
+      label: `${nextValue ? "Activar" : "Agotar"} · ${target.name}`,
+      payload: { itemId, isAvailable: nextValue },
+      isNoop: () => nextValue === baselineValue,
+      applyOptimistic: () => {
+        setOptimisticAvailability((prev) => ({ ...prev, [itemId]: nextValue }));
+        return () => {
+          setOptimisticAvailability((prev) => ({ ...prev, [itemId]: baselineValue }));
+        };
+      },
     });
   };
 
   const confirmDeleteItem = () => {
     if (!itemToDelete) return;
-    startTransition(async () => {
-      const res = await deleteItemAction(itemToDelete.id);
-      if (res.success) {
-        toast.success(res.message);
-        setItemToDelete(null);
-      } else {
-        toast.error(res.message);
-      }
+    const target = itemToDelete;
+    setItemToDelete(null);
+
+    deleteBatch.enqueue({
+      key: target.id,
+      label: `Desmontar · ${target.name}`,
+      payload: target.id,
+      applyOptimistic: () => {
+        setOptimisticDeletedIds((prev) =>
+          prev.includes(target.id) ? prev : [...prev, target.id]
+        );
+        return () => {
+          setOptimisticDeletedIds((prev) => prev.filter((id) => id !== target.id));
+        };
+      },
     });
   };
 
@@ -313,14 +399,31 @@ export function MenuPageClient({
           </p>
         </div>
 
-        <Link
-          href="/dashboard/catalogo/nuevo"
-          className={styles.primaryCreateBtn}
-          title="Agrega un nuevo producto a tu catálogo"
-        >
-          <Plus size={17} />
-          <span>Nuevo producto</span>
-        </Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <SyncStatusPill pendingCount={pendingCount} />
+          <button
+            type="button"
+            className={styles.manageCatsBtn}
+            onClick={() => setIsMountModalOpen(true)}
+            title="Montar artículos ya creados en tu Maestro de Productos"
+            style={{ minHeight: 44, padding: "0 14px", fontWeight: 600 }}
+          >
+            <PackagePlus size={16} />
+            <span>
+              Montar del maestro
+              {unmountedMasterProducts.length > 0 ? ` (${unmountedMasterProducts.length})` : ""}
+            </span>
+          </button>
+
+          <Link
+            href="/dashboard/catalogo/nuevo"
+            className={styles.primaryCreateBtn}
+            title="Agrega un nuevo producto a tu catálogo"
+          >
+            <Plus size={17} />
+            <span>Nuevo producto</span>
+          </Link>
+        </div>
       </div>
 
       <div className={styles.filtersCard}>
@@ -458,6 +561,10 @@ export function MenuPageClient({
                         <span className={styles.itemName}>{item.name}</span>
                         <span className={styles.itemModsCount}>
                           {[
+                            item.internalCode ? item.internalCode : null,
+                            item.trackInventory
+                              ? `Stock: ${item.stockAvailable ?? 0}`
+                              : null,
                             (item.images?.length ?? (item.imageUrl ? 1 : 0)) > 1
                               ? `${item.images?.length} fotos`
                               : null,
@@ -510,10 +617,16 @@ export function MenuPageClient({
                         type="checkbox" 
                         checked={item.isAvailable} 
                         onChange={() => handleToggleAvailability(item.id)}
-                        disabled={isPending}
                       />
                       <span className={styles.slider}></span>
                       <span className={styles.statusLabel}>{item.isAvailable ? "Activo" : "Agotado"}</span>
+                      {availabilityBatch.isKeyPending(item.id) && (
+                        <Loader2
+                          size={13}
+                          aria-label="Guardando cambio"
+                          style={{ color: "#475569", animation: "spin 0.9s linear infinite" }}
+                        />
+                      )}
                     </label>
                   </td>
                   <td>
@@ -530,9 +643,9 @@ export function MenuPageClient({
                         type="button"
                         className={styles.actionBtnDanger}
                         onClick={() => setItemToDelete({ id: item.id, name: item.name })}
-                        title="Eliminar"
+                        title="Desmontar del catálogo (conserva el producto maestro)"
                       >
-                        <Trash2 size={16} /> Eliminar
+                        <Trash2 size={16} /> Desmontar
                       </button>
                     </div>
                   </td>
@@ -565,20 +678,38 @@ export function MenuPageClient({
         />
       )}
 
+      <MountFromMasterModal
+        open={isMountModalOpen}
+        onClose={() => setIsMountModalOpen(false)}
+        unmountedProducts={unmountedMasterProducts}
+        categories={categories}
+      />
+
       <ConfirmationModal
         isOpen={Boolean(itemToDelete)}
         onClose={() => setItemToDelete(null)}
         onConfirm={confirmDeleteItem}
-        title="¿Eliminar este producto?"
+        title="¿Desmontar del catálogo?"
         message={
           itemToDelete
-            ? `El producto «${itemToDelete.name}» se eliminará de tu catálogo y dejará de verse en tu tienda.`
+            ? `«${itemToDelete.name}» dejará de mostrarse en tu tienda pública, pero seguirá guardado en tu Maestro de Productos y su historial de inventario.`
             : ""
         }
-        confirmText="Eliminar producto"
+        confirmText="Desmontar"
         cancelText="Cancelar"
         variant="danger"
-        isLoading={isPending}
+      />
+
+      <BatchQueueTray
+        activities={mergedActivities}
+        onFlushNow={() => {
+          availabilityBatch.flushNow();
+          deleteBatch.flushNow();
+        }}
+        onDismiss={() => {
+          availabilityBatch.clearCompleted();
+          deleteBatch.clearCompleted();
+        }}
       />
     </div>
   );

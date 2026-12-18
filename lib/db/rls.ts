@@ -8,6 +8,11 @@ export class TenantContextError extends Error {
   }
 }
 
+export const RLS_TRANSACTION_OPTIONS = {
+  maxWait: 10_000,
+  timeout: 20_000,
+} as const;
+
 /**
  * Executes a callback inside a PostgreSQL transaction with `app.tenant_id` scoped locally.
  * Compatible with PgBouncer / connection pooling because `set_config(..., true)` resets on COMMIT/ROLLBACK.
@@ -22,11 +27,14 @@ export async function withTenant<T>(
   }
 
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT set_config('app.tenant_id', ${normalized}, true)`;
-    await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'false', true)`;
-    await tx.$executeRaw`SELECT set_config('app.public_storefront', 'false', true)`;
+    await tx.$executeRaw`
+      SELECT
+        set_config('app.tenant_id', ${normalized}, true),
+        set_config('app.is_platform_admin', 'false', true),
+        set_config('app.public_storefront', 'false', true)
+    `;
     return fn(tx);
-  });
+  }, RLS_TRANSACTION_OPTIONS);
 }
 
 /**
@@ -37,11 +45,14 @@ export async function withPlatformAdmin<T>(
   fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<T> {
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT set_config('app.tenant_id', '', true)`;
-    await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'true', true)`;
-    await tx.$executeRaw`SELECT set_config('app.public_storefront', 'false', true)`;
+    await tx.$executeRaw`
+      SELECT
+        set_config('app.tenant_id', '', true),
+        set_config('app.is_platform_admin', 'true', true),
+        set_config('app.public_storefront', 'false', true)
+    `;
     return fn(tx);
-  });
+  }, RLS_TRANSACTION_OPTIONS);
 }
 
 /**
@@ -53,9 +64,12 @@ export async function withPublicStorefront<T>(
 ): Promise<T> {
   const normalized = tenantId?.trim() ?? "";
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT set_config('app.tenant_id', ${normalized}, true)`;
-    await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'false', true)`;
-    await tx.$executeRaw`SELECT set_config('app.public_storefront', 'true', true)`;
+    await tx.$executeRaw`
+      SELECT
+        set_config('app.tenant_id', ${normalized}, true),
+        set_config('app.is_platform_admin', 'false', true),
+        set_config('app.public_storefront', 'true', true)
+    `;
     return fn(tx);
-  });
+  }, RLS_TRANSACTION_OPTIONS);
 }

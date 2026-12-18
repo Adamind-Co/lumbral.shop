@@ -38,6 +38,41 @@ export const tenantRepository = {
     );
   },
 
+  async findDashboardMetaById(id: string) {
+    return withTenant(id, (tx) =>
+      tx.tenant.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          logoUrl: true,
+          isActive: true,
+          subscription: {
+            select: {
+              status: true,
+              currentPeriodStart: true,
+              currentPeriodEnd: true,
+              planId: true,
+              plan: {
+                select: {
+                  id: true,
+                  key: true,
+                  label: true,
+                  description: true,
+                  priceMonthly: true,
+                  defaultDays: true,
+                  sortOrder: true,
+                  isActive: true,
+                },
+              },
+            },
+          },
+        },
+      })
+    );
+  },
+
   async create(data: {
     name: string;
     slug: string;

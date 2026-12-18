@@ -46,6 +46,10 @@ export const auth = betterAuth({
   session: {
     expiresIn: env.auth.sessionMaxAgeSeconds,
     updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
   },
   user: {
     additionalFields: {

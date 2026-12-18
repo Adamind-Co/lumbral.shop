@@ -224,7 +224,7 @@ async function sendWelcomeEmailSafe(params: {
 }
 
 export async function createAccountForTenantAction(params: {
-  tenantId: string;
+  tenantId?: string | null;
   email: string;
   password: string;
   name: string;
@@ -234,13 +234,21 @@ export async function createAccountForTenantAction(params: {
     const session = await verifySuperAdmin();
 
     const created = await platformAdminRepository.createAccountForTenant({
-      tenantId: params.tenantId,
+      tenantId: params.tenantId || null,
       email: params.email,
       password: params.password,
       name: params.name,
       role: params.role,
       actor: session.email || session.userId,
     });
+
+    if (!created.tenantSlug) {
+      revalidatePath("/a/g/s");
+      return {
+        success: true,
+        message: "Cuenta de Super Admin creada (acceso directo al panel)",
+      };
+    }
 
     const delivered = await sendWelcomeEmailSafe({
       to: created.email,

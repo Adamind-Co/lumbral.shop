@@ -50,7 +50,7 @@ async function createSeedUserWithCredential(params: {
   email: string;
   passwordHash: string;
   name: string;
-  tenantId: string;
+  tenantId: string | null;
   role?: "OWNER" | "SUPERADMIN";
 }): Promise<string> {
   const userId = randomUUID();
@@ -78,6 +78,7 @@ async function createSeedUserWithCredential(params: {
 }
 
 async function seedCategoriesAndProducts(
+  tenantId: string,
   catalogId: string,
   categoriesData: {
     name: string;
@@ -96,6 +97,7 @@ async function seedCategoriesAndProducts(
     }[];
   }[]
 ) {
+  let codeCounter = 1;
   for (let cIdx = 0; cIdx < categoriesData.length; cIdx++) {
     const catDef = categoriesData[cIdx];
     const cat = await prisma.category.create({
@@ -108,15 +110,41 @@ async function seedCategoriesAndProducts(
 
     for (let pIdx = 0; pIdx < catDef.products.length; pIdx++) {
       const prodDef = catDef.products[pIdx];
+      const internalCode = `PRD-${String(codeCounter).padStart(4, "0")}`;
+      codeCounter += 1;
+      const slug = slugify(prodDef.name);
+
       await prisma.product.create({
         data: {
-          categoryId: cat.id,
+          tenantId,
+          internalCode,
           name: prodDef.name,
-          slug: slugify(prodDef.name),
           description: prodDef.description ?? null,
-          price: prodDef.price,
-          isHighlighted: prodDef.isHighlighted ?? false,
-          sortOrder: pIdx + 1,
+          basePrice: prodDef.price,
+          variants: {
+            create: {
+              tenantId,
+              sku: internalCode,
+              title: "Estándar",
+              unitCost: 0,
+              price: prodDef.price,
+              isDefault: true,
+              isActive: true,
+            },
+          },
+          catalogItems: {
+            create: {
+              tenantId,
+              catalogId,
+              categoryId: cat.id,
+              slug,
+              displayPrice: prodDef.price,
+              isPublished: true,
+              isAvailable: true,
+              isHighlighted: prodDef.isHighlighted ?? false,
+              sortOrder: pIdx + 1,
+            },
+          },
           ...(prodDef.optionGroups && prodDef.optionGroups.length > 0
             ? {
                 optionGroups: {
@@ -161,13 +189,19 @@ async function main() {
     });
     await prisma.businessHour.deleteMany({ where: { tenantId: { in: demoTenantIds } } });
     await prisma.productOption.deleteMany({
-      where: { group: { product: { category: { catalog: { tenantId: { in: demoTenantIds } } } } } },
+      where: { group: { product: { tenantId: { in: demoTenantIds } } } },
     });
     await prisma.productOptionGroup.deleteMany({
-      where: { product: { category: { catalog: { tenantId: { in: demoTenantIds } } } } },
+      where: { product: { tenantId: { in: demoTenantIds } } },
+    });
+    await prisma.catalogItem.deleteMany({
+      where: { tenantId: { in: demoTenantIds } },
+    });
+    await prisma.productVariant.deleteMany({
+      where: { tenantId: { in: demoTenantIds } },
     });
     await prisma.product.deleteMany({
-      where: { category: { catalog: { tenantId: { in: demoTenantIds } } } },
+      where: { tenantId: { in: demoTenantIds } },
     });
     await prisma.category.deleteMany({
       where: { catalog: { tenantId: { in: demoTenantIds } } },
@@ -250,7 +284,7 @@ async function main() {
     email: "admin@luma.co",
     passwordHash,
     name: "Carlos Gómez (Admin)",
-    tenantId: tDemo.id,
+    tenantId: null,
     role: "SUPERADMIN",
   });
   await createSeedUserWithCredential({
@@ -272,7 +306,7 @@ async function main() {
   });
 
   const c1 = await prisma.catalog.create({ data: { tenantId: tDemo.id, name: "Colección Esencial" } });
-  await seedCategoriesAndProducts(c1.id, [
+  await seedCategoriesAndProducts(tDemo.id, c1.id, [
     {
       name: "Camisas",
       products: [
@@ -334,7 +368,7 @@ async function main() {
   });
 
   const c2 = await prisma.catalog.create({ data: { tenantId: tPaid.id, name: "Línea Botánica" } });
-  await seedCategoriesAndProducts(c2.id, [
+  await seedCategoriesAndProducts(tPaid.id, c2.id, [
     {
       name: "Skincare",
       products: [

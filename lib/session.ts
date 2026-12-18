@@ -4,6 +4,7 @@ import { unstable_cache, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { withPlatformAdmin } from "@/lib/db/rls";
+import { isSuperAdminEmail } from "@/lib/admin-auth";
 import type { SessionPayload } from "@/lib/types";
 
 /**
@@ -16,11 +17,21 @@ const getCachedPrismaUserSession = (userId: string) =>
       const prismaUser = await withPlatformAdmin((tx) =>
         tx.user.findUnique({
           where: { id: userId },
-          include: {
+          select: {
+            id: true,
+            email: true,
+            emailVerified: true,
+            isBlocked: true,
+            tenantId: true,
+            role: true,
             tenant: {
-              include: {
+              select: {
+                id: true,
                 subscription: {
-                  include: { plan: true },
+                  select: {
+                    planId: true,
+                    plan: { select: { key: true } },
+                  },
                 },
               },
             },
@@ -28,20 +39,28 @@ const getCachedPrismaUserSession = (userId: string) =>
         })
       );
 
-      if (!prismaUser || prismaUser.isBlocked || !prismaUser.tenantId || !prismaUser.tenant) {
+      if (!prismaUser || prismaUser.isBlocked) {
         return null;
       }
 
-      const rawKey = prismaUser.tenant.subscription?.plan?.key;
-      const planKey = rawKey === "DEMO" ? "DEMO" : "EMPRENDEDOR";
-      const planId = prismaUser.tenant.subscription?.planId ?? "";
       const normalizedRole = prismaUser.role === "SUPERADMIN" ? "SUPERADMIN" : "OWNER";
+      const isPlatformAdmin =
+        normalizedRole === "SUPERADMIN" ||
+        (Boolean(prismaUser.emailVerified) && isSuperAdminEmail(prismaUser.email));
+
+      if (!isPlatformAdmin && (!prismaUser.tenantId || !prismaUser.tenant)) {
+        return null;
+      }
+
+      const rawKey = prismaUser.tenant?.subscription?.plan?.key;
+      const planKey = rawKey === "DEMO" ? "DEMO" : "EMPRENDEDOR";
+      const planId = prismaUser.tenant?.subscription?.planId ?? "";
 
       return {
         userId: prismaUser.id,
         email: prismaUser.email,
         emailVerified: Boolean(prismaUser.emailVerified),
-        tenantId: prismaUser.tenantId,
+        tenantId: prismaUser.tenantId ?? "",
         role: normalizedRole as SessionPayload["role"],
         plan: planKey as SessionPayload["plan"],
         planId,

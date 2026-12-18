@@ -3,7 +3,7 @@
 import { getSession, revalidateUserSession } from "@/lib/session";
 import { subscriptionAdminRepository } from "@/lib/repositories/subscription-admin.repository";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
-import { revalidateTenantCache, revalidateMenuCache } from "@/lib/cache";
+import { revalidateTenantCache, revalidateTenantMetaCache, revalidateMenuCache } from "@/lib/cache";
 import { revalidatePath } from "next/cache";
 import { assertSuperAdmin } from "@/lib/admin-auth";
 import { withPlatformAdmin } from "@/lib/db/rls";
@@ -23,6 +23,7 @@ async function verifyAdminAuth() {
 
 async function revalidateTenantUsersAndPaths(tenantId: string, slug?: string) {
   try {
+    revalidateTenantMetaCache(tenantId);
     if (slug) {
       revalidateTenantCache(slug);
       revalidateMenuCache(tenantId, slug);
@@ -224,6 +225,7 @@ export async function deleteTenantAction(params: {
     for (const uid of deleted.deletedUserIds) {
       revalidateUserSession(uid);
     }
+    revalidateTenantMetaCache(params.tenantId);
     revalidateTenantCache(deleted.slug);
     revalidateMenuCache(params.tenantId, deleted.slug);
     revalidatePath("/a/g/s");

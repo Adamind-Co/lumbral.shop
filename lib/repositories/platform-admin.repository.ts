@@ -188,26 +188,31 @@ export const platformAdminRepository = {
       })
     );
 
-    return users.map((u) => ({
-      id: u.id,
-      email: u.email,
-      name: u.name,
-      role: (u.role === "SUPERADMIN" ? "SUPERADMIN" : "OWNER") as StaffRole,
-      isBlocked: u.isBlocked,
-      blockedAt: u.blockedAt,
-      blockedReason: u.blockedReason,
-      createdAt: u.createdAt,
-      lastLoginAt: u.lastLoginAt,
-      isSoleTenantUser: (u.tenant?._count?.users ?? 0) <= 1,
-      tenant: {
-        id: u.tenant?.id ?? "",
-        name: u.tenant?.name ?? "Sin tienda",
-        slug: u.tenant?.slug ?? "",
-        isActive: u.tenant?.isActive ?? false,
-        planKey: (u.tenant?.subscription?.plan.key === "DEMO" ? "DEMO" : "EMPRENDEDOR") as PlanKey,
-        planLabel: u.tenant?.subscription?.plan.label || "Plan Emprendedor",
-      },
-    }));
+    return users.map((u) => {
+      const role = (u.role === "SUPERADMIN" ? "SUPERADMIN" : "OWNER") as StaffRole;
+      return {
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        role,
+        isBlocked: u.isBlocked,
+        blockedAt: u.blockedAt,
+        blockedReason: u.blockedReason,
+        createdAt: u.createdAt,
+        lastLoginAt: u.lastLoginAt,
+        isSoleTenantUser: u.tenant ? (u.tenant._count?.users ?? 0) <= 1 : false,
+        tenant: {
+          id: u.tenant?.id ?? "",
+          name: u.tenant?.name ?? (role === "SUPERADMIN" ? "Solo panel admin" : "Sin tienda"),
+          slug: u.tenant?.slug ?? "",
+          isActive: u.tenant?.isActive ?? role === "SUPERADMIN",
+          planKey: (u.tenant?.subscription?.plan.key === "DEMO" ? "DEMO" : "EMPRENDEDOR") as PlanKey,
+          planLabel:
+            u.tenant?.subscription?.plan.label ??
+            (role === "SUPERADMIN" ? "Plataforma" : "Plan Emprendedor"),
+        },
+      };
+    });
   },
 
   /**
@@ -482,7 +487,7 @@ export const platformAdminRepository = {
    * Create a new user account attached to a store.
    */
   async createAccountForTenant(params: {
-    tenantId: string;
+    tenantId?: string | null;
     email: string;
     password: string;
     name: string;
@@ -493,6 +498,11 @@ export const platformAdminRepository = {
       throw new Error("La contraseña debe tener al menos 8 caracteres");
     }
     const safeRole = assertValidStaffRole(params.role);
+    const resolvedTenantId = params.tenantId?.trim() || null;
+    if (safeRole !== "SUPERADMIN" && !resolvedTenantId) {
+      throw new Error("Selecciona una tienda para la cuenta de propietario.");
+    }
+
     const normalizedEmail = params.email.toLowerCase().trim();
     const userId = randomUUID();
     const passwordHash = await hashAuthPassword(params.password);
@@ -503,11 +513,13 @@ export const platformAdminRepository = {
       });
       if (existing) throw new Error("Ya existe una cuenta con este correo");
 
-      const tenant = await tx.tenant.findUnique({
-        where: { id: params.tenantId },
-        include: { subscription: true },
-      });
-      if (!tenant) throw new Error("Tienda no encontrada");
+      const tenant = resolvedTenantId
+        ? await tx.tenant.findUnique({
+            where: { id: resolvedTenantId },
+            include: { subscription: true },
+          })
+        : null;
+      if (resolvedTenantId && !tenant) throw new Error("Tienda no encontrada");
 
       const newUser = await tx.user.create({
         data: {
@@ -515,7 +527,7 @@ export const platformAdminRepository = {
           email: normalizedEmail,
           name: params.name.trim(),
           emailVerified: true,
-          tenantId: params.tenantId,
+          tenantId: resolvedTenantId,
           role: safeRole,
         },
       });
@@ -529,7 +541,7 @@ export const platformAdminRepository = {
         },
       });
 
-      if (tenant.subscription?.id) {
+      if (tenant?.subscription?.id) {
         await tx.billingEvent.create({
           data: {
             subscriptionId: tenant.subscription.id,
@@ -540,7 +552,7 @@ export const platformAdminRepository = {
               userId: newUser.id,
               userEmail: normalizedEmail,
               role: safeRole,
-              tenantId: params.tenantId,
+              tenantId: resolvedTenantId,
               actor: params.actor || "superadmin",
             }),
           },
@@ -549,8 +561,8 @@ export const platformAdminRepository = {
 
       return {
         ...newUser,
-        tenantName: tenant.name,
-        tenantSlug: tenant.slug,
+        tenantName: tenant?.name ?? "Luma Admin",
+        tenantSlug: tenant?.slug ?? "",
       };
     });
   },

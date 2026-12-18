@@ -62,6 +62,8 @@ export const ModelName = {
   Catalog: 'Catalog',
   Category: 'Category',
   Product: 'Product',
+  ProductVariant: 'ProductVariant',
+  CatalogItem: 'CatalogItem',
   ProductOptionGroup: 'ProductOptionGroup',
   ProductOption: 'ProductOption',
   SharedOptionGroup: 'SharedOptionGroup',
@@ -72,7 +74,16 @@ export const ModelName = {
   TemplateAsset: 'TemplateAsset',
   PaymentMethodAsset: 'PaymentMethodAsset',
   Prospect: 'Prospect',
-  MediaAsset: 'MediaAsset'
+  MediaAsset: 'MediaAsset',
+  Warehouse: 'Warehouse',
+  StorageLocation: 'StorageLocation',
+  InventoryLot: 'InventoryLot',
+  StockBalance: 'StockBalance',
+  StockMovement: 'StockMovement',
+  InventoryCountSession: 'InventoryCountSession',
+  InventoryCountLine: 'InventoryCountLine',
+  InventoryAlertRule: 'InventoryAlertRule',
+  OutboxEvent: 'OutboxEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -268,22 +279,79 @@ export const ProductScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  categoryId: 'categoryId',
+  tenantId: 'tenantId',
+  internalCode: 'internalCode',
+  barcode: 'barcode',
   name: 'name',
-  slug: 'slug',
+  shortDescription: 'shortDescription',
   description: 'description',
-  price: 'price',
-  compareAtPrice: 'compareAtPrice',
+  brand: 'brand',
+  productType: 'productType',
+  unitOfMeasure: 'unitOfMeasure',
+  trackInventory: 'trackInventory',
+  trackLots: 'trackLots',
+  unitCost: 'unitCost',
+  basePrice: 'basePrice',
+  taxRate: 'taxRate',
+  minStockAlert: 'minStockAlert',
+  status: 'status',
+  deletedAt: 'deletedAt',
+  stockOnHand: 'stockOnHand',
+  stockReserved: 'stockReserved',
+  stockAvailable: 'stockAvailable',
+  stockSyncedAt: 'stockSyncedAt',
   imageUrl: 'imageUrl',
   imagesJson: 'imagesJson',
+  detailsJson: 'detailsJson'
+} as const
+
+export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+
+
+export const ProductVariantScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  productId: 'productId',
+  sku: 'sku',
+  barcode: 'barcode',
+  title: 'title',
+  attributesJson: 'attributesJson',
+  unitCost: 'unitCost',
+  price: 'price',
+  isDefault: 'isDefault',
+  isActive: 'isActive',
+  stockOnHand: 'stockOnHand',
+  stockReserved: 'stockReserved',
+  stockAvailable: 'stockAvailable',
+  stockSyncedAt: 'stockSyncedAt'
+} as const
+
+export type ProductVariantScalarFieldEnum = (typeof ProductVariantScalarFieldEnum)[keyof typeof ProductVariantScalarFieldEnum]
+
+
+export const CatalogItemScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  catalogId: 'catalogId',
+  categoryId: 'categoryId',
+  productId: 'productId',
+  slug: 'slug',
+  displayName: 'displayName',
+  displayPrice: 'displayPrice',
+  compareAtPrice: 'compareAtPrice',
   discountJson: 'discountJson',
-  detailsJson: 'detailsJson',
+  stockPolicy: 'stockPolicy',
+  isPublished: 'isPublished',
   isAvailable: 'isAvailable',
   isHighlighted: 'isHighlighted',
   sortOrder: 'sortOrder'
 } as const
 
-export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+export type CatalogItemScalarFieldEnum = (typeof CatalogItemScalarFieldEnum)[keyof typeof CatalogItemScalarFieldEnum]
 
 
 export const ProductOptionGroupScalarFieldEnum = {
@@ -456,6 +524,165 @@ export const MediaAssetScalarFieldEnum = {
 } as const
 
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const WarehouseScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  code: 'code',
+  name: 'name',
+  address: 'address',
+  isDefault: 'isDefault',
+  allowNegativeStock: 'allowNegativeStock',
+  isActive: 'isActive'
+} as const
+
+export type WarehouseScalarFieldEnum = (typeof WarehouseScalarFieldEnum)[keyof typeof WarehouseScalarFieldEnum]
+
+
+export const StorageLocationScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  warehouseId: 'warehouseId',
+  parentId: 'parentId',
+  code: 'code',
+  barcodeValue: 'barcodeValue',
+  name: 'name',
+  locationType: 'locationType',
+  isPickable: 'isPickable',
+  isReceivable: 'isReceivable',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  printedAt: 'printedAt'
+} as const
+
+export type StorageLocationScalarFieldEnum = (typeof StorageLocationScalarFieldEnum)[keyof typeof StorageLocationScalarFieldEnum]
+
+
+export const InventoryLotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  variantId: 'variantId',
+  lotNumber: 'lotNumber',
+  expiresAt: 'expiresAt',
+  manufacturedAt: 'manufacturedAt',
+  notes: 'notes',
+  isActive: 'isActive'
+} as const
+
+export type InventoryLotScalarFieldEnum = (typeof InventoryLotScalarFieldEnum)[keyof typeof InventoryLotScalarFieldEnum]
+
+
+export const StockBalanceScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  variantId: 'variantId',
+  lotId: 'lotId',
+  lotKey: 'lotKey',
+  qtyOnHand: 'qtyOnHand',
+  qtyReserved: 'qtyReserved',
+  avgUnitCost: 'avgUnitCost'
+} as const
+
+export type StockBalanceScalarFieldEnum = (typeof StockBalanceScalarFieldEnum)[keyof typeof StockBalanceScalarFieldEnum]
+
+
+export const StockMovementScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  movementNumber: 'movementNumber',
+  movementType: 'movementType',
+  reasonCode: 'reasonCode',
+  warehouseId: 'warehouseId',
+  locationId: 'locationId',
+  variantId: 'variantId',
+  lotId: 'lotId',
+  quantityDelta: 'quantityDelta',
+  balanceAfter: 'balanceAfter',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost',
+  referenceType: 'referenceType',
+  referenceId: 'referenceId',
+  transferGroupId: 'transferGroupId',
+  note: 'note',
+  actorUserId: 'actorUserId',
+  idempotencyKey: 'idempotencyKey'
+} as const
+
+export type StockMovementScalarFieldEnum = (typeof StockMovementScalarFieldEnum)[keyof typeof StockMovementScalarFieldEnum]
+
+
+export const InventoryCountSessionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  warehouseId: 'warehouseId',
+  title: 'title',
+  status: 'status',
+  blindCount: 'blindCount',
+  createdByUserId: 'createdByUserId',
+  closedAt: 'closedAt'
+} as const
+
+export type InventoryCountSessionScalarFieldEnum = (typeof InventoryCountSessionScalarFieldEnum)[keyof typeof InventoryCountSessionScalarFieldEnum]
+
+
+export const InventoryCountLineScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  sessionId: 'sessionId',
+  locationId: 'locationId',
+  variantId: 'variantId',
+  lotId: 'lotId',
+  lotKey: 'lotKey',
+  expectedQty: 'expectedQty',
+  countedQty: 'countedQty',
+  varianceQty: 'varianceQty',
+  reconciled: 'reconciled'
+} as const
+
+export type InventoryCountLineScalarFieldEnum = (typeof InventoryCountLineScalarFieldEnum)[keyof typeof InventoryCountLineScalarFieldEnum]
+
+
+export const InventoryAlertRuleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  lowStockEnabled: 'lowStockEnabled',
+  defaultMinStock: 'defaultMinStock',
+  expiryAlertEnabled: 'expiryAlertEnabled',
+  expiryWarningDays: 'expiryWarningDays',
+  expiryCriticalDays: 'expiryCriticalDays'
+} as const
+
+export type InventoryAlertRuleScalarFieldEnum = (typeof InventoryAlertRuleScalarFieldEnum)[keyof typeof InventoryAlertRuleScalarFieldEnum]
+
+
+export const OutboxEventScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  aggregateType: 'aggregateType',
+  aggregateId: 'aggregateId',
+  eventType: 'eventType',
+  payloadJson: 'payloadJson',
+  status: 'status',
+  attempts: 'attempts'
+} as const
+
+export type OutboxEventScalarFieldEnum = (typeof OutboxEventScalarFieldEnum)[keyof typeof OutboxEventScalarFieldEnum]
 
 
 export const SortOrder = {

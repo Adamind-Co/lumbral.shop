@@ -4,7 +4,7 @@ import { getSession, deleteSession } from "@/lib/session";
 import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { type PlanKey } from "@/lib/types";
-import { revalidateTenantCache, revalidateMenuCache } from "@/lib/cache";
+import { revalidateTenantCache, revalidateTenantMetaCache, revalidateMenuCache } from "@/lib/cache";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -154,6 +154,7 @@ export async function updateBusinessHoursAction(
 }
 
 async function revalidateStorefrontAndSettings(tenantId: string) {
+  revalidateTenantMetaCache(tenantId);
   const tenant = await tenantRepository.findById(tenantId);
   if (tenant?.slug) {
     revalidateTenantCache(tenant.slug);
