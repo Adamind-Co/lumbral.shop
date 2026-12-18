@@ -13,12 +13,12 @@ export class S3StorageAdapter implements StorageProvider {
 
   constructor() {
     const env = getEnv();
-    const rawEndpoint = env.storage.s3.endpoint || undefined;
-    const region = env.storage.s3.region || "auto";
-    this.bucket = env.storage.s3.bucket || requireEnv("S3_BUCKET");
-    const accessKeyId = env.storage.s3.accessKeyId || requireEnv("S3_ACCESS_KEY_ID");
-    const secretAccessKey = env.storage.s3.secretAccessKey || requireEnv("S3_SECRET_ACCESS_KEY");
-    const rawPublicBase = env.storage.publicBaseUrl || requireEnv("STORAGE_PUBLIC_BASE_URL");
+    const rawEndpoint = env.storage.s3.endpoint.trim() || undefined;
+    const region = env.storage.s3.region.trim() || "auto";
+    this.bucket = (env.storage.s3.bucket || requireEnv("S3_BUCKET")).trim();
+    const accessKeyId = (env.storage.s3.accessKeyId || requireEnv("S3_ACCESS_KEY_ID")).trim();
+    const secretAccessKey = (env.storage.s3.secretAccessKey || requireEnv("S3_SECRET_ACCESS_KEY")).trim();
+    const rawPublicBase = (env.storage.publicBaseUrl || requireEnv("STORAGE_PUBLIC_BASE_URL")).trim();
 
     // Strip any accidental bucket path suffix from S3_ENDPOINT (e.g. https://...r2.cloudflarestorage.com/my-bucket)
     const endpoint = rawEndpoint ? this.normalizeEndpoint(rawEndpoint) : undefined;
@@ -29,6 +29,8 @@ export class S3StorageAdapter implements StorageProvider {
       region,
       endpoint,
       forcePathStyle: env.storage.s3.forcePathStyle,
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
         accessKeyId,
         secretAccessKey,
