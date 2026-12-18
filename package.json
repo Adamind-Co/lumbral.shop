@@ -1,10 +1,10 @@
 {
   "name": "luma",
-  "version": "0.6.1",
+  "version": "0.7.1",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
-    "build": "prisma migrate deploy && next build",
+    "build": "prisma migrate deploy && npm run ops:bootstrap && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -17,6 +17,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:clean": "tsx -r dotenv/config scripts/reset-db.ts",
     "admin:manage": "tsx -r dotenv/config scripts/manage-superadmin.ts",
+    "ops:bootstrap": "tsx -r dotenv/config scripts/bootstrap-prod.ts",
     "ops:check-env": "tsx -r dotenv/config scripts/check-prod-env.ts",
     "postinstall": "prisma generate"
   },

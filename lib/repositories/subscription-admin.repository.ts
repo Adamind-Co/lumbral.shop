@@ -125,7 +125,7 @@ export const subscriptionAdminRepository = {
             select: {
               categories: {
                 select: {
-                  _count: { select: { products: true } },
+                  _count: { select: { catalogItems: true } },
                 },
               },
             },
@@ -138,7 +138,7 @@ export const subscriptionAdminRepository = {
       let productsCount = 0;
       t.catalogs.forEach((c) => {
         c.categories.forEach((cat) => {
-          productsCount += cat._count.products;
+          productsCount += cat._count.catalogItems;
         });
       });
 
