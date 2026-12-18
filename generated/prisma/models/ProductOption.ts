@@ -475,6 +475,14 @@ export type ProductOptionUncheckedUpdateManyWithoutGroupNestedInput = {
   deleteMany?: Prisma.ProductOptionScalarWhereInput | Prisma.ProductOptionScalarWhereInput[]
 }
 
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type ProductOptionCreateWithoutGroupInput = {
   id?: string
   createdAt?: Date | string

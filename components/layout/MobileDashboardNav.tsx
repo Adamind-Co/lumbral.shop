@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   LayoutTemplate,
+  Package,
+  Warehouse,
   BookOpen,
   Settings,
   MoreHorizontal,
@@ -24,12 +26,14 @@ import styles from "@/app/(dashboard)/layout.module.css";
 
 const navItems = [
   { href: "/dashboard/inicio", label: "Inicio", icon: LayoutDashboard, matchPrefix: "/dashboard/inicio" },
-  { href: "/dashboard/tienda/diseno", label: "Diseño", icon: LayoutTemplate, matchPrefix: "/dashboard/tienda/diseno" },
+  { href: "/dashboard/productos", label: "Productos", icon: Package, matchPrefix: "/dashboard/productos" },
   { href: "/dashboard/catalogo", label: "Catálogo", icon: BookOpen, matchPrefix: "/dashboard/catalogo" },
   { href: "/dashboard/tienda/configuraciones/general", label: "Ajustes", icon: Settings, matchPrefix: "/dashboard/tienda/configuraciones" },
 ];
 
 const moreMenuItems = [
+  { href: "/dashboard/inventario", label: "Inventario", icon: Warehouse },
+  { href: "/dashboard/tienda/diseno", label: "Diseño", icon: LayoutTemplate },
   { href: "/dashboard/plan", label: "Mi Plan", icon: CreditCard },
   { href: "/dashboard/soporte", label: "Soporte y Ayuda", icon: LifeBuoy },
   { href: "/dashboard/tienda/configuraciones/contacto", label: "Contacto y WhatsApp", icon: Phone },
@@ -66,6 +70,8 @@ export function MobileDashboardNav({
 
   useEffect(() => {
     router.prefetch("/dashboard/inicio");
+    router.prefetch("/dashboard/productos");
+    router.prefetch("/dashboard/inventario");
     router.prefetch("/dashboard/tienda/diseno");
     router.prefetch("/dashboard/catalogo");
     router.prefetch("/dashboard/tienda/configuraciones/general");
@@ -74,6 +80,8 @@ export function MobileDashboardNav({
   }, [router]);
 
   const isMoreRouteActive =
+    pathname.startsWith("/dashboard/inventario") ||
+    pathname.startsWith("/dashboard/tienda/diseno") ||
     pathname.startsWith("/dashboard/plan") ||
     pathname.startsWith("/dashboard/soporte");
 

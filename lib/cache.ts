@@ -5,6 +5,7 @@ import { revalidateTag, revalidatePath } from "next/cache";
  */
 export const CACHE_TAGS = {
   tenantSlug: (slug: string) => `tenant:${slug}`,
+  tenantMetaById: (tenantId: string) => `tenant-meta:${tenantId}`,
   menuTenantId: (tenantId: string) => `menu:${tenantId}`,
   landingTenantId: (tenantId: string) => `landing:${tenantId}`,
   analyticsTenantId: (tenantId: string) => `analytics:${tenantId}`,
@@ -36,6 +37,14 @@ export function revalidateTenantCache(slug: string) {
     revalidatePath("/[slug]/a/[productSlug]", "page");
   } catch (error) {
     console.error(`Failed to revalidate tenant cache for slug: ${slug}`, error);
+  }
+}
+
+export function revalidateTenantMetaCache(tenantId: string) {
+  try {
+    revalidateTag(CACHE_TAGS.tenantMetaById(tenantId), { expire: 0 });
+  } catch (error) {
+    console.error(`Failed to revalidate tenant meta cache for tenantId: ${tenantId}`, error);
   }
 }
 

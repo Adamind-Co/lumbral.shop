@@ -137,7 +137,7 @@ async function syncExistingTenantMedia(tenantId: string) {
   await withTenant(tenantId, async (tx) => {
     const [products, categories, tenant] = await Promise.all([
       tx.product.findMany({
-        where: { category: { catalog: { tenantId } } },
+        where: { tenantId, deletedAt: null },
         select: { name: true, imageUrl: true, imagesJson: true },
       }),
       tx.category.findMany({
@@ -457,7 +457,7 @@ export async function deleteTenantMediaAction(assetId: string): Promise<{
 
       const [products, categoryCount, tenantMatch, landingConfig] = await Promise.all([
         tx.product.findMany({
-          where: { category: { catalog: { tenantId } } },
+          where: { tenantId, deletedAt: null },
           select: { imageUrl: true, imagesJson: true },
         }),
         tx.category.count({

@@ -55,14 +55,14 @@ export function CreateAccountModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tenantId || !email || !password || !name) {
+    if ((role !== "SUPERADMIN" && !tenantId) || !email || !password || !name) {
       toast.error("Completa todos los campos");
       return;
     }
 
     setIsSubmitting(true);
     const res = await createAccountForTenantAction({
-      tenantId,
+      tenantId: role === "SUPERADMIN" ? tenantId || null : tenantId,
       email: email.trim(),
       password,
       name: name.trim(),
@@ -93,11 +93,31 @@ export function CreateAccountModal({
     >
       <form onSubmit={handleSubmit} className={styles.form} style={{ gap: 16 }}>
         <FloatingSelect
-          label="Tienda asignada"
+          label="Rol"
+          value={role}
+          onChange={(e) => {
+            const nextRole = e.target.value as StaffRole;
+            setRole(nextRole);
+            if (nextRole === "SUPERADMIN") {
+              setTenantId("");
+            } else if (!tenantId) {
+              setTenantId(defaultTenantId || tenants[0]?.id || "");
+            }
+          }}
+        >
+          <option value="OWNER">Propietario</option>
+          <option value="SUPERADMIN">Super Admin (solo panel)</option>
+        </FloatingSelect>
+
+        <FloatingSelect
+          label={role === "SUPERADMIN" ? "Tienda asignada (opcional)" : "Tienda asignada"}
           value={tenantId}
           onChange={(e) => setTenantId(e.target.value)}
-          required
+          required={role !== "SUPERADMIN"}
         >
+          {role === "SUPERADMIN" && (
+            <option value="">Sin tienda (acceso exclusivo al panel admin)</option>
+          )}
           {tenants.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name} (/{t.slug})
@@ -126,7 +146,7 @@ export function CreateAccountModal({
           type="text"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          hint="Mínimo 6 caracteres"
+          hint="Mínimo 8 caracteres"
           required
           rightSlot={
             <button
@@ -138,15 +158,6 @@ export function CreateAccountModal({
             </button>
           }
         />
-
-        <FloatingSelect
-          label="Rol"
-          value={role}
-          onChange={(e) => setRole(e.target.value as StaffRole)}
-        >
-          <option value="OWNER">Propietario</option>
-          <option value="SUPERADMIN">Super Admin</option>
-        </FloatingSelect>
 
         <div className={styles.footerActions}>
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>

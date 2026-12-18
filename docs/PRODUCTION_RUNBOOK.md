@@ -6,13 +6,12 @@ Guía operativa para desplegar, validar y operar **Lumbral** (`https://lumbral.s
 
 ## 1. Dominios y Redirección Canónica (`lumbral.store` → `lumbral.shop`)
 
-- **Dominio principal:** `https://lumbral.shop`
-- **Dominio alias / redirección:** `lumbral.store`, `www.lumbral.store`, `www.lumbral.shop`
+- **Dominio principal:** `lumbral.shop` / `www.lumbral.shop` (el enrutamiento apex ↔ `www` se gestiona únicamente en **Vercel Domains**, nunca duplicado en `proxy.ts`, para evitar bucles `ERR_TOO_MANY_REDIRECTS`).
+- **Dominio alias / redirección:** `lumbral.store` y `www.lumbral.store` → `lumbral.shop`.
 
 ### Configuración recomendada en DNS / Edge + Aplicación
-1. En Cloudflare / DNS / proveedor de hosting (Railway o Vercel), apunta tanto `lumbral.shop` como `lumbral.store` (y sus subdominios `www`) al servicio de producción con TLS/HTTPS activo.
-2. Si usas Cloudflare, configura una **Redirect Rule** (301/308) en el borde para redirigir `lumbral.store/*` y `www.*` hacia `https://lumbral.shop/$1` antes de llegar al origen.
-3. Como respaldo automático dentro de la app, [`proxy.ts`](../proxy.ts) utiliza [`resolveCanonicalRedirectUrl`](../lib/routing/canonical-host.ts) para responder `308 Permanent Redirect` hacia `https://lumbral.shop` manteniendo ruta y query string.
+1. En Vercel Domains / Cloudflare, configura `lumbral.shop` ↔ `www.lumbral.shop` en un solo sentido y redirige `lumbral.store` → `lumbral.shop`.
+2. Como respaldo dentro de la app, [`proxy.ts`](../proxy.ts) utiliza [`resolveCanonicalRedirectUrl`](../lib/routing/canonical-host.ts) para responder `308 Permanent Redirect` únicamente desde `lumbral.store` / `www.lumbral.store` hacia `https://lumbral.shop` manteniendo ruta y query string.
 
 ---
 

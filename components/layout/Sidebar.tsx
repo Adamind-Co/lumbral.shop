@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   LayoutTemplate,
+  Package,
+  Warehouse,
   BookOpen,
   Store,
   ChevronLeft,
@@ -37,6 +39,8 @@ interface NavItem {
 
 const primaryNavItems: NavItem[] = [
   { href: "/dashboard/inicio", label: "Inicio", icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/productos", label: "Productos", icon: <Package size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/inventario", label: "Inventario", icon: <Warehouse size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/catalogo", label: "Catálogo", icon: <BookOpen size={19} strokeWidth={1.8} /> },
 ];
 
@@ -58,12 +62,21 @@ interface SidebarProps {
   restaurantName?: string;
   restaurantSlug?: string;
   logoUrl?: string | null;
+  isStoreActive?: boolean;
+}
+
+function getBusinessInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "N";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0] ?? ""}${words[1][0] ?? ""}`.toUpperCase();
 }
 
 export function Sidebar({
   restaurantName = "Mi Negocio",
   restaurantSlug = "mi-negocio",
   logoUrl = null,
+  isStoreActive = true,
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -89,6 +102,8 @@ export function Sidebar({
 
   useEffect(() => {
     router.prefetch("/dashboard/inicio");
+    router.prefetch("/dashboard/productos");
+    router.prefetch("/dashboard/inventario");
     router.prefetch("/dashboard/catalogo");
     router.prefetch("/dashboard/tienda/diseno");
     router.prefetch("/dashboard/tienda/configuraciones/general");
@@ -108,41 +123,55 @@ export function Sidebar({
   return (
     <TooltipProvider delayDuration={100}>
       <aside className={`${styles.sidebar} ${collapsed ? styles["sidebar--collapsed"] : ""}`}>
-        {/* Logo */}
-        <div className={styles.logo}>
-          <div className={styles.logoIcon}>
-            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="lumaLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#4F46E5" />
-                  <stop offset="1" stopColor="#7C3AED" />
-                </linearGradient>
-              </defs>
-              <rect width="40" height="40" rx="10" fill="url(#lumaLogoGrad)" />
-              <path d="M13 12V27H27" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          {!collapsed && <span className={styles.logoText}>Lumbral</span>}
-        </div>
-
-        {/* Business chip */}
-        {!collapsed && (
-          <div className={styles.restaurant}>
+        {/* Business identity (Shopify Admin style) */}
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                href="/dashboard/tienda/configuraciones/general"
+                className={styles.storeCardCollapsed}
+                aria-label={restaurantName}
+              >
+                {logoUrl ? (
+                  <img src={logoUrl} alt={restaurantName} className={styles.storeAvatarImg} />
+                ) : (
+                  <div className={styles.storeAvatar} aria-hidden="true">
+                    {getBusinessInitials(restaurantName)}
+                  </div>
+                )}
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={12}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+                <span style={{ fontWeight: 600 }}>{restaurantName}</span>
+                <span style={{ fontSize: "11px", opacity: 0.8 }}>/{restaurantSlug}</span>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <Link
+            href="/dashboard/tienda/configuraciones/general"
+            className={styles.storeCard}
+            title={`${restaurantName} (/${restaurantSlug})`}
+          >
             {logoUrl ? (
-              <img src={logoUrl} alt={restaurantName} className={styles.restaurantAvatarImg} />
+              <img src={logoUrl} alt={restaurantName} className={styles.storeAvatarImg} />
             ) : (
-              <div className={styles.restaurantAvatar}>
-                {restaurantName.charAt(0).toUpperCase()}
+              <div className={styles.storeAvatar} aria-hidden="true">
+                {getBusinessInitials(restaurantName)}
               </div>
             )}
-            <div className={styles.restaurantInfo}>
-              <div className={styles.restaurantName}>{restaurantName}</div>
-              <span className={styles.statusPill}>
-                <span className={styles.statusDot} aria-hidden="true" />
-                Tienda en línea
-              </span>
+            <div className={styles.storeInfo}>
+              <div className={styles.storeName}>{restaurantName}</div>
+              <div className={styles.storeMeta}>
+                <span
+                  className={`${styles.statusDot} ${!isStoreActive ? styles["statusDot--inactive"] : ""}`}
+                  aria-hidden="true"
+                />
+                <span className={styles.storeHandle}>/{restaurantSlug}</span>
+              </div>
             </div>
-          </div>
+          </Link>
         )}
 
         <div className={styles.divider} />

@@ -64,7 +64,7 @@ export async function loginAction(
     const dbUser = await withPlatformAdmin((tx) =>
       tx.user.findUnique({
         where: { id: result.user.id },
-        select: { isBlocked: true },
+        select: { isBlocked: true, role: true, tenantId: true },
       })
     );
 
@@ -84,7 +84,13 @@ export async function loginAction(
     );
 
     revalidateUserSession(result.user.id);
-    return { success: true, redirectUrl: redirectTarget };
+    const finalRedirect =
+      dbUser?.role === "SUPERADMIN" &&
+      !dbUser.tenantId &&
+      redirectTarget.startsWith("/dashboard")
+        ? "/a/g/s"
+        : redirectTarget;
+    return { success: true, redirectUrl: finalRedirect };
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
       return { message: DB_UNAVAILABLE_MESSAGE };

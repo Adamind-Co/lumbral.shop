@@ -259,7 +259,7 @@ export type CategoryWhereInput = {
   catalog?: Prisma.XOR<Prisma.CatalogScalarRelationFilter, Prisma.CatalogWhereInput>
   parent?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
   children?: Prisma.CategoryListRelationFilter
-  products?: Prisma.ProductListRelationFilter
+  catalogItems?: Prisma.CatalogItemListRelationFilter
 }
 
 export type CategoryOrderByWithRelationInput = {
@@ -276,7 +276,7 @@ export type CategoryOrderByWithRelationInput = {
   catalog?: Prisma.CatalogOrderByWithRelationInput
   parent?: Prisma.CategoryOrderByWithRelationInput
   children?: Prisma.CategoryOrderByRelationAggregateInput
-  products?: Prisma.ProductOrderByRelationAggregateInput
+  catalogItems?: Prisma.CatalogItemOrderByRelationAggregateInput
 }
 
 export type CategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -296,7 +296,7 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   catalog?: Prisma.XOR<Prisma.CatalogScalarRelationFilter, Prisma.CatalogWhereInput>
   parent?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
   children?: Prisma.CategoryListRelationFilter
-  products?: Prisma.ProductListRelationFilter
+  catalogItems?: Prisma.CatalogItemListRelationFilter
 }, "id">
 
 export type CategoryOrderByWithAggregationInput = {
@@ -345,7 +345,7 @@ export type CategoryCreateInput = {
   catalog: Prisma.CatalogCreateNestedOneWithoutCategoriesInput
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateInput = {
@@ -360,7 +360,7 @@ export type CategoryUncheckedCreateInput = {
   isActive?: boolean
   sortOrder?: number
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUpdateInput = {
@@ -375,7 +375,7 @@ export type CategoryUpdateInput = {
   catalog?: Prisma.CatalogUpdateOneRequiredWithoutCategoriesNestedInput
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateInput = {
@@ -390,7 +390,7 @@ export type CategoryUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateManyInput = {
@@ -597,18 +597,18 @@ export type CategoryUncheckedUpdateManyWithoutParentNestedInput = {
   deleteMany?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
 }
 
-export type CategoryCreateNestedOneWithoutProductsInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutProductsInput, Prisma.CategoryUncheckedCreateWithoutProductsInput>
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutProductsInput
+export type CategoryCreateNestedOneWithoutCatalogItemsInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutCatalogItemsInput, Prisma.CategoryUncheckedCreateWithoutCatalogItemsInput>
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutCatalogItemsInput
   connect?: Prisma.CategoryWhereUniqueInput
 }
 
-export type CategoryUpdateOneRequiredWithoutProductsNestedInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutProductsInput, Prisma.CategoryUncheckedCreateWithoutProductsInput>
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutProductsInput
-  upsert?: Prisma.CategoryUpsertWithoutProductsInput
+export type CategoryUpdateOneRequiredWithoutCatalogItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutCatalogItemsInput, Prisma.CategoryUncheckedCreateWithoutCatalogItemsInput>
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutCatalogItemsInput
+  upsert?: Prisma.CategoryUpsertWithoutCatalogItemsInput
   connect?: Prisma.CategoryWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutProductsInput, Prisma.CategoryUpdateWithoutProductsInput>, Prisma.CategoryUncheckedUpdateWithoutProductsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutCatalogItemsInput, Prisma.CategoryUpdateWithoutCatalogItemsInput>, Prisma.CategoryUncheckedUpdateWithoutCatalogItemsInput>
 }
 
 export type CategoryCreateWithoutCatalogInput = {
@@ -622,7 +622,7 @@ export type CategoryCreateWithoutCatalogInput = {
   sortOrder?: number
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutCatalogInput = {
@@ -636,7 +636,7 @@ export type CategoryUncheckedCreateWithoutCatalogInput = {
   isActive?: boolean
   sortOrder?: number
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutCatalogInput = {
@@ -692,7 +692,7 @@ export type CategoryCreateWithoutChildrenInput = {
   sortOrder?: number
   catalog: Prisma.CatalogCreateNestedOneWithoutCategoriesInput
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
-  products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutChildrenInput = {
@@ -706,7 +706,7 @@ export type CategoryUncheckedCreateWithoutChildrenInput = {
   imageUrl?: string | null
   isActive?: boolean
   sortOrder?: number
-  products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutChildrenInput = {
@@ -725,7 +725,7 @@ export type CategoryCreateWithoutParentInput = {
   sortOrder?: number
   catalog: Prisma.CatalogCreateNestedOneWithoutCategoriesInput
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutParentInput = {
@@ -739,7 +739,7 @@ export type CategoryUncheckedCreateWithoutParentInput = {
   isActive?: boolean
   sortOrder?: number
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
-  products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutParentInput = {
@@ -774,7 +774,7 @@ export type CategoryUpdateWithoutChildrenInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   catalog?: Prisma.CatalogUpdateOneRequiredWithoutCategoriesNestedInput
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
-  products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutChildrenInput = {
@@ -788,7 +788,7 @@ export type CategoryUncheckedUpdateWithoutChildrenInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUpsertWithWhereUniqueWithoutParentInput = {
@@ -807,7 +807,7 @@ export type CategoryUpdateManyWithWhereWithoutParentInput = {
   data: Prisma.XOR<Prisma.CategoryUpdateManyMutationInput, Prisma.CategoryUncheckedUpdateManyWithoutParentInput>
 }
 
-export type CategoryCreateWithoutProductsInput = {
+export type CategoryCreateWithoutCatalogItemsInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -821,7 +821,7 @@ export type CategoryCreateWithoutProductsInput = {
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
 }
 
-export type CategoryUncheckedCreateWithoutProductsInput = {
+export type CategoryUncheckedCreateWithoutCatalogItemsInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -835,23 +835,23 @@ export type CategoryUncheckedCreateWithoutProductsInput = {
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
 }
 
-export type CategoryCreateOrConnectWithoutProductsInput = {
+export type CategoryCreateOrConnectWithoutCatalogItemsInput = {
   where: Prisma.CategoryWhereUniqueInput
-  create: Prisma.XOR<Prisma.CategoryCreateWithoutProductsInput, Prisma.CategoryUncheckedCreateWithoutProductsInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutCatalogItemsInput, Prisma.CategoryUncheckedCreateWithoutCatalogItemsInput>
 }
 
-export type CategoryUpsertWithoutProductsInput = {
-  update: Prisma.XOR<Prisma.CategoryUpdateWithoutProductsInput, Prisma.CategoryUncheckedUpdateWithoutProductsInput>
-  create: Prisma.XOR<Prisma.CategoryCreateWithoutProductsInput, Prisma.CategoryUncheckedCreateWithoutProductsInput>
+export type CategoryUpsertWithoutCatalogItemsInput = {
+  update: Prisma.XOR<Prisma.CategoryUpdateWithoutCatalogItemsInput, Prisma.CategoryUncheckedUpdateWithoutCatalogItemsInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutCatalogItemsInput, Prisma.CategoryUncheckedCreateWithoutCatalogItemsInput>
   where?: Prisma.CategoryWhereInput
 }
 
-export type CategoryUpdateToOneWithWhereWithoutProductsInput = {
+export type CategoryUpdateToOneWithWhereWithoutCatalogItemsInput = {
   where?: Prisma.CategoryWhereInput
-  data: Prisma.XOR<Prisma.CategoryUpdateWithoutProductsInput, Prisma.CategoryUncheckedUpdateWithoutProductsInput>
+  data: Prisma.XOR<Prisma.CategoryUpdateWithoutCatalogItemsInput, Prisma.CategoryUncheckedUpdateWithoutCatalogItemsInput>
 }
 
-export type CategoryUpdateWithoutProductsInput = {
+export type CategoryUpdateWithoutCatalogItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -865,7 +865,7 @@ export type CategoryUpdateWithoutProductsInput = {
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
 }
 
-export type CategoryUncheckedUpdateWithoutProductsInput = {
+export type CategoryUncheckedUpdateWithoutCatalogItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -902,7 +902,7 @@ export type CategoryUpdateWithoutCatalogInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutCatalogInput = {
@@ -916,7 +916,7 @@ export type CategoryUncheckedUpdateWithoutCatalogInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateManyWithoutCatalogInput = {
@@ -954,7 +954,7 @@ export type CategoryUpdateWithoutParentInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   catalog?: Prisma.CatalogUpdateOneRequiredWithoutCategoriesNestedInput
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutParentInput = {
@@ -968,7 +968,7 @@ export type CategoryUncheckedUpdateWithoutParentInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
-  products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateManyWithoutParentInput = {
@@ -990,12 +990,12 @@ export type CategoryUncheckedUpdateManyWithoutParentInput = {
 
 export type CategoryCountOutputType = {
   children: number
-  products: number
+  catalogItems: number
 }
 
 export type CategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | CategoryCountOutputTypeCountChildrenArgs
-  products?: boolean | CategoryCountOutputTypeCountProductsArgs
+  catalogItems?: boolean | CategoryCountOutputTypeCountCatalogItemsArgs
 }
 
 /**
@@ -1018,8 +1018,8 @@ export type CategoryCountOutputTypeCountChildrenArgs<ExtArgs extends runtime.Typ
 /**
  * CategoryCountOutputType without action
  */
-export type CategoryCountOutputTypeCountProductsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ProductWhereInput
+export type CategoryCountOutputTypeCountCatalogItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CatalogItemWhereInput
 }
 
 
@@ -1037,7 +1037,7 @@ export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   catalog?: boolean | Prisma.CatalogDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Category$parentArgs<ExtArgs>
   children?: boolean | Prisma.Category$childrenArgs<ExtArgs>
-  products?: boolean | Prisma.Category$productsArgs<ExtArgs>
+  catalogItems?: boolean | Prisma.Category$catalogItemsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
@@ -1089,7 +1089,7 @@ export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   catalog?: boolean | Prisma.CatalogDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Category$parentArgs<ExtArgs>
   children?: boolean | Prisma.Category$childrenArgs<ExtArgs>
-  products?: boolean | Prisma.Category$productsArgs<ExtArgs>
+  catalogItems?: boolean | Prisma.Category$catalogItemsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1107,7 +1107,7 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     catalog: Prisma.$CatalogPayload<ExtArgs>
     parent: Prisma.$CategoryPayload<ExtArgs> | null
     children: Prisma.$CategoryPayload<ExtArgs>[]
-    products: Prisma.$ProductPayload<ExtArgs>[]
+    catalogItems: Prisma.$CatalogItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1517,7 +1517,7 @@ export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime
   catalog<T extends Prisma.CatalogDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CatalogDefaultArgs<ExtArgs>>): Prisma.Prisma__CatalogClient<runtime.Types.Result.GetResult<Prisma.$CatalogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   parent<T extends Prisma.Category$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$parentArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.Category$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  products<T extends Prisma.Category$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  catalogItems<T extends Prisma.Category$catalogItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$catalogItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CatalogItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2001,27 +2001,27 @@ export type Category$childrenArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Category.products
+ * Category.catalogItems
  */
-export type Category$productsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Category$catalogItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Product
+   * Select specific fields to fetch from the CatalogItem
    */
-  select?: Prisma.ProductSelect<ExtArgs> | null
+  select?: Prisma.CatalogItemSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Product
+   * Omit specific fields from the CatalogItem
    */
-  omit?: Prisma.ProductOmit<ExtArgs> | null
+  omit?: Prisma.CatalogItemOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ProductInclude<ExtArgs> | null
-  where?: Prisma.ProductWhereInput
-  orderBy?: Prisma.ProductOrderByWithRelationInput | Prisma.ProductOrderByWithRelationInput[]
-  cursor?: Prisma.ProductWhereUniqueInput
+  include?: Prisma.CatalogItemInclude<ExtArgs> | null
+  where?: Prisma.CatalogItemWhereInput
+  orderBy?: Prisma.CatalogItemOrderByWithRelationInput | Prisma.CatalogItemOrderByWithRelationInput[]
+  cursor?: Prisma.CatalogItemWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ProductScalarFieldEnum | Prisma.ProductScalarFieldEnum[]
+  distinct?: Prisma.CatalogItemScalarFieldEnum | Prisma.CatalogItemScalarFieldEnum[]
 }
 
 /**

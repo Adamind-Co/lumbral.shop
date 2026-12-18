@@ -72,13 +72,24 @@ model Tenant {
   onboarding Boolean @default(false)
 
   // Relations
-  catalogs       Catalog[]
-  landingConfig  LandingConfig?
-  subscription   Subscription?
-  users          User[]
-  businessHours  BusinessHour[]
-  supportTickets SupportTicket[]
-  mediaAssets    MediaAsset[]
+  catalogs              Catalog[]
+  products              Product[]
+  productVariants       ProductVariant[]
+  catalogItems          CatalogItem[]
+  warehouses            Warehouse[]
+  storageLocations      StorageLocation[]
+  inventoryLots         InventoryLot[]
+  stockBalances         StockBalance[]
+  stockMovements        StockMovement[]
+  inventoryCountSessions InventoryCountSession[]
+  inventoryAlertRule    InventoryAlertRule?
+  outboxEvents          OutboxEvent[]
+  landingConfig         LandingConfig?
+  subscription          Subscription?
+  users                 User[]
+  businessHours         BusinessHour[]
+  supportTickets        SupportTicket[]
+  mediaAssets           MediaAsset[]
 
   @@index([isActive, createdAt(sort: Desc)])
 }
@@ -218,6 +229,7 @@ model Catalog {
   sortOrder Int     @default(0)
 
   categories         Category[]
+  items              CatalogItem[]
   sharedOptionGroups SharedOptionGroup[]
 
   @@index([tenantId, isActive, sortOrder])
@@ -241,38 +253,129 @@ model Category {
   isActive    Boolean @default(true)
   sortOrder   Int     @default(0)
 
-  products Product[]
+  catalogItems CatalogItem[]
 
   @@index([catalogId, isActive, sortOrder])
   @@index([parentId])
 }
+
+// ─── PRODUCT MASTER (PIM) & VARIANTS ──────────────────────────────────────────
 
 model Product {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // ERP / PIM Master Fields
+  internalCode     String
+  barcode          String?
+  name             String
+  shortDescription String?
+  description      String?
+  brand            String?
+  productType      String    @default("GOOD") // GOOD | SERVICE | KIT
+  unitOfMeasure    String    @default("UND") // UND | KG | GR | LT | ML | MT | CAJA | PAQ
+  trackInventory   Boolean   @default(true)
+  trackLots        Boolean   @default(false)
+  unitCost         Decimal   @default(0) @db.Decimal(14, 2)
+  basePrice        Decimal   @default(0) @db.Decimal(14, 2)
+  taxRate          Decimal   @default(0) @db.Decimal(5, 2)
+  minStockAlert    Decimal?  @db.Decimal(14, 4)
+  status           String    @default("ACTIVE") // ACTIVE | ARCHIVED
+  deletedAt        DateTime?
+
+  // Materialized Inventory Read-Model (CQRS synced atomically by WMS Engine)
+  stockOnHand    Decimal   @default(0) @db.Decimal(14, 4)
+  stockReserved  Decimal   @default(0) @db.Decimal(14, 4)
+  stockAvailable Decimal   @default(0) @db.Decimal(14, 4)
+  stockSyncedAt  DateTime?
+
+  // Master Media & Technical Details
+  imageUrl    String?
+  imagesJson  Json?
+  detailsJson Json?
+
+  variants     ProductVariant[]
+  catalogItems CatalogItem[]
+  optionGroups ProductOptionGroup[]
+
+  @@unique([tenantId, internalCode])
+  @@index([tenantId, status, deletedAt])
+  @@index([tenantId, barcode])
+  @@index([tenantId, stockAvailable])
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  sku            String
+  barcode        String?
+  title          String   @default("Estándar")
+  attributesJson Json?
+  unitCost       Decimal? @db.Decimal(14, 2)
+  price          Decimal? @db.Decimal(14, 2)
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+
+  // Materialized Inventory Read-Model (synced atomically by Inventory Engine)
+  stockOnHand    Decimal   @default(0) @db.Decimal(14, 4)
+  stockReserved  Decimal   @default(0) @db.Decimal(14, 4)
+  stockAvailable Decimal   @default(0) @db.Decimal(14, 4)
+  stockSyncedAt  DateTime?
+
+  lots           InventoryLot[]
+  stockBalances  StockBalance[]
+  stockMovements StockMovement[]
+  countLines     InventoryCountLine[]
+
+  @@unique([tenantId, sku])
+  @@index([productId, isActive])
+  @@index([tenantId, barcode])
+}
+
+model CatalogItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  catalogId String
+  catalog   Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  name           String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   slug           String?
-  description    String?
-  price          Float
-  compareAtPrice Float?
-  imageUrl       String?
-  imagesJson     Json?
+  displayName    String?
+  displayPrice   Decimal? @db.Decimal(14, 2)
+  compareAtPrice Decimal? @db.Decimal(14, 2)
   discountJson   Json?
-  detailsJson    Json?
-  isAvailable    Boolean @default(true)
-  isHighlighted  Boolean @default(false)
-  sortOrder      Int     @default(0)
+  stockPolicy    String   @default("IGNORE") // IGNORE | HIDE_WHEN_OOS | SHOW_OOS_BADGE | ALLOW_BACKORDER
+  isPublished    Boolean  @default(true)
+  isAvailable    Boolean  @default(true)
+  isHighlighted  Boolean  @default(false)
+  sortOrder      Int      @default(0)
 
-  optionGroups ProductOptionGroup[]
-
-  @@index([categoryId, isAvailable, sortOrder])
-  @@index([categoryId, isHighlighted])
-  @@index([categoryId, slug])
+  @@unique([catalogId, productId])
+  @@index([tenantId, catalogId])
+  @@index([categoryId, isPublished, isAvailable, sortOrder])
+  @@index([catalogId, slug])
 }
 
 model ProductOptionGroup {
@@ -488,4 +591,242 @@ model MediaAsset {
   @@unique([tenantId, url])
   @@index([tenantId, createdAt(sort: Desc)])
   @@index([tenantId, folder])
+}
+
+// ─── INVENTORY ENGINE (WAREHOUSES, LOCATIONS, LOTS, LEDGER, COUNTS & ALERTS) ─
+
+model Warehouse {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  code               String
+  name               String
+  address            String?
+  isDefault          Boolean @default(false)
+  allowNegativeStock Boolean @default(false)
+  isActive           Boolean @default(true)
+
+  locations     StorageLocation[]
+  stockBalances StockBalance[]
+  movements     StockMovement[]
+  countSessions InventoryCountSession[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, isActive])
+}
+
+model StorageLocation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  parentId String?
+  parent   StorageLocation?  @relation("LocationTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children StorageLocation[] @relation("LocationTree")
+
+  code         String
+  barcodeValue String
+  name         String
+  locationType String    @default("STORAGE") // DEFAULT | STORAGE | PICKING | RECEIVING | DISPATCH | QUARANTINE | DAMAGED
+  isPickable   Boolean   @default(true)
+  isReceivable Boolean   @default(true)
+  sortOrder    Int       @default(0)
+  isActive     Boolean   @default(true)
+  printedAt    DateTime?
+
+  stockBalances StockBalance[]
+  movements     StockMovement[]
+  countLines    InventoryCountLine[]
+
+  @@unique([tenantId, warehouseId, code])
+  @@index([tenantId, warehouseId, isActive])
+  @@index([tenantId, barcodeValue])
+}
+
+model InventoryLot {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  lotNumber      String
+  expiresAt      DateTime?
+  manufacturedAt DateTime?
+  notes          String?
+  isActive       Boolean   @default(true)
+
+  stockBalances StockBalance[]
+  movements     StockMovement[]
+  countLines    InventoryCountLine[]
+
+  @@unique([tenantId, variantId, lotNumber])
+  @@index([tenantId, expiresAt])
+  @@index([tenantId, variantId, isActive])
+}
+
+model StockBalance {
+  id        String   @id @default(cuid())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  locationId String
+  location   StorageLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  lotId  String?
+  lot    InventoryLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  lotKey String        @default("") // Equal to lotId or "" so unique constraint stays strict in Postgres
+
+  qtyOnHand   Decimal @default(0) @db.Decimal(14, 4)
+  qtyReserved Decimal @default(0) @db.Decimal(14, 4)
+  avgUnitCost Decimal @default(0) @db.Decimal(14, 2)
+
+  @@unique([tenantId, warehouseId, locationId, variantId, lotKey])
+  @@index([tenantId, variantId])
+  @@index([tenantId, lotId])
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  movementNumber String
+  movementType   String // INBOUND | OUTBOUND | TRANSFER_OUT | TRANSFER_IN | ADJUSTMENT_IN | ADJUSTMENT_OUT | RESERVATION | RELEASE
+  reasonCode     String // PURCHASE | SALE | CUSTOMER_RETURN | SUPPLIER_RETURN | DAMAGE | SHRINKAGE | CYCLE_COUNT | INITIAL_LOAD | MANUAL_ADJUSTMENT | INTERNAL_TRANSFER
+
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  locationId String
+  location   StorageLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  lotId String?
+  lot   InventoryLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+
+  quantityDelta   Decimal @db.Decimal(14, 4)
+  balanceAfter    Decimal @db.Decimal(14, 4)
+  unitCost        Decimal @default(0) @db.Decimal(14, 2)
+  totalCost       Decimal @default(0) @db.Decimal(14, 2)
+  referenceType   String?
+  referenceId     String?
+  transferGroupId String?
+  note            String?
+  actorUserId     String?
+  idempotencyKey  String?
+
+  @@unique([tenantId, movementNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, variantId, createdAt(sort: Desc)])
+  @@index([tenantId, transferGroupId])
+}
+
+model InventoryCountSession {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  title           String
+  status          String    @default("OPEN") // OPEN | RECONCILED | CANCELLED
+  blindCount      Boolean   @default(true)
+  createdByUserId String?
+  closedAt        DateTime?
+
+  lines InventoryCountLine[]
+
+  @@index([tenantId, status, createdAt(sort: Desc)])
+}
+
+model InventoryCountLine {
+  id        String   @id @default(cuid())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+
+  sessionId String
+  session   InventoryCountSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  locationId String
+  location   StorageLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  lotId  String?
+  lot    InventoryLot? @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  lotKey String        @default("")
+
+  expectedQty Decimal  @db.Decimal(14, 4)
+  countedQty  Decimal? @db.Decimal(14, 4)
+  varianceQty Decimal? @db.Decimal(14, 4)
+  reconciled  Boolean  @default(false)
+
+  @@unique([sessionId, locationId, variantId, lotKey])
+  @@index([tenantId, sessionId])
+}
+
+model InventoryAlertRule {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  lowStockEnabled    Boolean @default(true)
+  defaultMinStock    Decimal @default(5) @db.Decimal(14, 4)
+  expiryAlertEnabled Boolean @default(true)
+  expiryWarningDays  Int     @default(30)
+  expiryCriticalDays Int     @default(7)
+}
+
+model OutboxEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  aggregateType String
+  aggregateId   String
+  eventType     String
+  payloadJson   Json
+  status        String @default("PENDING") // PENDING | PROCESSED | FAILED
+  attempts      Int    @default(0)
+
+  @@index([status, createdAt])
+  @@index([tenantId, createdAt])
 }

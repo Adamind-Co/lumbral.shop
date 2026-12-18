@@ -275,17 +275,36 @@ export function PetProductDetail({
           </Link>
           {item.categoryName && (
             <>
-              <span aria-hidden="true">/</span>
+              <span className={styles.breadcrumbSep} aria-hidden="true">
+                /
+              </span>
               <Link
                 href={`/${tenant.slug}?cat=${encodeURIComponent(item.categoryId || "")}`}
-                className={styles.breadcrumbLink}
+                className={`${styles.breadcrumbLink} ${
+                  !item.subcategoryName ? styles.breadcrumbCurrent : ""
+                }`}
               >
                 {item.categoryName}
               </Link>
             </>
           )}
-          <span aria-hidden="true">/</span>
-          <span>{item.name}</span>
+          {item.subcategoryName && (
+            <>
+              <span className={styles.breadcrumbSep} aria-hidden="true">
+                /
+              </span>
+              {item.categoryId && item.subcategoryId ? (
+                <Link
+                  href={`/${tenant.slug}?cat=${encodeURIComponent(item.categoryId)}&sub=${encodeURIComponent(item.subcategoryId)}`}
+                  className={`${styles.breadcrumbLink} ${styles.breadcrumbCurrent}`}
+                >
+                  {item.subcategoryName}
+                </Link>
+              ) : (
+                <span className={styles.breadcrumbCurrent}>{item.subcategoryName}</span>
+              )}
+            </>
+          )}
         </nav>
 
         <div className={styles.productGrid}>

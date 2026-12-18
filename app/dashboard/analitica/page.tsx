@@ -17,12 +17,13 @@ export default async function DashboardAnaliticaPage() {
     withTenant(session.tenantId, (tx) =>
       Promise.all([
         tx.product.count({
-          where: { category: { catalog: { tenantId: session.tenantId } } },
+          where: { tenantId: session.tenantId, deletedAt: null },
         }),
-        tx.product.count({
+        tx.catalogItem.count({
           where: {
+            tenantId: session.tenantId,
+            isPublished: true,
             isAvailable: true,
-            category: { catalog: { tenantId: session.tenantId } },
           },
         }),
         tx.category.count({

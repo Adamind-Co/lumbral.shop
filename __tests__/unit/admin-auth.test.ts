@@ -101,4 +101,20 @@ describe("Admin Auth & Super Admin Guard", () => {
     expect(isSuperAdmin(null)).toBe(false);
     expect(() => assertSuperAdmin(null)).toThrow(/No autenticado/);
   });
+
+  it("should accept tenantless SUPERADMIN session without a store assigned", () => {
+    const adminSession: SessionPayload = {
+      userId: "admin-only-1",
+      email: "owner@luma.co",
+      emailVerified: true,
+      tenantId: "",
+      role: "SUPERADMIN",
+      plan: "EMPRENDEDOR",
+      planId: "",
+      expiresAt: new Date(),
+    };
+
+    expect(isSuperAdmin(adminSession)).toBe(true);
+    expect(() => assertSuperAdmin(adminSession)).not.toThrow();
+  });
 });
