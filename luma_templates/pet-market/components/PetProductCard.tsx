@@ -139,7 +139,7 @@ export function PetProductCard({
           </div>
         )}
 
-        <h3 className={styles.cardTitle}>
+        <h3 className={styles.cardTitle} title={item.name}>
           {isPreview ? (
             <span>{item.name}</span>
           ) : (

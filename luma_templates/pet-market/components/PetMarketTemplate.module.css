@@ -1274,19 +1274,24 @@
 
 .cardMetaRow {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
 
 .cardCategory {
-  font-size: 0.8125rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78125rem;
   font-weight: 600;
   color: var(--pt-ink-2, #415249);
 }
 
 .cardOptionPill {
+  flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--pt-surface-muted, #eef2ec);
@@ -1298,22 +1303,28 @@
 .cardTitle {
   margin: 0;
   font-family: var(--pt-font-display), "Fredoka", var(--bk-font-display), sans-serif;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.32;
   letter-spacing: -0.005em;
   color: var(--pt-ink, #13221b);
-  min-height: 2.6em;
+  min-height: 2.64em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 @media (min-width: 640px) {
   .cardTitle {
-    font-size: 1.125rem;
+    font-size: 1rem;
   }
 }
 
 .cardTitleLink {
-  display: inline-block;
+  display: inline;
   color: inherit;
   text-decoration: none;
 }
