@@ -234,6 +234,7 @@ export type CatalogWhereInput = {
   sortOrder?: Prisma.IntFilter<"Catalog"> | number
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   categories?: Prisma.CategoryListRelationFilter
+  items?: Prisma.CatalogItemListRelationFilter
   sharedOptionGroups?: Prisma.SharedOptionGroupListRelationFilter
 }
 
@@ -247,6 +248,7 @@ export type CatalogOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   categories?: Prisma.CategoryOrderByRelationAggregateInput
+  items?: Prisma.CatalogItemOrderByRelationAggregateInput
   sharedOptionGroups?: Prisma.SharedOptionGroupOrderByRelationAggregateInput
 }
 
@@ -263,6 +265,7 @@ export type CatalogWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"Catalog"> | number
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   categories?: Prisma.CategoryListRelationFilter
+  items?: Prisma.CatalogItemListRelationFilter
   sharedOptionGroups?: Prisma.SharedOptionGroupListRelationFilter
 }, "id">
 
@@ -303,6 +306,7 @@ export type CatalogCreateInput = {
   sortOrder?: number
   tenant: Prisma.TenantCreateNestedOneWithoutCatalogsInput
   categories?: Prisma.CategoryCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupCreateNestedManyWithoutCatalogInput
 }
 
@@ -315,6 +319,7 @@ export type CatalogUncheckedCreateInput = {
   isActive?: boolean
   sortOrder?: number
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedCreateNestedManyWithoutCatalogInput
 }
 
@@ -327,6 +332,7 @@ export type CatalogUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCatalogsNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUpdateManyWithoutCatalogNestedInput
 }
 
@@ -339,6 +345,7 @@ export type CatalogUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUncheckedUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedUpdateManyWithoutCatalogNestedInput
 }
 
@@ -480,6 +487,20 @@ export type CatalogUpdateOneRequiredWithoutCategoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CatalogUpdateToOneWithWhereWithoutCategoriesInput, Prisma.CatalogUpdateWithoutCategoriesInput>, Prisma.CatalogUncheckedUpdateWithoutCategoriesInput>
 }
 
+export type CatalogCreateNestedOneWithoutItemsInput = {
+  create?: Prisma.XOR<Prisma.CatalogCreateWithoutItemsInput, Prisma.CatalogUncheckedCreateWithoutItemsInput>
+  connectOrCreate?: Prisma.CatalogCreateOrConnectWithoutItemsInput
+  connect?: Prisma.CatalogWhereUniqueInput
+}
+
+export type CatalogUpdateOneRequiredWithoutItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.CatalogCreateWithoutItemsInput, Prisma.CatalogUncheckedCreateWithoutItemsInput>
+  connectOrCreate?: Prisma.CatalogCreateOrConnectWithoutItemsInput
+  upsert?: Prisma.CatalogUpsertWithoutItemsInput
+  connect?: Prisma.CatalogWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CatalogUpdateToOneWithWhereWithoutItemsInput, Prisma.CatalogUpdateWithoutItemsInput>, Prisma.CatalogUncheckedUpdateWithoutItemsInput>
+}
+
 export type CatalogCreateNestedOneWithoutSharedOptionGroupsInput = {
   create?: Prisma.XOR<Prisma.CatalogCreateWithoutSharedOptionGroupsInput, Prisma.CatalogUncheckedCreateWithoutSharedOptionGroupsInput>
   connectOrCreate?: Prisma.CatalogCreateOrConnectWithoutSharedOptionGroupsInput
@@ -502,6 +523,7 @@ export type CatalogCreateWithoutTenantInput = {
   isActive?: boolean
   sortOrder?: number
   categories?: Prisma.CategoryCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupCreateNestedManyWithoutCatalogInput
 }
 
@@ -513,6 +535,7 @@ export type CatalogUncheckedCreateWithoutTenantInput = {
   isActive?: boolean
   sortOrder?: number
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedCreateNestedManyWithoutCatalogInput
 }
 
@@ -563,6 +586,7 @@ export type CatalogCreateWithoutCategoriesInput = {
   isActive?: boolean
   sortOrder?: number
   tenant: Prisma.TenantCreateNestedOneWithoutCatalogsInput
+  items?: Prisma.CatalogItemCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupCreateNestedManyWithoutCatalogInput
 }
 
@@ -574,6 +598,7 @@ export type CatalogUncheckedCreateWithoutCategoriesInput = {
   name?: string
   isActive?: boolean
   sortOrder?: number
+  items?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCatalogInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedCreateNestedManyWithoutCatalogInput
 }
 
@@ -601,6 +626,7 @@ export type CatalogUpdateWithoutCategoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCatalogsNestedInput
+  items?: Prisma.CatalogItemUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUpdateManyWithoutCatalogNestedInput
 }
 
@@ -612,6 +638,71 @@ export type CatalogUncheckedUpdateWithoutCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  items?: Prisma.CatalogItemUncheckedUpdateManyWithoutCatalogNestedInput
+  sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedUpdateManyWithoutCatalogNestedInput
+}
+
+export type CatalogCreateWithoutItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name?: string
+  isActive?: boolean
+  sortOrder?: number
+  tenant: Prisma.TenantCreateNestedOneWithoutCatalogsInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCatalogInput
+  sharedOptionGroups?: Prisma.SharedOptionGroupCreateNestedManyWithoutCatalogInput
+}
+
+export type CatalogUncheckedCreateWithoutItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  name?: string
+  isActive?: boolean
+  sortOrder?: number
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCatalogInput
+  sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedCreateNestedManyWithoutCatalogInput
+}
+
+export type CatalogCreateOrConnectWithoutItemsInput = {
+  where: Prisma.CatalogWhereUniqueInput
+  create: Prisma.XOR<Prisma.CatalogCreateWithoutItemsInput, Prisma.CatalogUncheckedCreateWithoutItemsInput>
+}
+
+export type CatalogUpsertWithoutItemsInput = {
+  update: Prisma.XOR<Prisma.CatalogUpdateWithoutItemsInput, Prisma.CatalogUncheckedUpdateWithoutItemsInput>
+  create: Prisma.XOR<Prisma.CatalogCreateWithoutItemsInput, Prisma.CatalogUncheckedCreateWithoutItemsInput>
+  where?: Prisma.CatalogWhereInput
+}
+
+export type CatalogUpdateToOneWithWhereWithoutItemsInput = {
+  where?: Prisma.CatalogWhereInput
+  data: Prisma.XOR<Prisma.CatalogUpdateWithoutItemsInput, Prisma.CatalogUncheckedUpdateWithoutItemsInput>
+}
+
+export type CatalogUpdateWithoutItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCatalogsNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCatalogNestedInput
+  sharedOptionGroups?: Prisma.SharedOptionGroupUpdateManyWithoutCatalogNestedInput
+}
+
+export type CatalogUncheckedUpdateWithoutItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedUpdateManyWithoutCatalogNestedInput
 }
 
@@ -624,6 +715,7 @@ export type CatalogCreateWithoutSharedOptionGroupsInput = {
   sortOrder?: number
   tenant: Prisma.TenantCreateNestedOneWithoutCatalogsInput
   categories?: Prisma.CategoryCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemCreateNestedManyWithoutCatalogInput
 }
 
 export type CatalogUncheckedCreateWithoutSharedOptionGroupsInput = {
@@ -635,6 +727,7 @@ export type CatalogUncheckedCreateWithoutSharedOptionGroupsInput = {
   isActive?: boolean
   sortOrder?: number
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCatalogInput
+  items?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCatalogInput
 }
 
 export type CatalogCreateOrConnectWithoutSharedOptionGroupsInput = {
@@ -662,6 +755,7 @@ export type CatalogUpdateWithoutSharedOptionGroupsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCatalogsNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUpdateManyWithoutCatalogNestedInput
 }
 
 export type CatalogUncheckedUpdateWithoutSharedOptionGroupsInput = {
@@ -673,6 +767,7 @@ export type CatalogUncheckedUpdateWithoutSharedOptionGroupsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUncheckedUpdateManyWithoutCatalogNestedInput
 }
 
 export type CatalogCreateManyTenantInput = {
@@ -692,6 +787,7 @@ export type CatalogUpdateWithoutTenantInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   categories?: Prisma.CategoryUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUpdateManyWithoutCatalogNestedInput
 }
 
@@ -703,6 +799,7 @@ export type CatalogUncheckedUpdateWithoutTenantInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCatalogNestedInput
+  items?: Prisma.CatalogItemUncheckedUpdateManyWithoutCatalogNestedInput
   sharedOptionGroups?: Prisma.SharedOptionGroupUncheckedUpdateManyWithoutCatalogNestedInput
 }
 
@@ -722,11 +819,13 @@ export type CatalogUncheckedUpdateManyWithoutTenantInput = {
 
 export type CatalogCountOutputType = {
   categories: number
+  items: number
   sharedOptionGroups: number
 }
 
 export type CatalogCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categories?: boolean | CatalogCountOutputTypeCountCategoriesArgs
+  items?: boolean | CatalogCountOutputTypeCountItemsArgs
   sharedOptionGroups?: boolean | CatalogCountOutputTypeCountSharedOptionGroupsArgs
 }
 
@@ -750,6 +849,13 @@ export type CatalogCountOutputTypeCountCategoriesArgs<ExtArgs extends runtime.Ty
 /**
  * CatalogCountOutputType without action
  */
+export type CatalogCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CatalogItemWhereInput
+}
+
+/**
+ * CatalogCountOutputType without action
+ */
 export type CatalogCountOutputTypeCountSharedOptionGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SharedOptionGroupWhereInput
 }
@@ -765,6 +871,7 @@ export type CatalogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sortOrder?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   categories?: boolean | Prisma.Catalog$categoriesArgs<ExtArgs>
+  items?: boolean | Prisma.Catalog$itemsArgs<ExtArgs>
   sharedOptionGroups?: boolean | Prisma.Catalog$sharedOptionGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.CatalogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["catalog"]>
@@ -805,6 +912,7 @@ export type CatalogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type CatalogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   categories?: boolean | Prisma.Catalog$categoriesArgs<ExtArgs>
+  items?: boolean | Prisma.Catalog$itemsArgs<ExtArgs>
   sharedOptionGroups?: boolean | Prisma.Catalog$sharedOptionGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.CatalogCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -820,6 +928,7 @@ export type $CatalogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
     categories: Prisma.$CategoryPayload<ExtArgs>[]
+    items: Prisma.$CatalogItemPayload<ExtArgs>[]
     sharedOptionGroups: Prisma.$SharedOptionGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1226,6 +1335,7 @@ export interface Prisma__CatalogClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   categories<T extends Prisma.Catalog$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Catalog$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  items<T extends Prisma.Catalog$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Catalog$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CatalogItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sharedOptionGroups<T extends Prisma.Catalog$sharedOptionGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Catalog$sharedOptionGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SharedOptionGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1685,6 +1795,30 @@ export type Catalog$categoriesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.CategoryScalarFieldEnum | Prisma.CategoryScalarFieldEnum[]
+}
+
+/**
+ * Catalog.items
+ */
+export type Catalog$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CatalogItem
+   */
+  select?: Prisma.CatalogItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CatalogItem
+   */
+  omit?: Prisma.CatalogItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CatalogItemInclude<ExtArgs> | null
+  where?: Prisma.CatalogItemWhereInput
+  orderBy?: Prisma.CatalogItemOrderByWithRelationInput | Prisma.CatalogItemOrderByWithRelationInput[]
+  cursor?: Prisma.CatalogItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CatalogItemScalarFieldEnum | Prisma.CatalogItemScalarFieldEnum[]
 }
 
 /**

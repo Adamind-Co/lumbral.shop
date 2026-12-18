@@ -73,6 +73,16 @@ export type Category = Prisma.CategoryModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model ProductVariant
+ * 
+ */
+export type ProductVariant = Prisma.ProductVariantModel
+/**
+ * Model CatalogItem
+ * 
+ */
+export type CatalogItem = Prisma.CatalogItemModel
+/**
  * Model ProductOptionGroup
  * 
  */
@@ -127,3 +137,48 @@ export type Prospect = Prisma.ProspectModel
  * 
  */
 export type MediaAsset = Prisma.MediaAssetModel
+/**
+ * Model Warehouse
+ * 
+ */
+export type Warehouse = Prisma.WarehouseModel
+/**
+ * Model StorageLocation
+ * 
+ */
+export type StorageLocation = Prisma.StorageLocationModel
+/**
+ * Model InventoryLot
+ * 
+ */
+export type InventoryLot = Prisma.InventoryLotModel
+/**
+ * Model StockBalance
+ * 
+ */
+export type StockBalance = Prisma.StockBalanceModel
+/**
+ * Model StockMovement
+ * 
+ */
+export type StockMovement = Prisma.StockMovementModel
+/**
+ * Model InventoryCountSession
+ * 
+ */
+export type InventoryCountSession = Prisma.InventoryCountSessionModel
+/**
+ * Model InventoryCountLine
+ * 
+ */
+export type InventoryCountLine = Prisma.InventoryCountLineModel
+/**
+ * Model InventoryAlertRule
+ * 
+ */
+export type InventoryAlertRule = Prisma.InventoryAlertRuleModel
+/**
+ * Model OutboxEvent
+ * 
+ */
+export type OutboxEvent = Prisma.OutboxEventModel
