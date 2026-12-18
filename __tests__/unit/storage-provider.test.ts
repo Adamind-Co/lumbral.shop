@@ -77,4 +77,28 @@ describe("StorageProvider Factory (Ports & Adapters)", () => {
     expect(() => createStorageProvider()).toThrow(/S3_BUCKET/);
     expect(StorageConfigurationError).toBeDefined();
   });
+
+  it("configures WHEN_REQUIRED checksum calculation and validation on S3StorageAdapter for R2 compatibility", async () => {
+    process.env.STORAGE_PROVIDER = "s3";
+    process.env.S3_ENDPOINT = "https://abc123.r2.cloudflarestorage.com";
+    process.env.S3_BUCKET = "luma-storage";
+    process.env.S3_ACCESS_KEY_ID = "test-key";
+    process.env.S3_SECRET_ACCESS_KEY = "test-secret";
+    process.env.STORAGE_PUBLIC_BASE_URL = "https://cdn.lumbral.shop";
+
+    const provider = createStorageProvider();
+    const s3Config = (
+      provider as unknown as {
+        client: {
+          config: {
+            requestChecksumCalculation: () => Promise<string>;
+            responseChecksumValidation: () => Promise<string>;
+          };
+        };
+      }
+    ).client.config;
+
+    expect(await s3Config.requestChecksumCalculation()).toBe("WHEN_REQUIRED");
+    expect(await s3Config.responseChecksumValidation()).toBe("WHEN_REQUIRED");
+  });
 });

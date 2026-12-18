@@ -6,7 +6,7 @@ import { isSuperAdmin } from "@/lib/admin-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { InvalidImageError, optimizeImageBuffer } from "@/lib/server-image";
 import { getSession } from "@/lib/session";
-import { getStorageProvider } from "@/lib/storage";
+import { getStorageProvider, StorageConfigurationError } from "@/lib/storage";
 import { requireActiveTenantSession } from "@/lib/tenant-guard";
 import { v4 as uuidv4 } from "uuid";
 
@@ -206,6 +206,60 @@ async function syncExistingTenantMedia(tenantId: string) {
   });
 }
 
+interface StorageErrorDetails {
+  name: string;
+  code?: string;
+  httpStatusCode?: number;
+  message: string;
+}
+
+function extractStorageErrorDetails(error: unknown): StorageErrorDetails {
+  const errObj =
+    error && typeof error === "object" ? (error as Record<string, unknown>) : null;
+  const metadata =
+    errObj?.$metadata && typeof errObj.$metadata === "object"
+      ? (errObj.$metadata as Record<string, unknown>)
+      : null;
+
+  const name =
+    typeof errObj?.name === "string" && errObj.name.trim()
+      ? errObj.name.trim()
+      : "UnknownError";
+  const code =
+    typeof errObj?.Code === "string" && errObj.Code.trim()
+      ? errObj.Code.trim()
+      : typeof errObj?.code === "string" && errObj.code.trim()
+        ? errObj.code.trim()
+        : undefined;
+  const httpStatusCode =
+    typeof metadata?.httpStatusCode === "number" ? metadata.httpStatusCode : undefined;
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof errObj?.message === "string"
+        ? errObj.message
+        : String(error ?? "Unknown error");
+
+  return { name, code, httpStatusCode, message };
+}
+
+function formatAdminStorageError(provider: string, error: unknown, details: StorageErrorDetails): string {
+  const missingEnvMatch = details.message.match(/^Missing required environment variable:\s*(.+)$/);
+  if (missingEnvMatch) {
+    return `Configuración de almacenamiento incompleta: falta la variable ${missingEnvMatch[1]}.`;
+  }
+  if (error instanceof StorageConfigurationError) {
+    return `Configuración de almacenamiento inválida: ${details.message}`;
+  }
+  const tagParts = [
+    details.code || (details.name !== "Error" && details.name !== "UnknownError" ? details.name : ""),
+    details.httpStatusCode ? `HTTP ${details.httpStatusCode}` : "",
+  ].filter(Boolean);
+  const tag = tagParts.length > 0 ? ` [${tagParts.join(" · ")}]` : "";
+  const shortMsg = details.message.replace(/\s+/g, " ").trim().slice(0, 180);
+  return `Error al subir al almacenamiento (${provider}${tag}): ${shortMsg || "fallo de conexión"}`;
+}
+
 /**
  * Uploads an image through the configured StorageProvider (Supabase, S3/R2, Cloudinary)
  * under `{tenantId}/{folder}/{filename}` (or `platform/{folder}/{filename}` for SuperAdmin)
@@ -213,6 +267,8 @@ async function syncExistingTenantMedia(tenantId: string) {
  * and magic-byte validation.
  */
 export async function uploadImageAction(formData: FormData, folder: string) {
+  let isVerifiedAdmin = false;
+
   try {
     const safeFolder = (folder ?? "").replace(/^\/+|\/+$/g, "").toLowerCase();
     if (
@@ -239,6 +295,7 @@ export async function uploadImageAction(formData: FormData, folder: string) {
       if (!session || !isSuperAdmin(session)) {
         return { error: "No autorizado para subir archivos en esta carpeta" };
       }
+      isVerifiedAdmin = true;
       userId = session.userId;
       keyPrefix = "platform/";
     } else {
@@ -330,7 +387,19 @@ export async function uploadImageAction(formData: FormData, folder: string) {
     if (error instanceof InvalidImageError) {
       return { error: error.message };
     }
-    console.error("Unexpected error during upload:", error);
+    const providerName = getEnv().storage.provider;
+    const details = extractStorageErrorDetails(error);
+    console.error("Unexpected error during upload:", {
+      folder,
+      provider: providerName,
+      name: details.name,
+      code: details.code,
+      httpStatusCode: details.httpStatusCode,
+      message: details.message,
+    });
+    if (isVerifiedAdmin) {
+      return { error: formatAdminStorageError(providerName, error, details) };
+    }
     return { error: "Error inesperado al subir la imagen" };
   }
 }
