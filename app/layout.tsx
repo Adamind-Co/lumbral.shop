@@ -20,7 +20,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 const fredoka = Fredoka({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
   variable: "--pt-font-display",
   display: "swap",
 });

@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type OutputInfo } from "sharp";
 
 export class InvalidImageError extends Error {
   constructor(message = "El archivo no es una imagen válida o está dañado.") {
@@ -82,7 +82,7 @@ function replaceExtension(fileName: string, newExt: string): string {
 
 interface RawImage {
   data: Buffer;
-  info: sharp.OutputInfo;
+  info: OutputInfo;
 }
 
 function encodeAvif(raw: RawImage, quality: number, effort: number): Promise<Buffer> {
