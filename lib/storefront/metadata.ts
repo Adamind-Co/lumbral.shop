@@ -63,7 +63,7 @@ function resolveStorefrontOgSource(
   return { url: logo, isLogo: Boolean(logo) };
 }
 
-function resolveAppBaseUrl(overrideBaseUrl?: string): string {
+export function resolveAppBaseUrl(overrideBaseUrl?: string): string {
   const candidate =
     overrideBaseUrl?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
@@ -172,6 +172,7 @@ export function buildStorefrontMetadata({
     metadataBase: new URL(resolvedBase),
     title: `${tenant.name} — Luma`,
     description,
+    alternates: { canonical: `/${slug}` },
     ...(icons ? { icons } : {}),
     ...buildSocialMetadata({
       title: ogTitle,
@@ -228,6 +229,7 @@ export function buildProductMetadata({
     metadataBase: new URL(resolvedBase),
     title,
     description,
+    alternates: { canonical: `/${slug}/a/${productSlug}` },
     ...(icons ? { icons } : {}),
     ...buildSocialMetadata({
       title,

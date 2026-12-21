@@ -1,10 +1,13 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { TemplateRenderer } from "@/luma_templates/TemplateRenderer";
 import { StorePausedView } from "@/components/public/StorePausedView";
 import { ServiceUnavailable } from "@/components/errors/ServiceUnavailable";
 import { isDatabaseUnavailableError } from "@/lib/db-errors";
 import { getStorefrontLookup } from "@/lib/storefront/storefront-data";
 import { buildStorefrontMetadata } from "@/lib/storefront/metadata";
+import { buildStorefrontJsonLd } from "@/lib/storefront/structured-data";
+import { tenantRepository } from "@/lib/repositories/tenant.repository";
+import { JsonLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
@@ -49,7 +52,12 @@ export default async function PublicMenuPage({ params }: Props) {
   let lookup: Awaited<ReturnType<typeof getStorefrontLookup>>;
   try {
     lookup = await getStorefrontLookup(slug);
-    if (lookup.status === "not_found") notFound();
+    if (lookup.status === "not_found") {
+      // A renamed store: send old links (and their ranking) to the current URL
+      const currentSlug = await tenantRepository.findCurrentSlugForRetired(slug);
+      if (currentSlug) permanentRedirect(`/${currentSlug}`);
+      notFound();
+    }
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
       console.error(`[storefront/${slug}] Database unavailable:`, error);
@@ -63,10 +71,13 @@ export default async function PublicMenuPage({ params }: Props) {
   }
 
   return (
-    <TemplateRenderer
-      tenant={lookup.data.tenant}
-      landing={lookup.data.landing}
-      categories={lookup.data.categories}
-    />
+    <>
+      <JsonLd data={buildStorefrontJsonLd({ slug, tenant: lookup.data.tenant })} />
+      <TemplateRenderer
+        tenant={lookup.data.tenant}
+        landing={lookup.data.landing}
+        categories={lookup.data.categories}
+      />
+    </>
   );
 }

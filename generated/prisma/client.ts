@@ -52,6 +52,11 @@ export type Plan = Prisma.PlanModel
  */
 export type Tenant = Prisma.TenantModel
 /**
+ * Model TenantSlugHistory
+ * Former public slugs of a store. Old links 301 to the current slug so indexed URLs keep their ranking.
+ */
+export type TenantSlugHistory = Prisma.TenantSlugHistoryModel
+/**
  * Model LandingConfig
  * 
  */

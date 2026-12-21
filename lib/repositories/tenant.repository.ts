@@ -220,14 +220,67 @@ export const tenantRepository = {
 
   async isSlugAvailable(slug: string, excludeTenantId?: string): Promise<boolean> {
     return withPlatformAdmin(async (tx) => {
-      const existing = await tx.tenant.findFirst({
-        where: {
-          slug,
-          ...(excludeTenantId ? { NOT: { id: excludeTenantId } } : {}),
-        },
-        select: { id: true },
+      const [existing, retired] = await Promise.all([
+        tx.tenant.findFirst({
+          where: {
+            slug,
+            ...(excludeTenantId ? { NOT: { id: excludeTenantId } } : {}),
+          },
+          select: { id: true },
+        }),
+        // A retired slug stays reserved for its former owner so old links cannot be hijacked
+        tx.tenantSlugHistory.findFirst({
+          where: {
+            slug,
+            ...(excludeTenantId ? { NOT: { tenantId: excludeTenantId } } : {}),
+          },
+          select: { id: true },
+        }),
+      ]);
+      return !existing && !retired;
+    });
+  },
+
+  /**
+   * Current slug for a retired one, or null. Used to 301 old store links to the new URL.
+   */
+  async findCurrentSlugForRetired(oldSlug: string): Promise<string | null> {
+    return withPublicStorefront(null, async (tx) => {
+      const row = await tx.tenantSlugHistory.findUnique({
+        where: { slug: oldSlug },
+        select: { tenant: { select: { slug: true } } },
       });
-      return !existing;
+      return row?.tenant.slug ?? null;
+    });
+  },
+
+  /**
+   * Renames a store's public slug, keeping the old one in history so its links redirect (301).
+   * Platform-admin only: callers must have verified the session first.
+   */
+  async changeSlug(tenantId: string, newSlug: string): Promise<{ oldSlug: string }> {
+    return withPlatformAdmin(async (tx) => {
+      const tenant = await tx.tenant.findUnique({
+        where: { id: tenantId },
+        select: { slug: true },
+      });
+      if (!tenant) throw new Error("Tienda no encontrada");
+      if (tenant.slug === newSlug) return { oldSlug: tenant.slug };
+
+      const [taken, retiredByOther] = await Promise.all([
+        tx.tenant.findFirst({ where: { slug: newSlug }, select: { id: true } }),
+        tx.tenantSlugHistory.findFirst({
+          where: { slug: newSlug, NOT: { tenantId } },
+          select: { id: true },
+        }),
+      ]);
+      if (taken || retiredByOther) throw new Error("Ese enlace ya está en uso");
+
+      // Returning to a former slug: it is live again, so it leaves the history
+      await tx.tenantSlugHistory.deleteMany({ where: { tenantId, slug: newSlug } });
+      await tx.tenantSlugHistory.create({ data: { tenantId, slug: tenant.slug } });
+      await tx.tenant.update({ where: { id: tenantId }, data: { slug: newSlug } });
+      return { oldSlug: tenant.slug };
     });
   },
 
@@ -240,7 +293,7 @@ export const tenantRepository = {
     available: boolean;
   }> {
     return withPlatformAdmin(async (tx) => {
-      const [byName, bySlug] = await Promise.all([
+      const [byName, bySlug, retiredSlug] = await Promise.all([
         tx.tenant.findFirst({
           where: {
             name: {
@@ -254,10 +307,14 @@ export const tenantRepository = {
           where: { slug },
           select: { id: true },
         }),
+        tx.tenantSlugHistory.findFirst({
+          where: { slug },
+          select: { id: true },
+        }),
       ]);
 
       const isNameTaken = Boolean(byName);
-      const isSlugTaken = Boolean(bySlug);
+      const isSlugTaken = Boolean(bySlug) || Boolean(retiredSlug);
       return {
         isNameTaken,
         isSlugTaken,

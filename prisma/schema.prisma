@@ -87,6 +87,7 @@ model Tenant {
   inventoryAlertRule    InventoryAlertRule?
   outboxEvents          OutboxEvent[]
   landingConfig         LandingConfig?
+  slugHistory           TenantSlugHistory[]
   subscription          Subscription?
   users                 User[]
   businessHours         BusinessHour[]
@@ -94,6 +95,20 @@ model Tenant {
   mediaAssets           MediaAsset[]
 
   @@index([isActive, createdAt(sort: Desc)])
+}
+
+/// Former public slugs of a store. Old links 301 to the current slug so indexed URLs keep their ranking.
+model TenantSlugHistory {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  /// The retired slug; unique platform-wide so nobody else can claim it and hijack the old URL
+  slug String @unique
+
+  @@index([tenantId])
 }
 
 // ─── LANDING & TEMPLATES (LUMA) ───────────────────────────────────────────────
