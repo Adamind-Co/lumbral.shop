@@ -304,6 +304,7 @@ export function ProductEditorPage({
   const [recommendations, setRecommendations] = useState<ProductRecommendationBlock[]>(
     initialItem?.details?.recommendations ?? []
   );
+  const [isService, setIsService] = useState<boolean>(initialItem?.details?.isService === true);
   const [showGuides, setShowGuides] = useState<boolean>(
     (initialItem?.details?.recommendations?.length ?? 0) > 0
   );
@@ -589,12 +590,14 @@ export function ProductEditorPage({
       ? discountDraft
       : null;
 
+    const cleanRecommendations = recommendations.filter(
+      (r) => r.title.trim() || r.content.trim()
+    );
     const cleanDetails: ProductDetailsConfig | null =
-      recommendations.filter((r) => r.title.trim() || r.content.trim()).length > 0
+      cleanRecommendations.length > 0 || isService
         ? {
-            recommendations: recommendations.filter(
-              (r) => r.title.trim() || r.content.trim()
-            ),
+            recommendations: cleanRecommendations,
+            ...(isService ? { isService: true } : {}),
           }
         : null;
 
@@ -1182,6 +1185,24 @@ export function ProductEditorPage({
                   </select>
                 </div>
               )}
+
+              <div className={styles.statusToggleCard}>
+                <div>
+                  <div className={styles.statusTitle}>Es un servicio</div>
+                  <div className={styles.statusSub}>
+                    Tu tienda mostrará &ldquo;Agendar&rdquo; y el cliente podrá sugerir fecha y horario.
+                  </div>
+                </div>
+                <label className={styles.switch}>
+                  <input
+                    type="checkbox"
+                    checked={isService}
+                    onChange={(e) => setIsService(e.target.checked)}
+                    aria-label="Es un servicio"
+                  />
+                  <span className={styles.switchSlider} />
+                </label>
+              </div>
 
               {isEditing && (
                 <div className={styles.statusToggleCard}>

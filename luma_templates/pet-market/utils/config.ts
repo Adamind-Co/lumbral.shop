@@ -1,5 +1,6 @@
 import { resolveStoredTemplateParams } from "@/lib/templates/registry";
 import type { TemplateParamValue, ThemeConfig } from "@/lib/types/landing";
+import { parseServiceCategories } from "./pet-mapping";
 import { resolvePetPalette, type PetPaletteTokens } from "./palettes";
 
 export interface PetTemplateConfig {
@@ -9,6 +10,9 @@ export interface PetTemplateConfig {
   utilityBarText: string;
   showCategoryStrip: boolean;
   careNote: string;
+  /** Normalized category names whose items are services (button says serviceCtaLabel) */
+  serviceCategories: string[];
+  serviceCtaLabel: string;
 }
 
 export function resolvePetParams(
@@ -26,5 +30,12 @@ export function resolvePetParams(
     showCategoryStrip: resolved.showCategoryStrip !== false,
     careNote:
       typeof resolved.careNote === "string" ? resolved.careNote.trim() : "",
+    serviceCategories: parseServiceCategories(
+      typeof resolved.serviceCategories === "string" ? resolved.serviceCategories : ""
+    ),
+    serviceCtaLabel:
+      typeof resolved.serviceCtaLabel === "string" && resolved.serviceCtaLabel.trim()
+        ? resolved.serviceCtaLabel.trim()
+        : "Agendar",
   };
 }

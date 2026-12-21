@@ -39,3 +39,38 @@ describe("square frame fit", () => {
     expect(geo.wRel).toBeCloseTo(800 / 1200, 3);
   });
 });
+
+describe("pet service categories", () => {
+  it("matches category names ignoring case, accents and spacing", async () => {
+    const { parseServiceCategories, isPetServiceItem } = await import(
+      "@/luma_templates/pet-market/utils/pet-mapping"
+    );
+    const keys = parseServiceCategories(" Peluquería , veterinaria,");
+    expect(keys).toEqual(["peluqueria", "veterinaria"]);
+    const item = (categoryName: string, subcategoryName?: string) =>
+      ({ categoryName, subcategoryName }) as never;
+    expect(isPetServiceItem(item("PELUQUERIA"), keys)).toBe(true);
+    expect(isPetServiceItem(item("Concentrado", "Veterinaria"), keys)).toBe(true);
+    expect(isPetServiceItem(item("Concentrado"), keys)).toBe(false);
+    expect(isPetServiceItem(item("Peluquería"), [])).toBe(false);
+  });
+});
+
+describe("suggested slot text", () => {
+  it("formats date and window, and returns null when empty", async () => {
+    const { formatSuggestedSlot } = await import("@/luma_templates/pet-market/utils/suggested-slot");
+    expect(formatSuggestedSlot("", "")).toBeNull();
+    expect(formatSuggestedSlot("", "en la tarde")).toBe("en la tarde");
+    const text = formatSuggestedSlot("2026-12-22", "en la tarde");
+    expect(text).toContain("22");
+    expect(text).toContain("diciembre");
+    expect(text?.endsWith(", en la tarde")).toBe(true);
+  });
+
+  it("flags services by product details even outside service categories", async () => {
+    const { isPetServiceItem } = await import("@/luma_templates/pet-market/utils/pet-mapping");
+    expect(
+      isPetServiceItem({ categoryName: "Concentrado", details: { recommendations: [], isService: true } } as never, [])
+    ).toBe(true);
+  });
+});

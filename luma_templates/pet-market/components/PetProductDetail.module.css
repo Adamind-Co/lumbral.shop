@@ -571,6 +571,64 @@
   gap: 10px;
 }
 
+.slotBox {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--pt-border, #dce2da);
+  background: var(--pt-accent-soft, #e6f3ec);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slotTitle {
+  padding: 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--pt-ink, #13221b);
+}
+
+.slotFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.slotField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--pt-ink-2, #415249);
+}
+
+.slotInput {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--pt-border-strong, #bfcbc0);
+  background: var(--pt-surface, #ffffff);
+  color: var(--pt-ink, #13221b);
+  font-family: var(--pt-font-body);
+  font-size: 0.9375rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.slotInput:focus-visible {
+  outline: 2px solid var(--pt-accent, #0e6348);
+  outline-offset: 2px;
+}
+
+.slotNote {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--pt-ink-2, #415249);
+}
+
 .whatsappSecondaryBtn {
   min-height: 46px;
   padding: 0 18px;
