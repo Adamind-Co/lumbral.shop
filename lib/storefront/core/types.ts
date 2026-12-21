@@ -29,4 +29,6 @@ export interface StorefrontCartItem {
   quantity: number;
   selections: Record<string, string[]>;
   subtotal: number;
+  /** Service items: customer's preferred date/time. A suggestion only; the store confirms in chat. */
+  suggestedSlot?: string | null;
 }

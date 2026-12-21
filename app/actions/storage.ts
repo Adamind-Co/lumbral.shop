@@ -146,7 +146,7 @@ async function syncExistingTenantMedia(tenantId: string) {
       }),
       tx.tenant.findUnique({
         where: { id: tenantId },
-        select: { logoUrl: true, coverUrl: true },
+        select: { logoUrl: true, coverUrl: true, shareImageUrl: true },
       }),
     ]);
 
@@ -195,6 +195,7 @@ async function syncExistingTenantMedia(tenantId: string) {
     if (tenant) {
       addCandidate(tenant.logoUrl, "perfil", "Logo");
       addCandidate(tenant.coverUrl, "perfil", "Portada");
+      addCandidate(tenant.shareImageUrl, "perfil", "Imagen para compartir");
     }
 
     if (toInsert.length > 0) {
@@ -535,7 +536,7 @@ export async function deleteTenantMediaAction(assetId: string): Promise<{
         tx.tenant.findFirst({
           where: {
             id: tenantId,
-            OR: [{ logoUrl: targetUrl }, { coverUrl: targetUrl }],
+            OR: [{ logoUrl: targetUrl }, { coverUrl: targetUrl }, { shareImageUrl: targetUrl }],
           },
           select: { id: true },
         }),

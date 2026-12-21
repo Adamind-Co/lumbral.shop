@@ -92,8 +92,50 @@ describe("storefront metadata", () => {
       landing,
     });
 
+    // The logo is framed on a 1200x630 card by the OG proxy instead of being stretched
     expect(meta.openGraph).toMatchObject({
-      images: [{ url: "https://cdn.example.com/logo.png", alt: "Café Central" }],
+      images: [
+        {
+          url: expect.stringMatching(
+            /\/api\/og-image\?url=https%3A%2F%2Fcdn\.example\.com%2Flogo\.png&mode=logo$/
+          ),
+          alt: "Café Central",
+        },
+      ],
+    });
+  });
+
+  it("prefers the dedicated share image over hero, cover and logo", () => {
+    const landing = buildDefaultLandingPayload("Café Central");
+    landing.heroConfig.imageUrl = "https://cdn.example.com/hero.jpg";
+
+    const meta = buildStorefrontMetadata({
+      slug: "cafe-central",
+      tenant: makeTenant({ shareImageUrl: "https://cdn.example.com/share.avif" }),
+      landing,
+    });
+
+    expect(meta.openGraph).toMatchObject({
+      images: [
+        {
+          url: expect.stringMatching(
+            /\/api\/og-image\?url=https%3A%2F%2Fcdn\.example\.com%2Fshare\.avif$/
+          ),
+        },
+      ],
+    });
+  });
+
+  it("uses the product photo, not the store share image, on product pages", () => {
+    const meta = buildProductMetadata({
+      slug: "cafe-central",
+      productSlug: "croissant-almendras",
+      tenant: makeTenant({ shareImageUrl: "https://cdn.example.com/share.avif" }),
+      item: makeItem({ imageUrl: "https://cdn.example.com/croissant.jpg", images: [] }),
+    });
+
+    expect(meta.openGraph).toMatchObject({
+      images: [{ url: "https://cdn.example.com/croissant.jpg" }],
     });
   });
 

@@ -10,6 +10,7 @@
  */
 export type * from './models/Plan'
 export type * from './models/Tenant'
+export type * from './models/TenantSlugHistory'
 export type * from './models/LandingConfig'
 export type * from './models/User'
 export type * from './models/Session'

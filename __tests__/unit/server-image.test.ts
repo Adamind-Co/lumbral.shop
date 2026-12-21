@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InvalidImageError, optimizeImageBuffer } from "@/lib/server-image";
 
 describe("optimizeImageBuffer", () => {
-  it("resizes oversized raster images by folder maxWidth and encodes to webp", async () => {
+  it("resizes oversized raster images by folder maxWidth and encodes to avif", async () => {
     const rawPng = await sharp({
       create: {
         width: 2400,
@@ -24,12 +24,13 @@ describe("optimizeImageBuffer", () => {
     });
 
     expect(result.optimized).toBe(true);
-    expect(result.mimeType).toBe("image/webp");
-    expect(result.ext).toBe("webp");
-    expect(result.fileName).toBe("ramo-flores.webp");
+    expect(result.mimeType).toBe("image/avif");
+    expect(result.ext).toBe("avif");
+    expect(result.fileName).toBe("ramo-flores.avif");
 
     const meta = await sharp(result.body).metadata();
-    expect(meta.format).toBe("webp");
+    expect(meta.format).toBe("heif");
+    expect(meta.compression).toBe("av1");
     expect(meta.width).toBe(1600);
     expect(meta.height).toBe(1200);
   });
@@ -58,6 +59,27 @@ describe("optimizeImageBuffer", () => {
     const meta = await sharp(result.body).metadata();
     expect(meta.width).toBe(500);
     expect(meta.height).toBe(400);
+  });
+
+  it("crops share images to exactly 1200x630 for link previews", async () => {
+    const portrait = await sharp({
+      create: { width: 900, height: 1600, channels: 3, background: { r: 30, g: 160, b: 90 } },
+    })
+      .webp()
+      .toBuffer();
+
+    const result = await optimizeImageBuffer({
+      body: portrait,
+      mimeType: "image/webp",
+      ext: "webp",
+      fileName: "tienda.webp",
+      folder: "share",
+    });
+
+    const meta = await sharp(result.body).metadata();
+    expect(result.mimeType).toBe("image/avif");
+    expect(meta.width).toBe(1200);
+    expect(meta.height).toBe(630);
   });
 
   it("rejects SVG uploads with InvalidImageError (prevents stored XSS)", async () => {

@@ -183,6 +183,11 @@ export function PetCartDrawer({
                           <div>
                             <div className={styles.itemName}>{item.menuItem.name}</div>
                             {modText && <p className={styles.itemMods}>{modText}</p>}
+                            {item.suggestedSlot && (
+                              <p className={styles.itemMods}>
+                                Horario sugerido: {item.suggestedSlot} · por confirmar
+                              </p>
+                            )}
                           </div>
                           <button
                             type="button"

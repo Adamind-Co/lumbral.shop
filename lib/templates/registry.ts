@@ -712,6 +712,23 @@ export const LUMA_TEMPLATES: TemplateDefinition[] = [
         defaultValue:
           "¿Dudas con la talla o presentación ideal? Escríbenos por WhatsApp antes de pedir.",
       },
+      {
+        key: "serviceCategories",
+        section: "catalog",
+        label: "Categorías de servicios",
+        hint: "Opcional. Nombres de categoría separados por coma (ej. Peluquería, Veterinaria). También puedes marcar un producto como servicio desde su ficha.",
+        type: "text",
+        maxLength: 120,
+        defaultValue: "",
+      },
+      {
+        key: "serviceCtaLabel",
+        section: "catalog",
+        label: "Texto del botón de servicios",
+        type: "text",
+        maxLength: 20,
+        defaultValue: "Agendar",
+      },
     ],
   },
   {

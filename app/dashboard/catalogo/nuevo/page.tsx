@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { getSanitizedCatalogForTenant } from "@/lib/catalog/catalog-data";
 import { ProductEditorPage } from "@/components/dashboard/menu/ProductEditorPage";
+import { landingRepository } from "@/lib/repositories/landing.repository";
+import { resolveProductImageFrame } from "@/lib/catalog/product-image-aspect";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,8 +23,14 @@ export default async function DashboardNewProductPage() {
     parentId: c.parentId,
   }));
 
+  // Crop product photos to the card ratio customers see: the published template, else the draft
+  const { payload, publishedPayload } = await landingRepository.getEditorLanding(session.tenantId);
+  const storefront = publishedPayload ?? payload;
+  const imageFrame = resolveProductImageFrame(storefront.templateId, storefront.themeConfig);
+
   return (
     <ProductEditorPage
+      imageFrame={imageFrame}
       categories={categories}
       reusableGroups={catalog.reusableModifierGroups}
     />

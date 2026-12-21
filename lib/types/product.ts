@@ -33,6 +33,8 @@ export interface ProductRecommendationBlock {
 
 export interface ProductDetailsConfig {
   recommendations: ProductRecommendationBlock[];
+  /** Service (grooming, vet visit...): storefront shows "Agendar" and a suggested-time picker */
+  isService?: boolean;
 }
 
 export const MAX_PRODUCT_IMAGES = 6;
@@ -102,6 +104,7 @@ export function normalizeProductDetails(raw: unknown): ProductDetailsConfig {
     return { recommendations: [] };
   }
   const obj = raw as Record<string, unknown>;
+  const isService = obj.isService === true;
   const rawList = Array.isArray(obj.recommendations) ? obj.recommendations : [];
 
   const recommendations: ProductRecommendationBlock[] = [];
@@ -153,5 +156,5 @@ export function normalizeProductDetails(raw: unknown): ProductDetailsConfig {
     });
   }
 
-  return { recommendations };
+  return isService ? { recommendations, isService } : { recommendations };
 }

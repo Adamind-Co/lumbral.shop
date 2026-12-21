@@ -69,6 +69,8 @@ export interface LumaTenantContext {
   description: string | null;
   logoUrl: string | null;
   coverUrl: string | null;
+  /** Dedicated link-preview image (1200x630); takes priority over hero/cover/logo in Open Graph */
+  shareImageUrl?: string | null;
   phone: string | null;
   address: string | null;
   city: string | null;

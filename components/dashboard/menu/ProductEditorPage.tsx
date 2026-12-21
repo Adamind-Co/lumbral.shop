@@ -40,6 +40,7 @@ import {
 } from "@/lib/types/product";
 import type { SerializedModifierGroup } from "@/lib/catalog/catalog-data";
 import { ProductImageCropperModal } from "./ProductImageCropperModal";
+import type { ProductImageFrame } from "@/lib/catalog/crop-geometry";
 import { MediaPickerModal } from "../media/MediaPickerModal";
 import styles from "./ProductEditorPage.module.css";
 
@@ -73,6 +74,8 @@ interface ProductEditorPageProps {
   categories: CategoryOption[];
   reusableGroups: SerializedModifierGroup[];
   initialItem?: InitialProductEditorData;
+  /** Card ratio of the tenant's storefront template; product photos are cropped to it */
+  imageFrame?: ProductImageFrame;
 }
 
 const VARIANT_PRESETS: Array<{
@@ -143,6 +146,7 @@ export function ProductEditorPage({
   categories,
   reusableGroups,
   initialItem,
+  imageFrame,
 }: ProductEditorPageProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -300,6 +304,7 @@ export function ProductEditorPage({
   const [recommendations, setRecommendations] = useState<ProductRecommendationBlock[]>(
     initialItem?.details?.recommendations ?? []
   );
+  const [isService, setIsService] = useState<boolean>(initialItem?.details?.isService === true);
   const [showGuides, setShowGuides] = useState<boolean>(
     (initialItem?.details?.recommendations?.length ?? 0) > 0
   );
@@ -585,12 +590,14 @@ export function ProductEditorPage({
       ? discountDraft
       : null;
 
+    const cleanRecommendations = recommendations.filter(
+      (r) => r.title.trim() || r.content.trim()
+    );
     const cleanDetails: ProductDetailsConfig | null =
-      recommendations.filter((r) => r.title.trim() || r.content.trim()).length > 0
+      cleanRecommendations.length > 0 || isService
         ? {
-            recommendations: recommendations.filter(
-              (r) => r.title.trim() || r.content.trim()
-            ),
+            recommendations: cleanRecommendations,
+            ...(isService ? { isService: true } : {}),
           }
         : null;
 
@@ -763,7 +770,14 @@ export function ProductEditorPage({
                         idx === 0 ? styles.galleryItemPrimary : ""
                       }`}
                     >
-                      <div className={styles.galleryThumbWrap}>
+                      <div
+                        className={styles.galleryThumbWrap}
+                        style={
+                          imageFrame
+                            ? { aspectRatio: `${imageFrame.width} / ${imageFrame.height}` }
+                            : undefined
+                        }
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={displayUrl}
@@ -1172,6 +1186,24 @@ export function ProductEditorPage({
                 </div>
               )}
 
+              <div className={styles.statusToggleCard}>
+                <div>
+                  <div className={styles.statusTitle}>Es un servicio</div>
+                  <div className={styles.statusSub}>
+                    Tu tienda mostrará &ldquo;Agendar&rdquo; y el cliente podrá sugerir fecha y horario.
+                  </div>
+                </div>
+                <label className={styles.switch}>
+                  <input
+                    type="checkbox"
+                    checked={isService}
+                    onChange={(e) => setIsService(e.target.checked)}
+                    aria-label="Es un servicio"
+                  />
+                  <span className={styles.switchSlider} />
+                </label>
+              </div>
+
               {isEditing && (
                 <div className={styles.statusToggleCard}>
                   <div>
@@ -1387,6 +1419,7 @@ export function ProductEditorPage({
             setCropTarget(null);
           }}
           onConfirmUpload={handleConfirmCrop}
+          frame={imageFrame}
         />
       )}
 

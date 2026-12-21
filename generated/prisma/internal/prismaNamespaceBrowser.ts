@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Plan: 'Plan',
   Tenant: 'Tenant',
+  TenantSlugHistory: 'TenantSlugHistory',
   LandingConfig: 'LandingConfig',
   User: 'User',
   Session: 'Session',
@@ -128,6 +129,7 @@ export const TenantScalarFieldEnum = {
   description: 'description',
   logoUrl: 'logoUrl',
   coverUrl: 'coverUrl',
+  shareImageUrl: 'shareImageUrl',
   phone: 'phone',
   address: 'address',
   city: 'city',
@@ -148,6 +150,16 @@ export const TenantScalarFieldEnum = {
 } as const
 
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const TenantSlugHistoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  slug: 'slug'
+} as const
+
+export type TenantSlugHistoryScalarFieldEnum = (typeof TenantSlugHistoryScalarFieldEnum)[keyof typeof TenantSlugHistoryScalarFieldEnum]
 
 
 export const LandingConfigScalarFieldEnum = {

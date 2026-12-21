@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Plan: 'Plan',
   Tenant: 'Tenant',
+  TenantSlugHistory: 'TenantSlugHistory',
   LandingConfig: 'LandingConfig',
   User: 'User',
   Session: 'Session',
@@ -445,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "tenant" | "landingConfig" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent"
+    modelProps: "plan" | "tenant" | "tenantSlugHistory" | "landingConfig" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -594,6 +595,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TenantCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TenantCountAggregateOutputType> | number
+        }
+      }
+    }
+    TenantSlugHistory: {
+      payload: Prisma.$TenantSlugHistoryPayload<ExtArgs>
+      fields: Prisma.TenantSlugHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TenantSlugHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TenantSlugHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.TenantSlugHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TenantSlugHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.TenantSlugHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.TenantSlugHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.TenantSlugHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TenantSlugHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.TenantSlugHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        update: {
+          args: Prisma.TenantSlugHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.TenantSlugHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TenantSlugHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TenantSlugHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.TenantSlugHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantSlugHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.TenantSlugHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTenantSlugHistory>
+        }
+        groupBy: {
+          args: Prisma.TenantSlugHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantSlugHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TenantSlugHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantSlugHistoryCountAggregateOutputType> | number
         }
       }
     }
@@ -2956,6 +3031,7 @@ export const TenantScalarFieldEnum = {
   description: 'description',
   logoUrl: 'logoUrl',
   coverUrl: 'coverUrl',
+  shareImageUrl: 'shareImageUrl',
   phone: 'phone',
   address: 'address',
   city: 'city',
@@ -2976,6 +3052,16 @@ export const TenantScalarFieldEnum = {
 } as const
 
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const TenantSlugHistoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  slug: 'slug'
+} as const
+
+export type TenantSlugHistoryScalarFieldEnum = (typeof TenantSlugHistoryScalarFieldEnum)[keyof typeof TenantSlugHistoryScalarFieldEnum]
 
 
 export const LandingConfigScalarFieldEnum = {
@@ -3810,6 +3896,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   plan?: Prisma.PlanOmit
   tenant?: Prisma.TenantOmit
+  tenantSlugHistory?: Prisma.TenantSlugHistoryOmit
   landingConfig?: Prisma.LandingConfigOmit
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit

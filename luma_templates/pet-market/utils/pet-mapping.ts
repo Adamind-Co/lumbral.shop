@@ -152,3 +152,31 @@ export function filterAndSortPetItems(
 
   return filtered;
 }
+
+function normalizeLabel(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+/** Splits the merchant's comma-separated category names into normalized match keys */
+export function parseServiceCategories(raw: string): string[] {
+  return raw
+    .split(",")
+    .map(normalizeLabel)
+    .filter(Boolean);
+}
+
+/**
+ * True when the merchant flagged the product as a service, or its category/subcategory is one of
+ * the configured service categories.
+ */
+export function isPetServiceItem(item: LumaCatalogItem, serviceCategories: string[]): boolean {
+  if (item.details?.isService === true) return true;
+  if (serviceCategories.length === 0) return false;
+  return [item.categoryName, item.subcategoryName].some(
+    (name) => !!name && serviceCategories.includes(normalizeLabel(name))
+  );
+}
