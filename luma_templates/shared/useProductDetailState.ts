@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { computeProductPricing } from "@/lib/pricing/discount-engine";
 import { useStorefrontCart } from "@/hooks/useStorefrontCart";
 import { formatCOP } from "./useStorefrontCatalogState";
+import { buildProductShareText } from "@/lib/storefront/share";
 import type { LumaCatalogItem, LumaTenantContext } from "../contracts";
 
 export interface UseProductDetailStateArgs {
@@ -118,7 +119,9 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
     setQuantity((q) => Math.max(1, q - 1));
   }, []);
 
-  const handleAddToCart = useCallback(() => {
+  // Several templates pass this straight to onClick, so only a string counts as a slot
+  const handleAddToCart = useCallback((suggestedSlot?: unknown) => {
+    const slot = typeof suggestedSlot === "string" ? suggestedSlot.trim() : "";
     if (missingRequiredGroup) {
       toast.error(`Selecciona al menos una opción en "${missingRequiredGroup.name}"`);
       return;
@@ -139,6 +142,7 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
         quantity,
         selections,
         subtotal: lineSubtotal,
+        ...(slot ? { suggestedSlot: slot } : {}),
       },
     ]);
     toast.success(`"${item.name}" agregado a tu pedido`);
@@ -159,9 +163,9 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
     const shareUrl = `${window.location.origin}/${tenant.slug}/a/${item.slug}`;
     const shareData: ShareData = {
       title: `${item.name} · ${tenant.name}`,
-      text: item.description
-        ? `${item.name} — ${item.description}`
-        : `Mira ${item.name} en ${tenant.name}`,
+      // Short on purpose: long descriptions make shared messages unreadable. The link preview
+      // (title, photo, description) already comes from the page's Open Graph tags.
+      text: buildProductShareText(item.name),
       url: shareUrl,
     };
 
@@ -177,14 +181,14 @@ export function useProductDetailState({ tenant, item }: UseProductDetailStateArg
     }
 
     try {
-      await navigator.clipboard?.writeText(shareUrl);
+      await navigator.clipboard?.writeText(`${shareData.text}\n${shareUrl}`);
       setCopied(true);
       toast.success("Enlace del producto copiado");
       setTimeout(() => setCopied(false), 2200);
     } catch {
       // Clipboard unavailable in some environments
     }
-  }, [tenant.slug, tenant.name, item.slug, item.name, item.description]);
+  }, [tenant.slug, tenant.name, item.slug, item.name]);
 
   const directWhatsAppUrl = useMemo(() => {
     const clean = (tenant.whatsappNumber || tenant.phone || "").replace(/\D/g, "");
