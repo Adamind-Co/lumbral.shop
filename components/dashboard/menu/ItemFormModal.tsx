@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 import { applyDiscountDraft } from "@/lib/pricing/discount-engine";
 import { buildProductSlug } from "@/lib/slug";
+import { toCanvasSafeImageUrl } from "@/lib/client-image";
 import {
   MAX_PRODUCT_IMAGES,
   type ProductDetailsConfig,
@@ -285,6 +286,9 @@ export function ItemFormModal({
     srcUrl: string;
     fileName: string;
   } | null>(null);
+  // Revokes the blob: copy created for the current crop source (no-op for local files)
+  const cropSourceRevokeRef = useRef<() => void>(() => {});
+  useEffect(() => () => cropSourceRevokeRef.current(), []);
   const [cropZoom, setCropZoom] = useState<number>(1);
   const [cropPan, setCropPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDraggingCrop, setIsDraggingCrop] = useState(false);
@@ -353,23 +357,33 @@ export function ItemFormModal({
     };
   };
 
-  const openFramerWithSource = (srcUrl: string, fileName = "plato.jpg") => {
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      setCropDraft({
-        srcUrl,
-        fileName,
-        naturalWidth: img.naturalWidth || 800,
-        naturalHeight: img.naturalHeight || 600,
-      });
-      setCropZoom(1);
-      setCropPan({ x: 0, y: 0 });
-    };
-    img.onerror = () => {
+  const openFramerWithSource = async (srcUrl: string, fileName = "plato.jpg") => {
+    try {
+      // Same-origin copy so the export canvas is not tainted by a cached non-CORS response
+      const safe = await toCanvasSafeImageUrl(srcUrl);
+      const img = new window.Image();
+      img.onload = () => {
+        cropSourceRevokeRef.current();
+        cropSourceRevokeRef.current = safe.revoke;
+        setCropDraft({
+          srcUrl: safe.url,
+          fileName,
+          naturalWidth: img.naturalWidth || 800,
+          naturalHeight: img.naturalHeight || 600,
+        });
+        setCropZoom(1);
+        setCropPan({ x: 0, y: 0 });
+      };
+      img.onerror = (err) => {
+        safe.revoke();
+        console.error("Crop source failed to decode:", err);
+        toast.error("No se pudo cargar la imagen para ajustar el encuadre.");
+      };
+      img.src = safe.url;
+    } catch (err) {
+      console.error("Crop source failed to load:", err);
       toast.error("No se pudo cargar la imagen para ajustar el encuadre.");
-    };
-    img.src = srcUrl;
+    }
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -461,7 +475,6 @@ export function ItemFormModal({
     try {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const el = new window.Image();
-        el.crossOrigin = "anonymous";
         el.onload = () => resolve(el);
         el.onerror = (err) => reject(err);
         el.src = cropDraft.srcUrl;
@@ -508,7 +521,8 @@ export function ItemFormModal({
       ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.92)
+        // Lossless hand-off: the server does the single lossy encode (avoids JPEG→AVIF generation loss)
+        canvas.toBlob((b) => resolve(b), "image/png")
       );
 
       if (!blob) {
@@ -516,8 +530,8 @@ export function ItemFormModal({
       }
 
       const baseName = cropDraft.fileName.replace(/\.[^/.]+$/, "") || "plato";
-      const croppedFile = new File([blob], `${baseName}-4x3.jpg`, {
-        type: "image/jpeg",
+      const croppedFile = new File([blob], `${baseName}-4x3.png`, {
+        type: "image/png",
       });
 
       const res = await onUploadImage(croppedFile);
