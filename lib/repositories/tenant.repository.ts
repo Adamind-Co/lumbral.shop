@@ -192,6 +192,7 @@ export const tenantRepository = {
       description: string | null;
       logoUrl: string | null;
       coverUrl: string | null;
+      shareImageUrl: string | null;
       phone: string | null;
       address: string | null;
       city: string | null;

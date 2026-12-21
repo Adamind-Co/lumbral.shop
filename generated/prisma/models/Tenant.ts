@@ -34,6 +34,7 @@ export type TenantMinAggregateOutputType = {
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
+  shareImageUrl: string | null
   phone: string | null
   address: string | null
   city: string | null
@@ -63,6 +64,7 @@ export type TenantMaxAggregateOutputType = {
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
+  shareImageUrl: string | null
   phone: string | null
   address: string | null
   city: string | null
@@ -92,6 +94,7 @@ export type TenantCountAggregateOutputType = {
   description: number
   logoUrl: number
   coverUrl: number
+  shareImageUrl: number
   phone: number
   address: number
   city: number
@@ -123,6 +126,7 @@ export type TenantMinAggregateInputType = {
   description?: true
   logoUrl?: true
   coverUrl?: true
+  shareImageUrl?: true
   phone?: true
   address?: true
   city?: true
@@ -152,6 +156,7 @@ export type TenantMaxAggregateInputType = {
   description?: true
   logoUrl?: true
   coverUrl?: true
+  shareImageUrl?: true
   phone?: true
   address?: true
   city?: true
@@ -181,6 +186,7 @@ export type TenantCountAggregateInputType = {
   description?: true
   logoUrl?: true
   coverUrl?: true
+  shareImageUrl?: true
   phone?: true
   address?: true
   city?: true
@@ -283,6 +289,7 @@ export type TenantGroupByOutputType = {
   description: string | null
   logoUrl: string | null
   coverUrl: string | null
+  shareImageUrl: string | null
   phone: string | null
   address: string | null
   city: string | null
@@ -333,6 +340,7 @@ export type TenantWhereInput = {
   description?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  shareImageUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   phone?: Prisma.StringNullableFilter<"Tenant"> | string | null
   address?: Prisma.StringNullableFilter<"Tenant"> | string | null
   city?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -380,6 +388,7 @@ export type TenantOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  shareImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -430,6 +439,7 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  shareImageUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   phone?: Prisma.StringNullableFilter<"Tenant"> | string | null
   address?: Prisma.StringNullableFilter<"Tenant"> | string | null
   city?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -477,6 +487,7 @@ export type TenantOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  shareImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -512,6 +523,7 @@ export type TenantScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   coverUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  shareImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
@@ -541,6 +553,7 @@ export type TenantCreateInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -588,6 +601,7 @@ export type TenantUncheckedCreateInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -635,6 +649,7 @@ export type TenantUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -682,6 +697,7 @@ export type TenantUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -729,6 +745,7 @@ export type TenantCreateManyInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -758,6 +775,7 @@ export type TenantUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -787,6 +805,7 @@ export type TenantUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -816,6 +835,7 @@ export type TenantCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
+  shareImageUrl?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -845,6 +865,7 @@ export type TenantMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
+  shareImageUrl?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -874,6 +895,7 @@ export type TenantMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   coverUrl?: Prisma.SortOrder
+  shareImageUrl?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -1167,6 +1189,7 @@ export type TenantCreateWithoutLandingConfigInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1213,6 +1236,7 @@ export type TenantUncheckedCreateWithoutLandingConfigInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1275,6 +1299,7 @@ export type TenantUpdateWithoutLandingConfigInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1321,6 +1346,7 @@ export type TenantUncheckedUpdateWithoutLandingConfigInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1367,6 +1393,7 @@ export type TenantCreateWithoutUsersInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1413,6 +1440,7 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1475,6 +1503,7 @@ export type TenantUpdateWithoutUsersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1521,6 +1550,7 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1567,6 +1597,7 @@ export type TenantCreateWithoutBusinessHoursInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1613,6 +1644,7 @@ export type TenantUncheckedCreateWithoutBusinessHoursInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1675,6 +1707,7 @@ export type TenantUpdateWithoutBusinessHoursInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1721,6 +1754,7 @@ export type TenantUncheckedUpdateWithoutBusinessHoursInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1767,6 +1801,7 @@ export type TenantCreateWithoutCatalogsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1813,6 +1848,7 @@ export type TenantUncheckedCreateWithoutCatalogsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -1875,6 +1911,7 @@ export type TenantUpdateWithoutCatalogsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1921,6 +1958,7 @@ export type TenantUncheckedUpdateWithoutCatalogsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1967,6 +2005,7 @@ export type TenantCreateWithoutProductsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2013,6 +2052,7 @@ export type TenantUncheckedCreateWithoutProductsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2075,6 +2115,7 @@ export type TenantUpdateWithoutProductsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2121,6 +2162,7 @@ export type TenantUncheckedUpdateWithoutProductsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2167,6 +2209,7 @@ export type TenantCreateWithoutProductVariantsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2213,6 +2256,7 @@ export type TenantUncheckedCreateWithoutProductVariantsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2275,6 +2319,7 @@ export type TenantUpdateWithoutProductVariantsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2321,6 +2366,7 @@ export type TenantUncheckedUpdateWithoutProductVariantsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2367,6 +2413,7 @@ export type TenantCreateWithoutCatalogItemsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2413,6 +2460,7 @@ export type TenantUncheckedCreateWithoutCatalogItemsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2475,6 +2523,7 @@ export type TenantUpdateWithoutCatalogItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2521,6 +2570,7 @@ export type TenantUncheckedUpdateWithoutCatalogItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2567,6 +2617,7 @@ export type TenantCreateWithoutSubscriptionInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2613,6 +2664,7 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2675,6 +2727,7 @@ export type TenantUpdateWithoutSubscriptionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2721,6 +2774,7 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2767,6 +2821,7 @@ export type TenantCreateWithoutSupportTicketsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2813,6 +2868,7 @@ export type TenantUncheckedCreateWithoutSupportTicketsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -2875,6 +2931,7 @@ export type TenantUpdateWithoutSupportTicketsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2921,6 +2978,7 @@ export type TenantUncheckedUpdateWithoutSupportTicketsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2967,6 +3025,7 @@ export type TenantCreateWithoutMediaAssetsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3013,6 +3072,7 @@ export type TenantUncheckedCreateWithoutMediaAssetsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3075,6 +3135,7 @@ export type TenantUpdateWithoutMediaAssetsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3121,6 +3182,7 @@ export type TenantUncheckedUpdateWithoutMediaAssetsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3167,6 +3229,7 @@ export type TenantCreateWithoutWarehousesInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3213,6 +3276,7 @@ export type TenantUncheckedCreateWithoutWarehousesInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3275,6 +3339,7 @@ export type TenantUpdateWithoutWarehousesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3321,6 +3386,7 @@ export type TenantUncheckedUpdateWithoutWarehousesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3367,6 +3433,7 @@ export type TenantCreateWithoutStorageLocationsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3413,6 +3480,7 @@ export type TenantUncheckedCreateWithoutStorageLocationsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3475,6 +3543,7 @@ export type TenantUpdateWithoutStorageLocationsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3521,6 +3590,7 @@ export type TenantUncheckedUpdateWithoutStorageLocationsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3567,6 +3637,7 @@ export type TenantCreateWithoutInventoryLotsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3613,6 +3684,7 @@ export type TenantUncheckedCreateWithoutInventoryLotsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3675,6 +3747,7 @@ export type TenantUpdateWithoutInventoryLotsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3721,6 +3794,7 @@ export type TenantUncheckedUpdateWithoutInventoryLotsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3767,6 +3841,7 @@ export type TenantCreateWithoutStockBalancesInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3813,6 +3888,7 @@ export type TenantUncheckedCreateWithoutStockBalancesInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -3875,6 +3951,7 @@ export type TenantUpdateWithoutStockBalancesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3921,6 +3998,7 @@ export type TenantUncheckedUpdateWithoutStockBalancesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3967,6 +4045,7 @@ export type TenantCreateWithoutStockMovementsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4013,6 +4092,7 @@ export type TenantUncheckedCreateWithoutStockMovementsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4075,6 +4155,7 @@ export type TenantUpdateWithoutStockMovementsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4121,6 +4202,7 @@ export type TenantUncheckedUpdateWithoutStockMovementsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4167,6 +4249,7 @@ export type TenantCreateWithoutInventoryCountSessionsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4213,6 +4296,7 @@ export type TenantUncheckedCreateWithoutInventoryCountSessionsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4275,6 +4359,7 @@ export type TenantUpdateWithoutInventoryCountSessionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4321,6 +4406,7 @@ export type TenantUncheckedUpdateWithoutInventoryCountSessionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4367,6 +4453,7 @@ export type TenantCreateWithoutInventoryAlertRuleInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4413,6 +4500,7 @@ export type TenantUncheckedCreateWithoutInventoryAlertRuleInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4475,6 +4563,7 @@ export type TenantUpdateWithoutInventoryAlertRuleInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4521,6 +4610,7 @@ export type TenantUncheckedUpdateWithoutInventoryAlertRuleInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4567,6 +4657,7 @@ export type TenantCreateWithoutOutboxEventsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4613,6 +4704,7 @@ export type TenantUncheckedCreateWithoutOutboxEventsInput = {
   description?: string | null
   logoUrl?: string | null
   coverUrl?: string | null
+  shareImageUrl?: string | null
   phone?: string | null
   address?: string | null
   city?: string | null
@@ -4675,6 +4767,7 @@ export type TenantUpdateWithoutOutboxEventsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4721,6 +4814,7 @@ export type TenantUncheckedUpdateWithoutOutboxEventsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4924,6 +5018,7 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
+  shareImageUrl?: boolean
   phone?: boolean
   address?: boolean
   city?: boolean
@@ -4972,6 +5067,7 @@ export type TenantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
+  shareImageUrl?: boolean
   phone?: boolean
   address?: boolean
   city?: boolean
@@ -5001,6 +5097,7 @@ export type TenantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
+  shareImageUrl?: boolean
   phone?: boolean
   address?: boolean
   city?: boolean
@@ -5030,6 +5127,7 @@ export type TenantSelectScalar = {
   description?: boolean
   logoUrl?: boolean
   coverUrl?: boolean
+  shareImageUrl?: boolean
   phone?: boolean
   address?: boolean
   city?: boolean
@@ -5049,7 +5147,7 @@ export type TenantSelectScalar = {
   onboarding?: boolean
 }
 
-export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "slug" | "businessCategory" | "description" | "logoUrl" | "coverUrl" | "phone" | "address" | "city" | "country" | "timezone" | "brandColor" | "accentColor" | "allowTakeout" | "allowDelivery" | "allowWhatsAppOrdering" | "whatsappNumber" | "instagramUrl" | "facebookUrl" | "tiktokUrl" | "websiteUrl" | "isActive" | "onboarding", ExtArgs["result"]["tenant"]>
+export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "slug" | "businessCategory" | "description" | "logoUrl" | "coverUrl" | "shareImageUrl" | "phone" | "address" | "city" | "country" | "timezone" | "brandColor" | "accentColor" | "allowTakeout" | "allowDelivery" | "allowWhatsAppOrdering" | "whatsappNumber" | "instagramUrl" | "facebookUrl" | "tiktokUrl" | "websiteUrl" | "isActive" | "onboarding", ExtArgs["result"]["tenant"]>
 export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   catalogs?: boolean | Prisma.Tenant$catalogsArgs<ExtArgs>
   products?: boolean | Prisma.Tenant$productsArgs<ExtArgs>
@@ -5106,6 +5204,10 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     description: string | null
     logoUrl: string | null
     coverUrl: string | null
+    /**
+     * Image shown when the store link is shared (WhatsApp, Facebook...). Stored pre-cropped to 1200x630.
+     */
+    shareImageUrl: string | null
     phone: string | null
     address: string | null
     city: string | null
@@ -5573,6 +5675,7 @@ export interface TenantFieldRefs {
   readonly description: Prisma.FieldRef<"Tenant", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly coverUrl: Prisma.FieldRef<"Tenant", 'String'>
+  readonly shareImageUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly phone: Prisma.FieldRef<"Tenant", 'String'>
   readonly address: Prisma.FieldRef<"Tenant", 'String'>
   readonly city: Prisma.FieldRef<"Tenant", 'String'>

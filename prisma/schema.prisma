@@ -45,6 +45,8 @@ model Tenant {
   description      String?
   logoUrl          String?
   coverUrl         String?
+  /// Image shown when the store link is shared (WhatsApp, Facebook...). Stored pre-cropped to 1200x630.
+  shareImageUrl    String?
   phone            String?
   address          String?
   city             String?

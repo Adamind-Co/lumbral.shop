@@ -8,6 +8,7 @@ import { revalidateTenantCache, revalidateTenantMetaCache, revalidateMenuCache }
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getEnv } from "@/lib/config/env";
 
 export type SettingsActionResult = {
   success: boolean;
@@ -246,4 +247,34 @@ export async function updateStoreLinksAction(input: {
 
   await revalidateStorefrontAndSettings(guard.session.tenantId);
   return { success: true, message: "Redes y enlaces guardados" };
+}
+
+/**
+ * Sets (or clears, with an empty string) the image shown when the store link is shared.
+ * Only images uploaded to our own storage are accepted: the OG proxy refuses other hosts anyway.
+ */
+export async function updateShareImageAction(rawUrl: string): Promise<SettingsActionResult> {
+  const guard = await requireActiveTenantSession();
+  if (!guard.ok) return { success: false, message: guard.error };
+
+  const trimmed = rawUrl?.trim() ?? "";
+  let shareImageUrl: string | null = null;
+
+  if (trimmed) {
+    const safe = sanitizeSafeUrl(trimmed);
+    const publicBase = getEnv().storage.publicBaseUrl.replace(/\/+$/, "");
+    if (!safe || !publicBase || !safe.startsWith(`${publicBase}/`)) {
+      return { success: false, message: "Sube la imagen desde este panel para usarla al compartir." };
+    }
+    shareImageUrl = safe;
+  }
+
+  await tenantRepository.updateSettings(guard.session.tenantId, { shareImageUrl });
+  await revalidateStorefrontAndSettings(guard.session.tenantId);
+  return {
+    success: true,
+    message: shareImageUrl
+      ? "Imagen para compartir actualizada"
+      : "Imagen para compartir eliminada",
+  };
 }

@@ -2956,6 +2956,7 @@ export const TenantScalarFieldEnum = {
   description: 'description',
   logoUrl: 'logoUrl',
   coverUrl: 'coverUrl',
+  shareImageUrl: 'shareImageUrl',
   phone: 'phone',
   address: 'address',
   city: 'city',
