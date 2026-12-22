@@ -122,7 +122,7 @@ export const schedulingRepository = {
     return withTenant(tenantId, async (tx) => {
       const count = await tx.resource.count({ where: { tenantId } });
       if (count === 0) {
-        await tx.resource.create({ data: { tenantId, name: "Agenda principal", kind: "STAFF" } });
+        await tx.resource.create({ data: { tenantId, name: "Agenda principal", kind: "STAFF", color: "#4F46E5" } });
       }
       return tx.resource.findMany({
         where: { tenantId, isActive: true },

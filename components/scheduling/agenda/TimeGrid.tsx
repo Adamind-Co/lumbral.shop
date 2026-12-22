@@ -352,7 +352,7 @@ export function TimeGrid({
                   }
                   const lane = lanes.get(appt.id) ?? { lane: 0, lanes: 1 };
                   const widthPct = 100 / lane.lanes;
-                  const color = colorOf.get(appt.resourceId) ?? "#0F3D24";
+                  const color = colorOf.get(appt.resourceId) ?? "#4F46E5";
                   const muted = appt.status === "CANCELLED" || appt.status === "NO_SHOW";
                   const title = appt.subject ? `${appt.subject.name} · ${appt.customer.name}` : appt.customer.name;
                   const services = appt.items.map((i) => i.name).join(", ");

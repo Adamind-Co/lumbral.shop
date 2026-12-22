@@ -43,7 +43,7 @@ export async function resolvePublicBooking(slug: string): Promise<PublicBookingC
       name: tenant.name,
       slug: tenant.slug,
       logoUrl: tenant.logoUrl ?? null,
-      brandColor: tenant.brandColor ?? "#0F3D24",
+      brandColor: tenant.brandColor ?? "#4F46E5",
       whatsappNumber: tenant.whatsappNumber ?? null,
     },
     timeZone: resolveTimeZone(inputs.tenant?.timezone),

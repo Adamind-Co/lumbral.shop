@@ -1,67 +1,70 @@
 /*
- * Agenda & Clientes — scoped design tokens (light + dark) and shared primitives.
- * Light follows design.md (cream canvas, forest primary, terracotta accent).
- * Dark is a deliberate warm-charcoal monochrome with hairline borders.
+ * Agenda & Clientes — scoped tokens and primitives.
+ * Light matches the Lumbral dashboard: white surfaces on the slate-50 shell,
+ * slate text and borders, indigo brand (--primary-600). Dark is an opt-in
+ * slate variant with hairline borders.
  */
 
 .root {
-  --sc-canvas: #faf6f0;
+  --sc-canvas: transparent;
   --sc-surface: #ffffff;
-  --sc-surface-alt: #f2ece2;
-  --sc-surface-hover: #f7f2ea;
-  --sc-border: #e5ddd0;
-  --sc-border-strong: #d6ccbc;
-  --sc-text: #111512;
-  --sc-text-2: #4b524d;
-  --sc-text-muted: #6b726d;
-  --sc-primary: #0f3d24;
-  --sc-primary-hover: #0a2c19;
+  --sc-surface-alt: #f1f5f9;
+  --sc-surface-hover: #f8fafc;
+  --sc-border: #e2e8f0;
+  --sc-border-strong: #cbd5e1;
+  --sc-text: #0f172a;
+  --sc-text-2: #475569;
+  --sc-text-muted: #64748b;
+  --sc-primary: #4f46e5;
+  --sc-primary-hover: #4338ca;
   --sc-primary-fg: #ffffff;
-  --sc-primary-soft: #dcf7c8;
-  --sc-accent: #f25c19;
-  --sc-accent-soft: rgba(242, 92, 25, 0.12);
-  --sc-focus: #f25c19;
+  --sc-primary-soft: #eef2ff;
+  --sc-primary-ink: #3730a3;
+  --sc-accent: #4f46e5;
+  --sc-focus: #4f46e5;
   --sc-danger: #b91c1c;
-  --sc-danger-soft: #fee2e2;
+  --sc-danger-soft: #fef2f2;
   --sc-warning: #b45309;
-  --sc-warning-soft: #fef3c7;
+  --sc-warning-soft: #fffbeb;
   --sc-success: #15803d;
-  --sc-success-soft: #dcfce7;
-  --sc-grid-line: #efe8dc;
-  --sc-grid-hour: #e5ddd0;
-  --sc-now: #f25c19;
-  --sc-block: repeating-linear-gradient(135deg, rgba(17, 21, 18, 0.05) 0 6px, transparent 6px 12px);
-  --sc-shadow: 0 1px 2px rgba(17, 21, 18, 0.06), 0 8px 24px rgba(17, 21, 18, 0.08);
-  --sc-overlay: rgba(17, 21, 18, 0.32);
+  --sc-success-soft: #f0fdf4;
+  --sc-grid-line: #f1f5f9;
+  --sc-grid-hour: #e2e8f0;
+  --sc-off-hours: #f8fafc;
+  --sc-now: #ef4444;
+  --sc-block: repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.045) 0 6px, transparent 6px 12px);
+  --sc-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.12);
+  --sc-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sc-overlay: rgba(15, 23, 42, 0.4);
   --sc-radius-sm: 6px;
   --sc-radius-md: 10px;
-  --sc-radius-lg: 14px;
+  --sc-radius-lg: 12px;
   --sc-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
   color: var(--sc-text);
   background: var(--sc-canvas);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   min-height: 100%;
   color-scheme: light;
 }
 
 .root[data-theme="dark"] {
-  --sc-canvas: #121413;
-  --sc-surface: #1a1c1b;
-  --sc-surface-alt: #222524;
-  --sc-surface-hover: #242827;
-  --sc-border: rgba(255, 255, 255, 0.09);
+  --sc-canvas: #0b0f19;
+  --sc-surface: #111827;
+  --sc-surface-alt: #1f2937;
+  --sc-surface-hover: #172032;
+  --sc-border: rgba(255, 255, 255, 0.08);
   --sc-border-strong: rgba(255, 255, 255, 0.16);
-  --sc-text: #f2f0ec;
-  --sc-text-2: #c4c7c3;
-  --sc-text-muted: #969b97;
-  --sc-primary: #8fd19e;
-  --sc-primary-hover: #a6dcb2;
-  --sc-primary-fg: #0c1f13;
-  --sc-primary-soft: rgba(143, 209, 158, 0.14);
-  --sc-accent: #ff7a3d;
-  --sc-accent-soft: rgba(255, 122, 61, 0.16);
-  --sc-focus: #ff7a3d;
+  --sc-text: #f1f5f9;
+  --sc-text-2: #cbd5e1;
+  --sc-text-muted: #94a3b8;
+  --sc-primary: #818cf8;
+  --sc-primary-hover: #a5b4fc;
+  --sc-primary-fg: #0b0f19;
+  --sc-primary-soft: rgba(129, 140, 248, 0.16);
+  --sc-primary-ink: #c7d2fe;
+  --sc-accent: #818cf8;
+  --sc-focus: #a5b4fc;
   --sc-danger: #f87171;
   --sc-danger-soft: rgba(248, 113, 113, 0.14);
   --sc-warning: #fbbf24;
@@ -70,9 +73,13 @@
   --sc-success-soft: rgba(74, 222, 128, 0.14);
   --sc-grid-line: rgba(255, 255, 255, 0.04);
   --sc-grid-hour: rgba(255, 255, 255, 0.08);
+  --sc-off-hours: rgba(255, 255, 255, 0.025);
+  --sc-now: #f87171;
   --sc-block: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px);
   --sc-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --sc-shadow-card: none;
   --sc-overlay: rgba(0, 0, 0, 0.55);
+  border-radius: 16px;
   color-scheme: dark;
 }
 
@@ -81,7 +88,7 @@
 .page {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 24px 48px;
+  padding: 4px 0 48px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -132,6 +139,7 @@
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
   border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-card);
 }
 
 .controlGroup {
@@ -362,6 +370,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--sc-shadow-card);
 }
 
 .cardHeader {
@@ -445,11 +454,7 @@
 .badgeCONFIRMED {
   composes: badge;
   background: var(--sc-primary-soft);
-  color: var(--sc-primary);
-}
-
-.root[data-theme="light"] .badgeCONFIRMED {
-  color: #0f3d24;
+  color: var(--sc-primary-ink);
 }
 
 .badgeCOMPLETED {
@@ -566,6 +571,7 @@
   border-radius: var(--sc-radius-md);
   overflow: hidden;
   background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-card);
 }
 
 .listRow {
@@ -722,6 +728,29 @@
   cursor: not-allowed;
 }
 
+/* Hover and press feedback for every pickable control */
+.dayPill:not(:disabled):hover {
+  border-color: var(--sc-primary);
+}
+
+.chip:active,
+.slot:active,
+.dayPill:not(:disabled):active,
+.listRow:active {
+  transform: scale(0.97);
+}
+
+.listRow:active {
+  transform: none;
+  background: var(--sc-surface-alt);
+}
+
+.chip,
+.slot,
+.dayPill {
+  transition: border-color 120ms var(--sc-ease), background-color 120ms var(--sc-ease), transform 80ms var(--sc-ease);
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -737,7 +766,7 @@
 
 @media (max-width: 720px) {
   .page {
-    padding: 16px 12px 96px;
+    padding: 0 0 96px;
   }
 
   .title {
@@ -767,11 +796,19 @@
 
   .btn,
   .chip,
-  .slot {
+  .slot,
+  .dayPill {
     transition: none;
   }
 
-  .btn:active {
+  .btn:active,
+  .chip:active,
+  .slot:active,
+  .dayPill:active {
     transform: none;
   }
+}
+
+.root[data-theme="dark"] .page {
+  padding: 20px 20px 48px;
 }

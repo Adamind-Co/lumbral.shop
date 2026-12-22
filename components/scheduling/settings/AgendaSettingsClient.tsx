@@ -512,7 +512,7 @@ function ServicesSection({ services, resources }: AgendaSettingsProps) {
     <div className={ui.card} style={{ marginTop: 16 }}>
       <div>
         <h2 className={ui.cardTitle}>Duración de los servicios</h2>
-        <p className={ui.subtitle}>Cuánto ocupa cada servicio en la agenda y si tus clientes pueden reservarlo en línea.</p>
+        <p className={ui.subtitle}>Cuánto tiempo bloquea cada servicio en la agenda.</p>
       </div>
       {services.map((s) => (
         <ServiceEditor key={s.productId} service={s} resources={resources} />
@@ -619,7 +619,7 @@ function TeamSection({ resources }: AgendaSettingsProps) {
       <div className={ui.cardHeader}>
         <div>
           <h2 className={ui.cardTitle}>Profesionales y espacios</h2>
-          <p className={ui.subtitle}>Cada uno tiene su columna en la agenda; dos citas pueden ir a la misma hora si son de personas distintas.</p>
+          <p className={ui.subtitle}>Cada profesional tiene su propia columna en la agenda.</p>
         </div>
         {!adding && (
           <button type="button" className={ui.btn} onClick={() => setAdding(true)}>
@@ -635,7 +635,7 @@ function TeamSection({ resources }: AgendaSettingsProps) {
   );
 }
 
-const PALETTE = ["#0F3D24", "#F25C19", "#0369A1", "#7C3AED", "#B45309", "#BE185D", "#15803D"];
+const PALETTE = ["#4F46E5", "#0284C7", "#0D9488", "#D97706", "#E11D48", "#16A34A", "#475569"];
 
 function ResourceEditor({ resource, onDone }: { resource: ResourceSummary | null; onDone?: () => void }) {
   const [name, setName] = useState(resource?.name ?? "");

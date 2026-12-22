@@ -45,7 +45,7 @@ function readableOn(hex: string): string {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#111512" : "#ffffff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#0f172a" : "#ffffff";
 }
 
 export function PublicBookingClient(props: Props) {

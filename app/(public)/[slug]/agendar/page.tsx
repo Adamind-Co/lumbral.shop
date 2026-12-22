@@ -37,7 +37,7 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
             : "Este negocio agenda sus citas directamente. Escríbele para reservar."}
         </p>
         {phone && ctx.reason === "disabled" && (
-          <a href={`https://wa.me/${phone}`} style={{ color: "#0F3D24", fontWeight: 600 }}>
+          <a href={`https://wa.me/${phone}`} style={{ color: "#4F46E5", fontWeight: 600 }}>
             Escribir por WhatsApp
           </a>
         )}
@@ -58,7 +58,7 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
       slug={ctx.tenant.slug}
       storeName={ctx.tenant.name}
       logoUrl={ctx.tenant.logoUrl}
-      brandColor={/^#[0-9a-fA-F]{6}$/.test(ctx.tenant.brandColor) ? ctx.tenant.brandColor : "#0F3D24"}
+      brandColor={/^#[0-9a-fA-F]{6}$/.test(ctx.tenant.brandColor) ? ctx.tenant.brandColor : "#4F46E5"}
       whatsappNumber={ctx.tenant.whatsappNumber}
       timeZone={ctx.timeZone}
       today={toDateKey(new Date(), ctx.timeZone)}

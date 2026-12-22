@@ -2,6 +2,7 @@
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
   border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -82,8 +83,13 @@ button.headCell:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.headToday .headMain {
-  color: var(--sc-accent);
+.headToday .headMain,
+.headToday .headTop {
+  color: var(--sc-primary);
+}
+
+.headToday .headTop {
+  font-weight: 600;
 }
 
 .dot {
@@ -134,8 +140,7 @@ button.headCell:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  background: var(--sc-surface-alt);
-  opacity: 0.55;
+  background: var(--sc-off-hours);
   pointer-events: none;
 }
 
@@ -179,8 +184,8 @@ button.headCell:focus-visible {
   z-index: 2;
   border-radius: 8px;
   padding: 4px 8px;
-  background: color-mix(in srgb, var(--appt-color) 14%, var(--sc-surface));
-  border: 1px solid color-mix(in srgb, var(--appt-color) 40%, transparent);
+  background: color-mix(in srgb, var(--appt-color) 9%, var(--sc-surface));
+  border: 1px solid color-mix(in srgb, var(--appt-color) 28%, transparent);
   border-left: 3px solid var(--appt-color);
   color: var(--sc-text);
   font: inherit;
@@ -195,7 +200,8 @@ button.headCell:focus-visible {
 }
 
 .appt:hover {
-  box-shadow: var(--sc-shadow);
+  background: color-mix(in srgb, var(--appt-color) 14%, var(--sc-surface));
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .appt:focus-visible {
@@ -233,7 +239,7 @@ button.headCell:focus-visible {
 
 .apptTitle {
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -342,7 +348,7 @@ button.headCell:focus-visible {
   padding: 12px;
   border: 1px solid var(--sc-border);
   border-radius: var(--sc-radius-md);
-  background: var(--sc-surface-alt);
+  background: var(--sc-surface-hover);
 }
 
 .serviceList {

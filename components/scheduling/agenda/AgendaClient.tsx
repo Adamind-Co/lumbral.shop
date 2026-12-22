@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore 
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
-import { getAgendaRangeAction, rescheduleAppointmentAction } from "@/app/actions/scheduling";
+import { getAgendaRangeAction, rescheduleAppointmentAction, setAppointmentStatusAction } from "@/app/actions/scheduling";
 import {
   addDays,
   formatDateKeyLong,
@@ -184,10 +184,28 @@ function AgendaInner(props: AgendaInitialData) {
   const visible = useMemo(() => {
     const start = zonedTimeToUtc(range.from, "00:00", timeZone).getTime();
     const end = zonedTimeToUtc(addDays(range.to, 1), "00:00", timeZone).getTime();
-    return appointments.filter((a) => new Date(a.startsAt).getTime() < end && new Date(a.endsAt).getTime() > start);
+    // Cancelled appointments leave the agenda; they stay in the customer's history
+    return appointments.filter(
+      (a) => a.status !== "CANCELLED" && new Date(a.startsAt).getTime() < end && new Date(a.endsAt).getTime() > start
+    );
   }, [appointments, range, timeZone]);
 
   const activeCount = visible.filter((a) => a.status === "PENDING" || a.status === "CONFIRMED").length;
+
+  const onCancelled = (appointment: AppointmentView) => {
+    upsert(appointment);
+    setSelected(null);
+    toast("Cita cancelada", {
+      action: {
+        label: "Deshacer",
+        onClick: async () => {
+          const res = await setAppointmentStatusAction(appointment.id, "CONFIRMED");
+          if (res.success) upsert(res.data);
+          else toast.error(res.message);
+        },
+      },
+    });
+  };
   const pendingCount = visible.filter((a) => a.status === "PENDING").length;
 
   const upsert = (appointment: AppointmentView) => {
@@ -348,6 +366,7 @@ function AgendaInner(props: AgendaInitialData) {
           canManage={canManage}
           onClose={() => setSelected(null)}
           onChanged={(appointment) => {
+            if (appointment.status === "CANCELLED") return onCancelled(appointment);
             upsert(appointment);
             setSelected(appointment);
           }}
@@ -405,7 +424,7 @@ function AgendaList({
             <div className={ui.list}>
               {items.map((a) => (
                 <button key={a.id} type="button" className={ui.listRow} onClick={() => onSelect(a)}>
-                  <span className={styles.listColor} style={{ background: colorOf.get(a.resourceId) ?? "#0F3D24" }} aria-hidden="true" />
+                  <span className={styles.listColor} style={{ background: colorOf.get(a.resourceId) ?? "var(--sc-primary)" }} aria-hidden="true" />
                   <span className={styles.listTime}>{formatTimeLabel(new Date(a.startsAt), timeZone)}</span>
                   <span className={ui.listMain}>
                     <span className={ui.listTitle}>

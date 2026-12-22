@@ -74,7 +74,8 @@ export function AppointmentDrawer({
     startTransition(async () => {
       const res = await action();
       if (res.success) {
-        toast.success(ok);
+        // The agenda shows its own "Cita cancelada · Deshacer" toast
+        if (res.data.status !== "CANCELLED") toast.success(ok);
         onChanged(res.data);
       } else {
         toast.error(res.message);
