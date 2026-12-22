@@ -19,6 +19,7 @@
     "admin:manage": "tsx -r dotenv/config scripts/manage-superadmin.ts",
     "ops:bootstrap": "tsx -r dotenv/config scripts/bootstrap-prod.ts",
     "ops:check-env": "tsx -r dotenv/config scripts/check-prod-env.ts",
+    "worker:reminders": "tsx workers/reminders/run.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {
