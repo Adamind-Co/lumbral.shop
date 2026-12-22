@@ -80,7 +80,7 @@ using `after()`, so the booking response never waits on WhatsApp
 | Event | When | Store setting (Agenda → Configurar → WhatsApp) |
 |---|---|---|
 | Request received | Online booking that awaits approval | "Cuando reserva en línea…" (on by default) |
-| Confirmed | The store approves a request, or an online booking confirms itself | "Cuando confirmas su cita" (on by default) |
+| Confirmed | The store approves a request, or an online booking confirms itself. Sent as a **WhatsApp calendar event** (`POST /api/{session}/events`) the customer can add to their calendar; plain text if WAHA rejects the event | "Cuando confirmas su cita" (on by default) |
 | Cancelled | The store cancels the appointment | "Cuando cancelas su cita" (off by default) |
 
 The same rules apply as for reminders: both modules enabled, the customer accepted WhatsApp, and

@@ -40,12 +40,13 @@ function appointment(status: string, optIn = true) {
   return {
     status,
     startsAt: future,
+    endsAt: new Date(future.getTime() + 3600_000),
     updatedAt: new Date("2026-12-22T10:00:00Z"),
     publicToken: "tok_abcdefghijklmnop",
     customer: { name: "Laura Gómez", phone: "3001234567", whatsappOptIn: optIn, deletedAt: null },
     subject: { name: "Toby" },
     items: [{ name: "Baño" }],
-    tenant: { name: "Puerto Peludos", slug: "puerto-peludos", timezone: "America/Bogota" },
+    tenant: { name: "Puerto Peludos", slug: "puerto-peludos", timezone: "America/Bogota", address: "Calle 10 # 5-20", city: "Cartagena" },
   };
 }
 
@@ -65,12 +66,27 @@ describe("notifyAppointmentEvent", () => {
     expect(gw.sent[0].text).toContain("Toby");
   });
 
-  it("sends the confirmation with the cancel link", async () => {
+  it("sends the confirmation as a calendar event with the cancel link", async () => {
     state.appointment = appointment("CONFIRMED");
     const gw = new LoggingGateway();
-    await notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw);
+    await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("sent");
+    expect(gw.sent).toHaveLength(0);
+    const { event } = gw.events[0];
+    expect(event.name).toBe("Baño de Toby · Puerto Peludos");
+    expect(event.startsAt).toEqual(future);
+    expect(event.locationName).toContain("Calle 10");
+    expect(event.description).toContain("está confirmada");
+    expect(event.description).toContain("/cita/tok_abcdefghijklmnop");
+  });
+
+  it("falls back to text when the provider rejects the event", async () => {
+    state.appointment = appointment("CONFIRMED");
+    const gw = new LoggingGateway();
+    gw.sendEvent = async () => {
+      throw new Error("WAHA 422: not supported");
+    };
+    await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("sent");
     expect(gw.sent[0].text).toContain("está confirmada");
-    expect(gw.sent[0].text).toContain("/cita/tok_abcdefghijklmnop");
   });
 
   it("never sends the same event twice", async () => {
@@ -78,7 +94,7 @@ describe("notifyAppointmentEvent", () => {
     const gw = new LoggingGateway();
     await notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw);
     await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("skipped");
-    expect(gw.sent).toHaveLength(1);
+    expect(gw.events).toHaveLength(1);
   });
 
   it("respects the module, the store setting, opt-in and the current status", async () => {
@@ -96,6 +112,7 @@ describe("notifyAppointmentEvent", () => {
     state.appointment = appointment("PENDING");
     await expect(notifyAppointmentEvent("t1", "a1", "REQUESTED", gw)).resolves.toBe("skipped"); // module blocked
     expect(gw.sent).toHaveLength(0);
+    expect(gw.events).toHaveLength(0);
   });
 
   it("skips quietly when WhatsApp is not configured", async () => {

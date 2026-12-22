@@ -1,4 +1,4 @@
-import { WhatsAppSendError, type WhatsAppGateway } from "./gateway";
+import { WhatsAppSendError, type WhatsAppCalendarEvent, type WhatsAppGateway } from "./gateway";
 
 export interface WahaConfig {
   /** Private URL, e.g. http://waha.railway.internal:3000. Never expose WAHA publicly. */
@@ -52,24 +52,41 @@ export class WahaGateway implements WhatsAppGateway {
   }
 
   async sendText(phone: string, text: string): Promise<{ id: string | null }> {
+    return this.post("/api/sendText", phone, (chatId) => ({ session: this.config.session, chatId, text }));
+  }
+
+  /** POST /api/{session}/events — WhatsApp event message; times in unix seconds. */
+  async sendEvent(phone: string, event: WhatsAppCalendarEvent): Promise<{ id: string | null }> {
+    return this.post(`/api/${encodeURIComponent(this.config.session)}/events`, phone, (chatId) => ({
+      chatId,
+      reply_to: null,
+      event: {
+        name: event.name,
+        description: event.description,
+        startTime: Math.floor(event.startsAt.getTime() / 1000),
+        endTime: event.endsAt ? Math.floor(event.endsAt.getTime() / 1000) : null,
+        location: event.locationName ? { name: event.locationName } : null,
+        extraGuestsAllowed: false,
+      },
+    }));
+  }
+
+  private async post(path: string, phone: string, body: (chatId: string) => unknown): Promise<{ id: string | null }> {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 8) throw new WhatsAppSendError("Número inválido", false);
     let res: Response;
     try {
-      res = await this.request("/api/sendText", {
-        method: "POST",
-        body: JSON.stringify({ session: this.config.session, chatId: `${digits}@c.us`, text }),
-      });
+      res = await this.request(path, { method: "POST", body: JSON.stringify(body(`${digits}@c.us`)) });
     } catch (error) {
       throw new WhatsAppSendError(`WAHA no responde: ${(error as Error).message}`, true);
     }
     if (!res.ok) {
       const detail = (await res.text().catch(() => "")).slice(0, 300);
-      // 4xx (bad number, unauthorized) will not fix itself on retry; 5xx might
+      // 4xx (bad number, unauthorized, unsupported) will not fix itself on retry; 5xx might
       throw new WhatsAppSendError(`WAHA ${res.status}: ${detail}`, res.status >= 500 || res.status === 429);
     }
-    const body = (await res.json().catch(() => ({}))) as { id?: string | { _serialized?: string } };
-    const id = typeof body.id === "string" ? body.id : body.id?._serialized ?? null;
+    const data = (await res.json().catch(() => ({}))) as { id?: string | { _serialized?: string } };
+    const id = typeof data.id === "string" ? data.id : data.id?._serialized ?? null;
     return { id };
   }
 }

@@ -11,6 +11,16 @@ export interface WhatsAppGateway {
   isReady(): Promise<boolean>;
   /** `phone` must be digits with country code (e.g. 573001234567). */
   sendText(phone: string, text: string): Promise<{ id: string | null }>;
+  /** WhatsApp calendar event message (the customer taps to add it). Optional per provider. */
+  sendEvent?(phone: string, event: WhatsAppCalendarEvent): Promise<{ id: string | null }>;
+}
+
+export interface WhatsAppCalendarEvent {
+  name: string;
+  description: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  locationName: string | null;
 }
 
 export class WhatsAppSendError extends Error {
@@ -27,12 +37,18 @@ export class WhatsAppSendError extends Error {
 export class LoggingGateway implements WhatsAppGateway {
   readonly name = "dry-run";
   readonly sent: { phone: string; text: string }[] = [];
+  readonly events: { phone: string; event: WhatsAppCalendarEvent }[] = [];
   async isReady() {
     return true;
   }
   async sendText(phone: string, text: string) {
     this.sent.push({ phone, text });
     console.log(`[dry-run] → ${maskPhone(phone)}\n${text}\n`);
+    return { id: null };
+  }
+  async sendEvent(phone: string, event: WhatsAppCalendarEvent) {
+    this.events.push({ phone, event });
+    console.log(`[dry-run] evento → ${maskPhone(phone)}: ${event.name} (${event.startsAt.toISOString()})`);
     return { id: null };
   }
 }

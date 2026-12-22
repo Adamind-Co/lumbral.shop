@@ -39,6 +39,34 @@ describe("WahaGateway", () => {
     vi.unstubAllGlobals();
   });
 
+  it("posts calendar events to /api/{session}/events in unix seconds", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "evt" }), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const gw = new WahaGateway({ baseUrl: "http://waha:3000", session: "adamind_test" });
+    await gw.sendEvent("573001234567", {
+      name: "Baño de Toby",
+      description: "Hola",
+      startsAt: new Date("2026-12-23T14:00:00Z"),
+      endsAt: new Date("2026-12-23T15:00:00Z"),
+      locationName: "Puerto Peludos",
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://waha:3000/api/adamind_test/events");
+    expect(JSON.parse(init.body)).toEqual({
+      chatId: "573001234567@c.us",
+      reply_to: null,
+      event: {
+        name: "Baño de Toby",
+        description: "Hola",
+        startTime: 1798034400,
+        endTime: 1798038000,
+        location: { name: "Puerto Peludos" },
+        extraGuestsAllowed: false,
+      },
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("marks 4xx as not retryable and 5xx as retryable", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("bad", { status: 422 })));
     const gw = new WahaGateway({ baseUrl: "http://w", session: "default" });
