@@ -82,4 +82,45 @@ export const accessRepository = {
       return ids;
     });
   },
+
+  /** Superadmin view: each account of the store and its system role. */
+  async listTenantUserRoles(tenantId: string) {
+    return withPlatformAdmin(async (tx) => {
+      const users = await tx.user.findMany({
+        where: { tenantId, role: { not: "SUPERADMIN" } },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, name: true, email: true, tenantRole: { select: { systemKey: true, name: true } } },
+      });
+      return users.map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: (u.tenantRole ? (u.tenantRole.systemKey === "OWNER" ? "OWNER" : "STAFF") : "OWNER") as SystemRoleKey,
+      }));
+    });
+  },
+
+  /**
+   * Assigns a system role. OWNER is stored as null (full access, the historical
+   * default). The store must keep at least one owner.
+   */
+  async setUserSystemRole(tenantId: string, userId: string, role: SystemRoleKey): Promise<void> {
+    const roleIds = role === "OWNER" ? null : await this.ensureSystemRoles(tenantId);
+    await withPlatformAdmin(async (tx) => {
+      const user = await tx.user.findFirst({ where: { id: userId, tenantId }, select: { id: true } });
+      if (!user) throw new Error("La cuenta no pertenece a esta tienda");
+      if (role !== "OWNER") {
+        const owners = await tx.user.count({
+          where: {
+            tenantId,
+            role: { not: "SUPERADMIN" },
+            id: { not: userId },
+            OR: [{ tenantRoleId: null }, { tenantRole: { systemKey: "OWNER" } }],
+          },
+        });
+        if (owners === 0) throw new Error("La tienda debe conservar al menos un dueño");
+      }
+      await tx.user.update({ where: { id: userId }, data: { tenantRoleId: roleIds ? roleIds[role] : null } });
+    });
+  },
 };

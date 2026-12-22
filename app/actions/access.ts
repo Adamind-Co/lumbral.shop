@@ -4,9 +4,10 @@ import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
 import { revalidatePath } from "next/cache";
 import { revalidateTenantAccessCache } from "@/lib/cache";
+import { revalidateUserSession } from "@/lib/session";
 import { accessRepository } from "@/lib/repositories/access.repository";
 import { resolveEnabledModules } from "@/lib/access/policy";
-import { MODULES, MODULE_DEPENDENCIES, isModuleKey, type ModuleKey } from "@/lib/access/registry";
+import { MODULES, MODULE_DEPENDENCIES, SYSTEM_ROLE_PRESETS, isModuleKey, type ModuleKey, type SystemRoleKey } from "@/lib/access/registry";
 
 type Result<T = undefined> = { success: true; data: T; message?: string } | { success: false; message: string };
 
@@ -74,5 +75,32 @@ export async function setTenantModuleAction(
   } catch (error) {
     console.error("[setTenantModuleAction]", error);
     return { success: false, message: "No se pudo actualizar el módulo" };
+  }
+}
+
+export async function getTenantUserRolesAction(
+  tenantId: string
+): Promise<Result<{ users: { id: string; name: string; email: string; role: SystemRoleKey }[] }>> {
+  if (!(await assertAdmin())) return { success: false, message: "No autorizado" };
+  try {
+    return { success: true, data: { users: await accessRepository.listTenantUserRoles(String(tenantId)) } };
+  } catch (error) {
+    console.error("[access] getTenantUserRolesAction", error);
+    return { success: false, message: "No se pudieron cargar los roles" };
+  }
+}
+
+export async function setTenantUserRoleAction(tenantId: string, userId: string, role: string): Promise<Result> {
+  if (!(await assertAdmin())) return { success: false, message: "No autorizado" };
+  if (!(role in SYSTEM_ROLE_PRESETS)) return { success: false, message: "Rol inválido" };
+  try {
+    await accessRepository.setUserSystemRole(String(tenantId), String(userId), role as SystemRoleKey);
+    revalidateUserSession(String(userId));
+    revalidateTenantAccessCache(String(tenantId));
+    return { success: true, data: undefined, message: "Rol actualizado" };
+  } catch (error) {
+    const message = error instanceof Error && /tienda|dueño/.test(error.message) ? error.message : "No se pudo cambiar el rol";
+    if (message === "No se pudo cambiar el rol") console.error("[access] setTenantUserRoleAction", error);
+    return { success: false, message };
   }
 }

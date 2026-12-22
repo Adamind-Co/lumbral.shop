@@ -51,6 +51,7 @@ import {
 } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import { TenantModulesCard } from "./TenantModulesCard";
+import { TenantRolesCard } from "./TenantRolesCard";
 import styles from "./ClientDetailDrawer.module.css";
 
 interface Props {
@@ -533,6 +534,8 @@ export function ClientDetailDrawer({
                   );
                 })}
               </div>
+
+              <TenantRolesCard key={tenant.id} tenantId={tenant.id} />
             </>
           )}
 
