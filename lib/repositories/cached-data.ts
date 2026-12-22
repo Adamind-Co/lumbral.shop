@@ -5,6 +5,9 @@ import { menuRepository } from "./menu.repository";
 import { landingRepository } from "./landing.repository";
 import { planRepository } from "./plan.repository";
 import { CACHE_TAGS, CACHE_TTL } from "@/lib/cache";
+import { accessRepository } from "@/lib/repositories/access.repository";
+import { schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
+import { resolveEnabledModules } from "@/lib/access/policy";
 import { withTimeout } from "@/lib/async-guard";
 
 /**
@@ -75,3 +78,26 @@ export const getCachedPlans = unstable_cache(
     revalidate: CACHE_TTL.plans,
   }
 );
+
+/**
+ * Whether the store accepts online appointments (agenda module on + public booking mode).
+ * Invalidated with the tenant-access tag when modules or agenda settings change.
+ */
+export const getCachedOnlineBookingEnabled = cache(async (tenantId: string) => {
+  const fetcher = unstable_cache(
+    async (tId: string) => {
+      const [rows, settings] = await Promise.all([
+        accessRepository.findAccessRows(tId, null),
+        schedulingRepository.getSettings(tId),
+      ]);
+      return resolveEnabledModules(rows.overrides).includes("scheduling") && settings.bookingMode === "PUBLIC";
+    },
+    [`online-booking-${tenantId}`],
+    { tags: [CACHE_TAGS.tenantAccess(tenantId)], revalidate: CACHE_TTL.tenantProfile }
+  );
+  try {
+    return await fetcher(tenantId);
+  } catch {
+    return false;
+  }
+});

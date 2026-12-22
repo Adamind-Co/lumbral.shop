@@ -96,6 +96,8 @@ export interface LumaTenantContext {
   sicUrl?: string | null;
   isStoreOpen: boolean;
   businessHours: LumaBusinessHour[];
+  /** Set when the store takes online appointments: link to its booking page (append ?servicio=<productId>) */
+  onlineBookingUrl?: string | null;
 }
 
 /**

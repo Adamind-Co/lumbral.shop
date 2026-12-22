@@ -2,6 +2,7 @@
 
 import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
+import { revalidatePath } from "next/cache";
 import { revalidateTenantAccessCache } from "@/lib/cache";
 import { accessRepository } from "@/lib/repositories/access.repository";
 import { resolveEnabledModules } from "@/lib/access/policy";
@@ -62,6 +63,7 @@ export async function setTenantModuleAction(
       await accessRepository.setModuleEnabled(tenantId, key, value);
     }
     revalidateTenantAccessCache(tenantId);
+    revalidatePath("/[slug]", "layout");
 
     const overrides = await accessRepository.listModuleOverrides(tenantId);
     return {

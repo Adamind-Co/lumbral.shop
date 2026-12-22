@@ -480,7 +480,22 @@ export function PetProductDetail({
               </div>
             )}
 
-            {isService && item.isAvailable && (
+            {isService && item.isAvailable && tenant.onlineBookingUrl && (
+              <div className={styles.slotBox}>
+                <p className={styles.slotTitle}>Reserva tu hora en línea</p>
+                <p className={styles.slotNote}>
+                  Elige el día y la hora que te queden bien entre los horarios libres de {tenant.name}.
+                </p>
+                <a
+                  className={styles.bookingLink}
+                  href={`${tenant.onlineBookingUrl}?servicio=${encodeURIComponent(item.id)}`}
+                >
+                  Ver horarios disponibles
+                </a>
+              </div>
+            )}
+
+            {isService && item.isAvailable && !tenant.onlineBookingUrl && (
               <fieldset className={styles.slotBox}>
                 <legend className={styles.slotTitle}>¿Cuándo te queda bien? (opcional)</legend>
                 <div className={styles.slotFields}>
