@@ -221,3 +221,54 @@ export type InventoryAlertRule = Prisma.InventoryAlertRuleModel
  * 
  */
 export type OutboxEvent = Prisma.OutboxEventModel
+/**
+ * Model Customer
+ * End customer of a store (pet owner, patient, client). Identified by phone within a store.
+ */
+export type Customer = Prisma.CustomerModel
+/**
+ * Model CustomerSubject
+ * What the service is performed on: a pet in pet stores. Niche fields live in attributesJson
+ * (schema per kind in lib/modules/customers/domain/subject-profiles.ts).
+ */
+export type CustomerSubject = Prisma.CustomerSubjectModel
+/**
+ * Model Resource
+ * Who or what an appointment occupies (groomer, room, equipment). Every store has at least one.
+ */
+export type Resource = Prisma.ResourceModel
+/**
+ * Model ServiceProfile
+ * Scheduling data of a product of type SERVICE.
+ */
+export type ServiceProfile = Prisma.ServiceProfileModel
+/**
+ * Model Appointment
+ * 
+ */
+export type Appointment = Prisma.AppointmentModel
+/**
+ * Model AppointmentItem
+ * 
+ */
+export type AppointmentItem = Prisma.AppointmentItemModel
+/**
+ * Model AvailabilityRule
+ * Weekly working hours. resourceId null = store-wide default for resources without their own rules.
+ */
+export type AvailabilityRule = Prisma.AvailabilityRuleModel
+/**
+ * Model AvailabilityBlock
+ * Blocked time (holiday, vacation, lunch on one day). resourceId null = whole store.
+ */
+export type AvailabilityBlock = Prisma.AvailabilityBlockModel
+/**
+ * Model SchedulingSettings
+ * 
+ */
+export type SchedulingSettings = Prisma.SchedulingSettingsModel
+/**
+ * Model NotificationLog
+ * Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).
+ */
+export type NotificationLog = Prisma.NotificationLogModel

@@ -379,6 +379,16 @@ export type TenantWhereInput = {
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   modules?: Prisma.TenantModuleListRelationFilter
   roles?: Prisma.TenantRoleListRelationFilter
+  customers?: Prisma.CustomerListRelationFilter
+  customerSubjects?: Prisma.CustomerSubjectListRelationFilter
+  resources?: Prisma.ResourceListRelationFilter
+  serviceProfiles?: Prisma.ServiceProfileListRelationFilter
+  appointments?: Prisma.AppointmentListRelationFilter
+  appointmentItems?: Prisma.AppointmentItemListRelationFilter
+  availabilityRules?: Prisma.AvailabilityRuleListRelationFilter
+  availabilityBlocks?: Prisma.AvailabilityBlockListRelationFilter
+  schedulingSettings?: Prisma.XOR<Prisma.SchedulingSettingsNullableScalarRelationFilter, Prisma.SchedulingSettingsWhereInput> | null
+  notificationLogs?: Prisma.NotificationLogListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -430,6 +440,16 @@ export type TenantOrderByWithRelationInput = {
   mediaAssets?: Prisma.MediaAssetOrderByRelationAggregateInput
   modules?: Prisma.TenantModuleOrderByRelationAggregateInput
   roles?: Prisma.TenantRoleOrderByRelationAggregateInput
+  customers?: Prisma.CustomerOrderByRelationAggregateInput
+  customerSubjects?: Prisma.CustomerSubjectOrderByRelationAggregateInput
+  resources?: Prisma.ResourceOrderByRelationAggregateInput
+  serviceProfiles?: Prisma.ServiceProfileOrderByRelationAggregateInput
+  appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  appointmentItems?: Prisma.AppointmentItemOrderByRelationAggregateInput
+  availabilityRules?: Prisma.AvailabilityRuleOrderByRelationAggregateInput
+  availabilityBlocks?: Prisma.AvailabilityBlockOrderByRelationAggregateInput
+  schedulingSettings?: Prisma.SchedulingSettingsOrderByWithRelationInput
+  notificationLogs?: Prisma.NotificationLogOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -484,6 +504,16 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   modules?: Prisma.TenantModuleListRelationFilter
   roles?: Prisma.TenantRoleListRelationFilter
+  customers?: Prisma.CustomerListRelationFilter
+  customerSubjects?: Prisma.CustomerSubjectListRelationFilter
+  resources?: Prisma.ResourceListRelationFilter
+  serviceProfiles?: Prisma.ServiceProfileListRelationFilter
+  appointments?: Prisma.AppointmentListRelationFilter
+  appointmentItems?: Prisma.AppointmentItemListRelationFilter
+  availabilityRules?: Prisma.AvailabilityRuleListRelationFilter
+  availabilityBlocks?: Prisma.AvailabilityBlockListRelationFilter
+  schedulingSettings?: Prisma.XOR<Prisma.SchedulingSettingsNullableScalarRelationFilter, Prisma.SchedulingSettingsWhereInput> | null
+  notificationLogs?: Prisma.NotificationLogListRelationFilter
 }, "id" | "slug">
 
 export type TenantOrderByWithAggregationInput = {
@@ -601,6 +631,16 @@ export type TenantCreateInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -652,6 +692,16 @@ export type TenantUncheckedCreateInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -703,6 +753,16 @@ export type TenantUpdateInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -754,6 +814,16 @@ export type TenantUncheckedUpdateInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -1242,6 +1312,146 @@ export type TenantUpdateOneRequiredWithoutOutboxEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOutboxEventsInput, Prisma.TenantUpdateWithoutOutboxEventsInput>, Prisma.TenantUncheckedUpdateWithoutOutboxEventsInput>
 }
 
+export type TenantCreateNestedOneWithoutCustomersInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomersInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCustomersNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomersInput
+  upsert?: Prisma.TenantUpsertWithoutCustomersInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCustomersInput, Prisma.TenantUpdateWithoutCustomersInput>, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+}
+
+export type TenantCreateNestedOneWithoutCustomerSubjectsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedCreateWithoutCustomerSubjectsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomerSubjectsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCustomerSubjectsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedCreateWithoutCustomerSubjectsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomerSubjectsInput
+  upsert?: Prisma.TenantUpsertWithoutCustomerSubjectsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCustomerSubjectsInput, Prisma.TenantUpdateWithoutCustomerSubjectsInput>, Prisma.TenantUncheckedUpdateWithoutCustomerSubjectsInput>
+}
+
+export type TenantCreateNestedOneWithoutResourcesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutResourcesInput, Prisma.TenantUncheckedCreateWithoutResourcesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutResourcesInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutResourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutResourcesInput, Prisma.TenantUncheckedCreateWithoutResourcesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutResourcesInput
+  upsert?: Prisma.TenantUpsertWithoutResourcesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutResourcesInput, Prisma.TenantUpdateWithoutResourcesInput>, Prisma.TenantUncheckedUpdateWithoutResourcesInput>
+}
+
+export type TenantCreateNestedOneWithoutServiceProfilesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutServiceProfilesInput, Prisma.TenantUncheckedCreateWithoutServiceProfilesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutServiceProfilesInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutServiceProfilesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutServiceProfilesInput, Prisma.TenantUncheckedCreateWithoutServiceProfilesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutServiceProfilesInput
+  upsert?: Prisma.TenantUpsertWithoutServiceProfilesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutServiceProfilesInput, Prisma.TenantUpdateWithoutServiceProfilesInput>, Prisma.TenantUncheckedUpdateWithoutServiceProfilesInput>
+}
+
+export type TenantCreateNestedOneWithoutAppointmentsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentsInput, Prisma.TenantUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAppointmentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAppointmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentsInput, Prisma.TenantUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAppointmentsInput
+  upsert?: Prisma.TenantUpsertWithoutAppointmentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.TenantUpdateWithoutAppointmentsInput>, Prisma.TenantUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type TenantCreateNestedOneWithoutAppointmentItemsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentItemsInput, Prisma.TenantUncheckedCreateWithoutAppointmentItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAppointmentItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAppointmentItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentItemsInput, Prisma.TenantUncheckedCreateWithoutAppointmentItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAppointmentItemsInput
+  upsert?: Prisma.TenantUpsertWithoutAppointmentItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAppointmentItemsInput, Prisma.TenantUpdateWithoutAppointmentItemsInput>, Prisma.TenantUncheckedUpdateWithoutAppointmentItemsInput>
+}
+
+export type TenantCreateNestedOneWithoutAvailabilityRulesInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedCreateWithoutAvailabilityRulesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAvailabilityRulesInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAvailabilityRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedCreateWithoutAvailabilityRulesInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAvailabilityRulesInput
+  upsert?: Prisma.TenantUpsertWithoutAvailabilityRulesInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAvailabilityRulesInput, Prisma.TenantUpdateWithoutAvailabilityRulesInput>, Prisma.TenantUncheckedUpdateWithoutAvailabilityRulesInput>
+}
+
+export type TenantCreateNestedOneWithoutAvailabilityBlocksInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedCreateWithoutAvailabilityBlocksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAvailabilityBlocksInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutAvailabilityBlocksNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedCreateWithoutAvailabilityBlocksInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutAvailabilityBlocksInput
+  upsert?: Prisma.TenantUpsertWithoutAvailabilityBlocksInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutAvailabilityBlocksInput, Prisma.TenantUpdateWithoutAvailabilityBlocksInput>, Prisma.TenantUncheckedUpdateWithoutAvailabilityBlocksInput>
+}
+
+export type TenantCreateNestedOneWithoutSchedulingSettingsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedCreateWithoutSchedulingSettingsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSchedulingSettingsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutSchedulingSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedCreateWithoutSchedulingSettingsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutSchedulingSettingsInput
+  upsert?: Prisma.TenantUpsertWithoutSchedulingSettingsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutSchedulingSettingsInput, Prisma.TenantUpdateWithoutSchedulingSettingsInput>, Prisma.TenantUncheckedUpdateWithoutSchedulingSettingsInput>
+}
+
+export type TenantCreateNestedOneWithoutNotificationLogsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutNotificationLogsInput, Prisma.TenantUncheckedCreateWithoutNotificationLogsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutNotificationLogsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutNotificationLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutNotificationLogsInput, Prisma.TenantUncheckedCreateWithoutNotificationLogsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutNotificationLogsInput
+  upsert?: Prisma.TenantUpsertWithoutNotificationLogsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutNotificationLogsInput, Prisma.TenantUpdateWithoutNotificationLogsInput>, Prisma.TenantUncheckedUpdateWithoutNotificationLogsInput>
+}
+
 export type TenantCreateWithoutSlugHistoryInput = {
   id?: string
   createdAt?: Date | string
@@ -1290,6 +1500,16 @@ export type TenantCreateWithoutSlugHistoryInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSlugHistoryInput = {
@@ -1340,6 +1560,16 @@ export type TenantUncheckedCreateWithoutSlugHistoryInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSlugHistoryInput = {
@@ -1406,6 +1636,16 @@ export type TenantUpdateWithoutSlugHistoryInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSlugHistoryInput = {
@@ -1456,6 +1696,16 @@ export type TenantUncheckedUpdateWithoutSlugHistoryInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutLandingConfigInput = {
@@ -1506,6 +1756,16 @@ export type TenantCreateWithoutLandingConfigInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutLandingConfigInput = {
@@ -1556,6 +1816,16 @@ export type TenantUncheckedCreateWithoutLandingConfigInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutLandingConfigInput = {
@@ -1622,6 +1892,16 @@ export type TenantUpdateWithoutLandingConfigInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutLandingConfigInput = {
@@ -1672,6 +1952,16 @@ export type TenantUncheckedUpdateWithoutLandingConfigInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutModulesInput = {
@@ -1722,6 +2012,16 @@ export type TenantCreateWithoutModulesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutModulesInput = {
@@ -1772,6 +2072,16 @@ export type TenantUncheckedCreateWithoutModulesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutModulesInput = {
@@ -1838,6 +2148,16 @@ export type TenantUpdateWithoutModulesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutModulesInput = {
@@ -1888,6 +2208,16 @@ export type TenantUncheckedUpdateWithoutModulesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutRolesInput = {
@@ -1938,6 +2268,16 @@ export type TenantCreateWithoutRolesInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutRolesInput = {
@@ -1988,6 +2328,16 @@ export type TenantUncheckedCreateWithoutRolesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutRolesInput = {
@@ -2054,6 +2404,16 @@ export type TenantUpdateWithoutRolesInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutRolesInput = {
@@ -2104,6 +2464,16 @@ export type TenantUncheckedUpdateWithoutRolesInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutUsersInput = {
@@ -2154,6 +2524,16 @@ export type TenantCreateWithoutUsersInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutUsersInput = {
@@ -2204,6 +2584,16 @@ export type TenantUncheckedCreateWithoutUsersInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutUsersInput = {
@@ -2270,6 +2660,16 @@ export type TenantUpdateWithoutUsersInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutUsersInput = {
@@ -2320,6 +2720,16 @@ export type TenantUncheckedUpdateWithoutUsersInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutBusinessHoursInput = {
@@ -2370,6 +2780,16 @@ export type TenantCreateWithoutBusinessHoursInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutBusinessHoursInput = {
@@ -2420,6 +2840,16 @@ export type TenantUncheckedCreateWithoutBusinessHoursInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutBusinessHoursInput = {
@@ -2486,6 +2916,16 @@ export type TenantUpdateWithoutBusinessHoursInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutBusinessHoursInput = {
@@ -2536,6 +2976,16 @@ export type TenantUncheckedUpdateWithoutBusinessHoursInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCatalogsInput = {
@@ -2586,6 +3036,16 @@ export type TenantCreateWithoutCatalogsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCatalogsInput = {
@@ -2636,6 +3096,16 @@ export type TenantUncheckedCreateWithoutCatalogsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCatalogsInput = {
@@ -2702,6 +3172,16 @@ export type TenantUpdateWithoutCatalogsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCatalogsInput = {
@@ -2752,6 +3232,16 @@ export type TenantUncheckedUpdateWithoutCatalogsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProductsInput = {
@@ -2802,6 +3292,16 @@ export type TenantCreateWithoutProductsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProductsInput = {
@@ -2852,6 +3352,16 @@ export type TenantUncheckedCreateWithoutProductsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProductsInput = {
@@ -2918,6 +3428,16 @@ export type TenantUpdateWithoutProductsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProductsInput = {
@@ -2968,6 +3488,16 @@ export type TenantUncheckedUpdateWithoutProductsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProductVariantsInput = {
@@ -3018,6 +3548,16 @@ export type TenantCreateWithoutProductVariantsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProductVariantsInput = {
@@ -3068,6 +3608,16 @@ export type TenantUncheckedCreateWithoutProductVariantsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProductVariantsInput = {
@@ -3134,6 +3684,16 @@ export type TenantUpdateWithoutProductVariantsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProductVariantsInput = {
@@ -3184,6 +3744,16 @@ export type TenantUncheckedUpdateWithoutProductVariantsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCatalogItemsInput = {
@@ -3234,6 +3804,16 @@ export type TenantCreateWithoutCatalogItemsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCatalogItemsInput = {
@@ -3284,6 +3864,16 @@ export type TenantUncheckedCreateWithoutCatalogItemsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCatalogItemsInput = {
@@ -3350,6 +3940,16 @@ export type TenantUpdateWithoutCatalogItemsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCatalogItemsInput = {
@@ -3400,6 +4000,16 @@ export type TenantUncheckedUpdateWithoutCatalogItemsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSubscriptionInput = {
@@ -3450,6 +4060,16 @@ export type TenantCreateWithoutSubscriptionInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSubscriptionInput = {
@@ -3500,6 +4120,16 @@ export type TenantUncheckedCreateWithoutSubscriptionInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSubscriptionInput = {
@@ -3566,6 +4196,16 @@ export type TenantUpdateWithoutSubscriptionInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSubscriptionInput = {
@@ -3616,6 +4256,16 @@ export type TenantUncheckedUpdateWithoutSubscriptionInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutSupportTicketsInput = {
@@ -3666,6 +4316,16 @@ export type TenantCreateWithoutSupportTicketsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutSupportTicketsInput = {
@@ -3716,6 +4376,16 @@ export type TenantUncheckedCreateWithoutSupportTicketsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutSupportTicketsInput = {
@@ -3782,6 +4452,16 @@ export type TenantUpdateWithoutSupportTicketsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutSupportTicketsInput = {
@@ -3832,6 +4512,16 @@ export type TenantUncheckedUpdateWithoutSupportTicketsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMediaAssetsInput = {
@@ -3882,6 +4572,16 @@ export type TenantCreateWithoutMediaAssetsInput = {
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMediaAssetsInput = {
@@ -3932,6 +4632,16 @@ export type TenantUncheckedCreateWithoutMediaAssetsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMediaAssetsInput = {
@@ -3998,6 +4708,16 @@ export type TenantUpdateWithoutMediaAssetsInput = {
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMediaAssetsInput = {
@@ -4048,6 +4768,16 @@ export type TenantUncheckedUpdateWithoutMediaAssetsInput = {
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutWarehousesInput = {
@@ -4098,6 +4828,16 @@ export type TenantCreateWithoutWarehousesInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutWarehousesInput = {
@@ -4148,6 +4888,16 @@ export type TenantUncheckedCreateWithoutWarehousesInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutWarehousesInput = {
@@ -4214,6 +4964,16 @@ export type TenantUpdateWithoutWarehousesInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutWarehousesInput = {
@@ -4264,6 +5024,16 @@ export type TenantUncheckedUpdateWithoutWarehousesInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutStorageLocationsInput = {
@@ -4314,6 +5084,16 @@ export type TenantCreateWithoutStorageLocationsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutStorageLocationsInput = {
@@ -4364,6 +5144,16 @@ export type TenantUncheckedCreateWithoutStorageLocationsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutStorageLocationsInput = {
@@ -4430,6 +5220,16 @@ export type TenantUpdateWithoutStorageLocationsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutStorageLocationsInput = {
@@ -4480,6 +5280,16 @@ export type TenantUncheckedUpdateWithoutStorageLocationsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutInventoryLotsInput = {
@@ -4530,6 +5340,16 @@ export type TenantCreateWithoutInventoryLotsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutInventoryLotsInput = {
@@ -4580,6 +5400,16 @@ export type TenantUncheckedCreateWithoutInventoryLotsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutInventoryLotsInput = {
@@ -4646,6 +5476,16 @@ export type TenantUpdateWithoutInventoryLotsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutInventoryLotsInput = {
@@ -4696,6 +5536,16 @@ export type TenantUncheckedUpdateWithoutInventoryLotsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutStockBalancesInput = {
@@ -4746,6 +5596,16 @@ export type TenantCreateWithoutStockBalancesInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutStockBalancesInput = {
@@ -4796,6 +5656,16 @@ export type TenantUncheckedCreateWithoutStockBalancesInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutStockBalancesInput = {
@@ -4862,6 +5732,16 @@ export type TenantUpdateWithoutStockBalancesInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutStockBalancesInput = {
@@ -4912,6 +5792,16 @@ export type TenantUncheckedUpdateWithoutStockBalancesInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutStockMovementsInput = {
@@ -4962,6 +5852,16 @@ export type TenantCreateWithoutStockMovementsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutStockMovementsInput = {
@@ -5012,6 +5912,16 @@ export type TenantUncheckedCreateWithoutStockMovementsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutStockMovementsInput = {
@@ -5078,6 +5988,16 @@ export type TenantUpdateWithoutStockMovementsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutStockMovementsInput = {
@@ -5128,6 +6048,16 @@ export type TenantUncheckedUpdateWithoutStockMovementsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutInventoryCountSessionsInput = {
@@ -5178,6 +6108,16 @@ export type TenantCreateWithoutInventoryCountSessionsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutInventoryCountSessionsInput = {
@@ -5228,6 +6168,16 @@ export type TenantUncheckedCreateWithoutInventoryCountSessionsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutInventoryCountSessionsInput = {
@@ -5294,6 +6244,16 @@ export type TenantUpdateWithoutInventoryCountSessionsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutInventoryCountSessionsInput = {
@@ -5344,6 +6304,16 @@ export type TenantUncheckedUpdateWithoutInventoryCountSessionsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutInventoryAlertRuleInput = {
@@ -5394,6 +6364,16 @@ export type TenantCreateWithoutInventoryAlertRuleInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutInventoryAlertRuleInput = {
@@ -5444,6 +6424,16 @@ export type TenantUncheckedCreateWithoutInventoryAlertRuleInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutInventoryAlertRuleInput = {
@@ -5510,6 +6500,16 @@ export type TenantUpdateWithoutInventoryAlertRuleInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutInventoryAlertRuleInput = {
@@ -5560,6 +6560,16 @@ export type TenantUncheckedUpdateWithoutInventoryAlertRuleInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutOutboxEventsInput = {
@@ -5610,6 +6620,16 @@ export type TenantCreateWithoutOutboxEventsInput = {
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutOutboxEventsInput = {
@@ -5660,6 +6680,16 @@ export type TenantUncheckedCreateWithoutOutboxEventsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
   modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
   roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutOutboxEventsInput = {
@@ -5726,6 +6756,16 @@ export type TenantUpdateWithoutOutboxEventsInput = {
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutOutboxEventsInput = {
@@ -5776,6 +6816,2576 @@ export type TenantUncheckedUpdateWithoutOutboxEventsInput = {
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
   modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
   roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCustomersInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCustomersInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCustomersInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+}
+
+export type TenantUpsertWithoutCustomersInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCustomersInput, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCustomersInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCustomersInput, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+}
+
+export type TenantUpdateWithoutCustomersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCustomersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCustomerSubjectsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCustomerSubjectsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCustomerSubjectsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedCreateWithoutCustomerSubjectsInput>
+}
+
+export type TenantUpsertWithoutCustomerSubjectsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedUpdateWithoutCustomerSubjectsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedCreateWithoutCustomerSubjectsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCustomerSubjectsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCustomerSubjectsInput, Prisma.TenantUncheckedUpdateWithoutCustomerSubjectsInput>
+}
+
+export type TenantUpdateWithoutCustomerSubjectsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCustomerSubjectsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutResourcesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutResourcesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutResourcesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutResourcesInput, Prisma.TenantUncheckedCreateWithoutResourcesInput>
+}
+
+export type TenantUpsertWithoutResourcesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutResourcesInput, Prisma.TenantUncheckedUpdateWithoutResourcesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutResourcesInput, Prisma.TenantUncheckedCreateWithoutResourcesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutResourcesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutResourcesInput, Prisma.TenantUncheckedUpdateWithoutResourcesInput>
+}
+
+export type TenantUpdateWithoutResourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutResourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutServiceProfilesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutServiceProfilesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutServiceProfilesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutServiceProfilesInput, Prisma.TenantUncheckedCreateWithoutServiceProfilesInput>
+}
+
+export type TenantUpsertWithoutServiceProfilesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutServiceProfilesInput, Prisma.TenantUncheckedUpdateWithoutServiceProfilesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutServiceProfilesInput, Prisma.TenantUncheckedCreateWithoutServiceProfilesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutServiceProfilesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutServiceProfilesInput, Prisma.TenantUncheckedUpdateWithoutServiceProfilesInput>
+}
+
+export type TenantUpdateWithoutServiceProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutServiceProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAppointmentsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAppointmentsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAppointmentsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentsInput, Prisma.TenantUncheckedCreateWithoutAppointmentsInput>
+}
+
+export type TenantUpsertWithoutAppointmentsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAppointmentsInput, Prisma.TenantUncheckedUpdateWithoutAppointmentsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentsInput, Prisma.TenantUncheckedCreateWithoutAppointmentsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAppointmentsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAppointmentsInput, Prisma.TenantUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type TenantUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAppointmentItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAppointmentItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAppointmentItemsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentItemsInput, Prisma.TenantUncheckedCreateWithoutAppointmentItemsInput>
+}
+
+export type TenantUpsertWithoutAppointmentItemsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAppointmentItemsInput, Prisma.TenantUncheckedUpdateWithoutAppointmentItemsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAppointmentItemsInput, Prisma.TenantUncheckedCreateWithoutAppointmentItemsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAppointmentItemsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAppointmentItemsInput, Prisma.TenantUncheckedUpdateWithoutAppointmentItemsInput>
+}
+
+export type TenantUpdateWithoutAppointmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAppointmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAvailabilityRulesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAvailabilityRulesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAvailabilityRulesInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedCreateWithoutAvailabilityRulesInput>
+}
+
+export type TenantUpsertWithoutAvailabilityRulesInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedUpdateWithoutAvailabilityRulesInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedCreateWithoutAvailabilityRulesInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAvailabilityRulesInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAvailabilityRulesInput, Prisma.TenantUncheckedUpdateWithoutAvailabilityRulesInput>
+}
+
+export type TenantUpdateWithoutAvailabilityRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAvailabilityRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutAvailabilityBlocksInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutAvailabilityBlocksInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutAvailabilityBlocksInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedCreateWithoutAvailabilityBlocksInput>
+}
+
+export type TenantUpsertWithoutAvailabilityBlocksInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedUpdateWithoutAvailabilityBlocksInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedCreateWithoutAvailabilityBlocksInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutAvailabilityBlocksInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutAvailabilityBlocksInput, Prisma.TenantUncheckedUpdateWithoutAvailabilityBlocksInput>
+}
+
+export type TenantUpdateWithoutAvailabilityBlocksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutAvailabilityBlocksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutSchedulingSettingsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutSchedulingSettingsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  notificationLogs?: Prisma.NotificationLogUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutSchedulingSettingsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedCreateWithoutSchedulingSettingsInput>
+}
+
+export type TenantUpsertWithoutSchedulingSettingsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedUpdateWithoutSchedulingSettingsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedCreateWithoutSchedulingSettingsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutSchedulingSettingsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutSchedulingSettingsInput, Prisma.TenantUncheckedUpdateWithoutSchedulingSettingsInput>
+}
+
+export type TenantUpdateWithoutSchedulingSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutSchedulingSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  notificationLogs?: Prisma.NotificationLogUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutNotificationLogsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsCreateNestedOneWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutNotificationLogsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  slug: string
+  businessCategory?: string
+  description?: string | null
+  logoUrl?: string | null
+  coverUrl?: string | null
+  shareImageUrl?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  country?: string
+  timezone?: string
+  brandColor?: string
+  accentColor?: string
+  allowTakeout?: boolean
+  allowDelivery?: boolean
+  allowWhatsAppOrdering?: boolean
+  whatsappNumber?: string | null
+  instagramUrl?: string | null
+  facebookUrl?: string | null
+  tiktokUrl?: string | null
+  websiteUrl?: string | null
+  isActive?: boolean
+  onboarding?: boolean
+  catalogs?: Prisma.CatalogUncheckedCreateNestedManyWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutTenantInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutTenantInput
+  storageLocations?: Prisma.StorageLocationUncheckedCreateNestedManyWithoutTenantInput
+  inventoryLots?: Prisma.InventoryLotUncheckedCreateNestedManyWithoutTenantInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutTenantInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutTenantInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedCreateNestedManyWithoutTenantInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedCreateNestedOneWithoutTenantInput
+  outboxEvents?: Prisma.OutboxEventUncheckedCreateNestedManyWithoutTenantInput
+  landingConfig?: Prisma.LandingConfigUncheckedCreateNestedOneWithoutTenantInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedCreateNestedManyWithoutTenantInput
+  subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutTenantInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutTenantInput
+  businessHours?: Prisma.BusinessHourUncheckedCreateNestedManyWithoutTenantInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutTenantInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutTenantInput
+  modules?: Prisma.TenantModuleUncheckedCreateNestedManyWithoutTenantInput
+  roles?: Prisma.TenantRoleUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutTenantInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTenantInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedCreateNestedManyWithoutTenantInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutTenantInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutTenantInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedCreateNestedManyWithoutTenantInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedCreateNestedManyWithoutTenantInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedCreateNestedOneWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutNotificationLogsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutNotificationLogsInput, Prisma.TenantUncheckedCreateWithoutNotificationLogsInput>
+}
+
+export type TenantUpsertWithoutNotificationLogsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutNotificationLogsInput, Prisma.TenantUncheckedUpdateWithoutNotificationLogsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutNotificationLogsInput, Prisma.TenantUncheckedCreateWithoutNotificationLogsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutNotificationLogsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutNotificationLogsInput, Prisma.TenantUncheckedUpdateWithoutNotificationLogsInput>
+}
+
+export type TenantUpdateWithoutNotificationLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUpdateOneWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutNotificationLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  businessCategory?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shareImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  brandColor?: Prisma.StringFieldUpdateOperationsInput | string
+  accentColor?: Prisma.StringFieldUpdateOperationsInput | string
+  allowTakeout?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowWhatsAppOrdering?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tiktokUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  catalogs?: Prisma.CatalogUncheckedUpdateManyWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutTenantNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutTenantNestedInput
+  storageLocations?: Prisma.StorageLocationUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryLots?: Prisma.InventoryLotUncheckedUpdateManyWithoutTenantNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutTenantNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryCountSessions?: Prisma.InventoryCountSessionUncheckedUpdateManyWithoutTenantNestedInput
+  inventoryAlertRule?: Prisma.InventoryAlertRuleUncheckedUpdateOneWithoutTenantNestedInput
+  outboxEvents?: Prisma.OutboxEventUncheckedUpdateManyWithoutTenantNestedInput
+  landingConfig?: Prisma.LandingConfigUncheckedUpdateOneWithoutTenantNestedInput
+  slugHistory?: Prisma.TenantSlugHistoryUncheckedUpdateManyWithoutTenantNestedInput
+  subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutTenantNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutTenantNestedInput
+  businessHours?: Prisma.BusinessHourUncheckedUpdateManyWithoutTenantNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutTenantNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutTenantNestedInput
+  modules?: Prisma.TenantModuleUncheckedUpdateManyWithoutTenantNestedInput
+  roles?: Prisma.TenantRoleUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  customerSubjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutTenantNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutTenantNestedInput
+  serviceProfiles?: Prisma.ServiceProfileUncheckedUpdateManyWithoutTenantNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutTenantNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityRules?: Prisma.AvailabilityRuleUncheckedUpdateManyWithoutTenantNestedInput
+  availabilityBlocks?: Prisma.AvailabilityBlockUncheckedUpdateManyWithoutTenantNestedInput
+  schedulingSettings?: Prisma.SchedulingSettingsUncheckedUpdateOneWithoutTenantNestedInput
 }
 
 
@@ -5802,6 +9412,15 @@ export type TenantCountOutputType = {
   mediaAssets: number
   modules: number
   roles: number
+  customers: number
+  customerSubjects: number
+  resources: number
+  serviceProfiles: number
+  appointments: number
+  appointmentItems: number
+  availabilityRules: number
+  availabilityBlocks: number
+  notificationLogs: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5823,6 +9442,15 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   mediaAssets?: boolean | TenantCountOutputTypeCountMediaAssetsArgs
   modules?: boolean | TenantCountOutputTypeCountModulesArgs
   roles?: boolean | TenantCountOutputTypeCountRolesArgs
+  customers?: boolean | TenantCountOutputTypeCountCustomersArgs
+  customerSubjects?: boolean | TenantCountOutputTypeCountCustomerSubjectsArgs
+  resources?: boolean | TenantCountOutputTypeCountResourcesArgs
+  serviceProfiles?: boolean | TenantCountOutputTypeCountServiceProfilesArgs
+  appointments?: boolean | TenantCountOutputTypeCountAppointmentsArgs
+  appointmentItems?: boolean | TenantCountOutputTypeCountAppointmentItemsArgs
+  availabilityRules?: boolean | TenantCountOutputTypeCountAvailabilityRulesArgs
+  availabilityBlocks?: boolean | TenantCountOutputTypeCountAvailabilityBlocksArgs
+  notificationLogs?: boolean | TenantCountOutputTypeCountNotificationLogsArgs
 }
 
 /**
@@ -5961,6 +9589,69 @@ export type TenantCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.TenantRoleWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCustomersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCustomerSubjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerSubjectWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountResourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResourceWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountServiceProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceProfileWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAppointmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentItemWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAvailabilityRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AvailabilityRuleWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountAvailabilityBlocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AvailabilityBlockWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountNotificationLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationLogWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -6011,6 +9702,16 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   mediaAssets?: boolean | Prisma.Tenant$mediaAssetsArgs<ExtArgs>
   modules?: boolean | Prisma.Tenant$modulesArgs<ExtArgs>
   roles?: boolean | Prisma.Tenant$rolesArgs<ExtArgs>
+  customers?: boolean | Prisma.Tenant$customersArgs<ExtArgs>
+  customerSubjects?: boolean | Prisma.Tenant$customerSubjectsArgs<ExtArgs>
+  resources?: boolean | Prisma.Tenant$resourcesArgs<ExtArgs>
+  serviceProfiles?: boolean | Prisma.Tenant$serviceProfilesArgs<ExtArgs>
+  appointments?: boolean | Prisma.Tenant$appointmentsArgs<ExtArgs>
+  appointmentItems?: boolean | Prisma.Tenant$appointmentItemsArgs<ExtArgs>
+  availabilityRules?: boolean | Prisma.Tenant$availabilityRulesArgs<ExtArgs>
+  availabilityBlocks?: boolean | Prisma.Tenant$availabilityBlocksArgs<ExtArgs>
+  schedulingSettings?: boolean | Prisma.Tenant$schedulingSettingsArgs<ExtArgs>
+  notificationLogs?: boolean | Prisma.Tenant$notificationLogsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -6127,6 +9828,16 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   mediaAssets?: boolean | Prisma.Tenant$mediaAssetsArgs<ExtArgs>
   modules?: boolean | Prisma.Tenant$modulesArgs<ExtArgs>
   roles?: boolean | Prisma.Tenant$rolesArgs<ExtArgs>
+  customers?: boolean | Prisma.Tenant$customersArgs<ExtArgs>
+  customerSubjects?: boolean | Prisma.Tenant$customerSubjectsArgs<ExtArgs>
+  resources?: boolean | Prisma.Tenant$resourcesArgs<ExtArgs>
+  serviceProfiles?: boolean | Prisma.Tenant$serviceProfilesArgs<ExtArgs>
+  appointments?: boolean | Prisma.Tenant$appointmentsArgs<ExtArgs>
+  appointmentItems?: boolean | Prisma.Tenant$appointmentItemsArgs<ExtArgs>
+  availabilityRules?: boolean | Prisma.Tenant$availabilityRulesArgs<ExtArgs>
+  availabilityBlocks?: boolean | Prisma.Tenant$availabilityBlocksArgs<ExtArgs>
+  schedulingSettings?: boolean | Prisma.Tenant$schedulingSettingsArgs<ExtArgs>
+  notificationLogs?: boolean | Prisma.Tenant$notificationLogsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -6156,6 +9867,16 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     mediaAssets: Prisma.$MediaAssetPayload<ExtArgs>[]
     modules: Prisma.$TenantModulePayload<ExtArgs>[]
     roles: Prisma.$TenantRolePayload<ExtArgs>[]
+    customers: Prisma.$CustomerPayload<ExtArgs>[]
+    customerSubjects: Prisma.$CustomerSubjectPayload<ExtArgs>[]
+    resources: Prisma.$ResourcePayload<ExtArgs>[]
+    serviceProfiles: Prisma.$ServiceProfilePayload<ExtArgs>[]
+    appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    appointmentItems: Prisma.$AppointmentItemPayload<ExtArgs>[]
+    availabilityRules: Prisma.$AvailabilityRulePayload<ExtArgs>[]
+    availabilityBlocks: Prisma.$AvailabilityBlockPayload<ExtArgs>[]
+    schedulingSettings: Prisma.$SchedulingSettingsPayload<ExtArgs> | null
+    notificationLogs: Prisma.$NotificationLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6603,6 +10324,16 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   mediaAssets<T extends Prisma.Tenant$mediaAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$mediaAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   modules<T extends Prisma.Tenant$modulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$modulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantModulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roles<T extends Prisma.Tenant$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customers<T extends Prisma.Tenant$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customerSubjects<T extends Prisma.Tenant$customerSubjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$customerSubjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerSubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resources<T extends Prisma.Tenant$resourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$resourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serviceProfiles<T extends Prisma.Tenant$serviceProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$serviceProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  appointments<T extends Prisma.Tenant$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  appointmentItems<T extends Prisma.Tenant$appointmentItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$appointmentItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  availabilityRules<T extends Prisma.Tenant$availabilityRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$availabilityRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvailabilityRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  availabilityBlocks<T extends Prisma.Tenant$availabilityBlocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$availabilityBlocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvailabilityBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  schedulingSettings<T extends Prisma.Tenant$schedulingSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$schedulingSettingsArgs<ExtArgs>>): Prisma.Prisma__SchedulingSettingsClient<runtime.Types.Result.GetResult<Prisma.$SchedulingSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  notificationLogs<T extends Prisma.Tenant$notificationLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$notificationLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7538,6 +11269,241 @@ export type Tenant$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.TenantRoleScalarFieldEnum | Prisma.TenantRoleScalarFieldEnum[]
+}
+
+/**
+ * Tenant.customers
+ */
+export type Tenant$customersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Customer
+   */
+  select?: Prisma.CustomerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Customer
+   */
+  omit?: Prisma.CustomerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerInclude<ExtArgs> | null
+  where?: Prisma.CustomerWhereInput
+  orderBy?: Prisma.CustomerOrderByWithRelationInput | Prisma.CustomerOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerScalarFieldEnum | Prisma.CustomerScalarFieldEnum[]
+}
+
+/**
+ * Tenant.customerSubjects
+ */
+export type Tenant$customerSubjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerSubject
+   */
+  select?: Prisma.CustomerSubjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerSubject
+   */
+  omit?: Prisma.CustomerSubjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerSubjectInclude<ExtArgs> | null
+  where?: Prisma.CustomerSubjectWhereInput
+  orderBy?: Prisma.CustomerSubjectOrderByWithRelationInput | Prisma.CustomerSubjectOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerSubjectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerSubjectScalarFieldEnum | Prisma.CustomerSubjectScalarFieldEnum[]
+}
+
+/**
+ * Tenant.resources
+ */
+export type Tenant$resourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Resource
+   */
+  select?: Prisma.ResourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Resource
+   */
+  omit?: Prisma.ResourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResourceInclude<ExtArgs> | null
+  where?: Prisma.ResourceWhereInput
+  orderBy?: Prisma.ResourceOrderByWithRelationInput | Prisma.ResourceOrderByWithRelationInput[]
+  cursor?: Prisma.ResourceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResourceScalarFieldEnum | Prisma.ResourceScalarFieldEnum[]
+}
+
+/**
+ * Tenant.serviceProfiles
+ */
+export type Tenant$serviceProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceProfile
+   */
+  select?: Prisma.ServiceProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceProfile
+   */
+  omit?: Prisma.ServiceProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceProfileInclude<ExtArgs> | null
+  where?: Prisma.ServiceProfileWhereInput
+  orderBy?: Prisma.ServiceProfileOrderByWithRelationInput | Prisma.ServiceProfileOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceProfileScalarFieldEnum | Prisma.ServiceProfileScalarFieldEnum[]
+}
+
+/**
+ * Tenant.appointments
+ */
+export type Tenant$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Appointment
+   */
+  select?: Prisma.AppointmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Appointment
+   */
+  omit?: Prisma.AppointmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentInclude<ExtArgs> | null
+  where?: Prisma.AppointmentWhereInput
+  orderBy?: Prisma.AppointmentOrderByWithRelationInput | Prisma.AppointmentOrderByWithRelationInput[]
+  cursor?: Prisma.AppointmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Tenant.appointmentItems
+ */
+export type Tenant$appointmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppointmentItem
+   */
+  select?: Prisma.AppointmentItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppointmentItem
+   */
+  omit?: Prisma.AppointmentItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentItemInclude<ExtArgs> | null
+  where?: Prisma.AppointmentItemWhereInput
+  orderBy?: Prisma.AppointmentItemOrderByWithRelationInput | Prisma.AppointmentItemOrderByWithRelationInput[]
+  cursor?: Prisma.AppointmentItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppointmentItemScalarFieldEnum | Prisma.AppointmentItemScalarFieldEnum[]
+}
+
+/**
+ * Tenant.availabilityRules
+ */
+export type Tenant$availabilityRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AvailabilityRule
+   */
+  select?: Prisma.AvailabilityRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AvailabilityRule
+   */
+  omit?: Prisma.AvailabilityRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AvailabilityRuleInclude<ExtArgs> | null
+  where?: Prisma.AvailabilityRuleWhereInput
+  orderBy?: Prisma.AvailabilityRuleOrderByWithRelationInput | Prisma.AvailabilityRuleOrderByWithRelationInput[]
+  cursor?: Prisma.AvailabilityRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AvailabilityRuleScalarFieldEnum | Prisma.AvailabilityRuleScalarFieldEnum[]
+}
+
+/**
+ * Tenant.availabilityBlocks
+ */
+export type Tenant$availabilityBlocksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AvailabilityBlock
+   */
+  select?: Prisma.AvailabilityBlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AvailabilityBlock
+   */
+  omit?: Prisma.AvailabilityBlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AvailabilityBlockInclude<ExtArgs> | null
+  where?: Prisma.AvailabilityBlockWhereInput
+  orderBy?: Prisma.AvailabilityBlockOrderByWithRelationInput | Prisma.AvailabilityBlockOrderByWithRelationInput[]
+  cursor?: Prisma.AvailabilityBlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AvailabilityBlockScalarFieldEnum | Prisma.AvailabilityBlockScalarFieldEnum[]
+}
+
+/**
+ * Tenant.schedulingSettings
+ */
+export type Tenant$schedulingSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SchedulingSettings
+   */
+  select?: Prisma.SchedulingSettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SchedulingSettings
+   */
+  omit?: Prisma.SchedulingSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SchedulingSettingsInclude<ExtArgs> | null
+  where?: Prisma.SchedulingSettingsWhereInput
+}
+
+/**
+ * Tenant.notificationLogs
+ */
+export type Tenant$notificationLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationLog
+   */
+  select?: Prisma.NotificationLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationLog
+   */
+  omit?: Prisma.NotificationLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationLogInclude<ExtArgs> | null
+  where?: Prisma.NotificationLogWhereInput
+  orderBy?: Prisma.NotificationLogOrderByWithRelationInput | Prisma.NotificationLogOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationLogScalarFieldEnum | Prisma.NotificationLogScalarFieldEnum[]
 }
 
 /**

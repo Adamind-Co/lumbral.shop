@@ -95,6 +95,16 @@ model Tenant {
   mediaAssets           MediaAsset[]
   modules               TenantModule[]
   roles                 TenantRole[]
+  customers             Customer[]
+  customerSubjects      CustomerSubject[]
+  resources             Resource[]
+  serviceProfiles       ServiceProfile[]
+  appointments          Appointment[]
+  appointmentItems      AppointmentItem[]
+  availabilityRules     AvailabilityRule[]
+  availabilityBlocks    AvailabilityBlock[]
+  schedulingSettings    SchedulingSettings?
+  notificationLogs      NotificationLog[]
 
   @@index([isActive, createdAt(sort: Desc)])
 }
@@ -365,6 +375,8 @@ model Product {
   variants     ProductVariant[]
   catalogItems CatalogItem[]
   optionGroups ProductOptionGroup[]
+  serviceProfile   ServiceProfile?
+  appointmentItems AppointmentItem[]
 
   @@unique([tenantId, internalCode])
   @@index([tenantId, status, deletedAt])
@@ -893,4 +905,264 @@ model OutboxEvent {
 
   @@index([status, createdAt])
   @@index([tenantId, createdAt])
+}
+
+// ─── CUSTOMERS (CRM-LITE) ─────────────────────────────────────────────────────
+
+/// End customer of a store (pet owner, patient, client). Identified by phone within a store.
+model Customer {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name       String
+  /// Digits only, with country code (573001234567)
+  phone      String
+  email      String?
+  documentId String?
+  notes      String?
+  tags       String[] @default([])
+  /// Customer accepts appointment reminders by WhatsApp
+  whatsappOptIn Boolean @default(true)
+  source     String   @default("INTERNAL") // INTERNAL | PUBLIC_BOOKING | IMPORT
+  deletedAt  DateTime?
+
+  subjects     CustomerSubject[]
+  appointments Appointment[]
+
+  @@unique([tenantId, phone])
+  @@index([tenantId, deletedAt, name])
+}
+
+/// What the service is performed on: a pet in pet stores. Niche fields live in attributesJson
+/// (schema per kind in lib/modules/customers/domain/subject-profiles.ts).
+model CustomerSubject {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  kind           String  @default("PET")
+  name           String
+  attributesJson Json?
+  notes          String?
+  photoUrl       String?
+  isActive       Boolean @default(true)
+
+  appointments Appointment[]
+
+  @@index([tenantId, customerId])
+}
+
+// ─── SCHEDULING ───────────────────────────────────────────────────────────────
+// Instants are timestamptz (UTC). Recurring rules are local wall-clock strings in Tenant.timezone.
+
+/// Who or what an appointment occupies (groomer, room, equipment). Every store has at least one.
+model Resource {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name      String
+  kind      String  @default("STAFF") // STAFF | ROOM | EQUIPMENT
+  color     String  @default("#0F3D24")
+  userId    String?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  appointments       Appointment[]
+  availabilityRules  AvailabilityRule[]
+  availabilityBlocks AvailabilityBlock[]
+
+  @@index([tenantId, isActive, sortOrder])
+}
+
+/// Scheduling data of a product of type SERVICE.
+model ServiceProfile {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  durationMin     Int     @default(60)
+  bufferAfterMin  Int     @default(0)
+  bookableOnline  Boolean @default(true)
+  /// Resource ids allowed to perform it; empty = any active resource
+  resourceIds     String[] @default([])
+  /// { [variantId]: durationMin } overrides (e.g. small / large dog)
+  variantDurationsJson Json?
+
+  @@index([tenantId])
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  subjectId String?
+  subject   CustomerSubject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+
+  status String @default("CONFIRMED") // PENDING | CONFIRMED | COMPLETED | CANCELLED | NO_SHOW
+  source String @default("INTERNAL") // INTERNAL | PUBLIC
+
+  customerNotes String?
+  internalNotes String?
+  totalPrice    Decimal @default(0) @db.Decimal(14, 2)
+
+  /// Unguessable token for the customer's manage link (cancel)
+  publicToken String @unique
+
+  createdByUserId String?
+  cancelledAt     DateTime? @db.Timestamptz(3)
+  cancelReason    String?
+
+  items AppointmentItem[]
+
+  @@index([tenantId, startsAt])
+  @@index([tenantId, resourceId, startsAt])
+  @@index([tenantId, customerId])
+  @@index([tenantId, status, startsAt])
+}
+
+model AppointmentItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId String?
+
+  /// Snapshot at booking time
+  name        String
+  durationMin Int     @default(0)
+  unitPrice   Decimal @default(0) @db.Decimal(14, 2)
+  quantity    Int     @default(1)
+
+  @@index([tenantId, appointmentId])
+}
+
+/// Weekly working hours. resourceId null = store-wide default for resources without their own rules.
+model AvailabilityRule {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  resourceId String?
+  resource   Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  dayOfWeek Int // 0 = Sunday .. 6 = Saturday
+  startTime String // "08:00" local
+  endTime   String // "12:00" local
+
+  @@index([tenantId, resourceId])
+}
+
+/// Blocked time (holiday, vacation, lunch on one day). resourceId null = whole store.
+model AvailabilityBlock {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  resourceId String?
+  resource   Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+  reason   String?
+
+  @@index([tenantId, startsAt])
+}
+
+model SchedulingSettings {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  /// INTERNAL = only the team books; PUBLIC = customers book from the store page
+  bookingMode        String @default("INTERNAL") // INTERNAL | PUBLIC
+  /// PUBLIC bookings: INSTANT confirms, REQUEST waits for approval
+  publicConfirmation String @default("REQUEST") // INSTANT | REQUEST
+  slotStepMin        Int    @default(30)
+  minNoticeMinutes   Int    @default(120)
+  maxAdvanceDays     Int    @default(30)
+  publicNote         String?
+
+  /// Reminder to each customer about their appointment
+  customerReminder String @default("DAY_BEFORE") // NONE | DAY_BEFORE | SAME_DAY
+  /// Morning summary for the business
+  businessDigest   String @default("NEXT_DAY") // NONE | TODAY | NEXT_DAY (daily) | WEEK (Mondays, Mon-Sun)
+  /// Local hour (0-23) at which reminders and digest go out
+  reminderHour     Int    @default(8)
+  /// Where the business digest is sent; falls back to Tenant.whatsappNumber
+  digestPhone      String?
+  /// What services are performed on: "PET" shows pet files; null = the customer themself
+  subjectKind      String?
+}
+
+/// Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).
+model NotificationLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  channel       String  @default("WHATSAPP")
+  kind          String // CUSTOMER_REMINDER | BUSINESS_DIGEST
+  /// Unique per message intent, e.g. "reminder:<appointmentId>:<localDate>"
+  dedupeKey     String  @unique
+  appointmentId String?
+  recipient     String
+  status        String  @default("PENDING") // PENDING | SENT | FAILED | SKIPPED
+  attempts      Int     @default(0)
+  error         String?
+  sentAt        DateTime? @db.Timestamptz(3)
+
+  @@index([tenantId, createdAt])
+  @@index([status, createdAt])
 }
