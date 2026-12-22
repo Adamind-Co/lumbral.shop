@@ -31,6 +31,7 @@ import styles from "./agenda.module.css";
 import { TimeGrid, dayHeader, type GridBlock, type GridColumn } from "./TimeGrid";
 import { NewAppointmentDrawer } from "./NewAppointmentDrawer";
 import { AppointmentDrawer } from "./AppointmentDrawer";
+import { PendingDrawer } from "./PendingDrawer";
 
 export interface AgendaInitialData {
   storeName: string;
@@ -47,6 +48,8 @@ export interface AgendaInitialData {
   initialFrom: DateKey;
   initialTo: DateKey;
   appointments: AppointmentView[];
+  /** Upcoming requests waiting for approval */
+  pending: AppointmentView[];
   blocks: GridBlock[];
   startHour: number;
   endHour: number;
@@ -87,6 +90,9 @@ function AgendaInner(props: AgendaInitialData) {
   const [blocks, setBlocks] = useState<GridBlock[]>(props.blocks);
   const [loaded, setLoaded] = useState<{ from: DateKey; to: DateKey }>({ from: props.initialFrom, to: props.initialTo });
   const [selected, setSelected] = useState<AppointmentView | null>(null);
+  const [pending, setPending] = useState<AppointmentView[]>(props.pending);
+  const [showPending, setShowPending] = useState(false);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ day: DateKey; time: string | null; resourceId: string | null } | null>(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -98,8 +104,11 @@ function AgendaInner(props: AgendaInitialData) {
   const range = useMemo(() => rangeFor(view, anchor), [view, anchor]);
 
   // Load when the visible range leaves what we have
+  const rangeKey = `${range.from}:${range.to}`;
+  const inLoaded = range.from >= loaded.from && range.to <= loaded.to;
+  const loading = !inLoaded && failedKey !== rangeKey;
   useEffect(() => {
-    if (range.from >= loaded.from && range.to <= loaded.to) return;
+    if (inLoaded || failedKey === rangeKey) return;
     const from = startOfWeek(range.from);
     const to = addDays(startOfWeek(range.to), 6);
     let cancelled = false;
@@ -107,6 +116,7 @@ function AgendaInner(props: AgendaInitialData) {
       if (cancelled) return;
       if (!res.success) {
         toast.error(res.message);
+        setFailedKey(rangeKey);
         return;
       }
       setAppointments(res.data.appointments);
@@ -116,7 +126,7 @@ function AgendaInner(props: AgendaInitialData) {
     return () => {
       cancelled = true;
     };
-  }, [range.from, range.to, loaded.from, loaded.to]);
+  }, [range.from, range.to, inLoaded, failedKey, rangeKey]);
 
   const step = view === "day" ? 1 : 7;
   const go = (dir: -1 | 1) => setAnchor((a) => addDays(a, dir * step));
@@ -165,6 +175,7 @@ function AgendaInner(props: AgendaInitialData) {
         top: formatInZone(date, { weekday: "short" }, timeZone).replace(".", ""),
         main: formatInZone(date, { day: "numeric" }, timeZone),
         isToday: d === today,
+        mainIsDate: true,
         onHeaderClick: () => {
           setAnchor(d);
           setView("day");
@@ -206,9 +217,13 @@ function AgendaInner(props: AgendaInitialData) {
       },
     });
   };
-  const pendingCount = visible.filter((a) => a.status === "PENDING").length;
 
   const upsert = (appointment: AppointmentView) => {
+    setPending((prev) => {
+      const rest = prev.filter((a) => a.id !== appointment.id);
+      if (appointment.status !== "PENDING") return rest;
+      return [...rest, appointment].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    });
     setAppointments((prev) => {
       const idx = prev.findIndex((a) => a.id === appointment.id);
       if (idx === -1) return [...prev, appointment];
@@ -242,12 +257,20 @@ function AgendaInner(props: AgendaInitialData) {
         <div>
           <h1 className={ui.title}>Agenda</h1>
           <p className={`${ui.subtitle} ${ui.num}`} aria-live="polite">
-            {activeCount === 0
-              ? view === "day"
-                ? "Sin citas este día"
-                : "Sin citas esta semana"
-              : `${activeCount} cita${activeCount === 1 ? "" : "s"}${pendingCount ? ` · ${pendingCount} por confirmar` : ""}`}
+            {loading
+              ? "Cargando…"
+              : activeCount === 0
+                ? view === "day"
+                  ? "Sin citas este día"
+                  : "Sin citas esta semana"
+                : `${activeCount} cita${activeCount === 1 ? "" : "s"} ${view === "day" ? "este día" : "esta semana"}`}
           </p>
+          {pending.length > 0 && (
+            <button type="button" className={styles.pendingChip} onClick={() => setShowPending(true)}>
+              <span className={styles.pendingDot} aria-hidden="true" />
+              {pending.length} por confirmar
+            </button>
+          )}
         </div>
         <div className={ui.headerActions}>
           <ThemeToggle />
@@ -308,30 +331,76 @@ function AgendaInner(props: AgendaInitialData) {
         </div>
       )}
 
-      {view === "list" ? (
-        <AgendaList
-          days={range.days}
-          appointments={visible}
-          resources={resources}
-          timeZone={timeZone}
-          today={today}
-          onSelect={setSelected}
-        />
+      {failedKey === rangeKey && !inLoaded ? (
+        <div className={ui.card}>
+          <div className={ui.empty}>
+            No se pudo cargar la agenda.
+            <button type="button" className={ui.btn} onClick={() => setFailedKey(null)}>
+              Reintentar
+            </button>
+          </div>
+        </div>
+      ) : view === "list" ? (
+        loading ? (
+          <div className={styles.listSkeleton} aria-busy="true" aria-label="Cargando citas">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={styles.skeletonBar} style={{ height: 56 }} />
+            ))}
+          </div>
+        ) : (
+          <AgendaList
+            days={range.days}
+            appointments={visible}
+            resources={resources}
+            timeZone={timeZone}
+            today={today}
+            onSelect={setSelected}
+          />
+        )
       ) : (
-        <TimeGrid
-          columns={columns}
-          appointments={visible}
-          blocks={blocks}
-          resources={resources}
+        <div className={styles.gridShell} aria-busy={loading}>
+          <TimeGrid
+            columns={columns}
+            appointments={loading ? [] : visible}
+            blocks={loading ? [] : blocks}
+            resources={resources}
+            timeZone={timeZone}
+            startHour={props.startHour}
+            endHour={props.endHour}
+            openWindows={openWindows}
+            canManage={canManage && !loading}
+            now={now}
+            onSelect={setSelected}
+            onCreateAt={(day, minutes, resourceId) => setCreating({ day, time: minutesToTime(minutes), resourceId })}
+            onMove={onMove}
+          />
+          {loading && (
+            <div className={styles.skeletonOverlay} style={{ ["--cols" as string]: columns.length }} aria-hidden="true">
+              {columns.map((c) => (
+                <div key={c.key} className={styles.skeletonCol}>
+                  <div className={styles.skeletonBar} />
+                  <div className={styles.skeletonBar} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {showPending && (
+        <PendingDrawer
+          pending={pending}
           timeZone={timeZone}
-          startHour={props.startHour}
-          endHour={props.endHour}
-          openWindows={openWindows}
           canManage={canManage}
-          now={now}
-          onSelect={setSelected}
-          onCreateAt={(day, minutes, resourceId) => setCreating({ day, time: minutesToTime(minutes), resourceId })}
-          onMove={onMove}
+          onClose={() => setShowPending(false)}
+          onOpen={(appointment) => {
+            setShowPending(false);
+            setSelected(appointment);
+          }}
+          onConfirmed={(appointment) => {
+            upsert(appointment);
+            if (pending.length <= 1) setShowPending(false);
+          }}
         />
       )}
 

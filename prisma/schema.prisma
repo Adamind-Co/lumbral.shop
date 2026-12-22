@@ -1141,6 +1141,11 @@ model SchedulingSettings {
   digestPhone      String?
   /// What services are performed on: "PET" shows pet files; null = the customer themself
   subjectKind      String?
+
+  /// Instant WhatsApp messages to the customer (need the whatsapp module)
+  notifyOnRequest Boolean @default(true) // booking received, waiting for approval
+  notifyOnConfirm Boolean @default(true) // appointment confirmed
+  notifyOnCancel  Boolean @default(false) // the store cancelled it
 }
 
 /// Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).

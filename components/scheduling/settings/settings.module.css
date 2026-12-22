@@ -223,6 +223,44 @@
   z-index: 4;
 }
 
+/* Appears only with unsaved changes */
+.saveBar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: saveBarIn 180ms var(--sc-ease);
+}
+
+.saveBarActions {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes saveBarIn {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveBar {
+    animation: none;
+  }
+}
+
 @media (max-width: 720px) {
   .hoursRow {
     grid-template-columns: 1fr;
@@ -233,7 +271,16 @@
     grid-template-columns: 40px 1fr;
   }
 
-  .stickySave {
+  .stickySave,
+  .saveBar {
     bottom: 84px;
+  }
+
+  .saveBarActions {
+    width: 100%;
+  }
+
+  .saveBarActions > * {
+    flex: 1;
   }
 }

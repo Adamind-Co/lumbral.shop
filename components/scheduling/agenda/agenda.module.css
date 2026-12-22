@@ -92,6 +92,16 @@ button.headCell:focus-visible {
   font-weight: 600;
 }
 
+.todayCircle {
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sc-primary);
+  color: var(--sc-primary-fg) !important;
+}
+
 .dot {
   width: 8px;
   height: 8px;
@@ -396,4 +406,154 @@ button.headCell:focus-visible {
   .gridScroll {
     max-height: calc(100vh - 220px);
   }
+}
+
+/* ─── Loading ───────────────────────────────────────────────────────────── */
+
+.gridShell {
+  position: relative;
+}
+
+.skeletonOverlay {
+  position: absolute;
+  inset: 56px 0 0 56px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 7), 1fr);
+  gap: 8px;
+  padding: 24px 8px;
+  pointer-events: none;
+}
+
+.skeletonCol {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.skeletonBar {
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--sc-surface-alt) 0%, var(--sc-surface-hover) 50%, var(--sc-surface-alt) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeletonCol:nth-child(even) .skeletonBar:first-child {
+  margin-top: 64px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBar {
+    animation: none;
+  }
+}
+
+/* ─── Pending requests ──────────────────────────────────────────────────── */
+
+.pendingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--sc-warning) 30%, transparent);
+  border-radius: 999px;
+  background: var(--sc-warning-soft);
+  color: var(--sc-warning);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms var(--sc-ease), transform 80ms var(--sc-ease);
+}
+
+.pendingChip:hover {
+  background: color-mix(in srgb, var(--sc-warning) 16%, var(--sc-surface));
+}
+
+.pendingChip:active {
+  transform: scale(0.97);
+}
+
+.pendingChip:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 2px;
+}
+
+.pendingDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.pendingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pendingItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+}
+
+.pendingMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pendingMain:hover .listTitle,
+.pendingMain:hover > span:nth-child(2) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pendingMain:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.pendingWhen {
+  display: flex;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sc-text-2);
+}
+
+.listSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

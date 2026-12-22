@@ -10,7 +10,7 @@
 import "dotenv/config";
 import { prisma, pgPool } from "@/lib/prisma";
 import { LoggingGateway, type WhatsAppGateway } from "@/lib/modules/whatsapp/gateway";
-import { WahaGateway } from "@/lib/modules/whatsapp/waha.gateway";
+import { whatsappGatewayFromEnv } from "@/lib/modules/whatsapp/factory";
 import { runRemindersJob } from "./reminders.job";
 
 function arg(name: string): string | null {
@@ -20,13 +20,9 @@ function arg(name: string): string | null {
 
 function buildGateway(dryRun: boolean): WhatsAppGateway {
   if (dryRun) return new LoggingGateway();
-  const baseUrl = process.env.WAHA_URL?.trim();
-  if (!baseUrl) throw new Error("Falta WAHA_URL (ej. http://waha.railway.internal:3000)");
-  return new WahaGateway({
-    baseUrl,
-    apiKey: process.env.WAHA_API_KEY?.trim() || undefined,
-    session: process.env.WAHA_SESSION?.trim() || "default",
-  });
+  const gateway = whatsappGatewayFromEnv();
+  if (!gateway) throw new Error("Falta WAHA_URL (ej. http://waha.railway.internal:3000)");
+  return gateway;
 }
 
 async function main(): Promise<number> {

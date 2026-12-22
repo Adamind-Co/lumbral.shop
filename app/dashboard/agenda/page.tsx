@@ -32,6 +32,7 @@ export default async function DashboardAgendaPage() {
       initialFrom={data.initialFrom}
       initialTo={data.initialTo}
       appointments={data.appointments}
+      pending={data.pending}
       blocks={data.blocks}
       startHour={data.startHour}
       endHour={data.endHour}

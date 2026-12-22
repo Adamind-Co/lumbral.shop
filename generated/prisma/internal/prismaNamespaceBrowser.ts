@@ -888,7 +888,10 @@ export const SchedulingSettingsScalarFieldEnum = {
   businessDigest: 'businessDigest',
   reminderHour: 'reminderHour',
   digestPhone: 'digestPhone',
-  subjectKind: 'subjectKind'
+  subjectKind: 'subjectKind',
+  notifyOnRequest: 'notifyOnRequest',
+  notifyOnConfirm: 'notifyOnConfirm',
+  notifyOnCancel: 'notifyOnCancel'
 } as const
 
 export type SchedulingSettingsScalarFieldEnum = (typeof SchedulingSettingsScalarFieldEnum)[keyof typeof SchedulingSettingsScalarFieldEnum]

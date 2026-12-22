@@ -56,6 +56,9 @@ export type SchedulingSettingsMinAggregateOutputType = {
   reminderHour: number | null
   digestPhone: string | null
   subjectKind: string | null
+  notifyOnRequest: boolean | null
+  notifyOnConfirm: boolean | null
+  notifyOnCancel: boolean | null
 }
 
 export type SchedulingSettingsMaxAggregateOutputType = {
@@ -74,6 +77,9 @@ export type SchedulingSettingsMaxAggregateOutputType = {
   reminderHour: number | null
   digestPhone: string | null
   subjectKind: string | null
+  notifyOnRequest: boolean | null
+  notifyOnConfirm: boolean | null
+  notifyOnCancel: boolean | null
 }
 
 export type SchedulingSettingsCountAggregateOutputType = {
@@ -92,6 +98,9 @@ export type SchedulingSettingsCountAggregateOutputType = {
   reminderHour: number
   digestPhone: number
   subjectKind: number
+  notifyOnRequest: number
+  notifyOnConfirm: number
+  notifyOnCancel: number
   _all: number
 }
 
@@ -126,6 +135,9 @@ export type SchedulingSettingsMinAggregateInputType = {
   reminderHour?: true
   digestPhone?: true
   subjectKind?: true
+  notifyOnRequest?: true
+  notifyOnConfirm?: true
+  notifyOnCancel?: true
 }
 
 export type SchedulingSettingsMaxAggregateInputType = {
@@ -144,6 +156,9 @@ export type SchedulingSettingsMaxAggregateInputType = {
   reminderHour?: true
   digestPhone?: true
   subjectKind?: true
+  notifyOnRequest?: true
+  notifyOnConfirm?: true
+  notifyOnCancel?: true
 }
 
 export type SchedulingSettingsCountAggregateInputType = {
@@ -162,6 +177,9 @@ export type SchedulingSettingsCountAggregateInputType = {
   reminderHour?: true
   digestPhone?: true
   subjectKind?: true
+  notifyOnRequest?: true
+  notifyOnConfirm?: true
+  notifyOnCancel?: true
   _all?: true
 }
 
@@ -267,6 +285,9 @@ export type SchedulingSettingsGroupByOutputType = {
   reminderHour: number
   digestPhone: string | null
   subjectKind: string | null
+  notifyOnRequest: boolean
+  notifyOnConfirm: boolean
+  notifyOnCancel: boolean
   _count: SchedulingSettingsCountAggregateOutputType | null
   _avg: SchedulingSettingsAvgAggregateOutputType | null
   _sum: SchedulingSettingsSumAggregateOutputType | null
@@ -308,6 +329,9 @@ export type SchedulingSettingsWhereInput = {
   reminderHour?: Prisma.IntFilter<"SchedulingSettings"> | number
   digestPhone?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
   subjectKind?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
+  notifyOnRequest?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  notifyOnConfirm?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  notifyOnCancel?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }
 
@@ -327,6 +351,9 @@ export type SchedulingSettingsOrderByWithRelationInput = {
   reminderHour?: Prisma.SortOrder
   digestPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   subjectKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  notifyOnRequest?: Prisma.SortOrder
+  notifyOnConfirm?: Prisma.SortOrder
+  notifyOnCancel?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
 }
 
@@ -349,6 +376,9 @@ export type SchedulingSettingsWhereUniqueInput = Prisma.AtLeast<{
   reminderHour?: Prisma.IntFilter<"SchedulingSettings"> | number
   digestPhone?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
   subjectKind?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
+  notifyOnRequest?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  notifyOnConfirm?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  notifyOnCancel?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }, "id" | "tenantId">
 
@@ -368,6 +398,9 @@ export type SchedulingSettingsOrderByWithAggregationInput = {
   reminderHour?: Prisma.SortOrder
   digestPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   subjectKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  notifyOnRequest?: Prisma.SortOrder
+  notifyOnConfirm?: Prisma.SortOrder
+  notifyOnCancel?: Prisma.SortOrder
   _count?: Prisma.SchedulingSettingsCountOrderByAggregateInput
   _avg?: Prisma.SchedulingSettingsAvgOrderByAggregateInput
   _max?: Prisma.SchedulingSettingsMaxOrderByAggregateInput
@@ -394,6 +427,9 @@ export type SchedulingSettingsScalarWhereWithAggregatesInput = {
   reminderHour?: Prisma.IntWithAggregatesFilter<"SchedulingSettings"> | number
   digestPhone?: Prisma.StringNullableWithAggregatesFilter<"SchedulingSettings"> | string | null
   subjectKind?: Prisma.StringNullableWithAggregatesFilter<"SchedulingSettings"> | string | null
+  notifyOnRequest?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
+  notifyOnConfirm?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
+  notifyOnCancel?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
 }
 
 export type SchedulingSettingsCreateInput = {
@@ -411,6 +447,9 @@ export type SchedulingSettingsCreateInput = {
   reminderHour?: number
   digestPhone?: string | null
   subjectKind?: string | null
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
   tenant: Prisma.TenantCreateNestedOneWithoutSchedulingSettingsInput
 }
 
@@ -430,6 +469,9 @@ export type SchedulingSettingsUncheckedCreateInput = {
   reminderHour?: number
   digestPhone?: string | null
   subjectKind?: string | null
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
 }
 
 export type SchedulingSettingsUpdateInput = {
@@ -447,6 +489,9 @@ export type SchedulingSettingsUpdateInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tenant?: Prisma.TenantUpdateOneRequiredWithoutSchedulingSettingsNestedInput
 }
 
@@ -466,6 +511,9 @@ export type SchedulingSettingsUncheckedUpdateInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SchedulingSettingsCreateManyInput = {
@@ -484,6 +532,9 @@ export type SchedulingSettingsCreateManyInput = {
   reminderHour?: number
   digestPhone?: string | null
   subjectKind?: string | null
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
 }
 
 export type SchedulingSettingsUpdateManyMutationInput = {
@@ -501,6 +552,9 @@ export type SchedulingSettingsUpdateManyMutationInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SchedulingSettingsUncheckedUpdateManyInput = {
@@ -519,6 +573,9 @@ export type SchedulingSettingsUncheckedUpdateManyInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SchedulingSettingsNullableScalarRelationFilter = {
@@ -542,6 +599,9 @@ export type SchedulingSettingsCountOrderByAggregateInput = {
   reminderHour?: Prisma.SortOrder
   digestPhone?: Prisma.SortOrder
   subjectKind?: Prisma.SortOrder
+  notifyOnRequest?: Prisma.SortOrder
+  notifyOnConfirm?: Prisma.SortOrder
+  notifyOnCancel?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsAvgOrderByAggregateInput = {
@@ -567,6 +627,9 @@ export type SchedulingSettingsMaxOrderByAggregateInput = {
   reminderHour?: Prisma.SortOrder
   digestPhone?: Prisma.SortOrder
   subjectKind?: Prisma.SortOrder
+  notifyOnRequest?: Prisma.SortOrder
+  notifyOnConfirm?: Prisma.SortOrder
+  notifyOnCancel?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsMinOrderByAggregateInput = {
@@ -585,6 +648,9 @@ export type SchedulingSettingsMinOrderByAggregateInput = {
   reminderHour?: Prisma.SortOrder
   digestPhone?: Prisma.SortOrder
   subjectKind?: Prisma.SortOrder
+  notifyOnRequest?: Prisma.SortOrder
+  notifyOnConfirm?: Prisma.SortOrder
+  notifyOnCancel?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsSumOrderByAggregateInput = {
@@ -641,6 +707,9 @@ export type SchedulingSettingsCreateWithoutTenantInput = {
   reminderHour?: number
   digestPhone?: string | null
   subjectKind?: string | null
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
 }
 
 export type SchedulingSettingsUncheckedCreateWithoutTenantInput = {
@@ -658,6 +727,9 @@ export type SchedulingSettingsUncheckedCreateWithoutTenantInput = {
   reminderHour?: number
   digestPhone?: string | null
   subjectKind?: string | null
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
 }
 
 export type SchedulingSettingsCreateOrConnectWithoutTenantInput = {
@@ -691,6 +763,9 @@ export type SchedulingSettingsUpdateWithoutTenantInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SchedulingSettingsUncheckedUpdateWithoutTenantInput = {
@@ -708,6 +783,9 @@ export type SchedulingSettingsUncheckedUpdateWithoutTenantInput = {
   reminderHour?: Prisma.IntFieldUpdateOperationsInput | number
   digestPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -728,6 +806,9 @@ export type SchedulingSettingsSelect<ExtArgs extends runtime.Types.Extensions.In
   reminderHour?: boolean
   digestPhone?: boolean
   subjectKind?: boolean
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -747,6 +828,9 @@ export type SchedulingSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.
   reminderHour?: boolean
   digestPhone?: boolean
   subjectKind?: boolean
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -766,6 +850,9 @@ export type SchedulingSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.
   reminderHour?: boolean
   digestPhone?: boolean
   subjectKind?: boolean
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -785,9 +872,12 @@ export type SchedulingSettingsSelectScalar = {
   reminderHour?: boolean
   digestPhone?: boolean
   subjectKind?: boolean
+  notifyOnRequest?: boolean
+  notifyOnConfirm?: boolean
+  notifyOnCancel?: boolean
 }
 
-export type SchedulingSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "bookingMode" | "publicConfirmation" | "slotStepMin" | "minNoticeMinutes" | "maxAdvanceDays" | "publicNote" | "customerReminder" | "businessDigest" | "reminderHour" | "digestPhone" | "subjectKind", ExtArgs["result"]["schedulingSettings"]>
+export type SchedulingSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "bookingMode" | "publicConfirmation" | "slotStepMin" | "minNoticeMinutes" | "maxAdvanceDays" | "publicNote" | "customerReminder" | "businessDigest" | "reminderHour" | "digestPhone" | "subjectKind" | "notifyOnRequest" | "notifyOnConfirm" | "notifyOnCancel", ExtArgs["result"]["schedulingSettings"]>
 export type SchedulingSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -840,6 +930,12 @@ export type $SchedulingSettingsPayload<ExtArgs extends runtime.Types.Extensions.
      * What services are performed on: "PET" shows pet files; null = the customer themself
      */
     subjectKind: string | null
+    /**
+     * Instant WhatsApp messages to the customer (need the whatsapp module)
+     */
+    notifyOnRequest: boolean
+    notifyOnConfirm: boolean
+    notifyOnCancel: boolean
   }, ExtArgs["result"]["schedulingSettings"]>
   composites: {}
 }
@@ -1279,6 +1375,9 @@ export interface SchedulingSettingsFieldRefs {
   readonly reminderHour: Prisma.FieldRef<"SchedulingSettings", 'Int'>
   readonly digestPhone: Prisma.FieldRef<"SchedulingSettings", 'String'>
   readonly subjectKind: Prisma.FieldRef<"SchedulingSettings", 'String'>
+  readonly notifyOnRequest: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
+  readonly notifyOnConfirm: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
+  readonly notifyOnCancel: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
 }
     
 

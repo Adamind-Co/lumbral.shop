@@ -37,6 +37,12 @@ interface Props {
 
 type Step = "service" | "time" | "details" | "done";
 
+const STEPS: { id: Exclude<Step, "done">; label: string }[] = [
+  { id: "service", label: "Servicio" },
+  { id: "time", label: "Día y hora" },
+  { id: "details", label: "Tus datos" },
+];
+
 function readableOn(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return "#ffffff";
@@ -194,6 +200,26 @@ export function PublicBookingClient(props: Props) {
         </header>
 
         <div className={styles.panel}>
+          {step !== "done" && (
+            <ol className={styles.steps} aria-label="Pasos de la reserva">
+              {STEPS.map((st, i) => {
+                const current = STEPS.findIndex((x) => x.id === step);
+                return (
+                  <li
+                    key={st.id}
+                    className={styles.stepItem}
+                    data-state={i < current ? "done" : i === current ? "current" : "next"}
+                    aria-current={i === current ? "step" : undefined}
+                  >
+                    <span className={styles.stepNum} aria-hidden="true">
+                      {i < current ? <Check size={12} strokeWidth={3} /> : i + 1}
+                    </span>
+                    {st.label}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
           {step === "service" && (
             <section className={ui.section} aria-labelledby="pb-service">
               <h2 id="pb-service" className={styles.stepTitle}>
@@ -320,9 +346,11 @@ export function PublicBookingClient(props: Props) {
                 ))
               )}
               {error && <p className={styles.error}>{error}</p>}
-              <button type="button" className={ui.btnPrimary} disabled={!slot} onClick={() => setStep("details")}>
-                Continuar
-              </button>
+              <div className={styles.stickyAction}>
+                <button type="button" className={ui.btnPrimary} disabled={!slot} onClick={() => setStep("details")}>
+                  {slot ? `Continuar con las ${formatTimeLabel(new Date(slot), timeZone)}` : "Elige una hora"}
+                </button>
+              </div>
             </section>
           )}
 
@@ -371,9 +399,11 @@ export function PublicBookingClient(props: Props) {
                   {error}
                 </p>
               )}
-              <button type="submit" className={ui.btnPrimary} disabled={isPending}>
-                {isPending ? "Reservando…" : props.confirmation === "REQUEST" ? "Solicitar cita" : "Confirmar cita"}
-              </button>
+              <div className={styles.stickyAction}>
+                <button type="submit" className={ui.btnPrimary} disabled={isPending}>
+                  {isPending ? "Reservando…" : props.confirmation === "REQUEST" ? "Solicitar cita" : "Confirmar cita"}
+                </button>
+              </div>
             </form>
           )}
 

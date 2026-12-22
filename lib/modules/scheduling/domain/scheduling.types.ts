@@ -29,6 +29,9 @@ export interface SchedulingSettingsData {
   businessDigest: BusinessDigestMode;
   reminderHour: number;
   digestPhone: string | null;
+  notifyOnRequest: boolean;
+  notifyOnConfirm: boolean;
+  notifyOnCancel: boolean;
 }
 
 export const DEFAULT_SCHEDULING_SETTINGS: SchedulingSettingsData = {
@@ -42,6 +45,9 @@ export const DEFAULT_SCHEDULING_SETTINGS: SchedulingSettingsData = {
   businessDigest: "NEXT_DAY",
   reminderHour: 8,
   digestPhone: null,
+  notifyOnRequest: true,
+  notifyOnConfirm: true,
+  notifyOnCancel: false,
 };
 
 /** Weekly window in local wall-clock time. */

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyAppointmentEvent } from "@/lib/modules/scheduling/notifications";
 import { resolveSubjectLabel } from "@/lib/modules/scheduling/agenda-data";
 import { revalidateTenantAccessCache, revalidateTenantCache } from "@/lib/cache";
 import { requireTenantPermission } from "@/lib/access/server";
@@ -64,7 +66,7 @@ export async function getAgendaRangeAction(from: string, to: string): Promise<
     const tenantId = guard.session.tenantId;
     const range = localDaysRange(from, to, await tenantTimeZone(tenantId));
     const [appointments, blocks] = await Promise.all([
-      schedulingRepository.listAppointments(tenantId, range, { includeCancelled: true }),
+      schedulingRepository.listAppointments(tenantId, range),
       schedulingRepository.listBlocks(tenantId, range),
     ]);
     return {
@@ -202,8 +204,18 @@ export async function setAppointmentStatusAction(
     if (!APPOINTMENT_STATUSES.includes(status as AppointmentStatus)) {
       throw new SchedulingDomainError("Estado inválido");
     }
-    const appointment = await schedulingService.setStatus(guard.session.tenantId, id, status as AppointmentStatus, reason);
+    const tenantId = guard.session.tenantId;
+    const previous = await schedulingRepository.getAppointmentStatus(tenantId, id);
+    const appointment = await schedulingService.setStatus(tenantId, id, status as AppointmentStatus, reason);
     revalidateAgenda();
+    // Tell the customer when a request is approved or the store cancels (per store settings)
+    const event =
+      previous === "PENDING" && status === "CONFIRMED"
+        ? "CONFIRMED"
+        : status === "CANCELLED" && (previous === "PENDING" || previous === "CONFIRMED")
+          ? "CANCELLED"
+          : null;
+    if (event) after(() => notifyAppointmentEvent(tenantId, id, event));
     return { success: true, data: appointment };
   } catch (error) {
     return fail(error, "No se pudo actualizar la cita");
@@ -258,6 +270,9 @@ export async function saveSchedulingSettingsAction(
       businessDigest: pickEnum(input.businessDigest, ["NONE", "TODAY", "NEXT_DAY", "WEEK"] as const, current.businessDigest),
       reminderHour: clampInt(input.reminderHour, 5, 21, current.reminderHour),
       digestPhone,
+      notifyOnRequest: typeof input.notifyOnRequest === "boolean" ? input.notifyOnRequest : current.notifyOnRequest,
+      notifyOnConfirm: typeof input.notifyOnConfirm === "boolean" ? input.notifyOnConfirm : current.notifyOnConfirm,
+      notifyOnCancel: typeof input.notifyOnCancel === "boolean" ? input.notifyOnCancel : current.notifyOnCancel,
       subjectKind:
         input.subjectKind === undefined ? current.subjectKind : input.subjectKind === "PET" ? "PET" : null,
     });

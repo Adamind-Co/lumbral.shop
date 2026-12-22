@@ -71,6 +71,29 @@ npm run worker:reminders -- --force --tenant <id>     # send a store's batch now
 > implementation (WAHA Plus multi-session or Evolution API), chosen per store. The job only depends
 > on the interface in `lib/modules/whatsapp/gateway.ts`.
 
+### Instant messages (sent by the web app, not by this worker)
+
+Booking events send one short WhatsApp to the customer right away, from the Next.js server
+using `after()`, so the booking response never waits on WhatsApp
+(`lib/modules/scheduling/notifications.ts`):
+
+| Event | When | Store setting (Agenda → Configurar → WhatsApp) |
+|---|---|---|
+| Request received | Online booking that awaits approval | "Cuando reserva en línea…" (on by default) |
+| Confirmed | The store approves a request, or an online booking confirms itself | "Cuando confirmas su cita" (on by default) |
+| Cancelled | The store cancels the appointment | "Cuando cancelas su cita" (off by default) |
+
+The same rules apply as for reminders: both modules enabled, the customer accepted WhatsApp, and
+one `NotificationLog` row per event. Appointments created from the panel do not send a message
+when created.
+
+The **web service** therefore needs the same `WAHA_URL`, `WAHA_API_KEY` and `WAHA_SESSION`
+variables as the cron service. When `WAHA_URL` is empty, nothing is sent and nothing fails.
+
+> Session name: WAHA Core accepts only the `default` session. A custom name such as
+> `adamind_test` needs WAHA Plus, or a Core build that allows it. If WAHA answers 422 or 404 for
+> the session, check this first.
+
 ### What to watch
 
 - Exit code 1 means some messages failed or WAHA was disconnected. Check the run logs. Phone numbers

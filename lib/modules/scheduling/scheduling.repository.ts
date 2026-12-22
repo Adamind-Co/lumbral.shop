@@ -75,6 +75,9 @@ function toSettings(row: Record<string, unknown> | null): SchedulingSettingsData
     businessDigest: pick("businessDigest"),
     reminderHour: pick("reminderHour"),
     digestPhone: (row.digestPhone as string | null) ?? null,
+    notifyOnRequest: pick("notifyOnRequest"),
+    notifyOnConfirm: pick("notifyOnConfirm"),
+    notifyOnCancel: pick("notifyOnCancel"),
   };
 }
 
@@ -341,6 +344,19 @@ export const schedulingRepository = {
         },
         select: APPOINTMENT_SELECT,
         orderBy: { startsAt: "asc" },
+      })
+    );
+    return rows.map(toAppointmentView);
+  },
+
+  /** Upcoming requests waiting for the store's approval, soonest first. */
+  async listUpcomingPending(tenantId: string, now: Date, take = 50): Promise<AppointmentView[]> {
+    const rows = await withTenant(tenantId, (tx) =>
+      tx.appointment.findMany({
+        where: { tenantId, status: "PENDING", endsAt: { gt: now } },
+        select: APPOINTMENT_SELECT,
+        orderBy: { startsAt: "asc" },
+        take,
       })
     );
     return rows.map(toAppointmentView);

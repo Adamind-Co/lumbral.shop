@@ -21,6 +21,8 @@ export interface GridColumn {
   main: string;
   color?: string;
   isToday?: boolean;
+  /** `main` is a day number: today gets the filled circle */
+  mainIsDate?: boolean;
   /** Clicking the header switches to this day */
   onHeaderClick?: () => void;
 }
@@ -252,7 +254,7 @@ export function TimeGrid({
             const content = (
               <>
                 <span className={styles.headTop}>{col.top}</span>
-                <span className={styles.headMain}>
+                <span className={`${styles.headMain} ${col.isToday && col.mainIsDate ? styles.todayCircle : ""}`}>
                   {col.color && <span className={styles.dot} style={{ background: col.color }} aria-hidden="true" />}
                   {col.main}
                 </span>

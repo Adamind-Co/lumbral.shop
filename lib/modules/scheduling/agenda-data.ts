@@ -27,9 +27,10 @@ export async function loadAgendaData(tenantId: string, now = new Date()) {
   const from = startOfWeek(today);
   const to = addDays(from, 6);
   const range = localDaysRange(from, to, timeZone);
-  const [appointments, blocks] = await Promise.all([
-    schedulingRepository.listAppointments(tenantId, range, { includeCancelled: true }),
+  const [appointments, blocks, pending] = await Promise.all([
+    schedulingRepository.listAppointments(tenantId, range),
     schedulingRepository.listBlocks(tenantId, range),
+    schedulingRepository.listUpcomingPending(tenantId, now),
   ]);
 
   const windowsByResource: Record<string, WeeklyWindow[]> = {};
@@ -61,6 +62,7 @@ export async function loadAgendaData(tenantId: string, now = new Date()) {
     initialFrom: from,
     initialTo: to,
     appointments,
+    pending,
     blocks: blocks.map((b) => ({ ...b, startsAt: b.startsAt.toISOString(), endsAt: b.endsAt.toISOString() })),
     startHour,
     endHour,

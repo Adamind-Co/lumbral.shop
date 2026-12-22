@@ -15,10 +15,11 @@ import {
 import type { CustomerDTO, CustomerListItem, SubjectDTO } from "@/lib/modules/customers/customer.repository";
 import { describeSubject, type SubjectProfile } from "@/lib/modules/customers/domain/subject-profiles";
 import { APPOINTMENT_STATUS_LABELS, type AppointmentStatus } from "@/lib/modules/scheduling/domain/scheduling.types";
-import { formatDateKeyLong, formatTimeLabel, toDateKey } from "@/lib/time/zoned";
-import { SchedulingShell, ThemeToggle } from "../SchedulingShell";
+import { formatDateKeyLong, formatInZone, formatTimeLabel, toDateKey } from "@/lib/time/zoned";
+import { SchedulingShell } from "../SchedulingShell";
 import { Drawer } from "../Drawer";
 import ui from "../scheduling.module.css";
+import styles from "./customers.module.css";
 
 interface Props {
   items: CustomerListItem[];
@@ -27,6 +28,16 @@ interface Props {
   profile: SubjectProfile | null;
   timeZone: string;
   canManage: boolean;
+}
+
+const AVATAR_TONES = ["#4F46E5", "#0284C7", "#0D9488", "#D97706", "#E11D48", "#16A34A", "#475569"];
+
+/** Stable tone per customer, so the same person always has the same avatar color. */
+function avatarStyle(seed: string): React.CSSProperties {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  const tone = AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
+  return { background: `color-mix(in srgb, ${tone} 12%, var(--sc-surface))`, color: tone };
 }
 
 function initials(name: string) {
@@ -73,7 +84,6 @@ function CustomersInner({ items, total, query, profile, timeZone, canManage }: P
           </p>
         </div>
         <div className={ui.headerActions}>
-          <ThemeToggle />
           {canManage && (
             <button type="button" className={ui.btnPrimary} onClick={() => setCreating(true)}>
               <Plus size={16} aria-hidden="true" /> Nuevo cliente
@@ -108,7 +118,7 @@ function CustomersInner({ items, total, query, profile, timeZone, canManage }: P
         <div className={ui.list}>
           {items.map((c) => (
             <button key={c.id} type="button" className={ui.listRow} onClick={() => setOpenId(c.id)}>
-              <span className={ui.avatar} aria-hidden="true">
+              <span className={ui.avatar} style={avatarStyle(c.id)} aria-hidden="true">
                 {initials(c.name)}
               </span>
               <span className={ui.listMain}>
@@ -118,12 +128,24 @@ function CustomersInner({ items, total, query, profile, timeZone, canManage }: P
                   {c.subjects.length > 0 && ` · ${c.subjects.map((s) => s.name).join(", ")}`}
                 </span>
               </span>
-              <span className={`${ui.listMeta} ${ui.num}`} style={{ textAlign: "right" }}>
-                {c.nextAppointmentAt
-                  ? `Próxima: ${formatDateKeyLong(toDateKey(new Date(c.nextAppointmentAt), timeZone)).split(", ")[1]}`
-                  : c.appointmentsCount
-                    ? `${c.appointmentsCount} cita${c.appointmentsCount === 1 ? "" : "s"}`
-                    : ""}
+              <span className={styles.nextCol}>
+                {c.nextAppointmentAt ? (
+                  <>
+                    <span className={styles.nextValue}>
+                      {formatInZone(new Date(c.nextAppointmentAt), { day: "numeric", month: "short" }, timeZone).replace(".", "")}
+                      {" · "}
+                      {formatTimeLabel(new Date(c.nextAppointmentAt), timeZone)}
+                    </span>
+                    <span className={styles.nextLabel}>Próxima cita</span>
+                  </>
+                ) : c.appointmentsCount ? (
+                  <>
+                    <span className={styles.nextValue}>{c.appointmentsCount}</span>
+                    <span className={styles.nextLabel}>{c.appointmentsCount === 1 ? "cita" : "citas"}</span>
+                  </>
+                ) : (
+                  <span className={styles.nextLabel}>Sin citas</span>
+                )}
               </span>
             </button>
           ))}
@@ -364,7 +386,7 @@ function CustomerDetailDrawer({
       ) : (
         <>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span className={ui.avatar} aria-hidden="true">
+            <span className={ui.avatar} style={avatarStyle(c.id)} aria-hidden="true">
               {initials(c.name)}
             </span>
             <div className={ui.listMain}>

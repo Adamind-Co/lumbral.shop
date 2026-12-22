@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Plus, Trash2 } from "lucide-react";
@@ -20,7 +20,7 @@ import type {
   ServiceOption,
   WeeklyWindow,
 } from "@/lib/modules/scheduling/domain/scheduling.types";
-import { SchedulingShell, ThemeToggle } from "../SchedulingShell";
+import { SchedulingShell } from "../SchedulingShell";
 import ui from "../scheduling.module.css";
 import styles from "./settings.module.css";
 import { WeeklyHoursEditor } from "./WeeklyHoursEditor";
@@ -48,7 +48,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "blocks", label: "Bloqueos" },
   { id: "services", label: "Servicios" },
   { id: "team", label: "Equipo" },
-  { id: "reminders", label: "Recordatorios" },
+  { id: "reminders", label: "WhatsApp" },
 ];
 
 export function AgendaSettingsClient(props: AgendaSettingsProps) {
@@ -61,6 +61,25 @@ export function AgendaSettingsClient(props: AgendaSettingsProps) {
 
 function SettingsInner(props: AgendaSettingsProps) {
   const [tab, setTab] = useState<Tab>("booking");
+  const [dirty, setDirty] = useState(false);
+
+  // Leaving the page with unsaved changes asks the browser to confirm
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const openTab = (next: Tab) => {
+    if (next === tab) return;
+    if (dirty) {
+      toast.warning("Guarda o descarta los cambios antes de cambiar de sección");
+      return;
+    }
+    setTab(next);
+  };
+
   return (
     <div className={ui.pageNarrow}>
       <header className={ui.pageHeader}>
@@ -68,11 +87,8 @@ function SettingsInner(props: AgendaSettingsProps) {
           <Link href="/dashboard/agenda" className={ui.iconBtnGhost} aria-label="Volver a la agenda">
             <ArrowLeft size={18} />
           </Link>
-          <div>
-            <h1 className={ui.title}>Configurar agenda</h1>
-          </div>
+          <h1 className={ui.title}>Configurar agenda</h1>
         </div>
-        <ThemeToggle />
       </header>
 
       <div className={styles.tabs} role="tablist" aria-label="Secciones">
@@ -85,7 +101,7 @@ function SettingsInner(props: AgendaSettingsProps) {
             aria-selected={tab === t.id}
             aria-controls={`panel-${t.id}`}
             className={styles.tab}
-            onClick={() => setTab(t.id)}
+            onClick={() => openTab(t.id)}
           >
             {t.label}
           </button>
@@ -93,12 +109,51 @@ function SettingsInner(props: AgendaSettingsProps) {
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === "booking" && <BookingSection {...props} />}
-        {tab === "hours" && <HoursSection {...props} />}
+        {tab === "booking" && <BookingSection {...props} onDirty={setDirty} />}
+        {tab === "hours" && <HoursSection {...props} onDirty={setDirty} />}
         {tab === "blocks" && <BlocksSection {...props} />}
         {tab === "services" && <ServicesSection {...props} />}
         {tab === "team" && <TeamSection {...props} />}
-        {tab === "reminders" && <RemindersSection {...props} />}
+        {tab === "reminders" && <RemindersSection {...props} onDirty={setDirty} />}
+      </div>
+    </div>
+  );
+}
+
+type DirtyProps = { onDirty: (dirty: boolean) => void };
+
+/** Draft state with a saved baseline, so the save bar shows only real changes. */
+function useDraft<T extends object>(initial: T, onDirty: (dirty: boolean) => void) {
+  const [baseline, setBaseline] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+  useEffect(() => () => onDirty(false), [onDirty]);
+  return {
+    draft,
+    dirty,
+    set: <K extends keyof T>(key: K, value: T[K]) => setDraft((d) => ({ ...d, [key]: value })),
+    discard: () => setDraft(baseline),
+    commit: () => setBaseline(draft),
+    reset: (value: T) => {
+      setBaseline(value);
+      setDraft(value);
+    },
+  };
+}
+
+function SaveBar({ dirty, pending, onSave, onDiscard }: { dirty: boolean; pending: boolean; onSave: () => void; onDiscard: () => void }) {
+  if (!dirty) return null;
+  return (
+    <div className={styles.saveBar} role="region" aria-label="Cambios sin guardar">
+      <span>Tienes cambios sin guardar</span>
+      <div className={styles.saveBarActions}>
+        <button type="button" className={ui.btnGhost} onClick={onDiscard} disabled={pending}>
+          Descartar
+        </button>
+        <button type="button" className={ui.btnPrimary} onClick={onSave} disabled={pending}>
+          {pending ? "Guardando…" : "Guardar cambios"}
+        </button>
       </div>
     </div>
   );
@@ -133,15 +188,21 @@ const NOTICE_OPTIONS = [
   { value: 2880, label: "2 días" },
 ];
 
-function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
-  const [mode, setMode] = useState(settings.bookingMode);
-  const [confirmation, setConfirmation] = useState(settings.publicConfirmation);
-  const [notice, setNotice] = useState(settings.minNoticeMinutes);
-  const [advance, setAdvance] = useState(settings.maxAdvanceDays);
-  const [step, setStep] = useState(settings.slotStepMin);
-  const [note, setNote] = useState(settings.publicNote ?? "");
-  const [isPet, setIsPet] = useState(settings.subjectKind === "PET");
+function BookingSection({ settings, publicUrl, onDirty }: AgendaSettingsProps & DirtyProps) {
+  const { draft, set, dirty, discard, commit } = useDraft(
+    {
+      mode: settings.bookingMode,
+      confirmation: settings.publicConfirmation,
+      notice: settings.minNoticeMinutes,
+      advance: settings.maxAdvanceDays,
+      step: settings.slotStepMin,
+      note: settings.publicNote ?? "",
+      isPet: settings.subjectKind === "PET",
+    },
+    onDirty
+  );
   const { isPending, save } = useSave();
+  const { mode, confirmation, notice, advance, step, note, isPet } = draft;
 
   return (
     <div className={ui.card} style={{ marginTop: 16 }}>
@@ -149,14 +210,14 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
         <h2 className={ui.cardTitle}>¿Quién agenda?</h2>
         <div className={styles.optionCards} role="radiogroup" aria-label="Modo de reserva">
           <label className={styles.optionCard}>
-            <input type="radio" name="mode" checked={mode === "INTERNAL"} onChange={() => setMode("INTERNAL")} />
+            <input type="radio" name="mode" checked={mode === "INTERNAL"} onChange={() => set("mode", "INTERNAL")} />
             <span>
               <span className={styles.optionTitle}>Solo mi equipo</span>
               <span className={styles.optionDesc}>Las citas se crean desde el panel. Tus clientes siguen escribiendo por WhatsApp.</span>
             </span>
           </label>
           <label className={styles.optionCard}>
-            <input type="radio" name="mode" checked={mode === "PUBLIC"} onChange={() => setMode("PUBLIC")} />
+            <input type="radio" name="mode" checked={mode === "PUBLIC"} onChange={() => set("mode", "PUBLIC")} />
             <span>
               <span className={styles.optionTitle}>También mis clientes</span>
               <span className={styles.optionDesc}>Reservan en tu página eligiendo servicio, día y hora libre.</span>
@@ -185,14 +246,14 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
             <span className={ui.label}>Cuando un cliente reserva</span>
             <div className={styles.optionCards} role="radiogroup" aria-label="Confirmación">
               <label className={styles.optionCard}>
-                <input type="radio" name="confirm" checked={confirmation === "REQUEST"} onChange={() => setConfirmation("REQUEST")} />
+                <input type="radio" name="confirm" checked={confirmation === "REQUEST"} onChange={() => set("confirmation", "REQUEST")} />
                 <span>
                   <span className={styles.optionTitle}>Yo la apruebo</span>
                   <span className={styles.optionDesc}>Queda «por confirmar» y aparece en tu agenda para aprobarla.</span>
                 </span>
               </label>
               <label className={styles.optionCard}>
-                <input type="radio" name="confirm" checked={confirmation === "INSTANT"} onChange={() => setConfirmation("INSTANT")} />
+                <input type="radio" name="confirm" checked={confirmation === "INSTANT"} onChange={() => set("confirmation", "INSTANT")} />
                 <span>
                   <span className={styles.optionTitle}>Se confirma sola</span>
                   <span className={styles.optionDesc}>Si la hora está libre, queda confirmada de inmediato.</span>
@@ -204,7 +265,7 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
           <div className={ui.row}>
             <label className={ui.field}>
               <span className={ui.label}>Anticipación mínima</span>
-              <select className={ui.select} value={notice} onChange={(e) => setNotice(Number(e.target.value))}>
+              <select className={ui.select} value={notice} onChange={(e) => set("notice", Number(e.target.value))}>
                 {NOTICE_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -214,7 +275,7 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
             </label>
             <label className={ui.field}>
               <span className={ui.label}>Reservas hasta</span>
-              <select className={ui.select} value={advance} onChange={(e) => setAdvance(Number(e.target.value))}>
+              <select className={ui.select} value={advance} onChange={(e) => set("advance", Number(e.target.value))}>
                 {[7, 14, 21, 30, 60, 90].map((d) => (
                   <option key={d} value={d}>
                     {d} días adelante
@@ -230,7 +291,7 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
               className={ui.textarea}
               value={note}
               maxLength={300}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => set("note", e.target.value)}
               placeholder="Ej. Llega 10 minutos antes. Si tu mascota es nerviosa, cuéntanos."
             />
           </label>
@@ -239,7 +300,7 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
 
       <label className={ui.field}>
         <span className={ui.label}>Intervalo entre horas</span>
-        <select className={ui.select} value={step} onChange={(e) => setStep(Number(e.target.value))} style={{ maxWidth: 240 }}>
+        <select className={ui.select} value={step} onChange={(e) => set("step", Number(e.target.value))} style={{ maxWidth: 240 }}>
           {[15, 20, 30, 45, 60].map((m) => (
             <option key={m} value={m}>
               Cada {m} minutos
@@ -250,7 +311,7 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
       </label>
 
       <label className={ui.checkRow}>
-        <input type="checkbox" checked={isPet} onChange={(e) => setIsPet(e.target.checked)} />
+        <input type="checkbox" checked={isPet} onChange={(e) => set("isPet", e.target.checked)} />
         <span>
           Atiendo mascotas
           <span className={ui.hint} style={{ display: "block" }}>
@@ -259,13 +320,13 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
         </span>
       </label>
 
-      <div className={styles.stickySave}>
-        <button
-          type="button"
-          className={ui.btnPrimary}
-          disabled={isPending}
-          onClick={() =>
-            save(() =>
+      <SaveBar
+        dirty={dirty}
+        pending={isPending}
+        onDiscard={discard}
+        onSave={() =>
+          save(
+            () =>
               saveSchedulingSettingsAction({
                 bookingMode: mode,
                 publicConfirmation: confirmation,
@@ -274,24 +335,23 @@ function BookingSection({ settings, publicUrl }: AgendaSettingsProps) {
                 slotStepMin: step,
                 publicNote: note,
                 subjectKind: isPet ? "PET" : null,
-              })
-            )
-          }
-        >
-          {isPending ? "Guardando…" : "Guardar"}
-        </button>
-      </div>
+              }),
+            "Cambios guardados",
+            commit
+          )
+        }
+      />
     </div>
   );
 }
 
 // ─── Hours ───────────────────────────────────────────────────────────────────
 
-function HoursSection({ storeRules, businessHours, resources, rulesByResource }: AgendaSettingsProps) {
+function HoursSection({ storeRules, businessHours, resources, rulesByResource, onDirty }: AgendaSettingsProps & DirtyProps) {
   const [target, setTarget] = useState<string>("store");
   const initialFor = (key: string) =>
     key === "store" ? (storeRules.length ? storeRules : businessHours) : rulesByResource[key] ?? [];
-  const [windows, setWindows] = useState<WeeklyWindow[]>(initialFor("store"));
+  const { draft, set, dirty, discard, commit, reset } = useDraft({ windows: initialFor("store") }, onDirty);
   const { isPending, save } = useSave();
   const resourceTarget = target !== "store";
 
@@ -314,9 +374,11 @@ function HoursSection({ storeRules, businessHours, resources, rulesByResource }:
           <select
             className={ui.select}
             value={target}
+            disabled={dirty}
+            title={dirty ? "Guarda o descarta los cambios primero" : undefined}
             onChange={(e) => {
               setTarget(e.target.value);
-              setWindows(initialFor(e.target.value));
+              reset({ windows: initialFor(e.target.value) });
             }}
           >
             <option value="store">Horario general</option>
@@ -333,18 +395,14 @@ function HoursSection({ storeRules, businessHours, resources, rulesByResource }:
         <p className={ui.hint}>Mostrando el horario de tu tienda. Al guardar quedará como horario de la agenda.</p>
       )}
 
-      <WeeklyHoursEditor value={windows} onChange={setWindows} />
+      <WeeklyHoursEditor value={draft.windows} onChange={(windows) => set("windows", windows)} />
 
-      <div className={styles.stickySave}>
-        <button
-          type="button"
-          className={ui.btnPrimary}
-          disabled={isPending}
-          onClick={() => save(() => saveAvailabilityRulesAction(resourceTarget ? target : null, windows), "Horario guardado")}
-        >
-          {isPending ? "Guardando…" : "Guardar horario"}
-        </button>
-      </div>
+      <SaveBar
+        dirty={dirty}
+        pending={isPending}
+        onDiscard={discard}
+        onSave={() => save(() => saveAvailabilityRulesAction(resourceTarget ? target : null, draft.windows), "Horario guardado", commit)}
+      />
     </div>
   );
 }
@@ -670,86 +728,133 @@ function ResourceEditor({ resource, onDone }: { resource: ResourceSummary | null
 
 // ─── Reminders ───────────────────────────────────────────────────────────────
 
-function RemindersSection({ settings, whatsappEnabled, storeWhatsapp }: AgendaSettingsProps) {
-  const [customerReminder, setCustomerReminder] = useState(settings.customerReminder);
-  const [digest, setDigest] = useState(settings.businessDigest);
-  const [hour, setHour] = useState(settings.reminderHour);
-  const [digestPhone, setDigestPhone] = useState(settings.digestPhone ?? "");
+function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }: AgendaSettingsProps & DirtyProps) {
+  const { draft, set, dirty, discard, commit } = useDraft(
+    {
+      notifyOnRequest: settings.notifyOnRequest,
+      notifyOnConfirm: settings.notifyOnConfirm,
+      notifyOnCancel: settings.notifyOnCancel,
+      customerReminder: settings.customerReminder,
+      digest: settings.businessDigest,
+      hour: settings.reminderHour,
+      digestPhone: settings.digestPhone ?? "",
+    },
+    onDirty
+  );
   const { isPending, save } = useSave();
 
   return (
-    <div className={ui.card} style={{ marginTop: 16 }}>
-      <div>
-        <h2 className={ui.cardTitle}>Recordatorios por WhatsApp</h2>
-        <p className={ui.subtitle}>Se envían una vez al día, a la hora que elijas (hora de Colombia).</p>
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
       {!whatsappEnabled && (
         <p className={styles.notice}>
-          Los recordatorios automáticos aún no están activos para tu tienda. Puedes dejarlos configurados; empezarán a
+          Los mensajes automáticos aún no están activos para tu tienda. Puedes dejarlos configurados; empezarán a
           enviarse cuando se active el módulo de WhatsApp.
         </p>
       )}
-      <div className={ui.row}>
-        <label className={ui.field}>
-          <span className={ui.label}>A cada cliente</span>
-          <select className={ui.select} value={customerReminder} onChange={(e) => setCustomerReminder(e.target.value as typeof customerReminder)}>
-            <option value="DAY_BEFORE">El día anterior a su cita</option>
-            <option value="SAME_DAY">El mismo día de la cita</option>
-            <option value="NONE">No enviar</option>
-          </select>
+
+      <div className={ui.card}>
+        <div>
+          <h2 className={ui.cardTitle}>Mensajes al instante</h2>
+          <p className={ui.subtitle}>Tu cliente recibe un WhatsApp corto en cada paso de su cita.</p>
+        </div>
+        <label className={ui.checkRow}>
+          <input type="checkbox" checked={draft.notifyOnRequest} onChange={(e) => set("notifyOnRequest", e.target.checked)} />
+          <span>
+            Cuando reserva en línea y la cita queda por confirmar
+            <span className={ui.hint} style={{ display: "block" }}>
+              «Recibimos tu solicitud… te escribimos apenas la confirmemos».
+            </span>
+          </span>
         </label>
-        <label className={ui.field}>
-          <span className={ui.label}>Resumen para el negocio</span>
-          <select className={ui.select} value={digest} onChange={(e) => setDigest(e.target.value as typeof digest)}>
-            <option value="NEXT_DAY">Cada día, las citas de mañana</option>
-            <option value="TODAY">Cada día, las citas de hoy</option>
-            <option value="WEEK">Los lunes, las citas de la semana</option>
-            <option value="NONE">No enviar</option>
-          </select>
+        <label className={ui.checkRow}>
+          <input type="checkbox" checked={draft.notifyOnConfirm} onChange={(e) => set("notifyOnConfirm", e.target.checked)} />
+          <span>
+            Cuando confirmas su cita
+            <span className={ui.hint} style={{ display: "block" }}>
+              También al reservar, si las citas en línea se confirman solas.
+            </span>
+          </span>
         </label>
-      </div>
-      <div className={ui.row}>
-        <label className={ui.field}>
-          <span className={ui.label}>Hora de envío</span>
-          <select className={ui.select} value={hour} onChange={(e) => setHour(Number(e.target.value))}>
-            {Array.from({ length: 17 }, (_, i) => i + 5).map((h) => (
-              <option key={h} value={h}>
-                {h === 12 ? "12:00 m." : h < 12 ? `${h}:00 a. m.` : `${h - 12}:00 p. m.`}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={ui.field}>
-          <span className={ui.label}>WhatsApp para el resumen</span>
-          <input
-            className={ui.input}
-            inputMode="tel"
-            value={digestPhone}
-            onChange={(e) => setDigestPhone(e.target.value)}
-            placeholder={storeWhatsapp ? `+${storeWhatsapp} (el de la tienda)` : "300 123 4567"}
-          />
+        <label className={ui.checkRow}>
+          <input type="checkbox" checked={draft.notifyOnCancel} onChange={(e) => set("notifyOnCancel", e.target.checked)} />
+          <span>Cuando cancelas su cita</span>
         </label>
       </div>
-      <p className={ui.hint}>Solo reciben recordatorio los clientes que aceptaron mensajes por WhatsApp.</p>
-      <div className={styles.stickySave}>
-        <button
-          type="button"
-          className={ui.btnPrimary}
-          disabled={isPending}
-          onClick={() =>
-            save(() =>
+
+      <div className={ui.card}>
+        <div>
+          <h2 className={ui.cardTitle}>Recordatorios diarios</h2>
+          <p className={ui.subtitle}>Se envían una vez al día, a la hora que elijas (hora de Colombia).</p>
+        </div>
+        <div className={ui.row}>
+          <label className={ui.field}>
+            <span className={ui.label}>A cada cliente</span>
+            <select
+              className={ui.select}
+              value={draft.customerReminder}
+              onChange={(e) => set("customerReminder", e.target.value as typeof draft.customerReminder)}
+            >
+              <option value="DAY_BEFORE">El día anterior a su cita</option>
+              <option value="SAME_DAY">El mismo día de la cita</option>
+              <option value="NONE">No enviar</option>
+            </select>
+          </label>
+          <label className={ui.field}>
+            <span className={ui.label}>Resumen para el negocio</span>
+            <select className={ui.select} value={draft.digest} onChange={(e) => set("digest", e.target.value as typeof draft.digest)}>
+              <option value="NEXT_DAY">Cada día, las citas de mañana</option>
+              <option value="TODAY">Cada día, las citas de hoy</option>
+              <option value="WEEK">Los lunes, las citas de la semana</option>
+              <option value="NONE">No enviar</option>
+            </select>
+          </label>
+        </div>
+        <div className={ui.row}>
+          <label className={ui.field}>
+            <span className={ui.label}>Hora de envío</span>
+            <select className={ui.select} value={draft.hour} onChange={(e) => set("hour", Number(e.target.value))}>
+              {Array.from({ length: 17 }, (_, i) => i + 5).map((h) => (
+                <option key={h} value={h}>
+                  {h === 12 ? "12:00 m." : h < 12 ? `${h}:00 a. m.` : `${h - 12}:00 p. m.`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={ui.field}>
+            <span className={ui.label}>WhatsApp para el resumen</span>
+            <input
+              className={ui.input}
+              inputMode="tel"
+              value={draft.digestPhone}
+              onChange={(e) => set("digestPhone", e.target.value)}
+              placeholder={storeWhatsapp ? `+${storeWhatsapp} (el de la tienda)` : "300 123 4567"}
+            />
+          </label>
+        </div>
+        <p className={ui.hint}>Solo reciben mensajes los clientes que aceptaron WhatsApp en su ficha.</p>
+      </div>
+
+      <SaveBar
+        dirty={dirty}
+        pending={isPending}
+        onDiscard={discard}
+        onSave={() =>
+          save(
+            () =>
               saveSchedulingSettingsAction({
-                customerReminder,
-                businessDigest: digest,
-                reminderHour: hour,
-                digestPhone: digestPhone.trim() || null,
-              })
-            )
-          }
-        >
-          {isPending ? "Guardando…" : "Guardar"}
-        </button>
-      </div>
+                notifyOnRequest: draft.notifyOnRequest,
+                notifyOnConfirm: draft.notifyOnConfirm,
+                notifyOnCancel: draft.notifyOnCancel,
+                customerReminder: draft.customerReminder,
+                businessDigest: draft.digest,
+                reminderHour: draft.hour,
+                digestPhone: draft.digestPhone.trim() || null,
+              }),
+            "Cambios guardados",
+            commit
+          )
+        }
+      />
     </div>
   );
 }

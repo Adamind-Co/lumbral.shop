@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyAppointmentEvent } from "@/lib/modules/scheduling/notifications";
 import { checkRateLimit, extractClientIpFromHeaders } from "@/lib/rate-limit";
 import { isDateKey, addDays, diffDays } from "@/lib/time/zoned";
 import { resolvePublicBooking } from "@/lib/modules/scheduling/public-booking";
@@ -106,6 +108,10 @@ export async function createPublicBookingAction(
     });
     const stored = await schedulingRepository.getPublicToken(ctx.tenant.id, appointment.id);
     revalidatePath("/dashboard/agenda");
+    const tenantId = ctx.tenant.id;
+    after(() =>
+      notifyAppointmentEvent(tenantId, appointment.id, appointment.status === "PENDING" ? "REQUESTED" : "CONFIRMED")
+    );
     return {
       success: true,
       data: { status: appointment.status, startsAt: appointment.startsAt, endsAt: appointment.endsAt, token: stored ?? "" },

@@ -140,3 +140,80 @@
   outline: 2px solid var(--sc-focus);
   outline-offset: 2px;
 }
+
+/* ─── Steps ─────────────────────────────────────────────────────────────── */
+
+.steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0 0 16px;
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid var(--sc-border);
+  font-size: 0.8125rem;
+  overflow-x: auto;
+}
+
+.stepItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--sc-text-muted);
+}
+
+.stepItem[data-state="current"] {
+  color: var(--sc-text);
+  font-weight: 600;
+}
+
+.stepItem[data-state="done"] {
+  color: var(--sc-text-2);
+}
+
+.stepNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--sc-border-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepItem[data-state="current"] .stepNum,
+.stepItem[data-state="done"] .stepNum {
+  background: var(--sc-primary);
+  border-color: var(--sc-primary);
+  color: var(--sc-primary-fg);
+}
+
+/* ─── Main action: full width, pinned to the bottom on phones ───────────── */
+
+.stickyAction {
+  display: flex;
+}
+
+.stickyAction > * {
+  flex: 1;
+  min-height: 48px;
+}
+
+@media (max-width: 640px) {
+  .stickyAction {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -20px -20px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: var(--sc-surface);
+    border-top: 1px solid var(--sc-border);
+    border-radius: 0 0 var(--sc-radius-lg) var(--sc-radius-lg);
+  }
+
+  .panel {
+    padding-bottom: 20px;
+  }
+}
