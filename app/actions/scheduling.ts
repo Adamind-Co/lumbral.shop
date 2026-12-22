@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { resolveSubjectLabel } from "@/lib/modules/scheduling/agenda-data";
+import { revalidateTenantAccessCache, revalidateTenantCache } from "@/lib/cache";
 import { requireTenantPermission } from "@/lib/access/server";
 import { can } from "@/lib/access/policy";
 import { isDateKey, isTimeOfDay, localDaysRange, resolveTimeZone, zonedTimeToUtc } from "@/lib/time/zoned";
@@ -132,9 +134,17 @@ export async function createAppointmentAction(input: {
       });
       customerId = customer.id;
       if (input.newCustomer.subjectName?.trim()) {
-        const settings = await schedulingRepository.getSettings(tenantId);
+        const [settings, inputs] = await Promise.all([
+          schedulingRepository.getSettings(tenantId),
+          schedulingRepository.getAvailabilityInputs(tenantId),
+        ]);
+        const profile = resolveSubjectLabel(
+          settings.subjectKind,
+          inputs.tenant?.businessCategory,
+          inputs.tenant?.landingConfig?.templateId
+        );
         const subject = await customerRepository.addSubject(tenantId, customer.id, {
-          kind: settings.subjectKind ?? "PET",
+          kind: profile?.kind ?? "PET",
           name: input.newCustomer.subjectName,
           attributes: input.newCustomer.subjectAttributes,
         });
@@ -252,6 +262,9 @@ export async function saveSchedulingSettingsAction(
         input.subjectKind === undefined ? current.subjectKind : input.subjectKind === "PET" ? "PET" : null,
     });
     revalidatePath("/dashboard/agenda", "layout");
+    // Storefront shows or hides the "Reservar" button
+    revalidateTenantAccessCache(tenantId);
+    revalidateTenantCache(guard.tenant.slug);
     return { success: true, data: null };
   } catch (error) {
     return fail(error, "No se pudo guardar la configuración");

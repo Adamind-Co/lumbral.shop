@@ -343,6 +343,43 @@ export const customerRepository = {
     });
   },
 
+  /**
+   * Public booking: reuse the customer with that phone (restoring it if archived)
+   * without overwriting the store's data, and reuse a pet with the same name.
+   */
+  async findOrCreateForBooking(
+    tenantId: string,
+    input: { name: string; phone: string; subjectName?: string | null; subjectKind?: string | null }
+  ): Promise<{ customerId: string; subjectId: string | null }> {
+    const data = validateCustomerInput({ name: input.name, phone: input.phone });
+    const subjectName = input.subjectName?.trim().slice(0, 80) || null;
+    return withTenant(tenantId, async (tx) => {
+      let customer = await tx.customer.findUnique({
+        where: { tenantId_phone: { tenantId, phone: data.phone } },
+        select: { id: true, deletedAt: true },
+      });
+      if (!customer) {
+        customer = await tx.customer.create({
+          data: { ...data, tenantId, source: "PUBLIC_BOOKING" },
+          select: { id: true, deletedAt: true },
+        });
+      } else if (customer.deletedAt) {
+        await tx.customer.update({ where: { id: customer.id }, data: { deletedAt: null } });
+      }
+      if (!subjectName) return { customerId: customer.id, subjectId: null };
+      const existing = await tx.customerSubject.findFirst({
+        where: { tenantId, customerId: customer.id, isActive: true, name: { equals: subjectName, mode: "insensitive" } },
+        select: { id: true },
+      });
+      if (existing) return { customerId: customer.id, subjectId: existing.id };
+      const created = await tx.customerSubject.create({
+        data: { tenantId, customerId: customer.id, kind: input.subjectKind || "PET", name: subjectName },
+        select: { id: true },
+      });
+      return { customerId: customer.id, subjectId: created.id };
+    });
+  },
+
   async archiveSubject(tenantId: string, subjectId: string): Promise<void> {
     await withTenant(tenantId, (tx) =>
       tx.customerSubject.updateMany({ where: { id: subjectId, tenantId }, data: { isActive: false } })

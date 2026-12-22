@@ -175,7 +175,17 @@ export const schedulingRepository = {
           where: { tenantId },
           select: { dayOfWeek: true, openTime: true, closeTime: true },
         }),
-        tx.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true, name: true, slug: true } }),
+        tx.tenant.findUnique({
+          where: { id: tenantId },
+          select: {
+            timezone: true,
+            name: true,
+            slug: true,
+            businessCategory: true,
+            whatsappNumber: true,
+            landingConfig: { select: { templateId: true } },
+          },
+        }),
       ]);
       const storeRules: WeeklyWindow[] = [];
       const byResource = new Map<string, WeeklyWindow[]>();
@@ -432,6 +442,22 @@ export const schedulingRepository = {
       if (count === 0) throw new SchedulingDomainError("Cita no encontrada");
       return toAppointmentView(await tx.appointment.findFirstOrThrow({ where: { id, tenantId }, select: APPOINTMENT_SELECT }));
     });
+  },
+
+  async getPublicToken(tenantId: string, id: string): Promise<string | null> {
+    const row = await withTenant(tenantId, (tx) =>
+      tx.appointment.findFirst({ where: { id, tenantId }, select: { publicToken: true } })
+    );
+    return row?.publicToken ?? null;
+  },
+
+  /** Public manage link lookup; tokens are unguessable (144 bits). */
+  async findByPublicToken(tenantId: string, token: string) {
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
+    const row = await withTenant(tenantId, (tx) =>
+      tx.appointment.findFirst({ where: { tenantId, publicToken: token }, select: APPOINTMENT_SELECT })
+    );
+    return row ? toAppointmentView(row) : null;
   },
 
   async getAppointmentStatus(tenantId: string, id: string): Promise<AppointmentStatus | null> {
