@@ -93,6 +93,8 @@ model Tenant {
   businessHours         BusinessHour[]
   supportTickets        SupportTicket[]
   mediaAssets           MediaAsset[]
+  modules               TenantModule[]
+  roles                 TenantRole[]
 
   @@index([isActive, createdAt(sort: Desc)])
 }
@@ -136,6 +138,46 @@ model LandingConfig {
   @@index([tenantId, isPublished])
 }
 
+// ─── ACCESS CONTROL (MODULES & ROLES) ─────────────────────────────────────────
+// Module and permission keys live in code: lib/access/registry.ts
+
+/// Per-store override of a module's default state (missing row = registry default).
+model TenantModule {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  moduleKey  String // "scheduling" | "customers" | "whatsapp" | "inventory" ...
+  enabled    Boolean @default(true)
+  configJson Json?
+
+  @@unique([tenantId, moduleKey])
+}
+
+/// Store-scoped role. permissions holds keys from lib/access/registry.ts (PERMISSIONS).
+model TenantRole {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  /// "OWNER" | "STAFF" for seeded presets, null for custom roles
+  systemKey   String?
+  name        String
+  description String?
+  permissions String[] @default([])
+
+  users User[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
 // ─── USER & BETTER AUTH ───────────────────────────────────────────────────────
 
 model User {
@@ -153,6 +195,10 @@ model User {
 
   role String @default("OWNER") // OWNER | SUPERADMIN
 
+  /// Store role with granular permissions. Null = full access (owner), which keeps pre-roles accounts unchanged.
+  tenantRoleId String?
+  tenantRole   TenantRole? @relation(fields: [tenantRoleId], references: [id], onDelete: SetNull)
+
   isBlocked     Boolean   @default(false)
   blockedAt     DateTime?
   blockedReason String?
@@ -164,6 +210,7 @@ model User {
 
   @@index([tenantId])
   @@index([isBlocked])
+  @@index([tenantRoleId])
 }
 
 model Session {

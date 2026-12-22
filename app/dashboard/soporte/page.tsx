@@ -5,12 +5,14 @@ import { supportTicketRepository } from "@/lib/repositories/support-ticket.repos
 import { SupportTicketsClient } from "@/components/dashboard/settings/SupportTicketsClient";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
   title: "Soporte y Ayuda | Luma",
 };
 
 export default async function DashboardSoportePage() {
+  await requirePagePermission("support.use");
   const session = await getSession();
   if (!session) redirect("/login");
 

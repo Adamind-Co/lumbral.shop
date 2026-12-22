@@ -401,6 +401,8 @@ export const ModelName = {
   Tenant: 'Tenant',
   TenantSlugHistory: 'TenantSlugHistory',
   LandingConfig: 'LandingConfig',
+  TenantModule: 'TenantModule',
+  TenantRole: 'TenantRole',
   User: 'User',
   Session: 'Session',
   Account: 'Account',
@@ -446,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "tenant" | "tenantSlugHistory" | "landingConfig" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent"
+    modelProps: "plan" | "tenant" | "tenantSlugHistory" | "landingConfig" | "tenantModule" | "tenantRole" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -743,6 +745,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LandingConfigCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LandingConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    TenantModule: {
+      payload: Prisma.$TenantModulePayload<ExtArgs>
+      fields: Prisma.TenantModuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TenantModuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TenantModuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        findFirst: {
+          args: Prisma.TenantModuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TenantModuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        findMany: {
+          args: Prisma.TenantModuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>[]
+        }
+        create: {
+          args: Prisma.TenantModuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        createMany: {
+          args: Prisma.TenantModuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TenantModuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>[]
+        }
+        delete: {
+          args: Prisma.TenantModuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        update: {
+          args: Prisma.TenantModuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        deleteMany: {
+          args: Prisma.TenantModuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TenantModuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TenantModuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>[]
+        }
+        upsert: {
+          args: Prisma.TenantModuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantModulePayload>
+        }
+        aggregate: {
+          args: Prisma.TenantModuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTenantModule>
+        }
+        groupBy: {
+          args: Prisma.TenantModuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantModuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TenantModuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantModuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    TenantRole: {
+      payload: Prisma.$TenantRolePayload<ExtArgs>
+      fields: Prisma.TenantRoleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TenantRoleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TenantRoleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        findFirst: {
+          args: Prisma.TenantRoleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TenantRoleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        findMany: {
+          args: Prisma.TenantRoleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>[]
+        }
+        create: {
+          args: Prisma.TenantRoleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        createMany: {
+          args: Prisma.TenantRoleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TenantRoleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>[]
+        }
+        delete: {
+          args: Prisma.TenantRoleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        update: {
+          args: Prisma.TenantRoleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        deleteMany: {
+          args: Prisma.TenantRoleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TenantRoleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TenantRoleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>[]
+        }
+        upsert: {
+          args: Prisma.TenantRoleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantRolePayload>
+        }
+        aggregate: {
+          args: Prisma.TenantRoleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTenantRole>
+        }
+        groupBy: {
+          args: Prisma.TenantRoleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantRoleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TenantRoleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantRoleCountAggregateOutputType> | number
         }
       }
     }
@@ -3083,6 +3233,33 @@ export const LandingConfigScalarFieldEnum = {
 export type LandingConfigScalarFieldEnum = (typeof LandingConfigScalarFieldEnum)[keyof typeof LandingConfigScalarFieldEnum]
 
 
+export const TenantModuleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  moduleKey: 'moduleKey',
+  enabled: 'enabled',
+  configJson: 'configJson'
+} as const
+
+export type TenantModuleScalarFieldEnum = (typeof TenantModuleScalarFieldEnum)[keyof typeof TenantModuleScalarFieldEnum]
+
+
+export const TenantRoleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  systemKey: 'systemKey',
+  name: 'name',
+  description: 'description',
+  permissions: 'permissions'
+} as const
+
+export type TenantRoleScalarFieldEnum = (typeof TenantRoleScalarFieldEnum)[keyof typeof TenantRoleScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -3093,6 +3270,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   tenantId: 'tenantId',
   role: 'role',
+  tenantRoleId: 'tenantRoleId',
   isBlocked: 'isBlocked',
   blockedAt: 'blockedAt',
   blockedReason: 'blockedReason',
@@ -3898,6 +4076,8 @@ export type GlobalOmitConfig = {
   tenant?: Prisma.TenantOmit
   tenantSlugHistory?: Prisma.TenantSlugHistoryOmit
   landingConfig?: Prisma.LandingConfigOmit
+  tenantModule?: Prisma.TenantModuleOmit
+  tenantRole?: Prisma.TenantRoleOmit
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
   account?: Prisma.AccountOmit

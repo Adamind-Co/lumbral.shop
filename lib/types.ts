@@ -126,6 +126,8 @@ export interface SessionPayload {
   email?: string;
   emailVerified?: boolean;
   tenantId: string;
+  /** Store role with granular permissions; null/undefined = full owner access */
+  tenantRoleId?: string | null;
   role: StaffRole;
   plan: PlanKey;
   planId: string;

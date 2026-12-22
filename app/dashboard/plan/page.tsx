@@ -5,12 +5,14 @@ import type { PlanKey, PlanRecord } from "@/lib/types";
 import { SubscriptionPlansCard } from "@/components/dashboard/settings/SubscriptionPlansCard";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
   title: "Mi Plan | Lumbral",
 };
 
 export default async function DashboardPlanPage() {
+  await requirePagePermission("billing.view");
   const session = await getSession();
   if (!session) redirect("/login");
 

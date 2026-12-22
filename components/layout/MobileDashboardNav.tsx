@@ -19,7 +19,10 @@ import {
   Wallet,
   LogOut,
   X,
+  CalendarDays,
+  Users,
 } from "lucide-react";
+import { canAccessPath, type AccessContext } from "@/lib/access/policy";
 import { logoutAction } from "@/app/actions/settings";
 import type { PlanLimits } from "@/lib/types";
 import styles from "@/app/(dashboard)/layout.module.css";
@@ -32,6 +35,8 @@ const navItems = [
 ];
 
 const moreMenuItems = [
+  { href: "/dashboard/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/dashboard/clientes", label: "Clientes", icon: Users },
   { href: "/dashboard/inventario", label: "Inventario", icon: Warehouse },
   { href: "/dashboard/tienda/diseno", label: "Diseño", icon: LayoutTemplate },
   { href: "/dashboard/plan", label: "Mi Plan", icon: CreditCard },
@@ -47,10 +52,16 @@ export function MobileDashboardNav({
   plan,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   limits,
+  access = null,
 }: {
   plan?: string;
   limits?: Partial<PlanLimits>;
+  /** Member access snapshot; items the member cannot open are hidden. */
+  access?: AccessContext | null;
 }) {
+  const allowed = (href: string) => !access || canAccessPath(access, href);
+  const visibleNavItems = navItems.filter((item) => allowed(item.href));
+  const visibleMoreItems = moreMenuItems.filter((item) => allowed(item.href));
   const pathname = usePathname();
   const router = useRouter();
   const [pendingPath, setPendingPath] = useState<string | null>(null);
@@ -80,6 +91,8 @@ export function MobileDashboardNav({
   }, [router]);
 
   const isMoreRouteActive =
+    pathname.startsWith("/dashboard/agenda") ||
+    pathname.startsWith("/dashboard/clientes") ||
     pathname.startsWith("/dashboard/inventario") ||
     pathname.startsWith("/dashboard/tienda/diseno") ||
     pathname.startsWith("/dashboard/plan") ||
@@ -87,7 +100,7 @@ export function MobileDashboardNav({
 
   return (
     <>
-      {navItems.map(({ href, label, icon: Icon, matchPrefix }) => {
+      {visibleNavItems.map(({ href, label, icon: Icon, matchPrefix }) => {
         const isCurrentRoute =
           pathname === matchPrefix || pathname.startsWith(`${matchPrefix}/`);
 
@@ -205,7 +218,7 @@ export function MobileDashboardNav({
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {moreMenuItems.map(({ href, label, icon: Icon }) => {
+              {visibleMoreItems.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href || pathname.startsWith(`${href}/`);
                 return (
                   <Link

@@ -50,6 +50,7 @@ import {
   toggleUserBlockedAction,
 } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
+import { TenantModulesCard } from "./TenantModulesCard";
 import styles from "./ClientDetailDrawer.module.css";
 
 interface Props {
@@ -438,6 +439,8 @@ export function ClientDetailDrawer({
                   </div>
                 </div>
               </div>
+
+              <TenantModulesCard key={tenant.id} tenantId={tenant.id} />
 
               {tenant.slug !== "luma-platform" && (
                 <div className={styles.dangerBox}>

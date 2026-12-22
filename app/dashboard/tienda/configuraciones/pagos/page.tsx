@@ -5,12 +5,14 @@ import { paymentMethodRepository } from "@/lib/repositories/payment-method.repos
 import { StorePaymentMethodsCard } from "@/components/dashboard/settings/StorePaymentMethodsCard";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
   title: "Medios de Pago — Configuraciones | Luma",
 };
 
 export default async function TiendaConfigPagosPage() {
+  await requirePagePermission("store.settings");
   const session = await getSession();
   if (!session) redirect("/login");
 

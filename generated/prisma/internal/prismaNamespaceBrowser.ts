@@ -55,6 +55,8 @@ export const ModelName = {
   Tenant: 'Tenant',
   TenantSlugHistory: 'TenantSlugHistory',
   LandingConfig: 'LandingConfig',
+  TenantModule: 'TenantModule',
+  TenantRole: 'TenantRole',
   User: 'User',
   Session: 'Session',
   Account: 'Account',
@@ -181,6 +183,33 @@ export const LandingConfigScalarFieldEnum = {
 export type LandingConfigScalarFieldEnum = (typeof LandingConfigScalarFieldEnum)[keyof typeof LandingConfigScalarFieldEnum]
 
 
+export const TenantModuleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  moduleKey: 'moduleKey',
+  enabled: 'enabled',
+  configJson: 'configJson'
+} as const
+
+export type TenantModuleScalarFieldEnum = (typeof TenantModuleScalarFieldEnum)[keyof typeof TenantModuleScalarFieldEnum]
+
+
+export const TenantRoleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  systemKey: 'systemKey',
+  name: 'name',
+  description: 'description',
+  permissions: 'permissions'
+} as const
+
+export type TenantRoleScalarFieldEnum = (typeof TenantRoleScalarFieldEnum)[keyof typeof TenantRoleScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -191,6 +220,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   tenantId: 'tenantId',
   role: 'role',
+  tenantRoleId: 'tenantRoleId',
   isBlocked: 'isBlocked',
   blockedAt: 'blockedAt',
   blockedReason: 'blockedReason',

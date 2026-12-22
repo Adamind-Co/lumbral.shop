@@ -9,6 +9,7 @@ export const CACHE_TAGS = {
   menuTenantId: (tenantId: string) => `menu:${tenantId}`,
   landingTenantId: (tenantId: string) => `landing:${tenantId}`,
   analyticsTenantId: (tenantId: string) => `analytics:${tenantId}`,
+  tenantAccess: (tenantId: string) => `tenant-access:${tenantId}`,
   plans: "saas-plans",
   paymentMethods: "platform-payment-methods",
 };
@@ -116,5 +117,14 @@ export function revalidateAnalyticsCache(tenantId: string) {
     if (process.env.NODE_ENV !== "test") {
       console.error(`Failed to revalidate analytics cache for tenantId: ${tenantId}`, error);
     }
+  }
+}
+
+/** Invalidate module/role access snapshots after superadmin or team changes. */
+export function revalidateTenantAccessCache(tenantId: string) {
+  try {
+    revalidateTag(CACHE_TAGS.tenantAccess(tenantId), { expire: 0 });
+  } catch (error) {
+    console.error(`Failed to revalidate tenant access cache for tenantId: ${tenantId}`, error);
   }
 }

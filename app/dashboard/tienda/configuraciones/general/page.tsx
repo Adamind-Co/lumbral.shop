@@ -4,12 +4,14 @@ import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { StoreGeneralCard } from "@/components/dashboard/settings/StoreGeneralCard";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
   title: "General — Configuraciones | Luma",
 };
 
 export default async function TiendaConfigGeneralPage() {
+  await requirePagePermission("store.settings");
   const session = await getSession();
   if (!session) redirect("/login");
 

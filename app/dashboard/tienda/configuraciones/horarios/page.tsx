@@ -4,12 +4,14 @@ import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { BusinessHoursCard } from "@/components/dashboard/settings/BusinessHoursCard";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
   title: "Horarios de Atención — Configuraciones | Luma",
 };
 
 export default async function TiendaConfigHorariosPage() {
+  await requirePagePermission("store.settings");
   const session = await getSession();
   if (!session) redirect("/login");
 

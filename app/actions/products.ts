@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { revalidateMenuCache } from "@/lib/cache";
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import { productService } from "@/lib/modules/products/application/product.service";
 import {
@@ -55,7 +55,7 @@ function formatActionError(error: unknown, fallback: string): string {
 export async function createMasterProductAction(
   input: CreateMasterProductInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -87,7 +87,7 @@ export async function updateMasterProductAction(
   productId: string,
   input: UpdateMasterProductInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim()) return { success: false, message: "Producto inválido." };
 
@@ -125,7 +125,7 @@ export async function toggleArchiveProductAction(
   productId: string,
   nextStatus: ProductStatus
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim()) return { success: false, message: "Producto inválido." };
 
@@ -157,7 +157,7 @@ export async function publishProductToCatalogAction(
   productId: string,
   input: PublishToCatalogInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim() || !input.categoryId?.trim()) {
     return { success: false, message: "Selecciona un producto y una categoría válida." };
@@ -187,7 +187,7 @@ export async function publishProductToCatalogAction(
 export async function publishBatchToCatalogAction(
   items: Array<{ productId: string; input: PublishToCatalogInput }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(items) || items.length === 0) {
     return { success: false, message: "Selecciona al menos un producto del maestro." };
@@ -214,7 +214,7 @@ export async function unpublishProductFromCatalogAction(
   productId: string,
   catalogId: string
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim() || !catalogId?.trim()) {
     return { success: false, message: "Datos inválidos para desmontar del catálogo." };
@@ -243,7 +243,7 @@ export async function unpublishProductFromCatalogAction(
 export async function unpublishBatchFromCatalogAction(
   links: Array<{ productId: string; catalogId: string }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(links) || links.length === 0) {
     return { success: true, message: "Sin cambios pendientes.", count: 0 };
@@ -269,7 +269,7 @@ export async function unpublishBatchFromCatalogAction(
 export async function setStatusBatchProductsAction(
   updates: Array<{ productId: string; status: ProductStatus }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(updates) || updates.length === 0) {
     return { success: true, message: "Sin cambios pendientes.", count: 0 };

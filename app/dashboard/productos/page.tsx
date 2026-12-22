@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { getSession } from "@/lib/session";
 import { productService } from "@/lib/modules/products/application/product.service";
 import { ProductsPageClient } from "@/components/dashboard/products/ProductsPageClient";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = { title: "Productos | Luma" };
 
 export default async function DashboardProductosPage() {
+  await requirePagePermission("products.view");
   const session = await getSession();
   if (!session) redirect("/login");
 

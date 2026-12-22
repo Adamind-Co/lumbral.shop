@@ -16,10 +16,12 @@ import {
 import { SharePageCard } from "@/components/dashboard/overview/SharePageCard";
 import styles from "@/app/(dashboard)/overview/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = { title: "Inicio | Lumbral" };
 
 export default async function DashboardInicioPage() {
+  await requirePagePermission("dashboard.view");
   const session = await getSession();
   if (!session) redirect("/login");
 

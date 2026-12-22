@@ -1,6 +1,6 @@
 "use server";
 
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { templateAssetRepository } from "@/lib/repositories/template-asset.repository";
 import { revalidateLandingCache } from "@/lib/cache";
@@ -45,7 +45,7 @@ function enforceSectionPolicy(payload: LandingPayload): LandingPayload {
 
 export async function saveLandingDraftAction(payload: LandingPayload) {
   try {
-    const guard = await requireActiveTenantSession();
+    const guard = await requireTenantPermission("store.design");
     if (!guard.ok) {
       return { success: false, message: guard.error };
     }
@@ -69,7 +69,7 @@ export async function saveLandingDraftAction(payload: LandingPayload) {
 
 export async function publishLandingAction(payload: LandingPayload) {
   try {
-    const guard = await requireActiveTenantSession();
+    const guard = await requireTenantPermission("store.design");
     if (!guard.ok) {
       return { success: false, message: guard.error };
     }
@@ -95,7 +95,7 @@ export async function publishLandingAction(payload: LandingPayload) {
 
 export async function discardLandingDraftAction() {
   try {
-    const guard = await requireActiveTenantSession();
+    const guard = await requireTenantPermission("store.design");
     if (!guard.ok) {
       return { success: false, message: guard.error };
     }

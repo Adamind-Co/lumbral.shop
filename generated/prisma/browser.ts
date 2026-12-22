@@ -38,6 +38,16 @@ export type TenantSlugHistory = Prisma.TenantSlugHistoryModel
  */
 export type LandingConfig = Prisma.LandingConfigModel
 /**
+ * Model TenantModule
+ * Per-store override of a module's default state (missing row = registry default).
+ */
+export type TenantModule = Prisma.TenantModuleModel
+/**
+ * Model TenantRole
+ * Store-scoped role. permissions holds keys from lib/access/registry.ts (PERMISSIONS).
+ */
+export type TenantRole = Prisma.TenantRoleModel
+/**
  * Model User
  * 
  */

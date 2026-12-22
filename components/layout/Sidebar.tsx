@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  CalendarDays,
+  Users,
   LayoutTemplate,
   Package,
   Warehouse,
@@ -29,6 +31,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/shadcn/tooltip";
 import { logoutAction } from "@/app/actions/settings";
+import { canAccessPath, type AccessContext } from "@/lib/access/policy";
 import styles from "./Sidebar.module.css";
 
 interface NavItem {
@@ -39,6 +42,8 @@ interface NavItem {
 
 const primaryNavItems: NavItem[] = [
   { href: "/dashboard/inicio", label: "Inicio", icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/agenda", label: "Agenda", icon: <CalendarDays size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/clientes", label: "Clientes", icon: <Users size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/productos", label: "Productos", icon: <Package size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/inventario", label: "Inventario", icon: <Warehouse size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/catalogo", label: "Catálogo", icon: <BookOpen size={19} strokeWidth={1.8} /> },
@@ -63,6 +68,8 @@ interface SidebarProps {
   restaurantSlug?: string;
   logoUrl?: string | null;
   isStoreActive?: boolean;
+  /** Member access snapshot; items the member cannot open are hidden. */
+  access?: AccessContext | null;
 }
 
 function getBusinessInitials(name: string): string {
@@ -77,7 +84,16 @@ export function Sidebar({
   restaurantSlug = "mi-negocio",
   logoUrl = null,
   isStoreActive = true,
+  access = null,
 }: SidebarProps) {
+  const allowed = (href: string) => !access || canAccessPath(access, href);
+  const visibleNavItems = primaryNavItems.filter((item) => allowed(item.href));
+  const visibleConfigItems = storeConfigItems.filter((item) => allowed(item.href));
+  const showDesign = allowed(storeDesignItem.href);
+  const showStoreGroup = showDesign || visibleConfigItems.length > 0;
+  const storeEntryHref = showDesign ? storeDesignItem.href : visibleConfigItems[0]?.href ?? storeDesignItem.href;
+  const showPlan = allowed("/dashboard/plan");
+  const showSupport = allowed("/dashboard/soporte");
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -178,7 +194,7 @@ export function Sidebar({
 
         {/* Navigation */}
         <nav className={styles.nav} aria-label="Menú principal">
-          {primaryNavItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const { isPending, isActive } = checkRouteActive(item.href);
 
             const link = (
@@ -227,11 +243,11 @@ export function Sidebar({
           })}
 
           {/* Collapsible "Mi Tienda" group (Shopify Admin style) */}
-          {collapsed ? (
+          {!showStoreGroup ? null : collapsed ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link
-                  href="/dashboard/tienda/diseno"
+                  href={storeEntryHref}
                   className={`${styles.navItem} ${isInsideStore ? styles["navItem--active"] : ""}`}
                   aria-label="Mi Tienda"
                 >
@@ -265,7 +281,7 @@ export function Sidebar({
 
               {storeOpen && (
                 <div className={styles.subNavList}>
-                  {(() => {
+                  {showDesign && (() => {
                     const { isActive } = checkRouteActive(storeDesignItem.href);
                     return (
                       <Link
@@ -283,9 +299,9 @@ export function Sidebar({
                     );
                   })()}
 
-                  <div className={styles.subGroupLabel}>Configuraciones</div>
+                  {visibleConfigItems.length > 0 && <div className={styles.subGroupLabel}>Configuraciones</div>}
 
-                  {storeConfigItems.map((sub) => {
+                  {visibleConfigItems.map((sub) => {
                     const { isActive } = checkRouteActive(sub.href, true);
                     return (
                       <Link
@@ -313,6 +329,7 @@ export function Sidebar({
         <div className={styles.footer}>
           {!collapsed ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
+              {showPlan && (
               <Link
                 href="/dashboard/plan"
                 className={`${styles.viewMenu} ${
@@ -322,6 +339,8 @@ export function Sidebar({
                 <CreditCard size={16} strokeWidth={1.8} />
                 Mi Plan
               </Link>
+              )}
+              {showSupport && (
               <Link
                 href="/dashboard/soporte"
                 className={`${styles.viewMenu} ${
@@ -331,6 +350,7 @@ export function Sidebar({
                 <LifeBuoy size={16} strokeWidth={1.8} />
                 Soporte y Ayuda
               </Link>
+              )}
               <Link
                 href={`/${restaurantSlug}`}
                 target="_blank"
@@ -352,6 +372,7 @@ export function Sidebar({
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              {showPlan && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link
@@ -367,6 +388,9 @@ export function Sidebar({
                   Mi Plan
                 </TooltipContent>
               </Tooltip>
+              )}
+
+              {showSupport && (
 
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -383,6 +407,8 @@ export function Sidebar({
                   Soporte y Ayuda
                 </TooltipContent>
               </Tooltip>
+
+              )}
 
               <Tooltip>
                 <TooltipTrigger asChild>

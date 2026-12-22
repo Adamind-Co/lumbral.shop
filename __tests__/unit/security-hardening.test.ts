@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
+vi.mock("@/lib/repositories/access.repository", () => ({
+  accessRepository: {
+    findAccessRows: vi.fn().mockResolvedValue({ overrides: [], role: null }),
+  },
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),

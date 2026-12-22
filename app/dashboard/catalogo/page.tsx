@@ -6,10 +6,12 @@ import { planRepository } from "@/lib/repositories/plan.repository";
 import { getFallbackPlanLimits, type PlanKey } from "@/lib/types";
 import { MenuPageClient } from "@/components/dashboard/menu/MenuPageClient";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = { title: "Catálogo | Luma" };
 
 export default async function DashboardCatalogoPage() {
+  await requirePagePermission("catalog.manage");
   const session = await getSession();
   if (!session) redirect("/login");
 
