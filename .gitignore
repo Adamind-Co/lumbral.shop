@@ -51,3 +51,6 @@ next-env.d.ts
 
 # WMS - API
 /services/wms-api
+
+# Code Skills
+.claude

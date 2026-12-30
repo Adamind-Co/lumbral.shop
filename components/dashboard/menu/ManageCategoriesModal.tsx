@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useTransition } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Input } from "@/components/ui/Input";
 import { Pencil, Trash2, X, Plus, Loader2, Check, CornerDownRight } from "lucide-react";
 import styles from "./ManageCategoriesModal.module.css";
@@ -37,6 +38,7 @@ export function ManageCategoriesModal({
   const [newSubName, setNewSubName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const [toDelete, setToDelete] = useState<Category | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const rootCategories = useMemo(
@@ -98,11 +100,7 @@ export function ManageCategoriesModal({
     });
   };
 
-  const handleDelete = (id: string, isSub: boolean) => {
-    const msg = isSub
-      ? "¿Seguro que quieres eliminar esta subcategoría y sus artículos?"
-      : "¿Seguro que quieres eliminar esta categoría, sus subcategorías y todos sus artículos?";
-    if (!confirm(msg)) return;
+  const handleDelete = (id: string) => {
     startTransition(async () => {
       const res = await onDeleteCategory(id);
       if (res.success) {
@@ -114,7 +112,8 @@ export function ManageCategoriesModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Gestionar Categorías y Subcategorías">
+    <>
+    <Modal isOpen={isOpen} onClose={onClose} title="Categorías y subcategorías">
       <div className={styles.container}>
         <div className={styles.addSection}>
           <Input
@@ -197,7 +196,8 @@ export function ManageCategoriesModal({
                         </button>
                         <button
                           className={styles.iconBtn}
-                          onClick={() => handleDelete(cat.id, false)}
+                          onClick={() => setToDelete(cat)}
+                          aria-label={`Eliminar ${cat.name}`}
                           disabled={isPending}
                           title="Eliminar"
                           type="button"
@@ -263,7 +263,8 @@ export function ManageCategoriesModal({
                                 </button>
                                 <button
                                   className={styles.iconBtn}
-                                  onClick={() => handleDelete(sub.id, true)}
+                                  onClick={() => setToDelete(sub)}
+                                  aria-label={`Eliminar ${sub.name}`}
                                   disabled={isPending}
                                   type="button"
                                 >
@@ -303,5 +304,22 @@ export function ManageCategoriesModal({
         </div>
       </div>
     </Modal>
+      <ConfirmationModal
+        isOpen={Boolean(toDelete)}
+        onClose={() => setToDelete(null)}
+        onConfirm={() => {
+          if (toDelete) handleDelete(toDelete.id);
+          setToDelete(null);
+        }}
+        title={toDelete?.parentId ? "¿Eliminar esta subcategoría?" : "¿Eliminar esta categoría?"}
+        message={
+          toDelete?.parentId
+            ? `«${toDelete.name}» se eliminará y sus productos saldrán de tu tienda. Los productos no se borran: siguen en Productos.`
+            : `«${toDelete?.name ?? ""}» y sus subcategorías se eliminarán y sus productos saldrán de tu tienda. Los productos no se borran: siguen en Productos.`
+        }
+        confirmText="Eliminar"
+        variant="danger"
+      />
+    </>
   );
 }

@@ -5,6 +5,12 @@ import { isAllowedOgHostname, isPrivateOrLocalHostname } from "@/lib/security/og
 
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 5000;
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+/** Largest box a logo may fill on the share card: big enough to read, never upscaled */
+const LOGO_MAX_SIZE = 420;
+const LOGO_MAX_UPSCALE = 2;
+const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 
 async function readStreamWithLimit(
   body: ReadableStream<Uint8Array>,
@@ -56,6 +62,7 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const rawUrl = searchParams.get("url")?.trim();
+  const isLogoMode = searchParams.get("mode") === "logo";
 
   if (!rawUrl) {
     return NextResponse.json({ error: "Missing url parameter" }, { status: 400 });
@@ -112,14 +119,32 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Invalid image size" }, { status: 413 });
     }
 
-    const jpegBuffer = await sharp(buffer, { failOn: "error" })
-      .rotate()
-      .resize(1200, 630, {
-        fit: "contain",
-        background: { r: 255, g: 255, b: 255, alpha: 1 },
+    let jpegBuffer: Buffer;
+    if (isLogoMode) {
+      // Frame the logo on a white card instead of stretching it to 1200x630.
+      // Small logos may grow up to 2x (still crisp); never beyond LOGO_MAX_SIZE.
+      const source = sharp(buffer, { failOn: "error" }).rotate();
+      const { width = LOGO_MAX_SIZE, height = LOGO_MAX_SIZE } = await source.metadata();
+      const box = Math.min(LOGO_MAX_SIZE, Math.max(width, height) * LOGO_MAX_UPSCALE);
+      const logo = await source
+        .resize(box, box, { fit: "inside", kernel: "lanczos3" })
+        .png()
+        .toBuffer();
+      jpegBuffer = await sharp({
+        create: { width: OG_WIDTH, height: OG_HEIGHT, channels: 4, background: WHITE },
       })
-      .jpeg({ quality: 82, progressive: true })
-      .toBuffer();
+        .composite([{ input: logo, gravity: "center" }])
+        .flatten({ background: WHITE })
+        .jpeg({ quality: 88, progressive: true })
+        .toBuffer();
+    } else {
+      jpegBuffer = await sharp(buffer, { failOn: "error" })
+        .rotate()
+        .resize(OG_WIDTH, OG_HEIGHT, { fit: "contain", background: WHITE })
+        .flatten({ background: WHITE })
+        .jpeg({ quality: 85, progressive: true, mozjpeg: true })
+        .toBuffer();
+    }
 
     return new NextResponse(new Uint8Array(jpegBuffer), {
       status: 200,

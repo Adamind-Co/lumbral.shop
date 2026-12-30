@@ -551,7 +551,7 @@ export function MobileLandingEditor({
       {/* Top Bar */}
       <div className={styles.topBar}>
         <div>
-          <h1 className={styles.title}>Diseño de Tienda</h1>
+          <h1 className={styles.title}>Diseño de página</h1>
           <p className={styles.subtitle}>
             Personaliza la plantilla, apariencia, portada, catálogo y aviso de bienvenida de tu tienda.
           </p>
@@ -654,7 +654,7 @@ export function MobileLandingEditor({
           style={{ display: "flex", flexDirection: "column", gap: 16 }}
         >
         {/* 5 Semantic Merchant-First Tabs */}
-        <div className={styles.tabs} role="tablist">
+        <div className={styles.tabs} role="tablist" aria-label="Partes del diseño">
           <button
             type="button"
             role="tab"
@@ -821,7 +821,7 @@ export function MobileLandingEditor({
                         }}
                       >
                         {sec.isVisible ? (
-                          <Eye size={16} color="#0F3D24" />
+                          <Eye size={16} color="#4F46E5" />
                         ) : (
                           <EyeOff size={16} color="#94A3B8" />
                         )}
@@ -853,7 +853,7 @@ export function MobileLandingEditor({
               </div>
             ) : (
               <div className={styles.lockedLayoutNotice}>
-                <Lock size={16} style={{ flexShrink: 0, marginTop: 2, color: "#0F3D24" }} />
+                <Lock size={16} style={{ flexShrink: 0, marginTop: 2, color: "#4F46E5" }} />
                 <div>
                   <strong>Estructura optimizada por {activeTemplate.name}:</strong> las demás pestañas se adaptan automáticamente para mostrarte únicamente las opciones reales que utiliza este diseño.
                 </div>
@@ -959,7 +959,7 @@ export function MobileLandingEditor({
                         width: 36,
                         height: 36,
                         padding: 0,
-                        border: "1px solid #E5DDD0",
+                        border: "1px solid #E2E8F0",
                         borderRadius: 9999,
                         cursor: "pointer",
                         background: "none",
@@ -971,7 +971,7 @@ export function MobileLandingEditor({
 
               {activeTemplate.colorMode === "fixed" && (
                 <div className={styles.lockedLayoutNotice}>
-                  <Palette size={16} style={{ flexShrink: 0, marginTop: 2, color: "#111512" }} />
+                  <Palette size={16} style={{ flexShrink: 0, marginTop: 2, color: "#0F172A" }} />
                   <div>
                     <strong>Estética monocromática de estudio:</strong> {activeTemplate.name} utiliza lienzo blanco puro y negro editorial (`#111111`) para que resalten tus fotografías de producto y etiquetas de oferta.
                   </div>
@@ -1123,9 +1123,9 @@ export function MobileLandingEditor({
                         style={{
                           minHeight: 40,
                           borderRadius: 10,
-                          border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
-                          background: active ? "#DCF7C8" : "#FFFFFF",
-                          color: active ? "#0F3D24" : "#111512",
+                          border: active ? "2px solid #4F46E5" : "1px solid #E2E8F0",
+                          background: active ? "#EEF2FF" : "#FFFFFF",
+                          color: active ? "#4F46E5" : "#0F172A",
                           fontSize: "0.8125rem",
                           fontWeight: 600,
                           cursor: "pointer",
@@ -1183,9 +1183,9 @@ export function MobileLandingEditor({
                           style={{
                             minHeight: 40,
                             borderRadius: 10,
-                            border: active ? "2px solid #0F3D24" : "1px solid #E5DDD0",
-                            background: active ? "#DCF7C8" : "#FFFFFF",
-                            color: active ? "#0F3D24" : "#111512",
+                            border: active ? "2px solid #4F46E5" : "1px solid #E2E8F0",
+                            background: active ? "#EEF2FF" : "#FFFFFF",
+                            color: active ? "#4F46E5" : "#0F172A",
                             fontSize: "0.8rem",
                             fontWeight: 600,
                             cursor: "pointer",
@@ -1562,7 +1562,7 @@ export function MobileLandingEditor({
           <>
             <div className={styles.bizBridgeCard}>
               <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <ShoppingBag size={17} style={{ color: "#4F46E5", flexShrink: 0 }} />
                 <span>
                   ¿Quieres agregar productos, fotos o cambiar precios?
                 </span>
@@ -1641,7 +1641,7 @@ export function MobileLandingEditor({
 
             <div className={styles.bizBridgeCard}>
               <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <ShoppingBag size={17} style={{ color: "#0F3D24", flexShrink: 0 }} />
+                <ShoppingBag size={17} style={{ color: "#4F46E5", flexShrink: 0 }} />
                 <span>
                   Los medios de pago aceptados se administran de forma independiente en Configuraciones.
                 </span>
@@ -1671,9 +1671,9 @@ export function MobileLandingEditor({
                   gap: 8,
                   padding: "8px 14px",
                   borderRadius: 9999,
-                  border: "1px solid #E5DDD0",
-                  background: payload.popupConfig.enabled ? "#DCF7C8" : "#FAF6F0",
-                  color: payload.popupConfig.enabled ? "#0F3D24" : "#4B524D",
+                  border: "1px solid #E2E8F0",
+                  background: payload.popupConfig.enabled ? "#EEF2FF" : "#F8FAFC",
+                  color: payload.popupConfig.enabled ? "#4F46E5" : "#475569",
                   fontWeight: 700,
                   fontSize: "0.84rem",
                   cursor: "pointer",
@@ -1835,12 +1835,12 @@ export function MobileLandingEditor({
                     payload.popupConfig.ctaLabel.trim()) && (
                     <div className={styles.popupPreviewBody}>
                       {payload.popupConfig.title.trim() && (
-                        <strong style={{ fontSize: "1rem", color: "#111512" }}>
+                        <strong style={{ fontSize: "1rem", color: "#0F172A" }}>
                           {payload.popupConfig.title}
                         </strong>
                       )}
                       {payload.popupConfig.subtitle.trim() && (
-                        <span style={{ fontSize: "0.84rem", color: "#4B524D" }}>
+                        <span style={{ fontSize: "0.84rem", color: "#475569" }}>
                           {payload.popupConfig.subtitle}
                         </span>
                       )}
@@ -1888,7 +1888,7 @@ export function MobileLandingEditor({
           onClick={handleSaveDraft}
         >
           <Save size={16} />
-          <span>Borrador</span>
+          <span>Guardar borrador</span>
         </button>
         <button
           type="button"

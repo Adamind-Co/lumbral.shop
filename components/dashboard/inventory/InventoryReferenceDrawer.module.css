@@ -171,8 +171,6 @@
   margin: 0;
   font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #475569;
 }
 
@@ -192,8 +190,6 @@
   text-align: left;
   font-size: 0.72rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: #475569;
   padding: 10px 12px;
   border-bottom: 1px solid #e2e8f0;
@@ -344,7 +340,7 @@
   padding: 0 16px;
   border-radius: 9px;
   border: none;
-  background: #0f172a;
+  background: var(--primary-600);
   color: #ffffff;
   font-size: 0.84rem;
   font-weight: 600;
@@ -356,7 +352,7 @@
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--primary-700);
 }
 
 .secondaryBtn {

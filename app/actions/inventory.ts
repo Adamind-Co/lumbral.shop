@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { revalidateMenuCache } from "@/lib/cache";
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { inventoryService } from "@/lib/modules/inventory/application/inventory.service";
 import { InventoryDomainError } from "@/lib/modules/inventory/domain/inventory.rules";
 import { productService } from "@/lib/modules/products/application/product.service";
@@ -52,7 +52,7 @@ function revalidateInventoryAndCatalog(
 export async function getInventorySnapshotAction(
   warehouseId?: string
 ): Promise<InventoryActionResult<InventoryWorkspaceSnapshot>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.view");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -72,7 +72,7 @@ export async function createWarehouseAction(input: {
   address?: string | null;
   allowNegativeStock?: boolean;
 }): Promise<InventoryActionResult<WarehouseDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -87,7 +87,7 @@ export async function createLocationAction(
   warehouseId: string,
   input: { code: string; name: string; locationType: LocationType }
 ): Promise<InventoryActionResult<StorageLocationDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -115,7 +115,7 @@ export async function batchGenerateLocationsAction(
     locationType: LocationType;
   }
 ): Promise<InventoryActionResult<StorageLocationDTO[]>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -141,7 +141,7 @@ export async function markLocationsPrintedAction(
   warehouseId: string,
   locationIds: string[]
 ): Promise<InventoryActionResult<{ updated: number }>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -159,7 +159,7 @@ export async function markLocationsPrintedAction(
 export async function recordMovementAction(
   input: RecordMovementInput
 ): Promise<InventoryActionResult<StockMovementDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -187,7 +187,7 @@ export async function recordMovementAction(
 export async function quickAdjustProductStockAction(
   input: QuickAdjustStockInput
 ): Promise<InventoryActionResult<StockMovementDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -213,7 +213,7 @@ export async function quickAdjustProductStockAction(
 export async function recordTransferAction(
   input: RecordTransferInput
 ): Promise<InventoryActionResult<StockMovementDTO[]>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -236,7 +236,7 @@ export async function createCountSessionAction(input: {
   title: string;
   blindCount: boolean;
 }): Promise<InventoryActionResult<CountSessionDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -255,7 +255,7 @@ export async function saveCountLinesAction(
   sessionId: string,
   lines: Array<{ locationId: string; variantId: string; lotId?: string | null; countedQty: number }>
 ): Promise<InventoryActionResult<CountSessionDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -269,7 +269,7 @@ export async function saveCountLinesAction(
 export async function reconcileCountSessionAction(
   sessionId: string
 ): Promise<InventoryActionResult<CountSessionDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -290,7 +290,7 @@ export async function reconcileCountSessionAction(
 export async function updateAlertRuleAction(
   input: UpdateAlertRuleInput
 ): Promise<InventoryActionResult<InventoryAlertRuleDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -309,7 +309,7 @@ export async function updateProductInventoryConfigAction(
     minStockAlert: number | null;
   }
 ): Promise<InventoryActionResult<MasterProductDTO>> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("inventory.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim()) return { success: false, message: "Producto inválido." };
 

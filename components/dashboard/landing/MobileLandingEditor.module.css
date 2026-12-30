@@ -270,7 +270,7 @@
   gap: 10px;
   padding: 12px;
   border-radius: var(--radius-xl);
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   background: #ffffff;
   text-align: left;
   cursor: pointer;
@@ -279,8 +279,8 @@
 }
 
 .templateCard--active {
-  border: 2px solid #0f3d24;
-  background: #faf6f0;
+  border: 2px solid var(--primary-600);
+  background: var(--neutral-50);
   box-shadow: 0 6px 20px rgba(15, 61, 36, 0.08);
 }
 
@@ -290,8 +290,8 @@
   aspect-ratio: 16 / 10;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #e5ddd0;
-  background: #faf6f0;
+  border: 1px solid var(--neutral-200);
+  background: var(--neutral-50);
 }
 
 .templatePreviewImg {
@@ -338,8 +338,8 @@
 
 .wireframeCard {
   border-radius: 6px;
-  background: #f2ece2;
-  border: 1px solid #e5ddd0;
+  background: var(--neutral-100);
+  border: 1px solid var(--neutral-200);
 }
 
 .templateBadge {
@@ -360,15 +360,15 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #faf6f0;
-  border: 1px solid #e5ddd0;
-  color: #4b524d;
+  background: var(--neutral-50);
+  border: 1px solid var(--neutral-200);
+  color: var(--neutral-600);
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
 .popupPreviewCard {
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   border-radius: 18px;
   overflow: hidden;
   background: #ffffff;
@@ -496,7 +496,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   border-radius: 10px;
   background: #fff;
   color: #27211f;
@@ -654,8 +654,7 @@
   gap: 8px;
   padding: 10px;
   border-radius: var(--radius-2xl);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-lg);
 }
@@ -717,14 +716,14 @@
   gap: 12px;
   padding: 11px 13px;
   border-radius: 12px;
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   background: #ffffff;
 }
 
 .switchTitle {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #111512;
+  color: var(--neutral-900);
 }
 
 .switchHint {
@@ -750,7 +749,7 @@
 }
 
 .switchBtn--active {
-  background: #0f3d24;
+  background: var(--primary-600);
   justify-content: flex-end;
 }
 
@@ -780,7 +779,7 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   background: #ffffff;
   cursor: pointer;
   text-align: left;
@@ -788,8 +787,8 @@
 }
 
 .paletteCard--active {
-  border: 2px solid #0f3d24;
-  background: #faf6f0;
+  border: 2px solid var(--primary-600);
+  background: var(--neutral-50);
   box-shadow: 0 4px 12px rgba(15, 61, 36, 0.08);
 }
 
@@ -813,7 +812,7 @@
   gap: 6px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #111512;
+  color: var(--neutral-900);
 }
 
 .paymentGrid {
@@ -835,7 +834,7 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid #e5ddd0;
+  border: 1px solid var(--neutral-200);
   background: #ffffff;
   cursor: pointer;
   text-align: left;
@@ -843,7 +842,7 @@
 }
 
 .paymentCard--active {
-  border-color: #0f3d24;
+  border-color: var(--primary-600);
   background: #f4fbf1;
 }
 
@@ -865,7 +864,7 @@
 .paymentCardLabel {
   font-size: 0.84rem;
   font-weight: 600;
-  color: #111512;
+  color: var(--neutral-900);
 }
 
 .paymentCheck {
@@ -881,8 +880,8 @@
 }
 
 .paymentCheck--active {
-  border-color: #0f3d24;
-  background: #0f3d24;
+  border-color: var(--primary-600);
+  background: var(--primary-600);
 }
 
 .bizBridgeCard {
@@ -893,8 +892,8 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid #e5ddd0;
-  background: #faf6f0;
+  border: 1px solid var(--neutral-200);
+  background: var(--neutral-50);
   font-size: 0.82rem;
   color: #334155;
 }
@@ -907,7 +906,7 @@
   border-radius: 9999px;
   background: #ffffff;
   border: 1px solid #d6cfc2;
-  color: #0f3d24;
+  color: var(--primary-600);
   font-weight: 700;
   font-size: 0.78rem;
   text-decoration: none;

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { ArrowRight, CalendarPlus, Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { addCartItem } from "@/lib/storefront/core/cart-store";
 import { formatCOP, getEffectiveItemPrice } from "../../shared/catalogHelpers";
@@ -22,6 +22,8 @@ interface PetProductCardProps {
   item: LumaCatalogItem;
   priority?: boolean;
   isPreview?: boolean;
+  /** Button text for service items (e.g. "Reservar"); omit for regular products */
+  serviceCtaLabel?: string;
 }
 
 export function PetProductCard({
@@ -30,6 +32,7 @@ export function PetProductCard({
   item,
   priority = false,
   isPreview = false,
+  serviceCtaLabel,
 }: PetProductCardProps) {
   const router = useRouter();
   const [justAdded, setJustAdded] = useState(false);
@@ -54,13 +57,19 @@ export function PetProductCard({
       : null;
   const activePhoto = isHovered && secondaryPhoto ? secondaryPhoto : primaryPhoto;
 
+  // Plain-text teaser: collapse line breaks/markdown marks; CSS clamps it to 2 lines
+  const descriptionSnippet = (item.description ?? "")
+    .replace(/[*_`#>]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
   const categoryLabel = item.subcategoryName || item.categoryName || "";
   const badgeLabel = !item.isAvailable
     ? "Agotado"
     : pricing.hasDiscount && pricing.badgeText
       ? pricing.badgeText
       : item.isHighlighted
-        ? "Más vendido"
+        ? "Destacado"
         : null;
 
   const productHref = `/${tenantSlug}/a/${item.slug}`;
@@ -70,7 +79,8 @@ export function PetProductCard({
     e.stopPropagation();
     if (isPreview || !item.isAvailable) return;
 
-    if (requiresDetail) {
+    // Services pick their suggested date on the detail page; options are chosen there too
+    if (requiresDetail || serviceCtaLabel) {
       router.push(productHref);
       return;
     }
@@ -93,6 +103,13 @@ export function PetProductCard({
           }`}
         >
           {badgeLabel}
+        </span>
+      )}
+
+      {secondaryPhoto && (
+        <span className={styles.cardPhotoDots} aria-hidden="true">
+          <span className={`${styles.cardPhotoDot} ${!isHovered ? styles.cardPhotoDotActive : ""}`} />
+          <span className={`${styles.cardPhotoDot} ${isHovered ? styles.cardPhotoDotActive : ""}`} />
         </span>
       )}
 
@@ -149,6 +166,8 @@ export function PetProductCard({
           )}
         </h3>
 
+        {descriptionSnippet && <p className={styles.cardDescription}>{descriptionSnippet}</p>}
+
         <div className={styles.cardFooter}>
           <div className={styles.cardPriceBlock}>
             {starting.hasRange && <span className={styles.cardPriceFrom}>Desde</span>}
@@ -179,7 +198,7 @@ export function PetProductCard({
               className={`${styles.cardActionBtn} ${
                 justAdded
                   ? styles.cardActionBtnDone
-                  : requiresDetail
+                  : requiresDetail && !serviceCtaLabel
                     ? styles.cardActionBtnOption
                     : styles.cardActionBtnAdd
               }`}
@@ -188,9 +207,11 @@ export function PetProductCard({
               aria-label={
                 !item.isAvailable
                   ? `${item.name} agotado`
-                  : requiresDetail
-                    ? `Elegir opción para ${item.name}`
-                    : `Agregar ${item.name} al carrito`
+                  : serviceCtaLabel
+                    ? `${serviceCtaLabel} ${item.name}`
+                    : requiresDetail
+                      ? `Elegir opción para ${item.name}`
+                      : `Agregar ${item.name} al carrito`
               }
             >
               {!item.isAvailable ? (
@@ -200,6 +221,11 @@ export function PetProductCard({
                   <Check size={16} strokeWidth={2.2} aria-hidden="true" />
                   <span>Agregado</span>
                 </>
+              ) : serviceCtaLabel ? (
+                <>
+                  <CalendarPlus size={16} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{serviceCtaLabel}</span>
+                </>
               ) : requiresDetail ? (
                 <>
                   <span>Elegir opción</span>
@@ -208,7 +234,7 @@ export function PetProductCard({
               ) : (
                 <>
                   <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-                  <span>Agregar</span>
+                  <span>{serviceCtaLabel ?? "Agregar"}</span>
                 </>
               )}
             </button>

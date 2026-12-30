@@ -1,3 +1,4 @@
+import { getStoreStatusSummary } from "../../shared/storeStatus";
 import { computeProductPricing } from "@/lib/pricing/discount-engine";
 import {
   formatBusinessHoursRows,
@@ -154,95 +155,8 @@ export function filterAndSortBakeryItems(
   return filtered;
 }
 
-export interface BakeryStoreStatusSummary {
-  isOpen: boolean;
-  label: string;
-}
-
-function parseTimeMinutes(t: string): number | null {
-  const [hh, mm] = t.trim().split(":");
-  const h = Number.parseInt(hh ?? "", 10);
-  const m = Number.parseInt(mm ?? "", 10);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  return h * 60 + m;
-}
-
-function formatClock(t: string): string {
-  const mins = parseTimeMinutes(t);
-  if (mins === null) return t;
-  return `${Math.floor(mins / 60)}:${(mins % 60).toString().padStart(2, "0")}`;
-}
-
-export function getBakeryStoreStatusSummary(
-  hours: LumaBusinessHour[],
-  fallbackIsOpen: boolean,
-  timezone = "America/Bogota",
-  now: Date = new Date()
-): BakeryStoreStatusSummary {
-  if (!Array.isArray(hours) || hours.length === 0) {
-    return {
-      isOpen: fallbackIsOpen,
-      label: fallbackIsOpen ? "Abierto ahora" : "Cerrado",
-    };
-  }
-
-  let dow = now.getDay();
-  let currentMins = now.getHours() * 60 + now.getMinutes();
-
-  try {
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: timezone,
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const parts = fmt.formatToParts(now);
-    const wd = parts.find((p) => p.type === "weekday")?.value ?? "Sun";
-    const hr = Number.parseInt(parts.find((p) => p.type === "hour")?.value ?? "0", 10) % 24;
-    const mn = Number.parseInt(parts.find((p) => p.type === "minute")?.value ?? "0", 10);
-    const dayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-    dow = dayMap[wd] ?? dow;
-    currentMins = hr * 60 + mn;
-  } catch {
-    // Fallback to local time
-  }
-
-  const today = hours.find((h) => h.dayOfWeek === dow);
-  if (today && !today.isClosed) {
-    const openMins = parseTimeMinutes(today.openTime);
-    const closeMins = parseTimeMinutes(today.closeTime);
-    if (openMins !== null && closeMins !== null) {
-      if (currentMins >= openMins && currentMins < closeMins) {
-        return {
-          isOpen: true,
-          label: `Abierto · Cierra a las ${formatClock(today.closeTime)}`,
-        };
-      }
-      if (currentMins < openMins) {
-        return {
-          isOpen: false,
-          label: `Cerrado · Abre hoy a las ${formatClock(today.openTime)}`,
-        };
-      }
-    }
-  }
-
-  for (let offset = 1; offset <= 7; offset += 1) {
-    const nextDay = (dow + offset) % 7;
-    const entry = hours.find((h) => h.dayOfWeek === nextDay && !h.isClosed);
-    if (entry && parseTimeMinutes(entry.openTime) !== null) {
-      const dayText =
-        offset === 1 ? "mañana" : `el ${DAY_NAMES_FULL[nextDay].toLowerCase()}`;
-      return {
-        isOpen: false,
-        label: `Cerrado · Abre ${dayText} a las ${formatClock(entry.openTime)}`,
-      };
-    }
-  }
-
-  return { isOpen: false, label: "Cerrado" };
-}
+export { getStoreStatusSummary as getBakeryStoreStatusSummary } from "../../shared/storeStatus";
+export type { StoreStatusSummary as BakeryStoreStatusSummary } from "../../shared/storeStatus";
 
 export function buildGoogleMapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -322,42 +236,14 @@ export function buildBakeryServiceParts(
   minLeadHours = 0,
   now: Date = new Date()
 ): { isOpen: boolean; parts: string[] } {
-  const tz = tenant.timezone || "America/Bogota";
-  let isOpen = tenant.isStoreOpen;
-  let canOrderToday = isOpen && minLeadHours === 0;
-
-  if (Array.isArray(tenant.businessHours) && tenant.businessHours.length > 0) {
-    try {
-      const fmt = new Intl.DateTimeFormat("en-US", {
-        timeZone: tz,
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      });
-      const partsMap = fmt.formatToParts(now);
-      const wd = partsMap.find((p) => p.type === "weekday")?.value ?? "Sun";
-      const hr = Number.parseInt(partsMap.find((p) => p.type === "hour")?.value ?? "0", 10) % 24;
-      const mn = Number.parseInt(partsMap.find((p) => p.type === "minute")?.value ?? "0", 10);
-      const dayIdx: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-      const dow = dayIdx[wd] ?? now.getDay();
-      const currentMins = hr * 60 + mn;
-      const today = tenant.businessHours.find((h) => h.dayOfWeek === dow);
-      if (today && !today.isClosed) {
-        const [oh, om] = today.openTime.split(":").map(Number);
-        const [ch, cm] = today.closeTime.split(":").map(Number);
-        const openMins = oh * 60 + om;
-        const closeMins = ch * 60 + cm;
-        isOpen = currentMins >= openMins && currentMins < closeMins;
-        canOrderToday = isOpen && currentMins + minLeadHours * 60 <= closeMins;
-      } else if (today?.isClosed) {
-        isOpen = false;
-        canOrderToday = false;
-      }
-    } catch {
-      // Fallback to tenant.isStoreOpen
-    }
-  }
+  const { isOpen, minutesToClose } = getStoreStatusSummary(
+    tenant.businessHours,
+    tenant.isStoreOpen,
+    tenant.timezone || "America/Bogota",
+    now
+  );
+  const canOrderToday =
+    isOpen && (minutesToClose === null ? minLeadHours === 0 : minLeadHours * 60 <= minutesToClose);
 
   const parts: string[] = [];
   parts.push(isOpen ? "Abierto" : "Cerrado");

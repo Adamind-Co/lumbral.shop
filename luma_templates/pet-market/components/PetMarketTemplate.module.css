@@ -536,12 +536,6 @@
   color: var(--pt-ink, #13221b);
 }
 
-.sectionSubheading {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--pt-ink-2, #415249);
-}
-
 .catalogCountBadge {
   display: inline-flex;
   align-items: center;
@@ -705,25 +699,40 @@
 }
 
 .inlineSortWrap {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .inlineSortWrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
+.inlineSortWrap .sortSelect {
+  width: 100%;
+  min-width: 0;
 }
 
+/* The select's own options already say what it does; the label only helps on wide screens */
 .inlineSortLabel {
+  display: none;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--pt-ink-2, #415249);
 }
 
+@media (min-width: 768px) {
+  .inlineSortWrap {
+    flex: 0 0 auto;
+  }
+  .inlineSortWrap .sortSelect {
+    width: auto;
+  }
+  .inlineSortLabel {
+    display: inline;
+  }
+}
+
 .filterToggleBtn {
-  width: 100%;
+  flex: 1 1 0;
   min-height: 44px;
   padding: 0 16px;
   flex-shrink: 0;
@@ -745,7 +754,7 @@
 
 @media (min-width: 768px) {
   .filterToggleBtn {
-    width: auto;
+    flex: 0 0 auto;
   }
 }
 
@@ -798,16 +807,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.mobileSortGroup {
-  display: flex;
-}
-
-@media (min-width: 768px) {
-  .mobileSortGroup {
-    display: none;
-  }
 }
 
 .advancedLabel {
@@ -1229,6 +1228,31 @@
   color: var(--pt-accent, #0e6348);
 }
 
+.cardPhotoDots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 9999px;
+  background: rgba(19, 34, 27, 0.45);
+  pointer-events: none;
+}
+
+.cardPhotoDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.cardPhotoDotActive {
+  background: #ffffff;
+}
+
 .cardBadge {
   position: absolute;
   top: 10px;
@@ -1321,6 +1345,19 @@
   .cardTitle {
     font-size: 1rem;
   }
+}
+
+.cardDescription {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--pt-ink-2, #415249);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 .cardTitleLink {
@@ -1430,25 +1467,27 @@
   outline-offset: 2px;
 }
 
+/* Quiet by default so a grid of buttons does not outweigh photo, title and price */
 .cardActionBtnAdd {
-  border: 1px solid var(--pt-accent, #0e6348);
-  background: var(--pt-accent, #0e6348);
-  color: var(--pt-accent-fg, #ffffff);
-}
-
-.cardActionBtnAdd:hover:not(:disabled) {
-  background: var(--pt-accent-hover, #0b4f39);
-}
-
-.cardActionBtnOption {
   border: 1px solid var(--pt-accent, #0e6348);
   background: var(--pt-accent-soft, #e6f3ec);
   color: var(--pt-accent, #0e6348);
 }
 
-.cardActionBtnOption:hover:not(:disabled) {
+.cardActionBtnAdd:hover:not(:disabled) {
   background: var(--pt-accent, #0e6348);
   color: var(--pt-accent-fg, #ffffff);
+}
+
+.cardActionBtnOption {
+  border: 1px solid var(--pt-border-strong, #bfcbc0);
+  background: var(--pt-surface, #ffffff);
+  color: var(--pt-ink, #13221b);
+}
+
+.cardActionBtnOption:hover:not(:disabled) {
+  border-color: var(--pt-accent, #0e6348);
+  color: var(--pt-accent, #0e6348);
 }
 
 .cardActionBtnDone {

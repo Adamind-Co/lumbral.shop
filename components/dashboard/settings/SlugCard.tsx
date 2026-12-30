@@ -32,14 +32,14 @@ export function SlugCard({ slug }: SlugCardProps) {
   return (
     <div className={styles.card}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <QrCode size={22} color="#2563EB" />
+        <QrCode size={22} color="#4F46E5" />
         <h2 className={styles.cardTitle} style={{ margin: 0 }}>
-          Enlace Web de tu Página
+          Enlace de tu tienda
         </h2>
       </div>
 
-      <p className={styles.cardSub} style={{ marginBottom: 16 }}>
-        Esta es la dirección pública de tu catálogo Lumbral para compartir en tus redes sociales o por WhatsApp.
+      <p className={styles.cardSub} style={{ margin: "4px 0 16px" }}>
+        Esta es la dirección pública de tu tienda para compartir en tus redes sociales o por WhatsApp.
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -100,9 +100,9 @@ export function SlugCard({ slug }: SlugCardProps) {
                 alignItems: "center",
                 gap: 6,
                 padding: "8px 14px",
-                background: "#EFF6FF",
-                color: "#1D4ED8",
-                border: "1.5px solid #BFDBFE",
+                background: "#EEF2FF",
+                color: "#4338CA",
+                border: "1.5px solid #C7D2FE",
                 borderRadius: 6,
                 fontSize: "0.85rem",
                 fontWeight: 600,

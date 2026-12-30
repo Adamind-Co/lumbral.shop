@@ -223,3 +223,24 @@ describe("Storefront Core: WhatsApp, Schema Validation & Hours", () => {
     ).toBe(false);
   });
 });
+
+describe("service suggested slot in WhatsApp message", () => {
+  it("lists the suggested slot as pending confirmation", () => {
+    const msg = buildWhatsAppOrderMessage({
+      orderType: "TAKEOUT",
+      customerName: "Ana",
+      items: [
+        {
+          id: "1",
+          menuItem: { id: "m", name: "Baño", description: null, price: 28000, imageUrl: null },
+          quantity: 1,
+          selections: {},
+          subtotal: 28000,
+          suggestedSlot: "lunes 22 de diciembre, en la tarde",
+        },
+      ],
+    });
+    expect(msg).toContain("Horario sugerido: lunes 22 de diciembre, en la tarde");
+    expect(msg).toContain("por confirmar");
+  });
+});

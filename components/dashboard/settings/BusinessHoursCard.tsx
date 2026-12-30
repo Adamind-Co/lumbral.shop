@@ -331,7 +331,7 @@ export function BusinessHoursCard({ initialHours }: BusinessHoursCardProps) {
       {/* ── Card Header ────────────────────────────────────────────── */}
       <div className={styles.cardHeader}>
         <div>
-          <h2 className={styles.cardTitle}>Horarios de Atención</h2>
+          <h2 className={styles.cardTitle}>Horarios de atención</h2>
           <p className={styles.cardSub}>
             Haz clic o arrastra sobre el calendario para definir tus turnos de atención.
           </p>
@@ -361,7 +361,7 @@ export function BusinessHoursCard({ initialHours }: BusinessHoursCardProps) {
             ) : (
               <>
                 <Check size={14} />
-                Guardar Horarios
+                Guardar cambios
               </>
             )}
           </button>
@@ -392,6 +392,7 @@ export function BusinessHoursCard({ initialHours }: BusinessHoursCardProps) {
                       <input
                         type="checkbox"
                         checked={isOpen}
+                        aria-label={`Abrir el ${day.label.toLowerCase()}`}
                         onChange={() => toggleDay(day.value)}
                       />
                       <span className={styles.slider} />
@@ -402,6 +403,8 @@ export function BusinessHoursCard({ initialHours }: BusinessHoursCardProps) {
                       <button
                         type="button"
                         className={styles.copyBtn}
+                        aria-label={`Copiar horario del ${day.label.toLowerCase()} a otros días`}
+                        aria-expanded={isCopyMenuOpen}
                         onClick={() =>
                           setActiveCopyMenu(isCopyMenuOpen ? null : day.value)
                         }
@@ -551,6 +554,7 @@ export function BusinessHoursCard({ initialHours }: BusinessHoursCardProps) {
                               removeBlock(day.value, block.id);
                             }}
                             title="Eliminar este turno"
+                            aria-label={`Eliminar turno del ${day.label.toLowerCase()}`}
                           >
                             <X size={10} />
                           </button>

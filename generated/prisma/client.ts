@@ -52,10 +52,25 @@ export type Plan = Prisma.PlanModel
  */
 export type Tenant = Prisma.TenantModel
 /**
+ * Model TenantSlugHistory
+ * Former public slugs of a store. Old links 301 to the current slug so indexed URLs keep their ranking.
+ */
+export type TenantSlugHistory = Prisma.TenantSlugHistoryModel
+/**
  * Model LandingConfig
  * 
  */
 export type LandingConfig = Prisma.LandingConfigModel
+/**
+ * Model TenantModule
+ * Per-store override of a module's default state (missing row = registry default).
+ */
+export type TenantModule = Prisma.TenantModuleModel
+/**
+ * Model TenantRole
+ * Store-scoped role. permissions holds keys from lib/access/registry.ts (PERMISSIONS).
+ */
+export type TenantRole = Prisma.TenantRoleModel
 /**
  * Model User
  * 
@@ -206,3 +221,69 @@ export type InventoryAlertRule = Prisma.InventoryAlertRuleModel
  * 
  */
 export type OutboxEvent = Prisma.OutboxEventModel
+/**
+ * Model Customer
+ * End customer of a store (pet owner, patient, client). Identified by phone within a store.
+ */
+export type Customer = Prisma.CustomerModel
+/**
+ * Model CustomerSubject
+ * What the service is performed on: a pet in pet stores. Niche fields live in attributesJson
+ * (schema per kind in lib/modules/customers/domain/subject-profiles.ts).
+ */
+export type CustomerSubject = Prisma.CustomerSubjectModel
+/**
+ * Model Resource
+ * Who or what an appointment occupies (groomer, room, equipment). Every store has at least one.
+ */
+export type Resource = Prisma.ResourceModel
+/**
+ * Model ServiceProfile
+ * Scheduling data of a product of type SERVICE.
+ */
+export type ServiceProfile = Prisma.ServiceProfileModel
+/**
+ * Model Appointment
+ * 
+ */
+export type Appointment = Prisma.AppointmentModel
+/**
+ * Model AppointmentItem
+ * 
+ */
+export type AppointmentItem = Prisma.AppointmentItemModel
+/**
+ * Model AvailabilityRule
+ * Weekly working hours. resourceId null = store-wide default for resources without their own rules.
+ */
+export type AvailabilityRule = Prisma.AvailabilityRuleModel
+/**
+ * Model AvailabilityBlock
+ * Blocked time (holiday, vacation, lunch on one day). resourceId null = whole store.
+ */
+export type AvailabilityBlock = Prisma.AvailabilityBlockModel
+/**
+ * Model SchedulingSettings
+ * 
+ */
+export type SchedulingSettings = Prisma.SchedulingSettingsModel
+/**
+ * Model ConsentRecord
+ * Append-only proof of each authorization given or withdrawn. Never updated or deleted by the app.
+ */
+export type ConsentRecord = Prisma.ConsentRecordModel
+/**
+ * Model FollowUpAction
+ * What the store did with each suggestion: the trace behind the follow-up metrics.
+ */
+export type FollowUpAction = Prisma.FollowUpActionModel
+/**
+ * Model WaitlistEntry
+ * A customer who found no free time and asked to be told if one opens up.
+ */
+export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
+ * Model NotificationLog
+ * Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).
+ */
+export type NotificationLog = Prisma.NotificationLogModel

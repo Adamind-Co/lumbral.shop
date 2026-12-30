@@ -27,6 +27,7 @@ import { bakeryPaletteToCssVars } from "../utils/palettes";
 import { BakeryCartDrawer } from "./BakeryCartDrawer";
 import { BakeryProductCard } from "./BakeryProductCard";
 import { BakeryStoreFooter } from "./BakeryStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./BakeryProductDetail.module.css";
 
 export function BakeryProductDetail({
@@ -35,6 +36,7 @@ export function BakeryProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const router = useRouter();
   const config = resolveBakeryParams(
     landing.themeConfig.templateParams,
@@ -583,7 +585,7 @@ export function BakeryProductDetail({
         setCart={setCart}
         brandColor={config.palette.accent}
         buttonTextColor={config.palette.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

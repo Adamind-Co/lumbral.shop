@@ -1,0 +1,157 @@
+.metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-border);
+}
+
+.metric {
+  padding: 14px 16px;
+  background: var(--sc-surface);
+}
+
+.metric dt {
+  font-size: 0.8125rem;
+  color: var(--sc-text-2);
+}
+
+.metric dd {
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric strong {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric dd span {
+  font-size: 0.75rem;
+  color: var(--sc-text-muted);
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-alt);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--sc-text-2);
+}
+
+.notice a {
+  color: inherit;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-surface);
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 16px;
+}
+
+.item + .item {
+  border-top: 1px solid var(--sc-border);
+}
+
+.itemMain {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.875rem;
+  color: var(--sc-text-2);
+}
+
+.itemHead a {
+  color: var(--sc-text);
+}
+
+.kind {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sc-text-muted);
+}
+
+.kind[data-urgent] {
+  color: var(--sc-warning);
+}
+
+.reason {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--sc-text-2);
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.booked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--sc-success);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.services {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.services legend {
+  margin-bottom: 8px;
+}
+
+.services label {
+  display: grid;
+  grid-template-columns: 1fr 88px auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+}

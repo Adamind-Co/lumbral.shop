@@ -4,32 +4,36 @@ import { getSession } from "@/lib/session";
 import { withTenant } from "@/lib/db/rls";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
+import { can, canAccessPath } from "@/lib/access/policy";
+import { buildAttentionItems } from "@/lib/modules/overview/attention";
+import { loadStockAttention, loadTodayAgenda } from "@/lib/modules/overview/home-data";
+import { formatDateKeyLong, minutesOfDay, resolveTimeZone, toDateKey } from "@/lib/time/zoned";
 import { getTemplateById } from "@/lib/templates/registry";
-import {
-  LayoutTemplate,
-  Package,
-  ArrowRight,
-  CheckCircle2,
-  Circle,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Plus } from "lucide-react";
 import { SharePageCard } from "@/components/dashboard/overview/SharePageCard";
+import { AttentionPanel, TodayAppointmentsPanel } from "@/components/dashboard/overview/TodayPanels";
+import { RefreshOnReturn } from "@/components/dashboard/overview/RefreshOnReturn";
 import styles from "@/app/(dashboard)/overview/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = { title: "Inicio | Lumbral" };
 
 export default async function DashboardInicioPage() {
+  const access = await requirePagePermission("dashboard.view");
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [tenant, landingState, [productCount, prismaUser]] = await Promise.all([
+  const [tenant, landingState, [productCount, publishedCount, prismaUser]] = await Promise.all([
     tenantRepository.findById(session.tenantId),
     landingRepository.getEditorLanding(session.tenantId),
     withTenant(session.tenantId, (tx) =>
       Promise.all([
         tx.product.count({
-          where: { tenantId: session.tenantId, deletedAt: null },
+          where: { tenantId: session.tenantId, deletedAt: null, status: "ACTIVE" },
+        }),
+        tx.catalogItem.count({
+          where: { tenantId: session.tenantId, isPublished: true },
         }),
         tx.user.findUnique({
           where: { id: session.userId },
@@ -41,12 +45,33 @@ export default async function DashboardInicioPage() {
 
   if (!tenant) redirect("/login");
 
+  const now = new Date();
+  const timeZone = resolveTimeZone(tenant.timezone);
+  // Each member only sees (and the server only reads) what their role can open
+  const showAgenda = can(access, "scheduling.view");
+  const showStock = can(access, "inventory.view");
+  const canDesign = can(access, "store.design");
+  const canCatalog = can(access, "catalog.manage");
+  const [agenda, stock] = await Promise.all([
+    showAgenda ? loadTodayAgenda(session.tenantId, timeZone, now) : null,
+    showStock ? loadStockAttention(session.tenantId) : null,
+  ]);
+  const attention = buildAttentionItems({
+    agenda,
+    stock,
+    hasDesignDraft: canDesign && landingState.hasDraft,
+    now,
+    timeZone,
+  });
+
   const activeTemplate = getTemplateById(landingState.payload.templateId);
   const rawName = prismaUser?.name?.trim() || tenant.name;
   const clientFirstName = rawName.split(" ")[0];
 
-  const hour = new Date().getHours();
+  // The server runs in UTC: greet with the store's local time
+  const hour = Math.floor(minutesOfDay(now, timeZone) / 60);
   let greetingSalutation = "Buenos días";
+  const unpublishedCount = Math.max(0, productCount - publishedCount);
   if (hour >= 12 && hour < 19) {
     greetingSalutation = "Buenas tardes";
   } else if (hour >= 19 || hour < 5) {
@@ -69,7 +94,7 @@ export default async function DashboardInicioPage() {
     {
       id: "catalog",
       label: "Agrega al menos un producto a tu catálogo",
-      done: productCount > 0,
+      done: publishedCount > 0,
       href: "/dashboard/catalogo",
     },
     {
@@ -78,133 +103,106 @@ export default async function DashboardInicioPage() {
       done: tenant.businessHours.length > 0,
       href: "/dashboard/tienda/configuraciones/horarios",
     },
-  ];
+  ].filter((step) => canAccessPath(access, step.href));
 
   const completedCount = checklist.filter((item) => item.done).length;
-  const allDone = completedCount === checklist.length;
+  const setupPending = completedCount < checklist.length;
+  const todayLabel = formatDateKeyLong(toDateKey(now, timeZone));
+
+  const setupPanel = setupPending && (
+    <section className={styles.panel} aria-labelledby="inicio-pasos">
+      <div className={styles.panelHeader}>
+        <h2 id="inicio-pasos" className={styles.sectionTitle}>Termina de preparar tu tienda</h2>
+        <span className={styles.progressCount}>
+          {completedCount} de {checklist.length}
+        </span>
+      </div>
+      <ul className={styles.rows}>
+        {checklist.map((item) => (
+          <li key={item.id}>
+            <Link href={item.href} className={styles.row}>
+              {item.done ? (
+                <CheckCircle2 size={20} className={styles.checkIconDone} role="img" aria-label="Listo:" />
+              ) : (
+                <Circle size={20} className={styles.checkIconPending} role="img" aria-label="Pendiente:" />
+              )}
+              <span className={`${styles.checklistLabel} ${item.done ? styles.checklistLabelDone : ""}`}>
+                {item.label}
+              </span>
+              {!item.done && <ArrowRight size={16} className={styles.rowArrow} aria-hidden="true" />}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  // A store with nothing to sell yet starts here; afterwards the day's work goes first
+  const setupFirst = publishedCount === 0;
 
   return (
     <div className={styles.page}>
-      <section className={styles.heroBanner}>
-        <div className={styles.heroContent}>
+      <RefreshOnReturn />
+      <header className={styles.header}>
+        <div>
           <h1 className={styles.heroTitle}>
             {greetingSalutation}, {clientFirstName}
           </h1>
-          <p className={styles.heroSubtitle}>
-            Administra <strong>{tenant.name}</strong> de forma sencilla: actualiza tus productos, diseña tu tienda y comparte tu enlace.
-          </p>
+          <p className={styles.heroSubtitle}>{todayLabel}</p>
         </div>
-        <Link href="/dashboard/tienda/diseno" className={styles.heroBtn}>
-          <span>Diseñar mi tienda</span>
-          <ArrowRight size={16} />
-        </Link>
-      </section>
-
-      <section className={styles.summaryGrid} aria-label="Resumen de tu tienda">
-        <div className={styles.summaryCard}>
-          <div className={styles.summaryTop}>
-            <div className={`${styles.summaryIcon} ${styles.summaryIconTeal}`}>
-              <Package size={20} strokeWidth={1.8} />
-            </div>
-            <Link href="/dashboard/catalogo" className={styles.cardActionLink}>
-              Ir al catálogo <ArrowRight size={14} />
+        {can(access, "scheduling.manage") ? (
+          <Link href="/dashboard/agenda?ver=nueva" className={styles.heroBtn}>
+            <Plus size={16} aria-hidden="true" />
+            Nueva cita
+          </Link>
+        ) : (
+          canCatalog && (
+            <Link href="/dashboard/catalogo/nuevo" className={styles.heroBtn}>
+              <Plus size={16} aria-hidden="true" />
+              Nuevo producto
             </Link>
-          </div>
-          <div className={styles.summaryLabel}>Productos en tu catálogo</div>
-          <div className={styles.summaryValue}>{productCount}</div>
-          <div className={styles.summaryHint}>
-            {productCount === 0
-              ? "Agrega tu primer producto para empezar a vender"
-              : productCount === 1
-              ? "1 producto visible en tu tienda"
-              : `${productCount} productos publicados en tu tienda`}
-          </div>
+          )
+        )}
+      </header>
+
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          {setupFirst && setupPanel}
+          <AttentionPanel items={attention} incomplete={(showAgenda && !agenda) || (showStock && !stock)} />
+          {showAgenda && <TodayAppointmentsPanel agenda={agenda} timeZone={timeZone} />}
+          {!setupFirst && setupPanel}
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={styles.summaryTop}>
-            <div className={`${styles.summaryIcon} ${styles.summaryIconIndigo}`}>
-              <LayoutTemplate size={20} strokeWidth={1.8} />
+        <div className={styles.column}>
+          <section className={styles.panel} aria-labelledby="inicio-tienda">
+            <div className={styles.panelHeader}>
+              <h2 id="inicio-tienda" className={styles.sectionTitle}>Tu tienda</h2>
             </div>
-            <Link href="/dashboard/tienda/diseno" className={styles.cardActionLink}>
-              {landingState.hasDraft ? "Revisar borrador" : "Personalizar"} <ArrowRight size={14} />
-            </Link>
-          </div>
-          <div className={styles.summaryLabel}>Diseño de tu tienda</div>
-          <div className={styles.summaryValue}>{activeTemplate.name}</div>
-          <div className={styles.summaryStatusRow}>
-            <span
-              className={
-                landingState.hasDraft ? styles.badgeWarning : styles.badgeSuccess
-              }
-            >
-              {landingState.hasDraft
-                ? "Tienes cambios sin publicar"
-                : "Publicada y en línea"}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <div className={styles.twoColumnLayout}>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>
-              {allDone ? "Tu tienda está lista" : "Pasos recomendados"}
-            </h2>
-            <span className={styles.progressCount}>
-              {completedCount} de {checklist.length}
-            </span>
-          </div>
-
-          <div className={styles.checklistCard}>
-            {allDone ? (
-              <div className={styles.allDoneBox}>
-                <div className={styles.allDoneIcon}>
-                  <Sparkles size={20} />
-                </div>
-                <div>
-                  <div className={styles.allDoneTitle}>
-                    Todo configurado para vender
-                  </div>
-                  <p className={styles.allDoneDesc}>
-                    Tu tienda tiene logo, WhatsApp, catálogo y horarios al día. Comparte tu enlace o código QR con tus clientes.
-                  </p>
-                </div>
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>Productos publicados</dt>
+                <dd>
+                  {publishedCount}
+                  {unpublishedCount > 0 && <span className={styles.factNote}>{unpublishedCount} sin publicar</span>}
+                </dd>
+                {canCatalog && (
+                  <Link href="/dashboard/catalogo" className={styles.cardActionLink} aria-label="Ver catálogo">
+                    Ver
+                  </Link>
+                )}
               </div>
-            ) : (
-              <ul className={styles.checklist}>
-                {checklist.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      className={`${styles.checklistItem} ${
-                        item.done ? styles.checklistItemDone : ""
-                      }`}
-                    >
-                      {item.done ? (
-                        <CheckCircle2 size={20} className={styles.checkIconDone} />
-                      ) : (
-                        <Circle size={20} className={styles.checkIconPending} />
-                      )}
-                      <span className={styles.checklistLabel}>{item.label}</span>
-                      {!item.done && (
-                        <ArrowRight size={15} className={styles.checklistArrow} />
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Comparte tu Tienda</h2>
-          </div>
+              <div className={styles.fact}>
+                <dt>Diseño</dt>
+                <dd>{activeTemplate.name}</dd>
+                {canDesign && (
+                  <Link href="/dashboard/tienda/diseno" className={styles.cardActionLink} aria-label="Editar diseño de la tienda">
+                    Editar
+                  </Link>
+                )}
+              </div>
+            </dl>
+          </section>
           <SharePageCard slug={tenant.slug} businessName={tenant.name} />
-        </section>
+        </div>
       </div>
     </div>
   );

@@ -2,10 +2,13 @@ import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { getSanitizedCatalogForTenant } from "@/lib/catalog/catalog-data";
 import { ProductEditorPage } from "@/components/dashboard/menu/ProductEditorPage";
+import { landingRepository } from "@/lib/repositories/landing.repository";
+import { resolveProductImageFrame } from "@/lib/catalog/product-image-aspect";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Editar Producto — Catálogo | Luma",
+  title: "Editar Producto — Catálogo | Lumbral",
 };
 
 export default async function DashboardEditProductPage({
@@ -13,6 +16,7 @@ export default async function DashboardEditProductPage({
 }: {
   params: Promise<{ itemId: string }>;
 }) {
+  await requirePagePermission("catalog.manage");
   const session = await getSession();
   if (!session) redirect("/login");
 
@@ -40,8 +44,14 @@ export default async function DashboardEditProductPage({
     parentId: c.parentId,
   }));
 
+  // Crop product photos to the card ratio customers see: the published template, else the draft
+  const { payload, publishedPayload } = await landingRepository.getEditorLanding(session.tenantId);
+  const storefront = publishedPayload ?? payload;
+  const imageFrame = resolveProductImageFrame(storefront.templateId, storefront.themeConfig);
+
   return (
     <ProductEditorPage
+      imageFrame={imageFrame}
       categories={categories}
       reusableGroups={catalog.reusableModifierGroups}
       initialItem={{

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useTransition } from "react";
 import Link from "next/link";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -40,6 +41,7 @@ import {
 } from "@/lib/types/product";
 import type { SerializedModifierGroup } from "@/lib/catalog/catalog-data";
 import { ProductImageCropperModal } from "./ProductImageCropperModal";
+import type { ProductImageFrame } from "@/lib/catalog/crop-geometry";
 import { MediaPickerModal } from "../media/MediaPickerModal";
 import styles from "./ProductEditorPage.module.css";
 
@@ -73,6 +75,8 @@ interface ProductEditorPageProps {
   categories: CategoryOption[];
   reusableGroups: SerializedModifierGroup[];
   initialItem?: InitialProductEditorData;
+  /** Card ratio of the tenant's storefront template; product photos are cropped to it */
+  imageFrame?: ProductImageFrame;
 }
 
 const VARIANT_PRESETS: Array<{
@@ -143,6 +147,7 @@ export function ProductEditorPage({
   categories,
   reusableGroups,
   initialItem,
+  imageFrame,
 }: ProductEditorPageProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -300,9 +305,31 @@ export function ProductEditorPage({
   const [recommendations, setRecommendations] = useState<ProductRecommendationBlock[]>(
     initialItem?.details?.recommendations ?? []
   );
+  const [isService, setIsService] = useState<boolean>(initialItem?.details?.isService === true);
   const [showGuides, setShowGuides] = useState<boolean>(
     (initialItem?.details?.recommendations?.length ?? 0) > 0
   );
+
+  // ── Unsaved changes: warn before leaving ─────────────────────
+  const draftKey = JSON.stringify([
+    name, description, rootCategoryId, subcategoryId, isAvailable, regularPrice, discountDraft,
+    modifierGroups, recommendations, isService,
+    galleryItems.map((item) => (item.kind === "remote" ? item.url : item.previewUrl)),
+  ]);
+  const [initialDraftKey] = useState(draftKey);
+  const isDirty = draftKey !== initialDraftKey;
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+  const guardLeave = (event: { preventDefault: () => void }) => {
+    if (!isDirty) return;
+    event.preventDefault();
+    setConfirmLeave(true);
+  };
 
   // ── Gallery Handlers (Deferred Upload + Cloud Deduplication) ─
   async function uploadFileToCatalog(file: File): Promise<string | null> {
@@ -585,12 +612,14 @@ export function ProductEditorPage({
       ? discountDraft
       : null;
 
+    const cleanRecommendations = recommendations.filter(
+      (r) => r.title.trim() || r.content.trim()
+    );
     const cleanDetails: ProductDetailsConfig | null =
-      recommendations.filter((r) => r.title.trim() || r.content.trim()).length > 0
+      cleanRecommendations.length > 0 || isService
         ? {
-            recommendations: recommendations.filter(
-              (r) => r.title.trim() || r.content.trim()
-            ),
+            recommendations: cleanRecommendations,
+            ...(isService ? { isService: true } : {}),
           }
         : null;
 
@@ -679,7 +708,7 @@ export function ProductEditorPage({
       {/* ── Sticky Top Bar (Shopify-style) ──────────────────────── */}
       <header className={styles.topBar}>
         <div className={styles.topBarLeft}>
-          <Link href="/dashboard/catalogo" className={styles.backLink}>
+          <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.backLink}>
             <ArrowLeft size={18} />
             <span>Catálogo</span>
           </Link>
@@ -689,7 +718,7 @@ export function ProductEditorPage({
         </div>
 
         <div className={styles.topBarActions}>
-          <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
+          <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.secondaryBtn}>
             Cancelar
           </Link>
           <button type="submit" disabled={isPending} className={styles.primaryBtn}>
@@ -763,7 +792,14 @@ export function ProductEditorPage({
                         idx === 0 ? styles.galleryItemPrimary : ""
                       }`}
                     >
-                      <div className={styles.galleryThumbWrap}>
+                      <div
+                        className={styles.galleryThumbWrap}
+                        style={
+                          imageFrame
+                            ? { aspectRatio: `${imageFrame.width} / ${imageFrame.height}` }
+                            : undefined
+                        }
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={displayUrl}
@@ -1172,6 +1208,24 @@ export function ProductEditorPage({
                 </div>
               )}
 
+              <div className={styles.statusToggleCard}>
+                <div>
+                  <div className={styles.statusTitle}>Es un servicio</div>
+                  <div className={styles.statusSub}>
+                    Tu tienda mostrará &ldquo;Agendar&rdquo; y el cliente podrá sugerir fecha y horario.
+                  </div>
+                </div>
+                <label className={styles.switch}>
+                  <input
+                    type="checkbox"
+                    checked={isService}
+                    onChange={(e) => setIsService(e.target.checked)}
+                    aria-label="Es un servicio"
+                  />
+                  <span className={styles.switchSlider} />
+                </label>
+              </div>
+
               {isEditing && (
                 <div className={styles.statusToggleCard}>
                   <div>
@@ -1367,7 +1421,7 @@ export function ProductEditorPage({
 
       {/* ── Mobile Bottom Sticky Save Bar ───────────────────────── */}
       <div className={styles.mobileBottomBar}>
-        <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
+        <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.secondaryBtn}>
           Cancelar
         </Link>
         <button type="submit" disabled={isPending} className={styles.primaryBtn}>
@@ -1387,6 +1441,7 @@ export function ProductEditorPage({
             setCropTarget(null);
           }}
           onConfirmUpload={handleConfirmCrop}
+          frame={imageFrame}
         />
       )}
 
@@ -1398,6 +1453,16 @@ export function ProductEditorPage({
         folder="all"
         onSelectLocalFiles={handleLocalFilesSelected}
         onSelectCloudUrls={handleCloudUrlsSelected}
+      />
+      <ConfirmationModal
+        isOpen={confirmLeave}
+        onClose={() => setConfirmLeave(false)}
+        onConfirm={() => router.push("/dashboard/catalogo")}
+        title="¿Salir sin guardar?"
+        message="Los cambios que hiciste en este producto se perderán."
+        confirmText="Salir sin guardar"
+        cancelText="Seguir editando"
+        variant="danger"
       />
     </form>
   );

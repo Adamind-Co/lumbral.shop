@@ -39,18 +39,31 @@ function buildIconsMetadata(logoUrl: string | null | undefined): Metadata["icons
   };
 }
 
-function resolveStorefrontOgImage(
-  tenant: LumaTenantContext,
-  landing?: LandingPayload | null
-): string | undefined {
-  return pickValidMetadataImage(
-    landing?.heroConfig?.imageUrl,
-    tenant.coverUrl,
-    tenant.logoUrl
-  );
+interface OgImageSource {
+  url?: string;
+  /** The logo is a last resort: it is framed small on a 1200x630 canvas instead of being stretched */
+  isLogo: boolean;
 }
 
-function resolveAppBaseUrl(overrideBaseUrl?: string): string {
+/**
+ * Store link-preview image priority: dedicated share image → landing hero → cover → logo.
+ */
+function resolveStorefrontOgSource(
+  tenant: LumaTenantContext,
+  landing?: LandingPayload | null
+): OgImageSource {
+  const rich = pickValidMetadataImage(
+    tenant.shareImageUrl,
+    landing?.heroConfig?.imageUrl,
+    tenant.coverUrl
+  );
+  if (rich) return { url: rich, isLogo: false };
+
+  const logo = pickValidMetadataImage(tenant.logoUrl);
+  return { url: logo, isLogo: Boolean(logo) };
+}
+
+export function resolveAppBaseUrl(overrideBaseUrl?: string): string {
   const candidate =
     overrideBaseUrl?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
@@ -67,17 +80,21 @@ function isDirectWhatsAppImage(url: string): boolean {
   return /\.(jpe?g|png)(?:[?#]|$)/i.test(url);
 }
 
-function toWhatsAppOgImageUrl(imageUrl: string | undefined, baseUrl: string): string | undefined {
-  if (!imageUrl) return undefined;
-  const trimmed = imageUrl.trim();
+function toWhatsAppOgImageUrl(
+  source: OgImageSource,
+  baseUrl: string
+): string | undefined {
+  const trimmed = source.url?.trim();
   if (!trimmed) return undefined;
 
-  if (isDirectWhatsAppImage(trimmed)) {
+  // Logos always go through the proxy so they get framed instead of cropped/stretched
+  if (!source.isLogo && isDirectWhatsAppImage(trimmed)) {
     return trimmed;
   }
 
   const absoluteSource = trimmed.startsWith("/") ? `${baseUrl}${trimmed}` : trimmed;
-  return `${baseUrl}/api/og-image?url=${encodeURIComponent(absoluteSource)}`;
+  const modeParam = source.isLogo ? "&mode=logo" : "";
+  return `${baseUrl}/api/og-image?url=${encodeURIComponent(absoluteSource)}${modeParam}`;
 }
 
 function buildSocialMetadata({
@@ -148,14 +165,14 @@ export function buildStorefrontMetadata({
     tenant.description?.trim() ||
     landing?.heroConfig?.subheadline?.trim() ||
     `Explora el catálogo de ${tenant.name} y haz tu pedido por WhatsApp.`;
-  const rawOgImage = resolveStorefrontOgImage(tenant, landing);
-  const ogImage = toWhatsAppOgImageUrl(rawOgImage, resolvedBase);
+  const ogImage = toWhatsAppOgImageUrl(resolveStorefrontOgSource(tenant, landing), resolvedBase);
   const icons = buildIconsMetadata(tenant.logoUrl);
 
   return {
     metadataBase: new URL(resolvedBase),
     title: `${tenant.name} — Luma`,
     description,
+    alternates: { canonical: `/${slug}` },
     ...(icons ? { icons } : {}),
     ...buildSocialMetadata({
       title: ogTitle,
@@ -199,18 +216,20 @@ export function buildProductMetadata({
     item.description?.trim() ||
     `Disponible en ${tenant.name} por $${Math.round(pricing.effectivePrice).toLocaleString("es-CO")}.`;
 
-  const rawOgImage = pickValidMetadataImage(
-    ...(item.images ?? []),
-    item.imageUrl,
-    resolveStorefrontOgImage(tenant, landing)
+  const productImage = pickValidMetadataImage(...(item.images ?? []), item.imageUrl);
+  const ogImage = toWhatsAppOgImageUrl(
+    productImage
+      ? { url: productImage, isLogo: false }
+      : resolveStorefrontOgSource(tenant, landing),
+    resolvedBase
   );
-  const ogImage = toWhatsAppOgImageUrl(rawOgImage, resolvedBase);
   const icons = buildIconsMetadata(tenant.logoUrl);
 
   return {
     metadataBase: new URL(resolvedBase),
     title,
     description,
+    alternates: { canonical: `/${slug}/a/${productSlug}` },
     ...(icons ? { icons } : {}),
     ...buildSocialMetadata({
       title,

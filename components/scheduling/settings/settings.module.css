@@ -1,0 +1,359 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--sc-border);
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--sc-text-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--sc-text);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--sc-text);
+  border-bottom-color: var(--sc-primary);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: -2px;
+}
+
+.optionCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.optionCard {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  cursor: pointer;
+  transition: border-color 120ms var(--sc-ease), background-color 120ms var(--sc-ease);
+}
+
+.optionCard:hover {
+  border-color: var(--sc-border-strong);
+}
+
+.optionCard:has(input:checked) {
+  border-color: var(--sc-primary);
+  background: var(--sc-primary-soft);
+}
+
+.optionCard:has(input:focus-visible) {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 2px;
+}
+
+.optionCard input {
+  margin-top: 3px;
+  accent-color: var(--sc-primary);
+}
+
+.optionTitle {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.optionDesc {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--sc-text-2);
+  line-height: 1.45;
+}
+
+.linkBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-alt);
+  font-size: 0.875rem;
+  min-width: 0;
+}
+
+.linkBox code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.hoursTable {
+  display: flex;
+  flex-direction: column;
+}
+
+.hoursRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.hoursRow:last-child {
+  border-bottom: 0;
+}
+
+.hoursDay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hoursDay input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--sc-primary);
+}
+
+.hoursRanges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+
+.hoursRange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hoursRange input {
+  max-width: 128px;
+}
+
+.resourceRow {
+  display: grid;
+  grid-template-columns: 40px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.colorInput {
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  background: var(--sc-surface);
+  cursor: pointer;
+}
+
+.serviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.blockRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sc-border);
+  font-size: 0.875rem;
+}
+
+.blockRow:last-child {
+  border-bottom: 0;
+}
+
+.notice {
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-warning-soft);
+  color: var(--sc-text);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.stickySave {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  z-index: 4;
+}
+
+/* Appears only with unsaved changes */
+.saveBar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: saveBarIn 180ms var(--sc-ease);
+}
+
+.saveBarActions {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes saveBarIn {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveBar {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hoursRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .resourceRow {
+    grid-template-columns: 40px 1fr;
+  }
+
+  .stickySave,
+  .saveBar {
+    bottom: 84px;
+  }
+
+  .saveBarActions {
+    width: 100%;
+  }
+
+  .saveBarActions > * {
+    flex: 1;
+  }
+}
+
+/* ─── Message templates ─────────────────────────────────────────────────── */
+
+.templateTabs {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.templateTabs button {
+  flex: none;
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.templateToolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+}
+
+.templateInput {
+  min-height: 220px;
+  line-height: 1.5;
+}
+
+.templateInput[aria-invalid="true"] {
+  border-color: var(--sc-danger);
+}
+
+.templateError {
+  font-size: 0.8125rem;
+  color: var(--sc-danger);
+}
+
+.chatPreview {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-alt);
+}
+
+.chatBubble {
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 4px 12px 12px 12px;
+  background: var(--sc-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.variableChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .templateGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

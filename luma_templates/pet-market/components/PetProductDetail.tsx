@@ -20,10 +20,13 @@ import type { LumaProductDetailProps } from "../../contracts";
 import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { useProductDetailState } from "../../shared/useProductDetailState";
 import { resolvePetParams } from "../utils/config";
+import { isPetServiceItem } from "../utils/pet-mapping";
+import { formatSuggestedSlot, todayInputValue } from "../utils/suggested-slot";
 import { petPaletteToCssVars } from "../utils/palettes";
 import { PetCartDrawer } from "./PetCartDrawer";
 import { PetProductCard } from "./PetProductCard";
 import { PetStoreFooter } from "./PetStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./PetProductDetail.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -34,6 +37,7 @@ export function PetProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const router = useRouter();
   const config = resolvePetParams(
     landing.themeConfig.templateParams,
@@ -46,6 +50,9 @@ export function PetProductDetail({
   const [highlightedGroupId, setHighlightedGroupId] = useState<string | null>(null);
   const [isMainCtaVisible, setIsMainCtaVisible] = useState(true);
   const [justAdded, setJustAdded] = useState(false);
+  const [slotDate, setSlotDate] = useState("");
+  const [slotWindow, setSlotWindow] = useState("");
+  const isService = isPetServiceItem(item, config.serviceCategories);
 
   const detailRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -181,7 +188,7 @@ export function PetProductDetail({
     router.push(`/${tenant.slug}`);
   }, [router, tenant.slug]);
 
-  const handlePrimaryCtaClick = useCallback(() => {
+  const handlePrimaryCtaClick = () => {
     if (!item.isAvailable) return;
     if (!isSelectionValid && missingRequiredGroup) {
       setHighlightedGroupId(missingRequiredGroup.id);
@@ -192,9 +199,9 @@ export function PetProductDetail({
       setTimeout(() => setHighlightedGroupId(null), 1600);
       return;
     }
-    handleAddToCart();
+    handleAddToCart(isService ? formatSuggestedSlot(slotDate, slotWindow) : undefined);
     setJustAdded(true);
-  }, [item.isAvailable, isSelectionValid, missingRequiredGroup, handleAddToCart]);
+  };
 
   const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -228,7 +235,9 @@ export function PetProductDetail({
       ? missingIsSize
         ? "Selecciona tu talla"
         : "Elige una presentación"
-      : "Agregar al carrito";
+      : isService
+        ? config.serviceCtaLabel
+        : "Agregar al carrito";
 
   return (
     <div
@@ -473,6 +482,55 @@ export function PetProductDetail({
               </div>
             )}
 
+            {isService && item.isAvailable && tenant.onlineBookingUrl && (
+              <div className={styles.slotBox}>
+                <p className={styles.slotTitle}>Reserva tu hora en línea</p>
+                <p className={styles.slotNote}>
+                  Elige el día y la hora que te queden bien entre los horarios libres de {tenant.name}.
+                </p>
+                <a
+                  className={styles.bookingLink}
+                  href={`${tenant.onlineBookingUrl}?servicio=${encodeURIComponent(item.id)}`}
+                >
+                  Ver horarios disponibles
+                </a>
+              </div>
+            )}
+
+            {isService && item.isAvailable && !tenant.onlineBookingUrl && (
+              <fieldset className={styles.slotBox}>
+                <legend className={styles.slotTitle}>¿Cuándo te queda bien? (opcional)</legend>
+                <div className={styles.slotFields}>
+                  <label className={styles.slotField}>
+                    <span>Fecha</span>
+                    <input
+                      type="date"
+                      className={styles.slotInput}
+                      min={todayInputValue()}
+                      value={slotDate}
+                      onChange={(e) => setSlotDate(e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.slotField}>
+                    <span>Franja</span>
+                    <select
+                      className={styles.slotInput}
+                      value={slotWindow}
+                      onChange={(e) => setSlotWindow(e.target.value)}
+                    >
+                      <option value="">Cualquiera</option>
+                      <option value="en la mañana">Mañana</option>
+                      <option value="en la tarde">Tarde</option>
+                    </select>
+                  </label>
+                </div>
+                <p className={styles.slotNote}>
+                  Es solo una sugerencia. {tenant.name} te confirma el horario por WhatsApp según
+                  su disponibilidad.
+                </p>
+              </fieldset>
+            )}
+
             <div ref={purchaseRowRef} className={styles.purchaseStack}>
               <div className={styles.purchaseRow}>
                 <div className={styles.qtyBox}>
@@ -559,6 +617,11 @@ export function PetProductDetail({
                   tenantId={tenant.id}
                   tenantSlug={tenant.slug}
                   item={rel}
+                  serviceCtaLabel={
+                    isPetServiceItem(rel, config.serviceCategories)
+                      ? config.serviceCtaLabel
+                      : undefined
+                  }
                 />
               ))}
             </div>
@@ -598,7 +661,7 @@ export function PetProductDetail({
         setCart={setCart}
         brandColor={config.palette.accent}
         buttonTextColor={config.palette.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

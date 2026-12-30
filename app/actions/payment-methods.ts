@@ -2,7 +2,7 @@
 
 import { getSession } from "@/lib/session";
 import { isSuperAdmin } from "@/lib/admin-auth";
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { paymentMethodRepository } from "@/lib/repositories/payment-method.repository";
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { CACHE_TAGS, revalidatePaymentMethodsCache } from "@/lib/cache";
@@ -111,7 +111,7 @@ export async function deletePaymentMethodAction(id: string): Promise<{
 export async function updateStorePaymentMethodsAction(
   footerConfig: FooterConfig
 ): Promise<{ success: boolean; message: string }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) {
     return { success: false, message: guard.error };
   }

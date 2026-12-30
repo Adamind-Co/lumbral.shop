@@ -9,6 +9,7 @@ interface TenantSource {
   description: string | null;
   logoUrl: string | null;
   coverUrl: string | null;
+  shareImageUrl?: string | null;
   phone: string | null;
   address: string | null;
   city: string | null;
@@ -46,6 +47,7 @@ export function buildLumaTenantContext(tenant: TenantSource): LumaTenantContext 
     description: tenant.description ?? null,
     logoUrl: sanitizeSafeUrl(tenant.logoUrl) ?? null,
     coverUrl: sanitizeSafeUrl(tenant.coverUrl) ?? null,
+    shareImageUrl: sanitizeSafeUrl(tenant.shareImageUrl) ?? null,
     phone: tenant.phone ?? null,
     address: tenant.address ?? null,
     city: tenant.city ?? null,

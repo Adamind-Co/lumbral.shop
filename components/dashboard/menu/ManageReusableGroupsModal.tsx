@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Input } from "@/components/ui/Input";
 import {
   Bookmark,
@@ -44,6 +45,7 @@ export function ManageReusableGroupsModal({
     null
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [toDelete, setToDelete] = useState<ModifierGroupData | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -124,14 +126,6 @@ export function ManageReusableGroupsModal({
       );
       return;
     }
-    if (
-      !confirm(
-        `¿Eliminar "${tpl.name}" de la biblioteca de acompañantes reutilizables?`
-      )
-    ) {
-      return;
-    }
-
     setDeletingId(tpl.id);
     const res = await onDeleteReusableGroup(tpl.id);
     setDeletingId(null);
@@ -144,6 +138,7 @@ export function ManageReusableGroupsModal({
   };
 
   return (
+    <>
     <Modal
       isOpen={isOpen}
       onClose={() => {
@@ -231,7 +226,8 @@ export function ManageReusableGroupsModal({
                               <button
                                 type="button"
                                 className={styles.iconBtnDanger}
-                                onClick={() => handleDelete(tpl)}
+                                onClick={() => setToDelete(tpl)}
+                                aria-label={`Eliminar ${tpl.name}`}
                                 disabled={deletingId === tpl.id}
                                 title="Eliminar de la biblioteca"
                               >
@@ -464,7 +460,7 @@ export function ManageReusableGroupsModal({
                 ) : (
                   <Check size={16} />
                 )}{" "}
-                Guardar y Actualizar Artículos
+                Guardar y actualizar productos
               </Button>
             </>
           ) : (
@@ -475,5 +471,18 @@ export function ManageReusableGroupsModal({
         </div>
       </div>
     </Modal>
+      <ConfirmationModal
+        isOpen={Boolean(toDelete)}
+        onClose={() => setToDelete(null)}
+        onConfirm={() => {
+          if (toDelete) void handleDelete(toDelete);
+          setToDelete(null);
+        }}
+        title="¿Eliminar este grupo?"
+        message={`«${toDelete?.name ?? ""}» saldrá de tus opciones reutilizables.`}
+        confirmText="Eliminar"
+        variant="danger"
+      />
+    </>
   );
 }

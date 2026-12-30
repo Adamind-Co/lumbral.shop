@@ -3,12 +3,31 @@
 import React, { useState } from "react";
 import { ChevronDown, Clock } from "lucide-react";
 import type { FormattedHourRow, StoreStatusSummary } from "../utils/formatHours";
+import { useStoreStatus, type StoreHours } from "../../shared/useStoreStatus";
 import styles from "./UrbanCatalogTemplate.module.css";
+
+interface LiveStatusProps {
+  tenant: StoreHours;
+  initial: StoreStatusSummary;
+}
+
+function LiveStatus({ tenant, initial }: LiveStatusProps) {
+  const { isOpen, label } = useStoreStatus(tenant, initial);
+  return (
+    <>
+      <span
+        className={`${styles.statusDot} ${isOpen ? styles.statusDotOpen : styles.statusDotClosed}`}
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </>
+  );
+}
 
 interface UrbanHoursDisclosureProps {
   hoursRows: FormattedHourRow[];
   variant: "drawer" | "footer";
-  statusSummary?: StoreStatusSummary;
+  status?: LiveStatusProps;
 }
 
 /**
@@ -19,14 +38,14 @@ interface UrbanHoursDisclosureProps {
 export function UrbanHoursDisclosure({
   hoursRows,
   variant,
-  statusSummary,
+  status,
 }: UrbanHoursDisclosureProps) {
   const [expanded, setExpanded] = useState(false);
 
   const isDrawer = variant === "drawer";
   const hasHours = hoursRows.length > 0;
 
-  if (!hasHours && !statusSummary) return null;
+  if (!hasHours && !status) return null;
 
   return (
     <div className={isDrawer ? styles.drawerHoursWrap : styles.footerHoursWrap}>
@@ -38,15 +57,9 @@ export function UrbanHoursDisclosure({
           onClick={() => setExpanded((prev) => !prev)}
         >
           <span className={styles.hoursToggleLabel}>
-            {statusSummary ? (
+            {status ? (
               <>
-                <span
-                  className={`${styles.statusDot} ${
-                    statusSummary.isOpen ? styles.statusDotOpen : styles.statusDotClosed
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{statusSummary.label}</span>
+                <LiveStatus {...status} />
               </>
             ) : (
               <>
@@ -56,7 +69,7 @@ export function UrbanHoursDisclosure({
             )}
           </span>
           <span className={styles.hoursToggleAction}>
-            {statusSummary && !isDrawer && (
+            {status && !isDrawer && (
               <span className={styles.hoursActionHint}>Horarios</span>
             )}
             <ChevronDown
@@ -68,15 +81,9 @@ export function UrbanHoursDisclosure({
           </span>
         </button>
       ) : (
-        statusSummary && (
+        status && (
           <div className={styles.footerStatusStatic}>
-            <span
-              className={`${styles.statusDot} ${
-                statusSummary.isOpen ? styles.statusDotOpen : styles.statusDotClosed
-              }`}
-              aria-hidden="true"
-            />
-            <span>{statusSummary.label}</span>
+            <LiveStatus {...status} />
           </div>
         )
       )}

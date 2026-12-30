@@ -438,3 +438,13 @@
   font-size: 0.75rem;
   color: #475569;
 }
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

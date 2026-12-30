@@ -18,6 +18,8 @@ import {
   unpublishBatchFromCatalogAction,
 } from "@/app/actions/products";
 import { useOptimisticBatchQueue } from "@/lib/client/use-optimistic-queue";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import stack from "@/components/dashboard/stackedTable.module.css";
 import { SyncStatusPill } from "@/components/dashboard/SyncStatusPill";
 import { BatchQueueTray } from "@/components/dashboard/BatchQueueTray";
 import {
@@ -81,7 +83,7 @@ export function ProductsPageClient({
       return { ok: res.success, error: res.message };
     },
     onBatchError: (message) => {
-      toast.error(`No se pudieron desmontar algunos productos: ${message}`);
+      toast.error(`No se pudieron quitar algunos productos: ${message}`);
     },
   });
 
@@ -115,6 +117,7 @@ export function ProductsPageClient({
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<MasterProductDTO | null>(null);
+  const [unpublishingProduct, setUnpublishingProduct] = useState<MasterProductDTO | null>(null);
   const [publishingProduct, setPublishingProduct] = useState<MasterProductDTO | null>(null);
 
   const summary = useMemo(
@@ -168,7 +171,7 @@ export function ProductsPageClient({
     const previousPublications = product.catalogPublications;
     unpublishBatch.enqueue({
       key: product.id,
-      label: `Desmontar · ${product.name}`,
+      label: `Quitar de la tienda · ${product.name}`,
       payload: { productId: product.id, catalogId: pub.catalogId },
       applyOptimistic: () => {
         setProducts((prev) =>
@@ -233,49 +236,6 @@ export function ProductsPageClient({
         </div>
       </div>
 
-      <div className={styles.kpiGrid}>
-        <button
-          type="button"
-          className={`${styles.kpiCard} ${styles.kpiCardButton} ${
-            filterMode === "ALL" ? styles.kpiCardActive : ""
-          }`}
-          onClick={() => setFilterMode("ALL")}
-        >
-          <span className={styles.kpiLabel}>Productos activos</span>
-          <span className={styles.kpiValue}>{summary.total}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.kpiCard} ${styles.kpiCardButton} ${
-            filterMode === "PUBLISHED" ? styles.kpiCardActive : ""
-          }`}
-          onClick={() => setFilterMode("PUBLISHED")}
-        >
-          <span className={styles.kpiLabel}>Publicados en tienda</span>
-          <span className={styles.kpiValue}>{summary.publishedCount}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.kpiCard} ${styles.kpiCardButton} ${
-            filterMode === "UNPUBLISHED" ? styles.kpiCardActive : ""
-          }`}
-          onClick={() => setFilterMode("UNPUBLISHED")}
-        >
-          <span className={styles.kpiLabel}>Solo en lista (sin publicar)</span>
-          <span className={styles.kpiValue}>{summary.masterOnlyCount}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.kpiCard} ${styles.kpiCardButton} ${
-            filterMode === "ARCHIVED" ? styles.kpiCardActive : ""
-          }`}
-          onClick={() => setFilterMode("ARCHIVED")}
-        >
-          <span className={styles.kpiLabel}>Archivados</span>
-          <span className={styles.kpiValue}>{summary.archivedCount}</span>
-        </button>
-      </div>
-
       <div className={styles.filtersCard}>
         <div className={styles.filtersTopRow}>
           <div className={styles.searchWrapper}>
@@ -283,7 +243,8 @@ export function ProductsPageClient({
             <input
               type="search"
               className={styles.searchInput}
-              placeholder="Buscar por código, código de barras, nombre o marca..."
+              aria-label="Buscar productos"
+              placeholder="Buscar por nombre, código o marca"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -292,6 +253,7 @@ export function ProductsPageClient({
           <div className={styles.chipRow}>
             <button
               type="button"
+              aria-pressed={filterMode === "ALL"}
               className={`${styles.chip} ${filterMode === "ALL" ? styles.chipActive : ""}`}
               onClick={() => setFilterMode("ALL")}
             >
@@ -299,6 +261,7 @@ export function ProductsPageClient({
             </button>
             <button
               type="button"
+              aria-pressed={filterMode === "PUBLISHED"}
               className={`${styles.chip} ${filterMode === "PUBLISHED" ? styles.chipActive : ""}`}
               onClick={() => setFilterMode("PUBLISHED")}
             >
@@ -306,6 +269,7 @@ export function ProductsPageClient({
             </button>
             <button
               type="button"
+              aria-pressed={filterMode === "UNPUBLISHED"}
               className={`${styles.chip} ${filterMode === "UNPUBLISHED" ? styles.chipActive : ""}`}
               onClick={() => setFilterMode("UNPUBLISHED")}
             >
@@ -313,6 +277,7 @@ export function ProductsPageClient({
             </button>
             <button
               type="button"
+              aria-pressed={filterMode === "ARCHIVED"}
               className={`${styles.chip} ${filterMode === "ARCHIVED" ? styles.chipActive : ""}`}
               onClick={() => setFilterMode("ARCHIVED")}
             >
@@ -350,15 +315,15 @@ export function ProductsPageClient({
         </div>
       ) : (
         <div className={styles.tableCard}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${stack.table}`}>
             <thead>
               <tr>
-                <th>Producto / Código</th>
+                <th>Producto</th>
                 <th>Unidad</th>
-                <th>Costo unit.</th>
-                <th>Precio venta</th>
+                <th>Costo</th>
+                <th>Precio</th>
                 <th>Margen</th>
-                <th>Estado en tienda</th>
+                <th>En tu tienda</th>
                 <th style={{ textAlign: "right" }}>Acciones</th>
               </tr>
             </thead>
@@ -370,7 +335,7 @@ export function ProductsPageClient({
 
                 return (
                   <tr key={product.id}>
-                    <td>
+                    <td data-wide>
                       <div className={styles.productCell}>
                         {product.imageUrl ? (
                           <>
@@ -396,14 +361,15 @@ export function ProductsPageClient({
                         </div>
                       </div>
                     </td>
-                    <td>{product.unitOfMeasure}</td>
-                    <td style={{ fontVariantNumeric: "tabular-nums" }}>
+                    <td data-label="Unidad">{product.unitOfMeasure}</td>
+                    <td data-label="Costo" style={{ fontVariantNumeric: "tabular-nums" }}>
                       {formatCOP(product.unitCost)}
                     </td>
-                    <td style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                    <td data-label="Precio" style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                       {formatCOP(product.basePrice)}
                     </td>
                     <td
+                      data-label="Margen"
                       style={{
                         fontWeight: 600,
                         fontVariantNumeric: "tabular-nums",
@@ -412,7 +378,7 @@ export function ProductsPageClient({
                     >
                       {margin.marginPercent}%
                     </td>
-                    <td>
+                    <td data-label="Estado" data-wide>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                         {product.status === "ARCHIVED" ? (
                           <span className={`${styles.badge} ${styles.badgeArchived}`}>Archivado</span>
@@ -435,7 +401,7 @@ export function ProductsPageClient({
                         )}
                       </div>
                     </td>
-                    <td>
+                    <td data-wide>
                       <div className={styles.actionsCell}>
                         <button
                           type="button"
@@ -454,11 +420,11 @@ export function ProductsPageClient({
                             <button
                               type="button"
                               className={styles.actionBtn}
-                              onClick={() => handleUnpublish(product)}
-                              title="Desmontar del catálogo sin borrar el producto"
+                              onClick={() => setUnpublishingProduct(product)}
+                              title="Quitar de la tienda (el producto no se borra)"
                             >
                               <Unlink size={14} />
-                              Desmontar
+                              Quitar
                             </button>
                           ) : (
                             <button
@@ -467,7 +433,7 @@ export function ProductsPageClient({
                               onClick={() => setPublishingProduct(product)}
                             >
                               <Store size={14} />
-                              Montar
+                              Publicar
                             </button>
                           ))}
 
@@ -475,6 +441,7 @@ export function ProductsPageClient({
                           type="button"
                           className={styles.actionBtn}
                           onClick={() => handleToggleArchive(product)}
+                          aria-label={`${product.status === "ARCHIVED" ? "Restaurar" : "Archivar"} ${product.name}`}
                           title={
                             product.status === "ARCHIVED"
                               ? "Restaurar producto"
@@ -513,6 +480,23 @@ export function ProductsPageClient({
         onPublished={(updated) =>
           setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
         }
+      />
+
+      <ConfirmationModal
+        isOpen={Boolean(unpublishingProduct)}
+        onClose={() => setUnpublishingProduct(null)}
+        onConfirm={() => {
+          if (unpublishingProduct) handleUnpublish(unpublishingProduct);
+          setUnpublishingProduct(null);
+        }}
+        title="¿Quitar de tu tienda?"
+        message={
+          unpublishingProduct
+            ? `«${unpublishingProduct.name}» dejará de verse en tu tienda. No se borra: sigue en Productos con su inventario y puedes publicarlo otra vez.`
+            : ""
+        }
+        confirmText="Quitar de la tienda"
+        variant="danger"
       />
 
       <BatchQueueTray

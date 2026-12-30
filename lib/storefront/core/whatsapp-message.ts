@@ -78,6 +78,9 @@ export function buildWhatsAppOrderMessage(payload: WhatsAppOrderPayload): string
     if (mods) {
       text += `   _${mods}_\n`;
     }
+    if (item.suggestedSlot) {
+      text += `   📅 Horario sugerido: ${item.suggestedSlot} _(por confirmar según disponibilidad)_\n`;
+    }
   }
 
   text += `\n💰 *TOTAL: ${formatCOP(totalAmount)}*`;

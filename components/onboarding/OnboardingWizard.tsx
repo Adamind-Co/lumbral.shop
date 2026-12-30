@@ -236,7 +236,7 @@ export function OnboardingWizard({
               <strong>{restaurantName}</strong> ya tiene su catálogo digital activo en Lumbral. Comparte tu enlace o descarga el código QR ahora mismo.
             </p>
 
-            <div style={{ width: "100%", textAlign: "left" }}>
+            <div style={{ width: "100%", textAlign: "left", marginTop: "12px" }}>
               <SharePageCard slug={initialTenant.slug} businessName={restaurantName} />
             </div>
 

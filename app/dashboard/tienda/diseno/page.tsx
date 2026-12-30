@@ -10,9 +10,10 @@ import {
   type EditorTab,
 } from "@/components/dashboard/landing/MobileLandingEditor";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Diseño de Tienda — Luma",
+  title: "Diseño de Tienda — Lumbral",
 };
 
 function resolveInitialTab(rawTab?: string): EditorTab {
@@ -38,6 +39,7 @@ export default async function DashboardTiendaDisenoPage({
 }: {
   searchParams?: Promise<{ tab?: string }>;
 }) {
+  await requirePagePermission("store.design");
   const session = await getSession();
   if (!session) redirect("/login");
 

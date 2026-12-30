@@ -23,6 +23,7 @@ import { getSizeGroup, getStartingPrice } from "../utils/floral-mapping";
 import { paletteToCssVars } from "../utils/palettes";
 import { FloralInfoAccordion } from "./FloralInfoAccordion";
 import { FloralStoreFooter } from "./FloralStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./FloralCatalogProductDetail.module.css";
 
 /**
@@ -36,6 +37,7 @@ export function FloralCatalogProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const config = resolveFloralParams(
     landing.themeConfig.templateParams,
     landing.themeConfig
@@ -490,7 +492,7 @@ export function FloralCatalogProductDetail({
         setCart={setCart}
         brandColor={config.palette.accent}
         buttonTextColor={config.palette.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={tenant.allowWhatsAppOrdering}

@@ -4,7 +4,7 @@
   z-index: 9999;
   background-color: #0F172A;
   color: #FFFFFF;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;

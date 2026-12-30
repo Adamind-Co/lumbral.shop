@@ -10,6 +10,7 @@ import {
   flattenBakeryItems,
 } from "../utils/bakery-mapping";
 import { bakeryPaletteToCssVars } from "../utils/palettes";
+import { BakeryServiceText } from "./BakeryServiceText";
 import { BakeryCatalogBrowser } from "./BakeryCatalogBrowser";
 import { BakeryStoreFooter } from "./BakeryStoreFooter";
 import styles from "./BakeryCatalogTemplate.module.css";
@@ -59,7 +60,11 @@ export function BakeryCatalogTemplate({
               }`}
               aria-hidden="true"
             />
-            <span>{serviceStatus.parts.join(" · ")}</span>
+            <BakeryServiceText
+              tenant={tenant}
+              minLeadHours={config.minLeadHours}
+              initialParts={serviceStatus.parts}
+            />
           </div>
         </div>
       )}

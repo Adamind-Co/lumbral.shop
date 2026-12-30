@@ -80,6 +80,48 @@ export default function PrivacyPage() {
 
       <section style={{ marginBottom: 24 }}>
         <h2 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: 8 }}>
+          Reservas en línea
+        </h2>
+        <p>
+          Cuando reservas una cita en la página de un comercio, ese comercio es el responsable de tus datos y Lumbral los trata
+          por su cuenta, como encargado. Antes de reservar te pedimos autorización para gestionar tus citas y, aparte y de forma
+          opcional, para avisarte cuando sea momento de volver. Cada comercio publica su política en la página de reserva.
+        </p>
+      </section>
+
+      <section style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: 8 }}>
+          Medición de uso
+        </h2>
+        <p>
+          Usamos Umami, Microsoft Clarity y Google (Tag Manager y Analytics) para entender cómo se usan la portada de Lumbral y
+          las tiendas: páginas visitadas, clics, desplazamiento, datos del navegador y del dispositivo y ubicación aproximada.
+          Clarity además graba la sesión. Clarity y Google Analytics usan cookies.
+        </p>
+        <p>
+          En las grabaciones de las reservas y del panel de los comercios ocultamos los textos, para que no muestren datos
+          personales. Google no se carga en el panel de los comercios, en el inicio de sesión ni en los enlaces privados de
+          citas.
+        </p>
+        <p>
+          Microsoft y Google tratan esta información, incluso fuera de Colombia, según la{" "}
+          <a href="https://privacy.microsoft.com/privacystatement" style={{ color: "#4F46E5" }}>
+            declaración de privacidad de Microsoft
+          </a>{" "}
+          y la{" "}
+          <a href="https://policies.google.com/privacy" style={{ color: "#4F46E5" }}>
+            política de privacidad de Google
+          </a>
+          . Puedes bloquear las cookies desde tu navegador o usar el{" "}
+          <a href="https://tools.google.com/dlpage/gaoptout" style={{ color: "#4F46E5" }}>
+            complemento para inhabilitar Google Analytics
+          </a>
+          .
+        </p>
+      </section>
+
+      <section style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: 8 }}>
           4. Seguridad y retención
         </h2>
         <p>

@@ -703,13 +703,14 @@ export const platformAdminRepository = {
     const selectedTemplateId = params.templateId ?? defaults.templateId;
 
     return withPlatformAdmin(async (tx) => {
-      const [existingSlug, existingEmail, plan] = await Promise.all([
+      const [existingSlug, existingEmail, plan, retiredSlug] = await Promise.all([
         tx.tenant.findUnique({ where: { slug: resolvedSlug }, select: { id: true } }),
         tx.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } }),
         tx.plan.findUnique({ where: { key: planKey } }),
+        tx.tenantSlugHistory.findUnique({ where: { slug: resolvedSlug }, select: { id: true } }),
       ]);
 
-      if (existingSlug) {
+      if (existingSlug || retiredSlug) {
         throw new Error(`El enlace "/${resolvedSlug}" ya está en uso por otra tienda`);
       }
       if (existingEmail) {

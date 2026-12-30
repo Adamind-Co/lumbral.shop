@@ -27,6 +27,7 @@ import { LumaSocialDock } from "@/luma_templates/shared/LumaSocialDock";
 import { CartDrawer } from "@/components/public/CartDrawer";
 import type { LumaCatalogItem, LumaTenantContext } from "@/luma_templates/contracts";
 import type { ProductRecommendationType } from "@/lib/types/product";
+import { useIsStoreOpen } from "@/luma_templates/shared/useStoreStatus";
 import styles from "./LumaProductDetailClient.module.css";
 
 interface LumaProductDetailClientProps {
@@ -62,6 +63,7 @@ export function LumaProductDetailClient({
   relatedItems,
   primaryColor,
 }: LumaProductDetailClientProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const gallery = useMemo(() => {
     const list = item.images && item.images.length > 0 ? item.images : [];
     if (list.length > 0) return list;
@@ -627,7 +629,7 @@ export function LumaProductDetailClient({
           setCart={setCart}
           brandColor={primaryColor}
           buttonTextColor="#FFFFFF"
-          isStoreOpen={tenant.isStoreOpen}
+          isStoreOpen={isStoreOpen}
           allowTakeout={tenant.allowTakeout}
           allowDelivery={tenant.allowDelivery}
           allowWhatsAppOrdering={tenant.allowWhatsAppOrdering}

@@ -11,6 +11,7 @@ import type { PetTemplateConfig } from "../utils/config";
 import {
   filterAndSortPetItems,
   getCategoryItemCount,
+  isPetServiceItem,
   type PetPriceRange,
   type PetSortBy,
 } from "../utils/pet-mapping";
@@ -76,8 +77,7 @@ export function PetMarketBrowser({
 
   const activeAdvancedCount =
     (priceRange !== "all" ? 1 : 0) +
-    (onlyAvailable ? 1 : 0) +
-    (sortBy !== "featured" ? 1 : 0);
+    (onlyAvailable ? 1 : 0);
 
   useEffect(() => {
     if (onSelectCategory || isPreview || typeof window === "undefined") return;
@@ -230,13 +230,12 @@ export function PetMarketBrowser({
           <h2 className={styles.sectionHeading}>
             {activeCategoryName ? activeCategoryName : "Explora nuestro catálogo"}
           </h2>
-          <p className={styles.sectionSubheading}>
-            Precios claros, selección rápida y atención directa para tu pedido.
-          </p>
         </div>
-        <span className={styles.catalogCountBadge}>
-          {filteredItems.length} {filteredItems.length === 1 ? "producto" : "productos"}
-        </span>
+        {!hasActiveFilter && (
+          <span className={styles.catalogCountBadge}>
+            {filteredItems.length} {filteredItems.length === 1 ? "producto" : "productos"}
+          </span>
+        )}
       </div>
 
       {config.showCategoryStrip && nonEmptyCategories.length >= 1 && (
@@ -315,7 +314,7 @@ export function PetMarketBrowser({
             tenantSlug={tenant.slug}
             categories={nonEmptyCategories}
             primaryColor={config.palette.accent}
-            placeholder={`Buscar producto, categoría o marca en ${tenant.name}...`}
+            placeholder={`Buscar en ${tenant.name}`}
             selectedCategoryId={selectedCategoryId === "all" ? null : selectedCategoryId}
             selectedSubcategoryId={selectedSubcategoryId === "all" ? null : selectedSubcategoryId}
             isPreview={isPreview}
@@ -398,23 +397,6 @@ export function PetMarketBrowser({
               Solo disponibles
             </button>
           </div>
-
-          <div className={`${styles.advancedGroup} ${styles.mobileSortGroup}`}>
-            <label htmlFor="pt-sort-select" className={styles.advancedLabel}>
-              Ordenar por
-            </label>
-            <select
-              id="pt-sort-select"
-              className={styles.sortSelect}
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as PetSortBy)}
-            >
-              <option value="featured">Destacados</option>
-              <option value="price-asc">Menor precio</option>
-              <option value="price-desc">Mayor precio</option>
-              <option value="discount">Ofertas primero</option>
-            </select>
-          </div>
         </div>
       )}
 
@@ -489,6 +471,11 @@ export function PetMarketBrowser({
               item={item}
               priority={idx < 4}
               isPreview={isPreview}
+              serviceCtaLabel={
+                isPetServiceItem(item, config.serviceCategories)
+                  ? config.serviceCtaLabel
+                  : undefined
+              }
             />
           ))}
         </div>

@@ -64,6 +64,11 @@ export function getEnv() {
     "0ec9c826-272c-47d4-a1f4-6c551aea9978"
   ).trim();
 
+  const gtmId = (process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-TQCGTCN7").trim();
+  const gtmAnalyticsId = (process.env.NEXT_PUBLIC_GTM_ANALYTICS_ID ?? "GTM-5S4CNSDL").trim();
+  // Keep user-provided data collection OFF in Google Analytics: store carts ask for phones and addresses.
+  const gtmAnalyticsOnStores = parseBool(process.env.NEXT_PUBLIC_GTM_ANALYTICS_ON_STORES, true);
+
   return {
     nodeEnv: process.env.NODE_ENV || "development",
     appUrl: process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000",
@@ -154,6 +159,17 @@ export function getEnv() {
       umamiHeatmapEnabled: parseBool(
         process.env.NEXT_PUBLIC_UMAMI_HEATMAP_ENABLED,
         true
+      ),
+      clarityProjectId: (process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? "zu8pbpz9wk").trim(),
+      clarityEnabled: parseBool(
+        process.env.NEXT_PUBLIC_CLARITY_ENABLED,
+        process.env.NODE_ENV === "production"
+      ),
+      gtmHomeIds: [gtmId, gtmAnalyticsId].filter(Boolean),
+      gtmStoreIds: [gtmId, gtmAnalyticsOnStores ? gtmAnalyticsId : ""].filter(Boolean),
+      gtmEnabled: parseBool(
+        process.env.NEXT_PUBLIC_GTM_ENABLED,
+        process.env.NODE_ENV === "production"
       ),
     },
   };

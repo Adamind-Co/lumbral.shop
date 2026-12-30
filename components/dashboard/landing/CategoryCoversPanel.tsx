@@ -130,7 +130,7 @@ export function CategoryCoversPanel({
                   gap: 12,
                   padding: "10px 12px",
                   borderRadius: 12,
-                  border: "1px solid #E5DDD0",
+                  border: "1px solid #E2E8F0",
                   background: "#FFFFFF",
                 }}
               >
@@ -165,7 +165,7 @@ export function CategoryCoversPanel({
                       style={{
                         fontSize: "0.88rem",
                         fontWeight: 700,
-                        color: "#111512",
+                        color: "#0F172A",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",

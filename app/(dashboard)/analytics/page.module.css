@@ -24,7 +24,7 @@
 }
 
 .title {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 28px;
   font-weight: 700;
   color: #0F172A;
@@ -47,7 +47,7 @@
 }
 
 .aiBannerContent h2 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 18px;
   font-weight: 600;
   color: #0F766E;
@@ -91,7 +91,7 @@
 .cardTitle {
   font-size: 16px;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   color: #0F172A;
 }
 
@@ -109,7 +109,7 @@
 .statRow:last-child { border-bottom: none; }
 .statRow span { color: #64748B; }
 .statRow strong {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-weight: 600;
   color: #0F172A;
 }
@@ -130,7 +130,7 @@
 
 .insightItem strong {
   display: block;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   color: #0F172A;

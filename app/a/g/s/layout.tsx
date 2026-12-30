@@ -31,7 +31,7 @@ export default async function ObfuscatedAdminLayout({
   }
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-clarity-mask="true">
       {children}
 
       <Toaster

@@ -26,6 +26,7 @@ import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaSocialDock } from "../../shared/LumaSocialDock";
 import { CartDrawer } from "@/components/public/CartDrawer";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./EditorialCleanProductDetail.module.css";
 
 function getRecIcon(type: ProductRecommendationType) {
@@ -53,6 +54,7 @@ export function EditorialCleanProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const primaryColor = landing.themeConfig.primaryColor || tenant.brandColor || "#2563EB";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
 
@@ -507,7 +509,7 @@ export function EditorialCleanProductDetail({
         setCart={setCart}
         brandColor={primaryColor}
         buttonTextColor="#FFFFFF"
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

@@ -28,8 +28,8 @@
 }
 
 .control:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }
 
 .control:disabled {
@@ -85,7 +85,7 @@
 
 .control:focus + .label,
 .field:focus-within .label {
-  color: #2563EB;
+  color: var(--primary-600);
 }
 
 .rightSlot {

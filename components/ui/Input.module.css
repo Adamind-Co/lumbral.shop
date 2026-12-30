@@ -10,7 +10,7 @@
   font-size: 14px;
   font-weight: 500;
   color: #334155;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
 }
 
 .required {
@@ -39,7 +39,7 @@
   border-radius: 6px;
   color: #0F172A;
   font-size: 14px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   transition: border-color 150ms ease, box-shadow 150ms ease;
   outline: none;
 }
@@ -47,8 +47,8 @@
 .input::placeholder { color: #94A3B8; }
 
 .input:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 
 .input:hover:not(:focus):not(:disabled) {
@@ -91,7 +91,7 @@
   border-radius: 6px;
   color: #0F172A;
   font-size: 14px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   resize: vertical;
   transition: border-color 150ms ease, box-shadow 150ms ease;
   outline: none;
@@ -101,8 +101,8 @@
 .textarea::placeholder { color: #94A3B8; }
 
 .textarea:focus {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 
 .textarea:hover:not(:focus) {
