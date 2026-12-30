@@ -31,6 +31,8 @@ export type SchedulingSettingsAvgAggregateOutputType = {
   minNoticeMinutes: number | null
   maxAdvanceDays: number | null
   reminderHour: number | null
+  followUpDefaultDays: number | null
+  inactiveAfterDays: number | null
 }
 
 export type SchedulingSettingsSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type SchedulingSettingsSumAggregateOutputType = {
   minNoticeMinutes: number | null
   maxAdvanceDays: number | null
   reminderHour: number | null
+  followUpDefaultDays: number | null
+  inactiveAfterDays: number | null
 }
 
 export type SchedulingSettingsMinAggregateOutputType = {
@@ -59,6 +63,9 @@ export type SchedulingSettingsMinAggregateOutputType = {
   notifyOnRequest: boolean | null
   notifyOnConfirm: boolean | null
   notifyOnCancel: boolean | null
+  followUpDefaultDays: number | null
+  inactiveAfterDays: number | null
+  reviewUrl: string | null
 }
 
 export type SchedulingSettingsMaxAggregateOutputType = {
@@ -80,6 +87,9 @@ export type SchedulingSettingsMaxAggregateOutputType = {
   notifyOnRequest: boolean | null
   notifyOnConfirm: boolean | null
   notifyOnCancel: boolean | null
+  followUpDefaultDays: number | null
+  inactiveAfterDays: number | null
+  reviewUrl: string | null
 }
 
 export type SchedulingSettingsCountAggregateOutputType = {
@@ -101,6 +111,10 @@ export type SchedulingSettingsCountAggregateOutputType = {
   notifyOnRequest: number
   notifyOnConfirm: number
   notifyOnCancel: number
+  messageTemplates: number
+  followUpDefaultDays: number
+  inactiveAfterDays: number
+  reviewUrl: number
   _all: number
 }
 
@@ -110,6 +124,8 @@ export type SchedulingSettingsAvgAggregateInputType = {
   minNoticeMinutes?: true
   maxAdvanceDays?: true
   reminderHour?: true
+  followUpDefaultDays?: true
+  inactiveAfterDays?: true
 }
 
 export type SchedulingSettingsSumAggregateInputType = {
@@ -117,6 +133,8 @@ export type SchedulingSettingsSumAggregateInputType = {
   minNoticeMinutes?: true
   maxAdvanceDays?: true
   reminderHour?: true
+  followUpDefaultDays?: true
+  inactiveAfterDays?: true
 }
 
 export type SchedulingSettingsMinAggregateInputType = {
@@ -138,6 +156,9 @@ export type SchedulingSettingsMinAggregateInputType = {
   notifyOnRequest?: true
   notifyOnConfirm?: true
   notifyOnCancel?: true
+  followUpDefaultDays?: true
+  inactiveAfterDays?: true
+  reviewUrl?: true
 }
 
 export type SchedulingSettingsMaxAggregateInputType = {
@@ -159,6 +180,9 @@ export type SchedulingSettingsMaxAggregateInputType = {
   notifyOnRequest?: true
   notifyOnConfirm?: true
   notifyOnCancel?: true
+  followUpDefaultDays?: true
+  inactiveAfterDays?: true
+  reviewUrl?: true
 }
 
 export type SchedulingSettingsCountAggregateInputType = {
@@ -180,6 +204,10 @@ export type SchedulingSettingsCountAggregateInputType = {
   notifyOnRequest?: true
   notifyOnConfirm?: true
   notifyOnCancel?: true
+  messageTemplates?: true
+  followUpDefaultDays?: true
+  inactiveAfterDays?: true
+  reviewUrl?: true
   _all?: true
 }
 
@@ -288,6 +316,10 @@ export type SchedulingSettingsGroupByOutputType = {
   notifyOnRequest: boolean
   notifyOnConfirm: boolean
   notifyOnCancel: boolean
+  messageTemplates: runtime.JsonValue
+  followUpDefaultDays: number
+  inactiveAfterDays: number
+  reviewUrl: string | null
   _count: SchedulingSettingsCountAggregateOutputType | null
   _avg: SchedulingSettingsAvgAggregateOutputType | null
   _sum: SchedulingSettingsSumAggregateOutputType | null
@@ -332,6 +364,10 @@ export type SchedulingSettingsWhereInput = {
   notifyOnRequest?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   notifyOnConfirm?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   notifyOnCancel?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  messageTemplates?: Prisma.JsonFilter<"SchedulingSettings">
+  followUpDefaultDays?: Prisma.IntFilter<"SchedulingSettings"> | number
+  inactiveAfterDays?: Prisma.IntFilter<"SchedulingSettings"> | number
+  reviewUrl?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }
 
@@ -354,6 +390,10 @@ export type SchedulingSettingsOrderByWithRelationInput = {
   notifyOnRequest?: Prisma.SortOrder
   notifyOnConfirm?: Prisma.SortOrder
   notifyOnCancel?: Prisma.SortOrder
+  messageTemplates?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
+  reviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
 }
 
@@ -379,6 +419,10 @@ export type SchedulingSettingsWhereUniqueInput = Prisma.AtLeast<{
   notifyOnRequest?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   notifyOnConfirm?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
   notifyOnCancel?: Prisma.BoolFilter<"SchedulingSettings"> | boolean
+  messageTemplates?: Prisma.JsonFilter<"SchedulingSettings">
+  followUpDefaultDays?: Prisma.IntFilter<"SchedulingSettings"> | number
+  inactiveAfterDays?: Prisma.IntFilter<"SchedulingSettings"> | number
+  reviewUrl?: Prisma.StringNullableFilter<"SchedulingSettings"> | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
 }, "id" | "tenantId">
 
@@ -401,6 +445,10 @@ export type SchedulingSettingsOrderByWithAggregationInput = {
   notifyOnRequest?: Prisma.SortOrder
   notifyOnConfirm?: Prisma.SortOrder
   notifyOnCancel?: Prisma.SortOrder
+  messageTemplates?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
+  reviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SchedulingSettingsCountOrderByAggregateInput
   _avg?: Prisma.SchedulingSettingsAvgOrderByAggregateInput
   _max?: Prisma.SchedulingSettingsMaxOrderByAggregateInput
@@ -430,6 +478,10 @@ export type SchedulingSettingsScalarWhereWithAggregatesInput = {
   notifyOnRequest?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
   notifyOnConfirm?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
   notifyOnCancel?: Prisma.BoolWithAggregatesFilter<"SchedulingSettings"> | boolean
+  messageTemplates?: Prisma.JsonWithAggregatesFilter<"SchedulingSettings">
+  followUpDefaultDays?: Prisma.IntWithAggregatesFilter<"SchedulingSettings"> | number
+  inactiveAfterDays?: Prisma.IntWithAggregatesFilter<"SchedulingSettings"> | number
+  reviewUrl?: Prisma.StringNullableWithAggregatesFilter<"SchedulingSettings"> | string | null
 }
 
 export type SchedulingSettingsCreateInput = {
@@ -450,6 +502,10 @@ export type SchedulingSettingsCreateInput = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: number
+  inactiveAfterDays?: number
+  reviewUrl?: string | null
   tenant: Prisma.TenantCreateNestedOneWithoutSchedulingSettingsInput
 }
 
@@ -472,6 +528,10 @@ export type SchedulingSettingsUncheckedCreateInput = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: number
+  inactiveAfterDays?: number
+  reviewUrl?: string | null
 }
 
 export type SchedulingSettingsUpdateInput = {
@@ -492,6 +552,10 @@ export type SchedulingSettingsUpdateInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutSchedulingSettingsNestedInput
 }
 
@@ -514,6 +578,10 @@ export type SchedulingSettingsUncheckedUpdateInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SchedulingSettingsCreateManyInput = {
@@ -535,6 +603,10 @@ export type SchedulingSettingsCreateManyInput = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: number
+  inactiveAfterDays?: number
+  reviewUrl?: string | null
 }
 
 export type SchedulingSettingsUpdateManyMutationInput = {
@@ -555,6 +627,10 @@ export type SchedulingSettingsUpdateManyMutationInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SchedulingSettingsUncheckedUpdateManyInput = {
@@ -576,6 +652,10 @@ export type SchedulingSettingsUncheckedUpdateManyInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SchedulingSettingsNullableScalarRelationFilter = {
@@ -602,6 +682,10 @@ export type SchedulingSettingsCountOrderByAggregateInput = {
   notifyOnRequest?: Prisma.SortOrder
   notifyOnConfirm?: Prisma.SortOrder
   notifyOnCancel?: Prisma.SortOrder
+  messageTemplates?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
+  reviewUrl?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsAvgOrderByAggregateInput = {
@@ -609,6 +693,8 @@ export type SchedulingSettingsAvgOrderByAggregateInput = {
   minNoticeMinutes?: Prisma.SortOrder
   maxAdvanceDays?: Prisma.SortOrder
   reminderHour?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsMaxOrderByAggregateInput = {
@@ -630,6 +716,9 @@ export type SchedulingSettingsMaxOrderByAggregateInput = {
   notifyOnRequest?: Prisma.SortOrder
   notifyOnConfirm?: Prisma.SortOrder
   notifyOnCancel?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
+  reviewUrl?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsMinOrderByAggregateInput = {
@@ -651,6 +740,9 @@ export type SchedulingSettingsMinOrderByAggregateInput = {
   notifyOnRequest?: Prisma.SortOrder
   notifyOnConfirm?: Prisma.SortOrder
   notifyOnCancel?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
+  reviewUrl?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsSumOrderByAggregateInput = {
@@ -658,6 +750,8 @@ export type SchedulingSettingsSumOrderByAggregateInput = {
   minNoticeMinutes?: Prisma.SortOrder
   maxAdvanceDays?: Prisma.SortOrder
   reminderHour?: Prisma.SortOrder
+  followUpDefaultDays?: Prisma.SortOrder
+  inactiveAfterDays?: Prisma.SortOrder
 }
 
 export type SchedulingSettingsCreateNestedOneWithoutTenantInput = {
@@ -710,6 +804,10 @@ export type SchedulingSettingsCreateWithoutTenantInput = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: number
+  inactiveAfterDays?: number
+  reviewUrl?: string | null
 }
 
 export type SchedulingSettingsUncheckedCreateWithoutTenantInput = {
@@ -730,6 +828,10 @@ export type SchedulingSettingsUncheckedCreateWithoutTenantInput = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: number
+  inactiveAfterDays?: number
+  reviewUrl?: string | null
 }
 
 export type SchedulingSettingsCreateOrConnectWithoutTenantInput = {
@@ -766,6 +868,10 @@ export type SchedulingSettingsUpdateWithoutTenantInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SchedulingSettingsUncheckedUpdateWithoutTenantInput = {
@@ -786,6 +892,10 @@ export type SchedulingSettingsUncheckedUpdateWithoutTenantInput = {
   notifyOnRequest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnConfirm?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyOnCancel?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messageTemplates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  followUpDefaultDays?: Prisma.IntFieldUpdateOperationsInput | number
+  inactiveAfterDays?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -809,6 +919,10 @@ export type SchedulingSettingsSelect<ExtArgs extends runtime.Types.Extensions.In
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: boolean
+  followUpDefaultDays?: boolean
+  inactiveAfterDays?: boolean
+  reviewUrl?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -831,6 +945,10 @@ export type SchedulingSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: boolean
+  followUpDefaultDays?: boolean
+  inactiveAfterDays?: boolean
+  reviewUrl?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -853,6 +971,10 @@ export type SchedulingSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: boolean
+  followUpDefaultDays?: boolean
+  inactiveAfterDays?: boolean
+  reviewUrl?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedulingSettings"]>
 
@@ -875,9 +997,13 @@ export type SchedulingSettingsSelectScalar = {
   notifyOnRequest?: boolean
   notifyOnConfirm?: boolean
   notifyOnCancel?: boolean
+  messageTemplates?: boolean
+  followUpDefaultDays?: boolean
+  inactiveAfterDays?: boolean
+  reviewUrl?: boolean
 }
 
-export type SchedulingSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "bookingMode" | "publicConfirmation" | "slotStepMin" | "minNoticeMinutes" | "maxAdvanceDays" | "publicNote" | "customerReminder" | "businessDigest" | "reminderHour" | "digestPhone" | "subjectKind" | "notifyOnRequest" | "notifyOnConfirm" | "notifyOnCancel", ExtArgs["result"]["schedulingSettings"]>
+export type SchedulingSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "bookingMode" | "publicConfirmation" | "slotStepMin" | "minNoticeMinutes" | "maxAdvanceDays" | "publicNote" | "customerReminder" | "businessDigest" | "reminderHour" | "digestPhone" | "subjectKind" | "notifyOnRequest" | "notifyOnConfirm" | "notifyOnCancel" | "messageTemplates" | "followUpDefaultDays" | "inactiveAfterDays" | "reviewUrl", ExtArgs["result"]["schedulingSettings"]>
 export type SchedulingSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }
@@ -936,6 +1062,16 @@ export type $SchedulingSettingsPayload<ExtArgs extends runtime.Types.Extensions.
     notifyOnRequest: boolean
     notifyOnConfirm: boolean
     notifyOnCancel: boolean
+    /**
+     * Messages rewritten by the store, by key (REQUESTED | CONFIRMED | CANCELLED | REMINDER)
+     */
+    messageTemplates: runtime.JsonValue
+    /**
+     * Customer follow-up module
+     */
+    followUpDefaultDays: number
+    inactiveAfterDays: number
+    reviewUrl: string | null
   }, ExtArgs["result"]["schedulingSettings"]>
   composites: {}
 }
@@ -1378,6 +1514,10 @@ export interface SchedulingSettingsFieldRefs {
   readonly notifyOnRequest: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
   readonly notifyOnConfirm: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
   readonly notifyOnCancel: Prisma.FieldRef<"SchedulingSettings", 'Boolean'>
+  readonly messageTemplates: Prisma.FieldRef<"SchedulingSettings", 'Json'>
+  readonly followUpDefaultDays: Prisma.FieldRef<"SchedulingSettings", 'Int'>
+  readonly inactiveAfterDays: Prisma.FieldRef<"SchedulingSettings", 'Int'>
+  readonly reviewUrl: Prisma.FieldRef<"SchedulingSettings", 'String'>
 }
     
 

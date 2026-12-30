@@ -93,11 +93,11 @@ export function PublishToCatalogModal({
         className={`${styles.modal} ${styles.modalCompact}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Montar producto en catálogo"
+        aria-label="Publicar producto en tu tienda"
       >
         <div className={styles.header}>
           <div>
-            <h2 className={styles.title}>Montar en catálogo</h2>
+            <h2 className={styles.title}>Publicar en tu tienda</h2>
             <p className={styles.subtitle}>
               {product.internalCode} · {product.name}
             </p>
@@ -111,7 +111,7 @@ export function PublishToCatalogModal({
           <div className={styles.body}>
             {categories.length === 0 ? (
               <p style={{ fontSize: "0.875rem", color: "#b91c1c", margin: 0 }}>
-                Tu catálogo aún no tiene categorías. Ve a la sección <strong>Catálogo</strong> y crea una categoría para poder montar este producto.
+                Tu catálogo aún no tiene categorías. Ve a la sección <strong>Catálogo</strong> y crea una categoría para poder publicar este producto.
               </p>
             ) : (
               <>
@@ -137,7 +137,7 @@ export function PublishToCatalogModal({
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="pub-price">
                     Precio en catálogo (COP)
-                    <span className={styles.hint}>Base maestro: ${product.basePrice}</span>
+                    <span className={styles.hint}>Precio base: ${product.basePrice}</span>
                   </label>
                   <input
                     id="pub-price"
@@ -180,7 +180,7 @@ export function PublishToCatalogModal({
               className={styles.primaryBtn}
               disabled={isPending || categories.length === 0}
             >
-              {isPending ? "Montando..." : "Confirmar en catálogo"}
+              {isPending ? "Publicando..." : "Publicar"}
             </button>
           </div>
         </form>

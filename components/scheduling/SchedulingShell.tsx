@@ -11,9 +11,8 @@ const listeners = new Set<() => void>();
 
 function readTheme(): SchedulingTheme {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // The rest of the dashboard is light, so dark applies only when the member picks it
+    return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
     return "light";
   }
@@ -21,12 +20,9 @@ function readTheme(): SchedulingTheme {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", listener);
   window.addEventListener("storage", listener);
   return () => {
     listeners.delete(listener);
-    media.removeEventListener("change", listener);
     window.removeEventListener("storage", listener);
   };
 }

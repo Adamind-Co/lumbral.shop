@@ -5,11 +5,12 @@ import { requirePagePermission } from "@/lib/access/server";
 import { isModuleEnabled } from "@/lib/access/policy";
 import { buildCatalogFullUrl } from "@/lib/config/catalog-url";
 import { resolveTimeZone, toDateKey } from "@/lib/time/zoned";
+import { resolveSubjectLabel } from "@/lib/modules/scheduling/agenda-data";
 import { schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
 import { AgendaSettingsClient } from "@/components/scheduling/settings/AgendaSettingsClient";
 import type { WeeklyWindow } from "@/lib/modules/scheduling/domain/scheduling.types";
 
-export const metadata: Metadata = { title: "Configurar agenda | Luma" };
+export const metadata: Metadata = { title: "Configurar agenda | Lumbral" };
 
 export default async function AgendaSettingsPage() {
   const access = await requirePagePermission("scheduling.settings");
@@ -42,6 +43,11 @@ export default async function AgendaSettingsPage() {
       publicUrl={`${buildCatalogFullUrl(inputs.tenant?.slug ?? "")}/agendar`}
       whatsappEnabled={isModuleEnabled(access, "whatsapp")}
       storeWhatsapp={inputs.tenant?.whatsappNumber?.replace(/\D/g, "") || null}
+      storeName={inputs.tenant?.name ?? ""}
+      storeAddress={[inputs.tenant?.address, inputs.tenant?.city].filter(Boolean).join(", ") || null}
+      hasSubject={Boolean(
+        resolveSubjectLabel(settings.subjectKind, inputs.tenant?.businessCategory, inputs.tenant?.landingConfig?.templateId)
+      )}
     />
   );
 }

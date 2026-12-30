@@ -5,7 +5,7 @@ import { firstAccessiblePath } from "@/lib/access/policy";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 
 export const metadata: Metadata = {
-  title: "Sin acceso | Luma",
+  title: "Sin acceso | Lumbral",
 };
 
 export default async function DashboardNoAccessPage() {

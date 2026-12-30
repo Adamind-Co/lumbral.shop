@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Horarios de Atención — Configuraciones | Luma",
+  title: "Horarios de Atención — Configuraciones | Lumbral",
 };
 
 export default async function TiendaConfigHorariosPage() {

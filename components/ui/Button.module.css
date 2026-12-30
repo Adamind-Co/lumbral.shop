@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-weight: 500;
   border: 1px solid transparent;
   cursor: pointer;
@@ -45,22 +45,22 @@
 
 /* ── Variants (Section 9) ─────────────────────────────────────── */
 .button--primary {
-  background: #2563EB;
+  background: var(--primary-600);
   color: #FFFFFF;
-  border-color: #2563EB;
+  border-color: var(--primary-600);
 }
 .button--primary:hover:not(:disabled) {
-  background: #1D4ED8;
-  border-color: #1D4ED8;
+  background: var(--primary-700);
+  border-color: var(--primary-700);
 }
 .button--primary:active:not(:disabled) {
-  background: #1E40AF;
-  border-color: #1E40AF;
+  background: var(--primary-800);
+  border-color: var(--primary-800);
 }
 .button--primary:disabled {
-  background: #BFDBFE;
+  background: var(--primary-200);
   color: #FFFFFF;
-  border-color: #BFDBFE;
+  border-color: var(--primary-200);
 }
 
 .button--secondary,
@@ -108,13 +108,13 @@
 }
 
 .button--orange {
-  background: #2563EB;
+  background: var(--primary-600);
   color: #FFFFFF;
-  border-color: #2563EB;
+  border-color: var(--primary-600);
 }
 .button--orange:hover:not(:disabled) {
-  background: #1D4ED8;
-  border-color: #1D4ED8;
+  background: var(--primary-700);
+  border-color: var(--primary-700);
 }
 
 .button--full { width: 100%; }

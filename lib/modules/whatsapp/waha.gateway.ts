@@ -1,3 +1,4 @@
+import type { WhatsAppSession } from "./session";
 import { WhatsAppSendError, type WhatsAppCalendarEvent, type WhatsAppGateway } from "./gateway";
 
 export interface WahaConfig {
@@ -9,8 +10,8 @@ export interface WahaConfig {
 }
 
 /**
- * WAHA (WhatsApp HTTP API) adapter. WAHA Core runs one session ("default") per
- * container, linked to one phone as a WhatsApp Web device.
+ * WAHA (WhatsApp HTTP API) adapter. Each session is one phone linked as a
+ * WhatsApp Web device; `config.session` decides which number sends.
  * Docs: POST /api/sendText { session, chatId, text }; GET /api/sessions/{session}.
  */
 export class WahaGateway implements WhatsAppGateway {
@@ -51,6 +52,18 @@ export class WahaGateway implements WhatsAppGateway {
     }
   }
 
+  /** Every session in WAHA, stopped ones included; null when it cannot be reached. */
+  async listSessions(): Promise<WhatsAppSession[] | null> {
+    try {
+      const res = await this.request("/api/sessions?all=true");
+      if (!res.ok) return null;
+      const body = (await res.json()) as { name: string; status: string; me?: { id?: string } | null }[];
+      return body.map((s) => ({ name: s.name, status: s.status, phone: s.me?.id?.match(/^\d+/)?.[0] ?? null }));
+    } catch {
+      return null;
+    }
+  }
+
   async sendText(phone: string, text: string): Promise<{ id: string | null }> {
     return this.post("/api/sendText", phone, (chatId) => ({ session: this.config.session, chatId, text }));
   }
@@ -71,12 +84,31 @@ export class WahaGateway implements WhatsAppGateway {
     }));
   }
 
+  /**
+   * Some Mexican and Brazilian accounts are registered under an older format of the
+   * number (extra or missing digit), so ask WhatsApp for the real chat id.
+   */
+  private async chatIdFor(digits: string): Promise<string> {
+    const fallback = `${digits}@c.us`;
+    if (!/^5[25]/.test(digits)) return fallback;
+    try {
+      const query = new URLSearchParams({ phone: digits, session: this.config.session });
+      const res = await this.request(`/api/contacts/check-exists?${query}`);
+      if (!res.ok) return fallback;
+      const body = (await res.json()) as { numberExists?: boolean; chatId?: string };
+      return body.numberExists && body.chatId ? body.chatId : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   private async post(path: string, phone: string, body: (chatId: string) => unknown): Promise<{ id: string | null }> {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 8) throw new WhatsAppSendError("Número inválido", false);
+    const chatId = await this.chatIdFor(digits);
     let res: Response;
     try {
-      res = await this.request(path, { method: "POST", body: JSON.stringify(body(`${digits}@c.us`)) });
+      res = await this.request(path, { method: "POST", body: JSON.stringify(body(chatId)) });
     } catch (error) {
       throw new WhatsAppSendError(`WAHA no responde: ${(error as Error).message}`, true);
     }

@@ -155,6 +155,11 @@ describe("Security Hardening Regression Suite", () => {
       expect(await uploadImageAction(fd, "random-folder")).toHaveProperty("error");
       expect(await uploadImageAction(fd, "payment-methods")).toHaveProperty("error");
 
+      // "share" (link preview image) is allowed: it gets past the folder check to image validation
+      expect(await uploadImageAction(fd, "share")).toEqual({
+        error: "El archivo no es una imagen válida o está dañado.",
+      });
+
       const svgFd = new FormData();
       svgFd.set("file", new File(["<svg/>"], "xss.svg", { type: "image/svg+xml" }));
       expect(await uploadImageAction(svgFd, "catalogo")).toHaveProperty("error");

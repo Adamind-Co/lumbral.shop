@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { resolvePublicBooking } from "@/lib/modules/scheduling/public-booking";
 import { schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
+import { customerRepository } from "@/lib/modules/customers/customer.repository";
 import { ManageAppointmentClient } from "@/components/scheduling/public/ManageAppointmentClient";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function ManageAppointmentPage({ params }: { params: Promis
   if (!ctx.ok) notFound();
   const appointment = await schedulingRepository.findByPublicToken(ctx.tenant.id, token);
   if (!appointment) notFound();
+  const customer = await customerRepository.getById(ctx.tenant.id, appointment.customer.id);
 
   return (
     <ManageAppointmentClient
@@ -31,6 +33,7 @@ export default async function ManageAppointmentPage({ params }: { params: Promis
       timeZone={ctx.timeZone}
       whatsappNumber={ctx.tenant.whatsappNumber}
       isUpcoming={isUpcoming(appointment.startsAt)}
+      followUp={Boolean(customer?.customer.followUpConsentAt)}
       appointment={{
         status: appointment.status,
         startsAt: appointment.startsAt,

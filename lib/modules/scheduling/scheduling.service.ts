@@ -1,5 +1,5 @@
 import { addDays, isDateKey, localDaysRange, resolveTimeZone, toDateKey, type DateKey } from "@/lib/time/zoned";
-import { OVERLAP_MESSAGE, canTransition, isOverlapError } from "./domain/appointment.rules";
+import { OVERLAP_MESSAGE, PAST_DAY_MESSAGE, canCloseOn, canTransition, isOverlapError, isPastDay } from "./domain/appointment.rules";
 import {
   bookingDuration,
   computeAvailableSlots,
@@ -14,7 +14,7 @@ import type {
   ResourceAvailability,
   ServiceOption,
 } from "./domain/scheduling.types";
-import { SchedulingDomainError, schedulingRepository } from "./scheduling.repository";
+import { SchedulingDomainError, schedulingRepository, type RegisterCustomer } from "./scheduling.repository";
 
 export interface ServiceSelection {
   productId: string;
@@ -124,7 +124,8 @@ export const schedulingService = {
   async book(
     tenantId: string,
     input: {
-      customerId: string;
+      /** An existing customer, or how to register a new one together with the appointment */
+      customerId: string | RegisterCustomer;
       subjectId?: string | null;
       services: ServiceSelection[];
       startsAt: Date;
@@ -151,6 +152,9 @@ export const schedulingService = {
     const endsAt = new Date(startsAt.getTime() + durationMin * 60000);
     const range = { startsAt, endsAt };
     const now = input.now ?? new Date();
+
+    // Earlier today is fine for the team (walk-ins recorded after the fact); past days are not
+    if (isPastDay(startsAt, now, timeZone)) throw new SchedulingDomainError(PAST_DAY_MESSAGE);
 
     if (isPublic) {
       if (settings.bookingMode !== "PUBLIC") throw new SchedulingDomainError("Este negocio no recibe reservas en línea");
@@ -180,9 +184,7 @@ export const schedulingService = {
       input.status ?? (isPublic && settings.publicConfirmation === "REQUEST" ? "PENDING" : "CONFIRMED");
 
     try {
-      return await schedulingRepository.createAppointment(tenantId, {
-        customerId: input.customerId,
-        subjectId: input.subjectId ?? null,
+      const row = {
         resourceId,
         startsAt,
         endsAt,
@@ -199,6 +201,14 @@ export const schedulingService = {
           durationMin: s.durationMin,
           unitPrice: s.unitPrice,
         })),
+      };
+      if (typeof input.customerId === "function") {
+        return await schedulingRepository.createAppointmentWithCustomer(tenantId, row, input.customerId);
+      }
+      return await schedulingRepository.createAppointment(tenantId, {
+        ...row,
+        customerId: input.customerId,
+        subjectId: input.subjectId ?? null,
       });
     } catch (error) {
       if (isOverlapError(error)) throw new SchedulingDomainError(OVERLAP_MESSAGE);
@@ -210,10 +220,17 @@ export const schedulingService = {
   async reschedule(
     tenantId: string,
     id: string,
-    input: { startsAt: Date; endsAt?: Date; resourceId?: string }
+    input: { startsAt: Date; endsAt?: Date; resourceId?: string; now?: Date }
   ): Promise<AppointmentView> {
     const current = await schedulingRepository.getAppointment(tenantId, id);
     if (!current) throw new SchedulingDomainError("Cita no encontrada");
+    const { tenant } = await schedulingRepository.getAvailabilityInputs(tenantId);
+    const timeZone = resolveTimeZone(tenant?.timezone);
+    // An old appointment may be adjusted within its own day, never moved to another past day
+    const sameDay = toDateKey(new Date(current.startsAt), timeZone) === toDateKey(input.startsAt, timeZone);
+    if (!sameDay && isPastDay(input.startsAt, input.now ?? new Date(), timeZone)) {
+      throw new SchedulingDomainError(PAST_DAY_MESSAGE);
+    }
     const duration = new Date(current.endsAt).getTime() - new Date(current.startsAt).getTime();
     const endsAt = input.endsAt ?? new Date(input.startsAt.getTime() + duration);
     if (endsAt.getTime() <= input.startsAt.getTime()) throw new SchedulingDomainError("La cita debe durar al menos unos minutos");
@@ -230,10 +247,16 @@ export const schedulingService = {
     }
   },
 
-  async setStatus(tenantId: string, id: string, status: AppointmentStatus, reason?: string | null) {
-    const current = await schedulingRepository.getAppointmentStatus(tenantId, id);
+  async setStatus(tenantId: string, id: string, status: AppointmentStatus, reason?: string | null, now = new Date()) {
+    const current = await schedulingRepository.getAppointment(tenantId, id);
     if (!current) throw new SchedulingDomainError("Cita no encontrada");
-    if (!canTransition(current, status)) throw new SchedulingDomainError("Ese cambio de estado no es posible");
+    if (!canTransition(current.status, status)) throw new SchedulingDomainError("Ese cambio de estado no es posible");
+    if (status === "COMPLETED" || status === "NO_SHOW") {
+      const { tenant } = await schedulingRepository.getAvailabilityInputs(tenantId);
+      if (!canCloseOn(status, new Date(current.startsAt), now, resolveTimeZone(tenant?.timezone))) {
+        throw new SchedulingDomainError("Esta cita todavía no llega; podrás cerrarla ese día");
+      }
+    }
     try {
       return await schedulingRepository.updateAppointment(tenantId, id, {
         status,

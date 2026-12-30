@@ -32,6 +32,7 @@ import type { MasterProductDTO } from "@/lib/modules/products/domain/product.typ
 import { useOptimisticQueue } from "@/lib/client/use-optimistic-queue";
 import { SyncStatusPill } from "@/components/dashboard/SyncStatusPill";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import stack from "@/components/dashboard/stackedTable.module.css";
 import modalStyles from "@/components/dashboard/products/ProductMasterModal.module.css";
 import { InventoryMovementModal } from "./InventoryMovementModal";
 import { InventoryReferenceDrawer } from "./InventoryReferenceDrawer";
@@ -41,6 +42,7 @@ import styles from "./InventoryHubClient.module.css";
 interface InventoryHubClientProps {
   products: MasterProductDTO[];
   initialSnapshot: InventoryWorkspaceSnapshot;
+  initialFilter?: ReferenceFilterMode;
 }
 
 type ActiveTab = "balances" | "alerts" | "history";
@@ -73,6 +75,7 @@ function formatCOP(amount: number): string {
 export function InventoryHubClient({
   products,
   initialSnapshot,
+  initialFilter = "ALL",
 }: InventoryHubClientProps) {
   const [localProducts, setLocalProducts] = useState<MasterProductDTO[]>(products);
   const [snapshot, setSnapshot] = useState<InventoryWorkspaceSnapshot>(initialSnapshot);
@@ -83,7 +86,7 @@ export function InventoryHubClient({
   const [activeTab, setActiveTab] = useState<ActiveTab>("balances");
   const [historyMode, setHistoryMode] = useState<"movements" | "counts">("movements");
   const [searchQuery, setSearchQuery] = useState("");
-  const [referenceFilter, setReferenceFilter] = useState<ReferenceFilterMode>("ALL");
+  const [referenceFilter, setReferenceFilter] = useState<ReferenceFilterMode>(initialFilter);
   const [locationFilter, setLocationFilter] = useState<string>("ALL");
   const [historySearch, setHistorySearch] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -488,7 +491,7 @@ export function InventoryHubClient({
             setReferenceFilter("IN_STOCK");
           }}
         >
-          <span className={styles.kpiLabel}>Referencias con existencias</span>
+          <span className={styles.kpiLabel}>Productos con existencias</span>
           <span className={styles.kpiValue}>{kpis.referencesWithStock}</span>
         </button>
         <div className={styles.kpiCard}>
@@ -561,7 +564,8 @@ export function InventoryHubClient({
             <input
               type="search"
               className={styles.searchInput}
-              placeholder="Buscar producto, código, lote o ubicación..."
+              aria-label="Buscar por producto, código, lote o ubicación"
+              placeholder="Buscar producto o lote"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -649,14 +653,14 @@ export function InventoryHubClient({
                   Primero crea productos en la sección <strong>Productos</strong> para comenzar a gestionar su inventario.
                 </>
               ) : (
-                <>Ninguna referencia coincide con este filtro o búsqueda.</>
+                <>Ningún producto coincide con este filtro o búsqueda.</>
               )}
             </div>
           ) : (
-            <table className={styles.table}>
+            <table className={`${styles.table} ${stack.table}`}>
               <thead>
                 <tr>
-                  <th>Referencia / Producto</th>
+                  <th>Producto</th>
                   <th>Estado</th>
                   <th>Ubicaciones y lotes</th>
                   <th>Disponible</th>
@@ -675,7 +679,7 @@ export function InventoryHubClient({
                       className={styles.clickableRow}
                       onClick={() => setInspectingProductId(product.id)}
                     >
-                      <td>
+                      <td data-wide>
                         <div className={styles.productCell}>
                           {product.imageUrl ? (
                             <>
@@ -703,7 +707,7 @@ export function InventoryHubClient({
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td data-label="Estado">
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           {!product.trackInventory ? (
                             <span className={`${styles.pill} ${styles.pillNeutral}`}>
@@ -730,7 +734,7 @@ export function InventoryHubClient({
                           )}
                         </div>
                       </td>
-                      <td>
+                      <td data-label="Ubicación">
                         {row.locationCount === 0 ? (
                           <span style={{ color: "#64748b", fontSize: "0.82rem" }}>
                             Sin existencias
@@ -749,11 +753,11 @@ export function InventoryHubClient({
                           </div>
                         )}
                       </td>
-                      <td style={{ fontWeight: 700 }}>
+                      <td data-label="Disponible" style={{ fontWeight: 700 }}>
                         {row.totalAvailable} {product.unitOfMeasure}
                       </td>
-                      <td>{formatCOP(row.totalValue)}</td>
-                      <td style={{ textAlign: "right" }}>
+                      <td data-label="Valor">{formatCOP(row.totalValue)}</td>
+                      <td data-wide style={{ textAlign: "right" }}>
                         <button
                           type="button"
                           className={styles.secondaryBtn}
@@ -763,7 +767,7 @@ export function InventoryHubClient({
                             setInspectingProductId(product.id);
                           }}
                         >
-                          <Eye size={14} /> Consultar
+                          <Eye size={14} /> Ver detalle
                         </button>
                       </td>
                     </tr>
@@ -824,7 +828,7 @@ export function InventoryHubClient({
                         style={{ minHeight: 32, padding: "0 10px", fontSize: "0.78rem" }}
                         onClick={() => setInspectingProductId(alert.productId)}
                       >
-                        Consultar
+                        Ver detalle
                       </button>
                       <button
                         type="button"
@@ -895,7 +899,7 @@ export function InventoryHubClient({
                         style={{ minHeight: 32, padding: "0 10px", fontSize: "0.78rem" }}
                         onClick={() => setInspectingProductId(alert.productId)}
                       >
-                        Consultar
+                        Ver detalle
                       </button>
                       <button
                         type="button"
@@ -1242,10 +1246,12 @@ export function InventoryHubClient({
       />
 
       {isCountModalOpen && (
-        <div className={modalStyles.backdrop} onClick={() => setIsCountModalOpen(false)}>
+        <div className={modalStyles.backdrop}>
           <div
             className={`${modalStyles.modal} ${modalStyles.modalCompact}`}
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Nuevo conteo físico"
           >
             <div className={modalStyles.header}>
               <div>
@@ -1257,6 +1263,7 @@ export function InventoryHubClient({
               <button
                 type="button"
                 className={modalStyles.closeBtn}
+                aria-label="Cerrar"
                 onClick={() => setIsCountModalOpen(false)}
               >
                 <X size={18} />

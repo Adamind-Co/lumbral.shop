@@ -91,7 +91,7 @@ export function FloralCatalogTemplate({
         </div>
       </header>
 
-      {config.showServiceLine && <FloralServiceLine parts={serviceParts} />}
+      {config.showServiceLine && <FloralServiceLine tenant={tenant} initialParts={serviceParts} />}
 
       <main id={CATALOG_CONTAINER_ID} className={styles.main}>
         <section className={styles.brandIntro} aria-label="Presentación de la tienda">

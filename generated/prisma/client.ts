@@ -268,6 +268,21 @@ export type AvailabilityBlock = Prisma.AvailabilityBlockModel
  */
 export type SchedulingSettings = Prisma.SchedulingSettingsModel
 /**
+ * Model ConsentRecord
+ * Append-only proof of each authorization given or withdrawn. Never updated or deleted by the app.
+ */
+export type ConsentRecord = Prisma.ConsentRecordModel
+/**
+ * Model FollowUpAction
+ * What the store did with each suggestion: the trace behind the follow-up metrics.
+ */
+export type FollowUpAction = Prisma.FollowUpActionModel
+/**
+ * Model WaitlistEntry
+ * A customer who found no free time and asked to be told if one opens up.
+ */
+export type WaitlistEntry = Prisma.WaitlistEntryModel
+/**
  * Model NotificationLog
  * Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).
  */

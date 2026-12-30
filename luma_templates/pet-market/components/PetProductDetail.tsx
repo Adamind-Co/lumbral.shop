@@ -26,6 +26,7 @@ import { petPaletteToCssVars } from "../utils/palettes";
 import { PetCartDrawer } from "./PetCartDrawer";
 import { PetProductCard } from "./PetProductCard";
 import { PetStoreFooter } from "./PetStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./PetProductDetail.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -36,6 +37,7 @@ export function PetProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const router = useRouter();
   const config = resolvePetParams(
     landing.themeConfig.templateParams,
@@ -659,7 +661,7 @@ export function PetProductDetail({
         setCart={setCart}
         brandColor={config.palette.accent}
         buttonTextColor={config.palette.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

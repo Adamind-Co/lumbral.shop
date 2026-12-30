@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireTenantPermission } from "@/lib/access/server";
+import { consentEvidence, type ConsentPurpose } from "@/lib/modules/customers/domain/consent";
+import { schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
 import {
   CustomerDomainError,
   customerRepository,
@@ -69,6 +71,35 @@ export async function updateCustomerAction(id: string, input: CustomerInput): Pr
     return { success: true, data: customer };
   } catch (error) {
     return fail(error, "No se pudo actualizar el cliente");
+  }
+}
+
+/** The store records an authorization obtained in person, or withdraws one at the customer's request. */
+export async function recordCustomerConsentAction(
+  id: string,
+  input: { purpose: ConsentPurpose; granted: boolean; note?: string | null }
+): Promise<Result<null>> {
+  const guard = await requireTenantPermission("customers.manage");
+  if (!guard.ok) return { success: false, message: guard.error };
+  const purpose: ConsentPurpose = input.purpose === "FOLLOW_UP" ? "FOLLOW_UP" : "SERVICE";
+  const note = input.note?.trim() ?? "";
+  if (input.granted && note.length < 4) return { success: false, message: "Escribe cómo dio el cliente la autorización" };
+  try {
+    const tenantId = guard.session.tenantId;
+    const { tenant } = await schedulingRepository.getAvailabilityInputs(tenantId);
+    await customerRepository.recordConsent(tenantId, id, {
+      purpose,
+      granted: input.granted === true,
+      text: consentEvidence(purpose, tenant?.name ?? "el negocio"),
+      source: "STORE",
+      note: note || null,
+      actorUserId: guard.session.userId ?? null,
+    });
+    revalidatePath("/dashboard/clientes");
+    revalidatePath("/dashboard/seguimiento");
+    return { success: true, data: null };
+  } catch (error) {
+    return fail(error, "No se pudo guardar la autorización");
   }
 }
 

@@ -442,6 +442,9 @@ export const ModelName = {
   AvailabilityRule: 'AvailabilityRule',
   AvailabilityBlock: 'AvailabilityBlock',
   SchedulingSettings: 'SchedulingSettings',
+  ConsentRecord: 'ConsentRecord',
+  FollowUpAction: 'FollowUpAction',
+  WaitlistEntry: 'WaitlistEntry',
   NotificationLog: 'NotificationLog'
 } as const
 
@@ -458,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "tenant" | "tenantSlugHistory" | "landingConfig" | "tenantModule" | "tenantRole" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent" | "customer" | "customerSubject" | "resource" | "serviceProfile" | "appointment" | "appointmentItem" | "availabilityRule" | "availabilityBlock" | "schedulingSettings" | "notificationLog"
+    modelProps: "plan" | "tenant" | "tenantSlugHistory" | "landingConfig" | "tenantModule" | "tenantRole" | "user" | "session" | "account" | "verification" | "businessHour" | "catalog" | "category" | "product" | "productVariant" | "catalogItem" | "productOptionGroup" | "productOption" | "sharedOptionGroup" | "sharedOption" | "subscription" | "billingEvent" | "supportTicket" | "templateAsset" | "paymentMethodAsset" | "prospect" | "mediaAsset" | "warehouse" | "storageLocation" | "inventoryLot" | "stockBalance" | "stockMovement" | "inventoryCountSession" | "inventoryCountLine" | "inventoryAlertRule" | "outboxEvent" | "customer" | "customerSubject" | "resource" | "serviceProfile" | "appointment" | "appointmentItem" | "availabilityRule" | "availabilityBlock" | "schedulingSettings" | "consentRecord" | "followUpAction" | "waitlistEntry" | "notificationLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3792,6 +3795,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ConsentRecord: {
+      payload: Prisma.$ConsentRecordPayload<ExtArgs>
+      fields: Prisma.ConsentRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConsentRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConsentRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.ConsentRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConsentRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        findMany: {
+          args: Prisma.ConsentRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>[]
+        }
+        create: {
+          args: Prisma.ConsentRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        createMany: {
+          args: Prisma.ConsentRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConsentRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.ConsentRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        update: {
+          args: Prisma.ConsentRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConsentRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConsentRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsentRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConsentRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsentRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.ConsentRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConsentRecord>
+        }
+        groupBy: {
+          args: Prisma.ConsentRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsentRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConsentRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsentRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    FollowUpAction: {
+      payload: Prisma.$FollowUpActionPayload<ExtArgs>
+      fields: Prisma.FollowUpActionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FollowUpActionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FollowUpActionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        findFirst: {
+          args: Prisma.FollowUpActionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FollowUpActionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        findMany: {
+          args: Prisma.FollowUpActionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>[]
+        }
+        create: {
+          args: Prisma.FollowUpActionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        createMany: {
+          args: Prisma.FollowUpActionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FollowUpActionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>[]
+        }
+        delete: {
+          args: Prisma.FollowUpActionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        update: {
+          args: Prisma.FollowUpActionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        deleteMany: {
+          args: Prisma.FollowUpActionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FollowUpActionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FollowUpActionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>[]
+        }
+        upsert: {
+          args: Prisma.FollowUpActionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpActionPayload>
+        }
+        aggregate: {
+          args: Prisma.FollowUpActionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFollowUpAction>
+        }
+        groupBy: {
+          args: Prisma.FollowUpActionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FollowUpActionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FollowUpActionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FollowUpActionCountAggregateOutputType> | number
+        }
+      }
+    }
+    WaitlistEntry: {
+      payload: Prisma.$WaitlistEntryPayload<ExtArgs>
+      fields: Prisma.WaitlistEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WaitlistEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WaitlistEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.WaitlistEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WaitlistEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        findMany: {
+          args: Prisma.WaitlistEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        create: {
+          args: Prisma.WaitlistEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        createMany: {
+          args: Prisma.WaitlistEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WaitlistEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.WaitlistEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        update: {
+          args: Prisma.WaitlistEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.WaitlistEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WaitlistEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WaitlistEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.WaitlistEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WaitlistEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.WaitlistEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWaitlistEntry>
+        }
+        groupBy: {
+          args: Prisma.WaitlistEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WaitlistEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WaitlistEntryCountAggregateOutputType> | number
+        }
+      }
+    }
     NotificationLog: {
       payload: Prisma.$NotificationLogPayload<ExtArgs>
       fields: Prisma.NotificationLogFieldRefs
@@ -3942,6 +4167,7 @@ export const TenantScalarFieldEnum = {
   allowTakeout: 'allowTakeout',
   allowDelivery: 'allowDelivery',
   allowWhatsAppOrdering: 'allowWhatsAppOrdering',
+  whatsappSession: 'whatsappSession',
   whatsappNumber: 'whatsappNumber',
   instagramUrl: 'instagramUrl',
   facebookUrl: 'facebookUrl',
@@ -4540,7 +4766,10 @@ export const CustomerScalarFieldEnum = {
   tags: 'tags',
   whatsappOptIn: 'whatsappOptIn',
   source: 'source',
-  deletedAt: 'deletedAt'
+  deletedAt: 'deletedAt',
+  dataConsentAt: 'dataConsentAt',
+  dataConsentVersion: 'dataConsentVersion',
+  followUpConsentAt: 'followUpConsentAt'
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -4589,7 +4818,8 @@ export const ServiceProfileScalarFieldEnum = {
   bufferAfterMin: 'bufferAfterMin',
   bookableOnline: 'bookableOnline',
   resourceIds: 'resourceIds',
-  variantDurationsJson: 'variantDurationsJson'
+  variantDurationsJson: 'variantDurationsJson',
+  followUpDays: 'followUpDays'
 } as const
 
 export type ServiceProfileScalarFieldEnum = (typeof ServiceProfileScalarFieldEnum)[keyof typeof ServiceProfileScalarFieldEnum]
@@ -4681,10 +4911,63 @@ export const SchedulingSettingsScalarFieldEnum = {
   subjectKind: 'subjectKind',
   notifyOnRequest: 'notifyOnRequest',
   notifyOnConfirm: 'notifyOnConfirm',
-  notifyOnCancel: 'notifyOnCancel'
+  notifyOnCancel: 'notifyOnCancel',
+  messageTemplates: 'messageTemplates',
+  followUpDefaultDays: 'followUpDefaultDays',
+  inactiveAfterDays: 'inactiveAfterDays',
+  reviewUrl: 'reviewUrl'
 } as const
 
 export type SchedulingSettingsScalarFieldEnum = (typeof SchedulingSettingsScalarFieldEnum)[keyof typeof SchedulingSettingsScalarFieldEnum]
+
+
+export const ConsentRecordScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  purpose: 'purpose',
+  granted: 'granted',
+  policyVersion: 'policyVersion',
+  textSnapshot: 'textSnapshot',
+  source: 'source',
+  note: 'note',
+  actorUserId: 'actorUserId'
+} as const
+
+export type ConsentRecordScalarFieldEnum = (typeof ConsentRecordScalarFieldEnum)[keyof typeof ConsentRecordScalarFieldEnum]
+
+
+export const FollowUpActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  key: 'key',
+  kind: 'kind',
+  status: 'status',
+  subjectName: 'subjectName',
+  snoozeUntil: 'snoozeUntil',
+  actorUserId: 'actorUserId'
+} as const
+
+export type FollowUpActionScalarFieldEnum = (typeof FollowUpActionScalarFieldEnum)[keyof typeof FollowUpActionScalarFieldEnum]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  subjectName: 'subjectName',
+  productId: 'productId',
+  serviceName: 'serviceName',
+  date: 'date',
+  status: 'status'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
 
 
 export const NotificationLogScalarFieldEnum = {
@@ -5046,6 +5329,9 @@ export type GlobalOmitConfig = {
   availabilityRule?: Prisma.AvailabilityRuleOmit
   availabilityBlock?: Prisma.AvailabilityBlockOmit
   schedulingSettings?: Prisma.SchedulingSettingsOmit
+  consentRecord?: Prisma.ConsentRecordOmit
+  followUpAction?: Prisma.FollowUpActionOmit
+  waitlistEntry?: Prisma.WaitlistEntryOmit
   notificationLog?: Prisma.NotificationLogOmit
 }
 

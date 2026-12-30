@@ -83,6 +83,14 @@
   color-scheme: dark;
 }
 
+/* globals.css paints headings slate-900, unreadable on the dark theme */
+.root h1,
+.root h2,
+.root h3,
+.root h4 {
+  color: inherit;
+}
+
 /* ─── Page shell ─────────────────────────────────────────────────────────── */
 
 .page {
@@ -109,10 +117,10 @@
 
 .title {
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .subtitle {
@@ -152,8 +160,16 @@
   font-size: 0.9375rem;
   font-weight: 600;
   padding: 0 8px;
-  text-transform: capitalize;
   font-variant-numeric: tabular-nums;
+}
+
+.rangeLabel::first-letter,
+.sentence::first-letter {
+  text-transform: uppercase;
+}
+
+.sentence {
+  display: inline-block;
 }
 
 /* ─── Buttons ────────────────────────────────────────────────────────────── */

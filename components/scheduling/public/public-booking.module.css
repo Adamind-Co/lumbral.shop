@@ -190,6 +190,17 @@
   color: var(--sc-primary-fg);
 }
 
+/* Four steps do not fit on a phone: name only the current one */
+@media (max-width: 480px) {
+  .stepItem:not([data-state="current"]) .stepLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* ─── Main action: full width, pinned to the bottom on phones ───────────── */
 
 .stickyAction {
@@ -216,4 +227,88 @@
   .panel {
     padding-bottom: 20px;
   }
+}
+
+/* ─── Identity step ─────────────────────────────────────────────────────── */
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.linkButton,
+.privacy button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--sc-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.linkButton:focus-visible,
+.privacy button:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 2px;
+}
+
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.consent label {
+  align-items: flex-start;
+  font-size: inherit;
+}
+
+.consent a {
+  color: var(--sc-text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Waitlist and privacy ──────────────────────────────────────────────── */
+
+.waitlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-alt);
+}
+
+.waitlist p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--sc-text-2);
+}
+
+.privacy h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.privacy p {
+  margin: 0;
+}
+
+.privacy a {
+  color: inherit;
 }

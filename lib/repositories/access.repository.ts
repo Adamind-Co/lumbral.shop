@@ -53,6 +53,27 @@ export const accessRepository = {
     );
   },
 
+  async getWhatsAppSession(tenantId: string): Promise<string | null> {
+    const tenant = await withPlatformAdmin((tx) =>
+      tx.tenant.findUnique({ where: { id: tenantId }, select: { whatsappSession: true } })
+    );
+    return tenant?.whatsappSession ?? null;
+  },
+
+  /** Superadmin: sets the store's WAHA session; returns the other stores that already use it. */
+  async setWhatsAppSession(tenantId: string, session: string | null): Promise<string[]> {
+    return withPlatformAdmin(async (tx) => {
+      await tx.tenant.update({ where: { id: tenantId }, data: { whatsappSession: session }, select: { id: true } });
+      if (!session) return [];
+      const others = await tx.tenant.findMany({
+        where: { whatsappSession: session, id: { not: tenantId } },
+        select: { name: true },
+        take: 5,
+      });
+      return others.map((t) => t.name);
+    });
+  },
+
   /** Creates the built-in role presets for a store if missing; returns their ids by key. */
   async ensureSystemRoles(tenantId: string): Promise<Record<SystemRoleKey, string>> {
     return withTenant(tenantId, async (tx) => {

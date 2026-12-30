@@ -33,6 +33,8 @@ export function Drawer({ title, onClose, children, footer }: DrawerProps) {
     (focusable()[1] ?? focusable()[0])?.focus();
 
     const onKey = (event: KeyboardEvent) => {
+      // An open list inside the drawer already used this Escape
+      if (event.key === "Escape" && event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -63,7 +65,7 @@ export function Drawer({ title, onClose, children, footer }: DrawerProps) {
 
   return (
     <>
-      <div className={styles.overlay} onClick={onClose} aria-hidden="true" />
+      <div className={styles.overlay} aria-hidden="true" />
       <div ref={panelRef} className={styles.drawer} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className={styles.drawerHeader}>
           <h2 id={titleId} className={styles.drawerTitle}>

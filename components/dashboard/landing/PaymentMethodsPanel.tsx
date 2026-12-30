@@ -156,7 +156,7 @@ export function PaymentMethodsPanel({
       )}
 
       <div className={styles.lockedLayoutNotice}>
-        <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2, color: "#0F3D24" }} />
+        <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2, color: "#4F46E5" }} />
         <div>
           <strong>Sello oficial de copyright:</strong> todas las plantillas incluyen al final del pie de página los derechos reservados de tu negocio junto con el sello oficial de <strong>Lumbral</strong>.
         </div>

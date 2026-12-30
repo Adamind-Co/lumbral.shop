@@ -154,6 +154,21 @@ button.headCell:focus-visible {
   pointer-events: none;
 }
 
+.passed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--sc-text) 4%, transparent);
+  pointer-events: none;
+}
+
+.headPast .headMain,
+.headPast .headTop {
+  color: var(--sc-text-muted);
+  font-weight: 500;
+}
+
 .block {
   position: absolute;
   left: 2px;
@@ -205,7 +220,7 @@ button.headCell:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  touch-action: none;
+  touch-action: manipulation;
   transition: box-shadow 120ms var(--sc-ease);
 }
 
@@ -226,6 +241,14 @@ button.headCell:focus-visible {
   cursor: grabbing;
 }
 
+.apptAway {
+  opacity: 0.4;
+}
+
+.apptGhost {
+  pointer-events: none;
+}
+
 .apptPending {
   border-style: dashed;
   border-left-style: solid;
@@ -233,6 +256,26 @@ button.headCell:focus-visible {
 
 .apptMuted {
   opacity: 0.55;
+}
+
+/* Already happened: the color drops back but the text stays readable */
+.apptPast {
+  background: var(--sc-surface);
+  border-color: var(--sc-border);
+  border-left-color: color-mix(in srgb, var(--appt-color) 45%, var(--sc-border));
+}
+
+.apptPast .apptTitle {
+  color: var(--sc-text-2);
+}
+
+.toCloseDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 999px;
+  background: var(--sc-warning);
 }
 
 .apptMuted .apptTitle {
@@ -264,6 +307,24 @@ button.headCell:focus-visible {
   white-space: nowrap;
 }
 
+/* One line: the name comes first; a time that does not fit wraps below and is clipped whole */
+.apptCompact {
+  flex-flow: row wrap;
+  align-content: flex-start;
+  gap: 0 6px;
+  padding-block: 0;
+}
+
+.apptCompact .apptTitle {
+  order: -1;
+  max-width: 100%;
+}
+
+.apptCompact .apptTitle,
+.apptCompact .apptTime {
+  line-height: calc(var(--appt-height) - 2px);
+}
+
 .resizeHandle {
   position: absolute;
   left: 0;
@@ -272,6 +333,14 @@ button.headCell:focus-visible {
   height: 8px;
   cursor: ns-resize;
   touch-action: none;
+}
+
+/* Cards are not dragged with a finger */
+@media (pointer: coarse) {
+  .resizeHandle,
+  .dragHint {
+    display: none;
+  }
 }
 
 /* ─── List view ─────────────────────────────────────────────────────────── */
@@ -286,10 +355,13 @@ button.headCell:focus-visible {
   margin: 8px 0 0;
   font-size: 0.875rem;
   font-weight: 700;
-  text-transform: capitalize;
   display: flex;
   align-items: baseline;
   gap: 8px;
+}
+
+.listDayTitle::first-letter {
+  text-transform: uppercase;
 }
 
 .listTime {
@@ -395,6 +467,29 @@ button.headCell:focus-visible {
 
 .serviceRow select {
   max-width: 150px;
+}
+
+.passedNote {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-warning-soft);
+  color: var(--sc-text);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.noticeHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--sc-text-2);
+}
+
+.footerQuestion {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: center;
 }
 
 .errorText {

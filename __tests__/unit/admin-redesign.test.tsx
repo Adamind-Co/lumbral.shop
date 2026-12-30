@@ -275,6 +275,26 @@ describe("Admin Redesign — Two-Plan Flows, Blocking & Typed Confirmation", () 
     });
   });
 
+  it("ClientDetailDrawer closes only with its X, not by clicking the backdrop", () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <ClientDetailDrawer
+        tenant={makeTenant()}
+        isOpen
+        onClose={onClose}
+        onConvertDemo={vi.fn()}
+        onExtend={vi.fn()}
+        onEditDates={vi.fn()}
+        onViewHistory={vi.fn()}
+        onRefresh={vi.fn()}
+      />
+    );
+    fireEvent.click(container.querySelector('[class*="drawerOverlay"]')!);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar ficha" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("ClientDetailDrawer requires typing exact store slug before deleting tenant", async () => {
     mockDeleteTenant.mockResolvedValueOnce({
       success: true,

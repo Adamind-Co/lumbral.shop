@@ -5,7 +5,7 @@ import { productService } from "@/lib/modules/products/application/product.servi
 import { ProductsPageClient } from "@/components/dashboard/products/ProductsPageClient";
 import { requirePagePermission } from "@/lib/access/server";
 
-export const metadata: Metadata = { title: "Productos | Luma" };
+export const metadata: Metadata = { title: "Productos | Lumbral" };
 
 export default async function DashboardProductosPage() {
   await requirePagePermission("products.view");

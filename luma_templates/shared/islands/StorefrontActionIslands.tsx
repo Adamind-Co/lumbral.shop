@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { ArrowDown, MessageCircle } from "lucide-react";
-import { isStoreOpenNow } from "@/lib/utils";
+import { useIsStoreOpen } from "../useStoreStatus";
 import type { LumaBusinessHour } from "../../contracts";
 
 interface HeroCtaButtonProps {
@@ -59,12 +59,7 @@ export function StoreOpenBadge({
   fallbackOpen,
   className,
 }: StoreOpenBadgeProps) {
-  const isOpen = useMemo(() => {
-    if (businessHours && businessHours.length > 0) {
-      return isStoreOpenNow(businessHours);
-    }
-    return fallbackOpen;
-  }, [businessHours, fallbackOpen]);
+  const isOpen = useIsStoreOpen({ businessHours: businessHours ?? [], isStoreOpen: fallbackOpen });
 
   return (
     <div className={className}>

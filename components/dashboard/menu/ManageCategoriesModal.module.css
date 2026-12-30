@@ -46,7 +46,7 @@
 .addSubBtn {
   background: transparent;
   border: none;
-  color: #0f3d24;
+  color: var(--primary-600);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -58,7 +58,7 @@
 }
 
 .addSubBtn:hover {
-  background: #dcf7c8;
+  background: var(--primary-50);
 }
 
 .addSubBox {

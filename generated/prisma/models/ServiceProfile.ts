@@ -29,11 +29,13 @@ export type AggregateServiceProfile = {
 export type ServiceProfileAvgAggregateOutputType = {
   durationMin: number | null
   bufferAfterMin: number | null
+  followUpDays: number | null
 }
 
 export type ServiceProfileSumAggregateOutputType = {
   durationMin: number | null
   bufferAfterMin: number | null
+  followUpDays: number | null
 }
 
 export type ServiceProfileMinAggregateOutputType = {
@@ -45,6 +47,7 @@ export type ServiceProfileMinAggregateOutputType = {
   durationMin: number | null
   bufferAfterMin: number | null
   bookableOnline: boolean | null
+  followUpDays: number | null
 }
 
 export type ServiceProfileMaxAggregateOutputType = {
@@ -56,6 +59,7 @@ export type ServiceProfileMaxAggregateOutputType = {
   durationMin: number | null
   bufferAfterMin: number | null
   bookableOnline: boolean | null
+  followUpDays: number | null
 }
 
 export type ServiceProfileCountAggregateOutputType = {
@@ -69,6 +73,7 @@ export type ServiceProfileCountAggregateOutputType = {
   bookableOnline: number
   resourceIds: number
   variantDurationsJson: number
+  followUpDays: number
   _all: number
 }
 
@@ -76,11 +81,13 @@ export type ServiceProfileCountAggregateOutputType = {
 export type ServiceProfileAvgAggregateInputType = {
   durationMin?: true
   bufferAfterMin?: true
+  followUpDays?: true
 }
 
 export type ServiceProfileSumAggregateInputType = {
   durationMin?: true
   bufferAfterMin?: true
+  followUpDays?: true
 }
 
 export type ServiceProfileMinAggregateInputType = {
@@ -92,6 +99,7 @@ export type ServiceProfileMinAggregateInputType = {
   durationMin?: true
   bufferAfterMin?: true
   bookableOnline?: true
+  followUpDays?: true
 }
 
 export type ServiceProfileMaxAggregateInputType = {
@@ -103,6 +111,7 @@ export type ServiceProfileMaxAggregateInputType = {
   durationMin?: true
   bufferAfterMin?: true
   bookableOnline?: true
+  followUpDays?: true
 }
 
 export type ServiceProfileCountAggregateInputType = {
@@ -116,6 +125,7 @@ export type ServiceProfileCountAggregateInputType = {
   bookableOnline?: true
   resourceIds?: true
   variantDurationsJson?: true
+  followUpDays?: true
   _all?: true
 }
 
@@ -216,6 +226,7 @@ export type ServiceProfileGroupByOutputType = {
   bookableOnline: boolean
   resourceIds: string[]
   variantDurationsJson: runtime.JsonValue | null
+  followUpDays: number | null
   _count: ServiceProfileCountAggregateOutputType | null
   _avg: ServiceProfileAvgAggregateOutputType | null
   _sum: ServiceProfileSumAggregateOutputType | null
@@ -252,6 +263,7 @@ export type ServiceProfileWhereInput = {
   bookableOnline?: Prisma.BoolFilter<"ServiceProfile"> | boolean
   resourceIds?: Prisma.StringNullableListFilter<"ServiceProfile">
   variantDurationsJson?: Prisma.JsonNullableFilter<"ServiceProfile">
+  followUpDays?: Prisma.IntNullableFilter<"ServiceProfile"> | number | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
 }
@@ -267,6 +279,7 @@ export type ServiceProfileOrderByWithRelationInput = {
   bookableOnline?: Prisma.SortOrder
   resourceIds?: Prisma.SortOrder
   variantDurationsJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpDays?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
 }
@@ -285,6 +298,7 @@ export type ServiceProfileWhereUniqueInput = Prisma.AtLeast<{
   bookableOnline?: Prisma.BoolFilter<"ServiceProfile"> | boolean
   resourceIds?: Prisma.StringNullableListFilter<"ServiceProfile">
   variantDurationsJson?: Prisma.JsonNullableFilter<"ServiceProfile">
+  followUpDays?: Prisma.IntNullableFilter<"ServiceProfile"> | number | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
 }, "id" | "productId">
@@ -300,6 +314,7 @@ export type ServiceProfileOrderByWithAggregationInput = {
   bookableOnline?: Prisma.SortOrder
   resourceIds?: Prisma.SortOrder
   variantDurationsJson?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpDays?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ServiceProfileCountOrderByAggregateInput
   _avg?: Prisma.ServiceProfileAvgOrderByAggregateInput
   _max?: Prisma.ServiceProfileMaxOrderByAggregateInput
@@ -321,6 +336,7 @@ export type ServiceProfileScalarWhereWithAggregatesInput = {
   bookableOnline?: Prisma.BoolWithAggregatesFilter<"ServiceProfile"> | boolean
   resourceIds?: Prisma.StringNullableListFilter<"ServiceProfile">
   variantDurationsJson?: Prisma.JsonNullableWithAggregatesFilter<"ServiceProfile">
+  followUpDays?: Prisma.IntNullableWithAggregatesFilter<"ServiceProfile"> | number | null
 }
 
 export type ServiceProfileCreateInput = {
@@ -332,6 +348,7 @@ export type ServiceProfileCreateInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
   tenant: Prisma.TenantCreateNestedOneWithoutServiceProfilesInput
   product: Prisma.ProductCreateNestedOneWithoutServiceProfileInput
 }
@@ -347,6 +364,7 @@ export type ServiceProfileUncheckedCreateInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
 }
 
 export type ServiceProfileUpdateInput = {
@@ -358,6 +376,7 @@ export type ServiceProfileUpdateInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutServiceProfilesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutServiceProfileNestedInput
 }
@@ -373,6 +392,7 @@ export type ServiceProfileUncheckedUpdateInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ServiceProfileCreateManyInput = {
@@ -386,6 +406,7 @@ export type ServiceProfileCreateManyInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
 }
 
 export type ServiceProfileUpdateManyMutationInput = {
@@ -397,6 +418,7 @@ export type ServiceProfileUpdateManyMutationInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ServiceProfileUncheckedUpdateManyInput = {
@@ -410,6 +432,7 @@ export type ServiceProfileUncheckedUpdateManyInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ServiceProfileListRelationFilter = {
@@ -438,11 +461,13 @@ export type ServiceProfileCountOrderByAggregateInput = {
   bookableOnline?: Prisma.SortOrder
   resourceIds?: Prisma.SortOrder
   variantDurationsJson?: Prisma.SortOrder
+  followUpDays?: Prisma.SortOrder
 }
 
 export type ServiceProfileAvgOrderByAggregateInput = {
   durationMin?: Prisma.SortOrder
   bufferAfterMin?: Prisma.SortOrder
+  followUpDays?: Prisma.SortOrder
 }
 
 export type ServiceProfileMaxOrderByAggregateInput = {
@@ -454,6 +479,7 @@ export type ServiceProfileMaxOrderByAggregateInput = {
   durationMin?: Prisma.SortOrder
   bufferAfterMin?: Prisma.SortOrder
   bookableOnline?: Prisma.SortOrder
+  followUpDays?: Prisma.SortOrder
 }
 
 export type ServiceProfileMinOrderByAggregateInput = {
@@ -465,11 +491,13 @@ export type ServiceProfileMinOrderByAggregateInput = {
   durationMin?: Prisma.SortOrder
   bufferAfterMin?: Prisma.SortOrder
   bookableOnline?: Prisma.SortOrder
+  followUpDays?: Prisma.SortOrder
 }
 
 export type ServiceProfileSumOrderByAggregateInput = {
   durationMin?: Prisma.SortOrder
   bufferAfterMin?: Prisma.SortOrder
+  followUpDays?: Prisma.SortOrder
 }
 
 export type ServiceProfileCreateNestedManyWithoutTenantInput = {
@@ -564,6 +592,7 @@ export type ServiceProfileCreateWithoutTenantInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
   product: Prisma.ProductCreateNestedOneWithoutServiceProfileInput
 }
 
@@ -577,6 +606,7 @@ export type ServiceProfileUncheckedCreateWithoutTenantInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
 }
 
 export type ServiceProfileCreateOrConnectWithoutTenantInput = {
@@ -619,6 +649,7 @@ export type ServiceProfileScalarWhereInput = {
   bookableOnline?: Prisma.BoolFilter<"ServiceProfile"> | boolean
   resourceIds?: Prisma.StringNullableListFilter<"ServiceProfile">
   variantDurationsJson?: Prisma.JsonNullableFilter<"ServiceProfile">
+  followUpDays?: Prisma.IntNullableFilter<"ServiceProfile"> | number | null
 }
 
 export type ServiceProfileCreateWithoutProductInput = {
@@ -630,6 +661,7 @@ export type ServiceProfileCreateWithoutProductInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
   tenant: Prisma.TenantCreateNestedOneWithoutServiceProfilesInput
 }
 
@@ -643,6 +675,7 @@ export type ServiceProfileUncheckedCreateWithoutProductInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
 }
 
 export type ServiceProfileCreateOrConnectWithoutProductInput = {
@@ -670,6 +703,7 @@ export type ServiceProfileUpdateWithoutProductInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutServiceProfilesNestedInput
 }
 
@@ -683,6 +717,7 @@ export type ServiceProfileUncheckedUpdateWithoutProductInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ServiceProfileCreateManyTenantInput = {
@@ -695,6 +730,7 @@ export type ServiceProfileCreateManyTenantInput = {
   bookableOnline?: boolean
   resourceIds?: Prisma.ServiceProfileCreateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: number | null
 }
 
 export type ServiceProfileUpdateWithoutTenantInput = {
@@ -706,6 +742,7 @@ export type ServiceProfileUpdateWithoutTenantInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   product?: Prisma.ProductUpdateOneRequiredWithoutServiceProfileNestedInput
 }
 
@@ -719,6 +756,7 @@ export type ServiceProfileUncheckedUpdateWithoutTenantInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ServiceProfileUncheckedUpdateManyWithoutTenantInput = {
@@ -731,6 +769,7 @@ export type ServiceProfileUncheckedUpdateManyWithoutTenantInput = {
   bookableOnline?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resourceIds?: Prisma.ServiceProfileUpdateresourceIdsInput | string[]
   variantDurationsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  followUpDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -746,6 +785,7 @@ export type ServiceProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   bookableOnline?: boolean
   resourceIds?: boolean
   variantDurationsJson?: boolean
+  followUpDays?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serviceProfile"]>
@@ -761,6 +801,7 @@ export type ServiceProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   bookableOnline?: boolean
   resourceIds?: boolean
   variantDurationsJson?: boolean
+  followUpDays?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serviceProfile"]>
@@ -776,6 +817,7 @@ export type ServiceProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   bookableOnline?: boolean
   resourceIds?: boolean
   variantDurationsJson?: boolean
+  followUpDays?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serviceProfile"]>
@@ -791,9 +833,10 @@ export type ServiceProfileSelectScalar = {
   bookableOnline?: boolean
   resourceIds?: boolean
   variantDurationsJson?: boolean
+  followUpDays?: boolean
 }
 
-export type ServiceProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "productId" | "durationMin" | "bufferAfterMin" | "bookableOnline" | "resourceIds" | "variantDurationsJson", ExtArgs["result"]["serviceProfile"]>
+export type ServiceProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "productId" | "durationMin" | "bufferAfterMin" | "bookableOnline" | "resourceIds" | "variantDurationsJson" | "followUpDays", ExtArgs["result"]["serviceProfile"]>
 export type ServiceProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -830,6 +873,10 @@ export type $ServiceProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
      * { [variantId]: durationMin } overrides (e.g. small / large dog)
      */
     variantDurationsJson: runtime.JsonValue | null
+    /**
+     * Recommended days between visits for this service; null = store default
+     */
+    followUpDays: number | null
   }, ExtArgs["result"]["serviceProfile"]>
   composites: {}
 }
@@ -1265,6 +1312,7 @@ export interface ServiceProfileFieldRefs {
   readonly bookableOnline: Prisma.FieldRef<"ServiceProfile", 'Boolean'>
   readonly resourceIds: Prisma.FieldRef<"ServiceProfile", 'String[]'>
   readonly variantDurationsJson: Prisma.FieldRef<"ServiceProfile", 'Json'>
+  readonly followUpDays: Prisma.FieldRef<"ServiceProfile", 'Int'>
 }
     
 

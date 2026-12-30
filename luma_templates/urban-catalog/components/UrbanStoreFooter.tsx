@@ -62,7 +62,7 @@ export function UrbanStoreFooter({
 }: UrbanStoreFooterProps) {
   const fullAddress = [tenant.address, tenant.city].filter(Boolean).join(", ");
   const hoursRows = formatBusinessHoursList(tenant.businessHours);
-  const statusSummary = getStoreStatusSummary(
+  const initialStatus = getStoreStatusSummary(
     tenant.businessHours,
     tenant.isStoreOpen,
     tenant.timezone || "America/Bogota"
@@ -144,7 +144,7 @@ export function UrbanStoreFooter({
 
             <UrbanHoursDisclosure
               hoursRows={hoursRows}
-              statusSummary={statusSummary}
+              status={{ tenant, initial: initialStatus }}
               variant="footer"
             />
 

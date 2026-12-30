@@ -61,6 +61,8 @@ model Tenant {
   allowTakeout          Boolean @default(true)
   allowDelivery         Boolean @default(true)
   allowWhatsAppOrdering Boolean @default(true)
+  /// WAHA session that sends this store's messages; null = WAHA_SESSION. Superadmin only.
+  whatsappSession       String?
   whatsappNumber        String?
 
   // Social links
@@ -74,37 +76,40 @@ model Tenant {
   onboarding Boolean @default(false)
 
   // Relations
-  catalogs              Catalog[]
-  products              Product[]
-  productVariants       ProductVariant[]
-  catalogItems          CatalogItem[]
-  warehouses            Warehouse[]
-  storageLocations      StorageLocation[]
-  inventoryLots         InventoryLot[]
-  stockBalances         StockBalance[]
-  stockMovements        StockMovement[]
+  catalogs               Catalog[]
+  products               Product[]
+  productVariants        ProductVariant[]
+  catalogItems           CatalogItem[]
+  warehouses             Warehouse[]
+  storageLocations       StorageLocation[]
+  inventoryLots          InventoryLot[]
+  stockBalances          StockBalance[]
+  stockMovements         StockMovement[]
   inventoryCountSessions InventoryCountSession[]
-  inventoryAlertRule    InventoryAlertRule?
-  outboxEvents          OutboxEvent[]
-  landingConfig         LandingConfig?
-  slugHistory           TenantSlugHistory[]
-  subscription          Subscription?
-  users                 User[]
-  businessHours         BusinessHour[]
-  supportTickets        SupportTicket[]
-  mediaAssets           MediaAsset[]
-  modules               TenantModule[]
-  roles                 TenantRole[]
-  customers             Customer[]
-  customerSubjects      CustomerSubject[]
-  resources             Resource[]
-  serviceProfiles       ServiceProfile[]
-  appointments          Appointment[]
-  appointmentItems      AppointmentItem[]
-  availabilityRules     AvailabilityRule[]
-  availabilityBlocks    AvailabilityBlock[]
-  schedulingSettings    SchedulingSettings?
-  notificationLogs      NotificationLog[]
+  inventoryAlertRule     InventoryAlertRule?
+  outboxEvents           OutboxEvent[]
+  landingConfig          LandingConfig?
+  slugHistory            TenantSlugHistory[]
+  subscription           Subscription?
+  users                  User[]
+  businessHours          BusinessHour[]
+  supportTickets         SupportTicket[]
+  mediaAssets            MediaAsset[]
+  modules                TenantModule[]
+  roles                  TenantRole[]
+  customers              Customer[]
+  customerSubjects       CustomerSubject[]
+  resources              Resource[]
+  serviceProfiles        ServiceProfile[]
+  appointments           Appointment[]
+  appointmentItems       AppointmentItem[]
+  availabilityRules      AvailabilityRule[]
+  availabilityBlocks     AvailabilityBlock[]
+  schedulingSettings     SchedulingSettings?
+  notificationLogs       NotificationLog[]
+  consentRecords         ConsentRecord[]
+  followUpActions        FollowUpAction[]
+  waitlistEntries        WaitlistEntry[]
 
   @@index([isActive, createdAt(sort: Desc)])
 }
@@ -195,9 +200,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  email         String   @unique
+  email         String  @unique
   name          String
-  emailVerified Boolean  @default(false)
+  emailVerified Boolean @default(false)
   image         String?
 
   tenantId String?
@@ -372,9 +377,9 @@ model Product {
   imagesJson  Json?
   detailsJson Json?
 
-  variants     ProductVariant[]
-  catalogItems CatalogItem[]
-  optionGroups ProductOptionGroup[]
+  variants         ProductVariant[]
+  catalogItems     CatalogItem[]
+  optionGroups     ProductOptionGroup[]
   serviceProfile   ServiceProfile?
   appointmentItems AppointmentItem[]
 
@@ -918,20 +923,30 @@ model Customer {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  name       String
+  name          String
   /// Digits only, with country code (573001234567)
-  phone      String
-  email      String?
-  documentId String?
-  notes      String?
-  tags       String[] @default([])
+  phone         String
+  email         String?
+  documentId    String?
+  notes         String?
+  tags          String[]  @default([])
   /// Customer accepts appointment reminders by WhatsApp
-  whatsappOptIn Boolean @default(true)
-  source     String   @default("INTERNAL") // INTERNAL | PUBLIC_BOOKING | IMPORT
-  deletedAt  DateTime?
+  whatsappOptIn Boolean   @default(true)
+  source        String    @default("INTERNAL") // INTERNAL | PUBLIC_BOOKING | IMPORT
+  deletedAt     DateTime?
 
-  subjects     CustomerSubject[]
-  appointments Appointment[]
+  /// Current state of the authorizations (Ley 1581). ConsentRecord keeps the full history.
+  /// Data processing to manage appointments; null = not authorized yet
+  dataConsentAt      DateTime? @db.Timestamptz(3)
+  dataConsentVersion String?
+  /// Optional and separate: "it's time to come back" notices; null = not authorized
+  followUpConsentAt  DateTime? @db.Timestamptz(3)
+
+  subjects        CustomerSubject[]
+  appointments    Appointment[]
+  consents        ConsentRecord[]
+  followUpActions FollowUpAction[]
+  waitlist        WaitlistEntry[]
 
   @@unique([tenantId, phone])
   @@index([tenantId, deletedAt, name])
@@ -1000,13 +1015,15 @@ model ServiceProfile {
   productId String  @unique
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  durationMin     Int     @default(60)
-  bufferAfterMin  Int     @default(0)
-  bookableOnline  Boolean @default(true)
+  durationMin          Int      @default(60)
+  bufferAfterMin       Int      @default(0)
+  bookableOnline       Boolean  @default(true)
   /// Resource ids allowed to perform it; empty = any active resource
-  resourceIds     String[] @default([])
+  resourceIds          String[] @default([])
   /// { [variantId]: durationMin } overrides (e.g. small / large dog)
   variantDurationsJson Json?
+  /// Recommended days between visits for this service; null = store default
+  followUpDays         Int?
 
   @@index([tenantId])
 }
@@ -1123,29 +1140,107 @@ model SchedulingSettings {
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   /// INTERNAL = only the team books; PUBLIC = customers book from the store page
-  bookingMode        String @default("INTERNAL") // INTERNAL | PUBLIC
+  bookingMode        String  @default("INTERNAL") // INTERNAL | PUBLIC
   /// PUBLIC bookings: INSTANT confirms, REQUEST waits for approval
-  publicConfirmation String @default("REQUEST") // INSTANT | REQUEST
-  slotStepMin        Int    @default(30)
-  minNoticeMinutes   Int    @default(120)
-  maxAdvanceDays     Int    @default(30)
+  publicConfirmation String  @default("REQUEST") // INSTANT | REQUEST
+  slotStepMin        Int     @default(30)
+  minNoticeMinutes   Int     @default(120)
+  maxAdvanceDays     Int     @default(30)
   publicNote         String?
 
   /// Reminder to each customer about their appointment
-  customerReminder String @default("DAY_BEFORE") // NONE | DAY_BEFORE | SAME_DAY
+  customerReminder String  @default("DAY_BEFORE") // NONE | DAY_BEFORE (24 h, or 2 h if booked later) | SAME_DAY (2 h)
   /// Morning summary for the business
-  businessDigest   String @default("NEXT_DAY") // NONE | TODAY | NEXT_DAY (daily) | WEEK (Mondays, Mon-Sun)
+  businessDigest   String  @default("NEXT_DAY") // NONE | TODAY | NEXT_DAY (daily) | WEEK (Mondays, Mon-Sun)
   /// Local hour (0-23) at which reminders and digest go out
-  reminderHour     Int    @default(8)
+  reminderHour     Int     @default(8)
   /// Where the business digest is sent; falls back to Tenant.whatsappNumber
   digestPhone      String?
   /// What services are performed on: "PET" shows pet files; null = the customer themself
   subjectKind      String?
 
   /// Instant WhatsApp messages to the customer (need the whatsapp module)
-  notifyOnRequest Boolean @default(true) // booking received, waiting for approval
-  notifyOnConfirm Boolean @default(true) // appointment confirmed
-  notifyOnCancel  Boolean @default(false) // the store cancelled it
+  notifyOnRequest  Boolean @default(true) // booking received, waiting for approval
+  notifyOnConfirm  Boolean @default(true) // appointment confirmed
+  notifyOnCancel   Boolean @default(false) // the store cancelled it
+  /// Messages rewritten by the store, by key (REQUESTED | CONFIRMED | CANCELLED | REMINDER)
+  messageTemplates Json    @default("{}")
+
+  /// Customer follow-up module
+  followUpDefaultDays Int     @default(30) // days between visits when the service has none
+  inactiveAfterDays   Int     @default(90) // no visits for this long = inactive
+  reviewUrl           String? // where satisfied customers leave a review
+}
+
+// ─── CUSTOMER FOLLOW-UP ───────────────────────────────────────────────────────
+
+/// Append-only proof of each authorization given or withdrawn. Never updated or deleted by the app.
+model ConsentRecord {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  purpose       String // SERVICE | FOLLOW_UP
+  granted       Boolean
+  policyVersion String
+  /// Exact text the person accepted
+  textSnapshot  String
+  source        String // PUBLIC_BOOKING | CUSTOMER_LINK | STORE
+  /// How the store obtained it, when source = STORE
+  note          String?
+  actorUserId   String?
+
+  @@index([tenantId, customerId, createdAt])
+}
+
+/// What the store did with each suggestion: the trace behind the follow-up metrics.
+model FollowUpAction {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  /// Identifies the suggestion, e.g. "DUE:<customerId>:<subjectId>:<lastAppointmentId>"
+  key         String
+  kind        String // WAITLIST | NO_SHOW | DUE | CARE | INACTIVE | THANKS
+  status      String // CONTACTED | DISMISSED | SNOOZED
+  subjectName String?
+  snoozeUntil DateTime? @db.Timestamptz(3)
+  actorUserId String?
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, customerId])
+}
+
+/// A customer who found no free time and asked to be told if one opens up.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  subjectName String?
+  productId   String?
+  serviceName String
+  /// Local day in the store's time zone, YYYY-MM-DD
+  date        String
+  status      String  @default("WAITING") // WAITING | NOTIFIED | CLOSED
+
+  @@index([tenantId, status, date])
 }
 
 /// Idempotency and audit log of outgoing messages (WhatsApp reminders and digests).
@@ -1157,14 +1252,14 @@ model NotificationLog {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  channel       String  @default("WHATSAPP")
+  channel       String    @default("WHATSAPP")
   kind          String // CUSTOMER_REMINDER | BUSINESS_DIGEST
   /// Unique per message intent, e.g. "reminder:<appointmentId>:<localDate>"
-  dedupeKey     String  @unique
+  dedupeKey     String    @unique
   appointmentId String?
   recipient     String
-  status        String  @default("PENDING") // PENDING | SENT | FAILED | SKIPPED
-  attempts      Int     @default(0)
+  status        String    @default("PENDING") // PENDING | SENT | FAILED | SKIPPED
+  attempts      Int       @default(0)
   error         String?
   sentAt        DateTime? @db.Timestamptz(3)
 

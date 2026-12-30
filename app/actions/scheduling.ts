@@ -9,8 +9,9 @@ import { requireTenantPermission } from "@/lib/access/server";
 import { can } from "@/lib/access/policy";
 import { isDateKey, isTimeOfDay, localDaysRange, resolveTimeZone, zonedTimeToUtc } from "@/lib/time/zoned";
 import { CustomerDomainError, customerRepository } from "@/lib/modules/customers/customer.repository";
-import { SchedulingDomainError, schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
+import { SchedulingDomainError, schedulingRepository, type RegisterCustomer } from "@/lib/modules/scheduling/scheduling.repository";
 import { schedulingService, type ServiceSelection } from "@/lib/modules/scheduling/scheduling.service";
+import { sanitizeMessageTemplates } from "@/lib/modules/scheduling/domain/message-templates";
 import { normalizeWindows } from "@/lib/modules/scheduling/domain/slots";
 import {
   APPOINTMENT_STATUSES,
@@ -31,6 +32,9 @@ function fail(error: unknown, fallback: string): { success: false; message: stri
   console.error(`[scheduling] ${fallback}`, error);
   return { success: false, message: fallback };
 }
+
+/** Longer than the agenda's undo toast (8 s) */
+const CANCEL_NOTICE_DELAY_MS = 12_000;
 
 function revalidateAgenda() {
   revalidatePath("/dashboard/agenda");
@@ -123,19 +127,16 @@ export async function createAppointmentAction(input: {
   if (!guard.ok) return { success: false, message: guard.error };
   try {
     const tenantId = guard.session.tenantId;
-    let customerId = input.customerId ?? null;
-    let subjectId = input.subjectId ?? null;
+    let customer: string | RegisterCustomer | null = input.customerId || null;
 
-    if (!customerId && input.newCustomer) {
+    const newCustomer = input.newCustomer;
+    if (!customer && newCustomer) {
       if (!can(guard.access, "customers.manage")) {
         return { success: false, message: "No tienes permiso para crear clientes" };
       }
-      const customer = await customerRepository.create(tenantId, {
-        name: input.newCustomer.name,
-        phone: input.newCustomer.phone,
-      });
-      customerId = customer.id;
-      if (input.newCustomer.subjectName?.trim()) {
+      const subjectName = newCustomer.subjectName?.trim();
+      let subjectKind = "PET";
+      if (subjectName) {
         const [settings, inputs] = await Promise.all([
           schedulingRepository.getSettings(tenantId),
           schedulingRepository.getAvailabilityInputs(tenantId),
@@ -145,19 +146,31 @@ export async function createAppointmentAction(input: {
           inputs.tenant?.businessCategory,
           inputs.tenant?.landingConfig?.templateId
         );
-        const subject = await customerRepository.addSubject(tenantId, customer.id, {
-          kind: profile?.kind ?? "PET",
-          name: input.newCustomer.subjectName,
-          attributes: input.newCustomer.subjectAttributes,
-        });
-        subjectId = subject.id;
+        subjectKind = profile?.kind ?? "PET";
       }
+      // Saved with the appointment: a taken slot must not leave the customer behind and block the retry
+      customer = async (tx) => {
+        const created = await customerRepository.create(
+          tenantId,
+          { name: newCustomer.name, phone: newCustomer.phone },
+          "INTERNAL",
+          tx
+        );
+        if (!subjectName) return { customerId: created.id, subjectId: null };
+        const subject = await customerRepository.addSubject(
+          tenantId,
+          created.id,
+          { kind: subjectKind, name: subjectName, attributes: newCustomer.subjectAttributes },
+          tx
+        );
+        return { customerId: created.id, subjectId: subject.id };
+      };
     }
-    if (!customerId) throw new SchedulingDomainError("Elige o crea un cliente");
+    if (!customer) throw new SchedulingDomainError("Elige o crea un cliente");
 
     const appointment = await schedulingService.book(tenantId, {
-      customerId,
-      subjectId,
+      customerId: customer,
+      subjectId: input.subjectId ?? null,
       services: sanitizeSelections(input.services),
       startsAt: parseInstant(input.startsAt),
       resourceId: input.resourceId ?? null,
@@ -215,10 +228,37 @@ export async function setAppointmentStatusAction(
         : status === "CANCELLED" && (previous === "PENDING" || previous === "CONFIRMED")
           ? "CANCELLED"
           : null;
-    if (event) after(() => notifyAppointmentEvent(tenantId, id, event));
+    if (event) {
+      after(async () => {
+        // Wait out the "Deshacer" of the agenda; the notice is skipped if the appointment is active again
+        if (event === "CANCELLED") await new Promise((resolve) => setTimeout(resolve, CANCEL_NOTICE_DELAY_MS));
+        await notifyAppointmentEvent(tenantId, id, event);
+      });
+    }
     return { success: true, data: appointment };
   } catch (error) {
     return fail(error, "No se pudo actualizar la cita");
+  }
+}
+
+/** Puts a cancelled appointment back as it was and says whether the customer already got the notice. */
+export async function undoCancellationAction(
+  id: string,
+  previous: string
+): Promise<Result<{ appointment: AppointmentView; customerNotified: boolean }>> {
+  const guard = await requireTenantPermission("scheduling.manage");
+  if (!guard.ok) return { success: false, message: guard.error };
+  try {
+    if (previous !== "PENDING" && previous !== "CONFIRMED") throw new SchedulingDomainError("Estado inválido");
+    const tenantId = guard.session.tenantId;
+    const cancelledAt = await schedulingRepository.getCancelledAt(tenantId, id);
+    if (!cancelledAt) throw new SchedulingDomainError("Esta cita ya no está cancelada");
+    const appointment = await schedulingService.setStatus(tenantId, id, previous);
+    const customerNotified = await schedulingRepository.wasCancellationAnnounced(tenantId, id, cancelledAt);
+    revalidateAgenda();
+    return { success: true, data: { appointment, customerNotified } };
+  } catch (error) {
+    return fail(error, "No se pudo deshacer la cancelación");
   }
 }
 
@@ -259,6 +299,12 @@ export async function saveSchedulingSettingsAction(
     if (digestPhone && (digestPhone.length < 10 || digestPhone.length > 15)) {
       throw new SchedulingDomainError("El celular para el resumen no es válido");
     }
+    let messageTemplates = current.messageTemplates;
+    if (input.messageTemplates !== undefined) {
+      const checked = sanitizeMessageTemplates(input.messageTemplates);
+      if (!checked.ok) throw new SchedulingDomainError(checked.error);
+      messageTemplates = checked.templates;
+    }
     await schedulingRepository.saveSettings(tenantId, {
       bookingMode: pickEnum(input.bookingMode, ["INTERNAL", "PUBLIC"] as const, current.bookingMode),
       publicConfirmation: pickEnum(input.publicConfirmation, ["INSTANT", "REQUEST"] as const, current.publicConfirmation),
@@ -273,6 +319,7 @@ export async function saveSchedulingSettingsAction(
       notifyOnRequest: typeof input.notifyOnRequest === "boolean" ? input.notifyOnRequest : current.notifyOnRequest,
       notifyOnConfirm: typeof input.notifyOnConfirm === "boolean" ? input.notifyOnConfirm : current.notifyOnConfirm,
       notifyOnCancel: typeof input.notifyOnCancel === "boolean" ? input.notifyOnCancel : current.notifyOnCancel,
+      messageTemplates,
       subjectKind:
         input.subjectKind === undefined ? current.subjectKind : input.subjectKind === "PET" ? "PET" : null,
     });

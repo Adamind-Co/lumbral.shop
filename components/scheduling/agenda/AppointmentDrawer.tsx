@@ -8,6 +8,7 @@ import {
   setAppointmentStatusAction,
   updateAppointmentNotesAction,
 } from "@/app/actions/scheduling";
+import { customerWhatsAppUrl, isUpcoming, willNotify, type CustomerNotices } from "./customer-notice";
 import {
   formatDateKeyLong,
   formatTimeLabel,
@@ -23,7 +24,7 @@ import {
   type AppointmentView,
   type ResourceSummary,
 } from "@/lib/modules/scheduling/domain/scheduling.types";
-import { canTransition } from "@/lib/modules/scheduling/domain/appointment.rules";
+import { canCloseOn, canTransition, needsClosing } from "@/lib/modules/scheduling/domain/appointment.rules";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
 import { Drawer } from "../Drawer";
 import ui from "../scheduling.module.css";
@@ -33,9 +34,13 @@ interface Props {
   appointment: AppointmentView;
   resources: ResourceSummary[];
   timeZone: string;
+  now: Date;
   storeName: string;
   subjectLabel: string | null;
   canManage: boolean;
+  notices: CustomerNotices;
+  /** Its time was just changed from this panel */
+  justMoved: boolean;
   onClose: () => void;
   onChanged: (appointment: AppointmentView) => void;
 }
@@ -50,9 +55,12 @@ export function AppointmentDrawer({
   appointment,
   resources,
   timeZone,
+  now,
   storeName,
   subjectLabel,
   canManage,
+  notices,
+  justMoved,
   onClose,
   onChanged,
 }: Props) {
@@ -69,6 +77,10 @@ export function AppointmentDrawer({
   const resource = resources.find((r) => r.id === appointment.resourceId);
   const durationMin = Math.round((end.getTime() - start.getTime()) / 60000);
   const status = appointment.status;
+  const today = toDateKey(now, timeZone);
+  const startDay = toDateKey(start, timeZone);
+  const toClose = needsClosing(appointment, now);
+  const expiredRequest = status === "PENDING" && end.getTime() <= now.getTime();
 
   const run = (action: () => Promise<{ success: true; data: AppointmentView } | { success: false; message: string }>, ok: string) =>
     startTransition(async () => {
@@ -82,11 +94,14 @@ export function AppointmentDrawer({
       }
     });
 
-  const whatsappText = encodeURIComponent(
-    `Hola ${appointment.customer.name.split(" ")[0]}, te escribimos de ${storeName} sobre tu cita del ${formatDateKeyLong(
-      toDateKey(start, timeZone)
-    )} a las ${formatTimeLabel(start, timeZone)}.`
-  );
+  const upcoming = isUpcoming(appointment, now);
+  const tellMove = justMoved && upcoming;
+  const noticeHint = (event: keyof CustomerNotices) =>
+    !upcoming
+      ? null
+      : willNotify(appointment, event, notices, now)
+        ? "Se le avisará al cliente por WhatsApp."
+        : "No se le avisará al cliente.";
 
   return (
     <Drawer
@@ -96,9 +111,7 @@ export function AppointmentDrawer({
         canManage && status !== "CANCELLED" ? (
           confirmCancel ? (
             <>
-              <span className={ui.hint} style={{ marginRight: "auto", alignSelf: "center" }}>
-                ¿Cancelar esta cita?
-              </span>
+              <span className={`${ui.hint} ${styles.footerQuestion}`}>¿Cancelar esta cita? {noticeHint("cancel")}</span>
               <button type="button" className={ui.btnGhost} onClick={() => setConfirmCancel(false)}>
                 No
               </button>
@@ -122,11 +135,20 @@ export function AppointmentDrawer({
       <div className={styles.actionsRow}>
         <span className={ui[`badge${status}`]}>{APPOINTMENT_STATUS_LABELS[status]}</span>
         {appointment.source === "PUBLIC" && <span className={ui.badge}>Reservada en línea</span>}
+        {startDay < today && <span className={ui.badge}>Ya pasó</span>}
       </div>
+
+      {(toClose || expiredRequest) && canManage && (
+        <p className={styles.passedNote}>
+          {toClose
+            ? "La hora de esta cita ya pasó. Marca si el cliente asistió para cerrarla."
+            : "Esta solicitud pasó sin confirmarse. Reprográmala o cancélala."}
+        </p>
+      )}
 
       <dl className={styles.detailGrid}>
         <dt>Fecha</dt>
-        <dd style={{ textTransform: "capitalize" }}>{formatDateKeyLong(toDateKey(start, timeZone))}</dd>
+        <dd className={ui.sentence}>{formatDateKeyLong(toDateKey(start, timeZone))}</dd>
         <dt>Hora</dt>
         <dd className={ui.num}>
           {formatTimeLabel(start, timeZone)} – {formatTimeLabel(end, timeZone)} ({durationMin} min)
@@ -163,14 +185,20 @@ export function AppointmentDrawer({
         )}
       </dl>
 
+      {tellMove && (
+        <p className={styles.passedNote} role="status">
+          Cambiaste la hora de esta cita. No se le avisó al cliente.
+        </p>
+      )}
+
       <a
-        className={ui.btn}
-        href={`https://wa.me/${appointment.customer.phone}?text=${whatsappText}`}
+        className={tellMove ? ui.btnPrimary : ui.btn}
+        href={customerWhatsAppUrl(appointment, tellMove ? "moved" : "appointment", { storeName, timeZone })}
         target="_blank"
         rel="noopener noreferrer"
         style={{ alignSelf: "flex-start" }}
       >
-        <MessageCircle size={16} aria-hidden="true" /> Escribir por WhatsApp
+        <MessageCircle size={16} aria-hidden="true" /> {tellMove ? "Avisar el cambio por WhatsApp" : "Escribir por WhatsApp"}
       </a>
 
       {canManage && (
@@ -178,11 +206,11 @@ export function AppointmentDrawer({
           <hr className={ui.divider} />
           <section className={ui.section} aria-label="Estado">
             <div className={styles.actionsRow}>
-              {STATUS_ACTIONS.filter((a) => a.status !== status && canTransition(status, a.status)).map((a) => (
+              {STATUS_ACTIONS.filter((a) => a.status !== status && canTransition(status, a.status) && canCloseOn(a.status, start, now, timeZone)).map((a) => (
                 <button
                   key={a.status}
                   type="button"
-                  className={a.status === "CONFIRMED" ? ui.btnPrimary : ui.btn}
+                  className={a.status === "CONFIRMED" || (toClose && a.status === "COMPLETED") ? ui.btnPrimary : ui.btn}
                   disabled={isPending}
                   onClick={() => run(() => setAppointmentStatusAction(appointment.id, a.status), APPOINTMENT_STATUS_LABELS[a.status])}
                 >
@@ -200,6 +228,7 @@ export function AppointmentDrawer({
                 </button>
               )}
             </div>
+            {status === "PENDING" && upcoming && <p className={styles.noticeHint}>Al confirmar, {willNotify(appointment, "confirm", notices, now) ? "se le avisará al cliente por WhatsApp." : "no se le avisará al cliente."}</p>}
           </section>
 
           {status !== "CANCELLED" && (
@@ -219,7 +248,7 @@ export function AppointmentDrawer({
                   <div className={ui.row}>
                     <label className={ui.field}>
                       <span className={ui.label}>Fecha</span>
-                      <input className={ui.input} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+                      <input className={ui.input} type="date" min={startDay < today ? startDay : today} value={day} onChange={(e) => setDay(e.target.value)} />
                     </label>
                     <label className={ui.field}>
                       <span className={ui.label}>Hora</span>
@@ -238,6 +267,7 @@ export function AppointmentDrawer({
                       </select>
                     </label>
                   )}
+                  <p className={styles.noticeHint}>El cambio no se le avisa solo al cliente. Al guardar podrás escribirle.</p>
                   <div className={styles.actionsRow}>
                     <button
                       type="button"
@@ -263,7 +293,7 @@ export function AppointmentDrawer({
                   </div>
                 </>
               ) : (
-                <p className={ui.hint}>También puedes arrastrar la cita en la agenda.</p>
+                <p className={`${ui.hint} ${styles.dragHint}`}>También puedes arrastrar la cita en la agenda.</p>
               )}
             </section>
           )}

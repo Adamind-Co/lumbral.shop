@@ -75,6 +75,7 @@ export function ConfirmationModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      ariaLabel={title}
       size="sm"
       showClose={!isLoading}
       isLoading={isLoading}

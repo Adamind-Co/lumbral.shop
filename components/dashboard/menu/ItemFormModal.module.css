@@ -24,8 +24,8 @@
 }
 
 .activeTab {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: var(--primary-600);
+  border-bottom-color: var(--primary-600);
 }
 
 .content {
@@ -66,7 +66,7 @@
 }
 
 .select:focus {
-  border-color: #2563eb;
+  border-color: var(--primary-600);
 }
 
 .textarea {
@@ -82,7 +82,7 @@
 }
 
 .textarea:focus {
-  border-color: #2563eb;
+  border-color: var(--primary-600);
 }
 
 .imageUploadWrapper {
@@ -100,9 +100,9 @@
 .imageFieldBadge {
   font-size: 11px;
   font-weight: 600;
-  color: #1d4ed8;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  color: var(--primary-700);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -228,8 +228,8 @@
 .cropperZoomBadge {
   font-size: 11.5px;
   font-weight: 700;
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--primary-600);
+  background: var(--primary-50);
   padding: 2px 8px;
   border-radius: 6px;
 }
@@ -244,7 +244,7 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  border: 2px solid #2563eb;
+  border: 2px solid var(--primary-600);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
@@ -350,7 +350,7 @@
 
 .cropZoomSlider {
   flex: 1;
-  accent-color: #2563eb;
+  accent-color: var(--primary-600);
   cursor: pointer;
 }
 
@@ -381,9 +381,9 @@
 }
 
 .cropPresetBtnActive {
-  background: #eff6ff;
-  border-color: #2563eb;
-  color: #1d4ed8;
+  background: var(--primary-50);
+  border-color: var(--primary-600);
+  color: var(--primary-700);
 }
 
 /* Live Menu Card Preview */
@@ -513,9 +513,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border: 1px solid var(--primary-200);
   padding: 7px 12px;
   border-radius: 8px;
   font-size: 13px;
@@ -525,17 +525,17 @@
 }
 
 .reusableWindowTrigger:hover {
-  background: #dbeafe;
+  background: var(--primary-100);
 }
 
 .reusableWindowTriggerActive {
-  background: #1d4ed8;
+  background: var(--primary-700);
   color: #ffffff;
-  border-color: #1d4ed8;
+  border-color: var(--primary-700);
 }
 
 .reusableWindowTriggerActive:hover {
-  background: #1e40af;
+  background: var(--primary-800);
 }
 
 .emptyModifiers {
@@ -647,9 +647,9 @@
 }
 
 .iconBtnBookmarkActive {
-  color: #2563eb;
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  color: var(--primary-600);
+  background: var(--primary-50);
+  border-color: var(--primary-200);
 }
 
 .iconBtnDanger {
@@ -676,7 +676,7 @@
   gap: 4px;
   background: transparent;
   border: none;
-  color: #2563eb;
+  color: var(--primary-600);
   font-size: 13px;
   font-weight: 500;
   padding: 4px 2px;
@@ -808,9 +808,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  border: 1px solid var(--primary-200);
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12px;
@@ -820,7 +820,7 @@
 }
 
 .useGroupBtn:hover:not(:disabled) {
-  background: #dbeafe;
+  background: var(--primary-100);
 }
 
 .useGroupBtnAdded {
@@ -894,9 +894,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border: 1px solid var(--primary-200);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11.5px;
@@ -945,8 +945,8 @@
   align-items: center;
   gap: 5px;
   background: #ffffff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  color: var(--primary-600);
+  border: 1px solid var(--primary-200);
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12.5px;
@@ -956,7 +956,7 @@
 }
 
 .reusableEditLinkBtn:hover {
-  background: #eff6ff;
+  background: var(--primary-50);
 }
 
 .reusableLockedNotice {
@@ -969,9 +969,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  color: var(--primary-800);
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -980,8 +980,8 @@
 
 .discountBox {
   grid-column: 1 / -1;
-  background: #faf6f0;
-  border: 1px solid #e5ddd0;
+  background: var(--neutral-50);
+  border: 1px solid var(--neutral-200);
   border-radius: 12px;
   padding: 14px 16px;
   display: flex;
@@ -1002,15 +1002,15 @@
   gap: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #111512;
+  color: var(--neutral-900);
   cursor: pointer;
 }
 
 .discountSummaryPill {
   padding: 4px 10px;
   border-radius: 9999px;
-  background: #dcf7c8;
-  color: #0f3d24;
+  background: var(--primary-50);
+  color: var(--primary-600);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1058,7 +1058,7 @@
   background: transparent;
   font-size: 11px;
   font-weight: 600;
-  color: #0f3d24;
+  color: var(--primary-600);
   cursor: pointer;
   padding: 2px 4px;
 }
@@ -1076,17 +1076,17 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 9999px;
-  border: 1px solid #e5ddd0;
-  background: #faf6f0;
-  color: #111512;
+  border: 1px solid var(--neutral-200);
+  background: var(--neutral-50);
+  color: var(--neutral-900);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .recPresetBtn:hover {
-  border-color: #0f3d24;
-  background: #dcf7c8;
+  border-color: var(--primary-600);
+  background: var(--primary-50);
 }
 
 .recEditorCard {

@@ -21,6 +21,7 @@ import {
   X,
   CalendarDays,
   Users,
+  HeartHandshake,
 } from "lucide-react";
 import { canAccessPath, type AccessContext } from "@/lib/access/policy";
 import { logoutAction } from "@/app/actions/settings";
@@ -37,12 +38,13 @@ const navItems = [
 const moreMenuItems = [
   { href: "/dashboard/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/dashboard/clientes", label: "Clientes", icon: Users },
+  { href: "/dashboard/seguimiento", label: "Seguimiento", icon: HeartHandshake },
   { href: "/dashboard/inventario", label: "Inventario", icon: Warehouse },
-  { href: "/dashboard/tienda/diseno", label: "Diseño", icon: LayoutTemplate },
-  { href: "/dashboard/plan", label: "Mi Plan", icon: CreditCard },
-  { href: "/dashboard/soporte", label: "Soporte y Ayuda", icon: LifeBuoy },
-  { href: "/dashboard/tienda/configuraciones/contacto", label: "Contacto y WhatsApp", icon: Phone },
-  { href: "/dashboard/tienda/configuraciones/enlace", label: "Enlace público", icon: Globe },
+  { href: "/dashboard/tienda/diseno", label: "Diseño de página", icon: LayoutTemplate },
+  { href: "/dashboard/plan", label: "Mi plan", icon: CreditCard },
+  { href: "/dashboard/soporte", label: "Soporte y ayuda", icon: LifeBuoy },
+  { href: "/dashboard/tienda/configuraciones/contacto", label: "Contacto y ubicación", icon: Phone },
+  { href: "/dashboard/tienda/configuraciones/enlace", label: "Enlace y redes", icon: Globe },
   { href: "/dashboard/tienda/configuraciones/horarios", label: "Horarios", icon: Clock },
   { href: "/dashboard/tienda/configuraciones/pagos", label: "Medios de pago", icon: Wallet },
 ];
@@ -93,6 +95,7 @@ export function MobileDashboardNav({
   const isMoreRouteActive =
     pathname.startsWith("/dashboard/agenda") ||
     pathname.startsWith("/dashboard/clientes") ||
+    pathname.startsWith("/dashboard/seguimiento") ||
     pathname.startsWith("/dashboard/inventario") ||
     pathname.startsWith("/dashboard/tienda/diseno") ||
     pathname.startsWith("/dashboard/plan") ||
@@ -204,8 +207,8 @@ export function MobileDashboardNav({
                   background: "#F1F5F9",
                   border: "none",
                   borderRadius: 8,
-                  width: 32,
-                  height: 32,
+                  width: 44,
+                  height: 44,
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",

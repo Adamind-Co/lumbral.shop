@@ -12,6 +12,8 @@ import type { PetTemplateConfig } from "../utils/config";
 import { getCategoryItemCount } from "../utils/pet-mapping";
 import { PetCategorySidebar } from "./PetCategorySidebar";
 import { PetMarketBrowser } from "./PetMarketBrowser";
+import type { StoreStatusSummary } from "../../shared/storeStatus";
+import { useStoreStatus } from "../../shared/useStoreStatus";
 import styles from "./PetMarketTemplate.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -22,7 +24,7 @@ interface PetMarketShellProps {
   orderedItems: LumaCatalogItem[];
   config: PetTemplateConfig;
   motionLevel: MotionLevel;
-  statusSummary: { isOpen: boolean; label: string };
+  statusSummary: StoreStatusSummary;
   headline: string;
   subheadline: string;
   heroImage: string | null;
@@ -39,7 +41,7 @@ export function PetMarketShell({
   orderedItems,
   config,
   motionLevel,
-  statusSummary,
+  statusSummary: initialStatus,
   headline,
   subheadline,
   heroImage,
@@ -49,6 +51,7 @@ export function PetMarketShell({
   catalogSectionId,
   isPreview = false,
 }: PetMarketShellProps) {
+  const statusSummary = useStoreStatus(tenant, initialStatus);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string>("all");

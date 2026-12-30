@@ -93,7 +93,7 @@ export function MountFromMasterModal({
       return;
     }
     if (selectedIds.size === 0) {
-      toast.error("Selecciona al menos un producto del maestro.");
+      toast.error("Selecciona al menos un producto.");
       return;
     }
 
@@ -120,19 +120,18 @@ export function MountFromMasterModal({
   };
 
   return (
-    <div className={modalStyles.backdrop} onClick={onClose}>
+    <div className={modalStyles.backdrop}>
       <div
         className={modalStyles.modal}
         role="dialog"
         aria-modal="true"
-        aria-label="Montar productos desde el maestro"
-        onClick={(e) => e.stopPropagation()}
+        aria-label="Agregar productos existentes"
       >
         <div className={modalStyles.header}>
           <div>
-            <h2 className={modalStyles.title}>Montar productos desde tu Maestro</h2>
+            <h2 className={modalStyles.title}>Agregar productos existentes</h2>
             <p className={modalStyles.subtitle}>
-              Selecciona productos ya creados en tu maestro ERP para publicarlos en este catálogo.
+              Elige productos que ya creaste para mostrarlos en tu tienda.
             </p>
           </div>
           <button type="button" className={modalStyles.closeBtn} onClick={onClose} aria-label="Cerrar">
@@ -145,7 +144,7 @@ export function MountFromMasterModal({
             <div style={{ textAlign: "center", padding: "28px 12px", color: "#64748b" }}>
               <Package size={32} style={{ marginBottom: 8, opacity: 0.6 }} />
               <div style={{ fontWeight: 600, color: "#0f172a" }}>
-                Todos tus productos activos ya están montados en el catálogo
+                Todos tus productos activos ya están publicados en tu tienda
               </div>
               <p style={{ fontSize: "0.85rem", margin: "6px 0 0" }}>
                 Crea nuevos artículos en <strong>Productos</strong> para verlos aquí disponibles.
@@ -174,7 +173,7 @@ export function MountFromMasterModal({
 
                 <div className={modalStyles.field}>
                   <label className={modalStyles.label} htmlFor="mount-policy">
-                    Política frente al stock
+                    Cuando se agote
                   </label>
                   <select
                     id="mount-policy"
@@ -303,8 +302,8 @@ export function MountFromMasterModal({
           >
             <Store size={16} />
             {isPending
-              ? "Montando..."
-              : `Montar ${selectedIds.size > 0 ? `(${selectedIds.size})` : "seleccionados"}`}
+              ? "Publicando..."
+              : `Publicar ${selectedIds.size > 0 ? `(${selectedIds.size})` : "seleccionados"}`}
           </button>
         </div>
       </div>

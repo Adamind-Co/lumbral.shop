@@ -12,6 +12,8 @@ export type PublicBookingContext =
       ok: true;
       tenant: { id: string; name: string; slug: string; logoUrl: string | null; brandColor: string; whatsappNumber: string | null };
       timeZone: string;
+      /** The store has the follow-up module, where waitlist requests are read */
+      acceptsWaitlist: boolean;
       settings: Awaited<ReturnType<typeof schedulingRepository.getSettings>>;
       subjectProfile: ReturnType<typeof resolveSubjectLabel>;
     }
@@ -46,6 +48,7 @@ export async function resolvePublicBooking(slug: string): Promise<PublicBookingC
       brandColor: tenant.brandColor ?? "#4F46E5",
       whatsappNumber: tenant.whatsappNumber ?? null,
     },
+    acceptsWaitlist: modules.includes("followup"),
     timeZone: resolveTimeZone(inputs.tenant?.timezone),
     settings,
     subjectProfile: resolveSubjectLabel(settings.subjectKind, inputs.tenant?.businessCategory, inputs.tenant?.landingConfig?.templateId),

@@ -6,9 +6,13 @@ import { inventoryService } from "@/lib/modules/inventory/application/inventory.
 import { InventoryHubClient } from "@/components/dashboard/inventory/InventoryHubClient";
 import { requirePagePermission } from "@/lib/access/server";
 
-export const metadata: Metadata = { title: "Inventario | Luma" };
+export const metadata: Metadata = { title: "Inventario | Lumbral" };
 
-export default async function DashboardInventarioPage() {
+export default async function DashboardInventarioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filtro?: string | string[] }>;
+}) {
   await requirePagePermission("inventory.view");
   const session = await getSession();
   if (!session) redirect("/login");
@@ -22,10 +26,13 @@ export default async function DashboardInventarioPage() {
     products
   );
 
+  const { filtro } = await searchParams;
+
   return (
     <InventoryHubClient
       products={products}
       initialSnapshot={initialSnapshot}
+      initialFilter={filtro === "stock" ? "LOW_OR_OUT" : "ALL"}
     />
   );
 }

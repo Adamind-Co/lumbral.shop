@@ -9,6 +9,7 @@ import {
   archiveSubjectAction,
   createCustomerAction,
   getCustomerDetailAction,
+  recordCustomerConsentAction,
   saveSubjectAction,
   updateCustomerAction,
 } from "@/app/actions/customers";
@@ -18,6 +19,8 @@ import { APPOINTMENT_STATUS_LABELS, type AppointmentStatus } from "@/lib/modules
 import { formatDateKeyLong, formatInZone, formatTimeLabel, toDateKey } from "@/lib/time/zoned";
 import { SchedulingShell } from "../SchedulingShell";
 import { Drawer } from "../Drawer";
+import { PhoneField, type PhoneValue } from "../PhoneField";
+import { DEFAULT_PHONE_COUNTRY, fullPhone, isCompletePhone, splitPhone } from "@/lib/phone/countries";
 import ui from "../scheduling.module.css";
 import styles from "./customers.module.css";
 
@@ -191,7 +194,10 @@ function CustomerFormDrawer({
   onSaved: (customer: CustomerDTO) => void;
 }) {
   const [name, setName] = useState(customer?.name ?? "");
-  const [phone, setPhone] = useState(customer?.phone ?? "");
+  const stored = customer ? splitPhone(customer.phone) : null;
+  const [phone, setPhone] = useState<PhoneValue>(stored ?? { country: DEFAULT_PHONE_COUNTRY, national: "" });
+  // A stored number from a country outside the list is edited as plain digits
+  const [rawPhone, setRawPhone] = useState(customer && !stored ? customer.phone : null);
   const [email, setEmail] = useState(customer?.email ?? "");
   const [notes, setNotes] = useState(customer?.notes ?? "");
   const [optIn, setOptIn] = useState(customer?.whatsappOptIn ?? true);
@@ -200,8 +206,12 @@ function CustomerFormDrawer({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (rawPhone === null && !isCompletePhone(phone.country, phone.national)) {
+      toast.error("El celular está incompleto o no corresponde al país elegido");
+      return;
+    }
     startTransition(async () => {
-      const input = { name, phone, email, notes, whatsappOptIn: optIn };
+      const input = { name, phone: rawPhone ?? fullPhone(phone.country, phone.national), email, notes, whatsappOptIn: optIn };
       const res = customer
         ? await updateCustomerAction(customer.id, input)
         : await createCustomerAction({ ...input, subject: profile && subjectName.trim() ? { kind: profile.kind, name: subjectName } : null });
@@ -234,10 +244,14 @@ function CustomerFormDrawer({
           <span className={ui.label}>Nombre</span>
           <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="off" />
         </label>
-        <label className={ui.field}>
-          <span className={ui.label}>Celular (WhatsApp)</span>
-          <input className={ui.input} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" required placeholder="300 123 4567" autoComplete="off" />
-        </label>
+        {rawPhone === null ? (
+          <PhoneField label="Celular (WhatsApp)" value={phone} onChange={setPhone} autoComplete="off" />
+        ) : (
+          <label className={ui.field}>
+            <span className={ui.label}>Celular con indicativo del país</span>
+            <input className={ui.input} value={rawPhone} onChange={(e) => setRawPhone(e.target.value)} inputMode="tel" required autoComplete="off" />
+          </label>
+        )}
         <label className={ui.field}>
           <span className={ui.label}>Correo (opcional)</span>
           <input className={ui.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
@@ -397,6 +411,7 @@ function CustomerDetailDrawer({
               <MessageCircle size={16} aria-hidden="true" /> WhatsApp
             </a>
           </div>
+          <ConsentSection customer={c} timeZone={timeZone} canManage={canManage} onChanged={refresh} />
           {!c.whatsappOptIn && <p className={ui.hint}>No recibe recordatorios por WhatsApp.</p>}
           {c.notes && <p style={{ margin: 0, fontSize: "0.875rem", whiteSpace: "pre-wrap" }}>{c.notes}</p>}
 
@@ -446,7 +461,7 @@ function CustomerDetailDrawer({
                 {detail.appointments.map((a) => (
                   <div key={a.id} className={ui.listRow} style={{ cursor: "default" }}>
                     <span className={ui.listMain}>
-                      <span className={ui.listTitle} style={{ textTransform: "capitalize" }}>
+                      <span className={`${ui.listTitle} ${ui.sentence}`}>
                         {formatDateKeyLong(toDateKey(new Date(a.startsAt), timeZone))} · {formatTimeLabel(new Date(a.startsAt), timeZone)}
                       </span>
                       <span className={ui.listMeta}>
@@ -462,6 +477,92 @@ function CustomerDetailDrawer({
         </>
       )}
     </Drawer>
+  );
+}
+
+/** Authorizations the customer gave, and how the store records one it obtained in person. */
+function ConsentSection({
+  customer,
+  timeZone,
+  canManage,
+  onChanged,
+}: {
+  customer: CustomerDTO;
+  timeZone: string;
+  canManage: boolean;
+  onChanged: () => Promise<void>;
+}) {
+  const [recording, setRecording] = useState<"SERVICE" | "FOLLOW_UP" | null>(null);
+  const [how, setHow] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const rows = [
+    { purpose: "SERVICE" as const, label: "Gestionar sus citas", at: customer.dataConsentAt },
+    { purpose: "FOLLOW_UP" as const, label: "Avisos de próxima cita", at: customer.followUpConsentAt },
+  ];
+
+  const save = (purpose: "SERVICE" | "FOLLOW_UP", granted: boolean) =>
+    startTransition(async () => {
+      const res = await recordCustomerConsentAction(customer.id, { purpose, granted, note: granted ? how : null });
+      if (res.success) {
+        toast.success(granted ? "Autorización registrada" : "Autorización retirada");
+        setRecording(null);
+        setHow("");
+        await onChanged();
+      } else toast.error(res.message);
+    });
+
+  return (
+    <section className={ui.section} aria-labelledby="cd-consent">
+      <h3 id="cd-consent" className={ui.sectionTitle}>
+        Autorizaciones de datos
+      </h3>
+      {rows.map((r) => (
+        <div key={r.purpose} className={styles.consentRow}>
+          <span className={ui.listMain}>
+            <span>{r.label}</span>
+            <span className={ui.listMeta}>
+              {r.at ? `Autorizado el ${formatInZone(new Date(r.at), { day: "numeric", month: "long", year: "numeric" }, timeZone)}` : "Sin autorización"}
+            </span>
+          </span>
+          {canManage &&
+            (r.at ? (
+              <button type="button" className={ui.btnGhost} disabled={isPending} onClick={() => save(r.purpose, false)}>
+                Retirar
+              </button>
+            ) : (
+              (r.purpose === "SERVICE" || customer.dataConsentAt) &&
+              recording !== r.purpose && (
+                <button type="button" className={ui.btnGhost} onClick={() => setRecording(r.purpose)}>
+                  Registrar
+                </button>
+              )
+            ))}
+        </div>
+      ))}
+      {recording && (
+        <form
+          className={ui.section}
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(recording, true);
+          }}
+        >
+          <label className={ui.field}>
+            <span className={ui.label}>¿Cómo dio la autorización?</span>
+            <input className={ui.input} value={how} onChange={(e) => setHow(e.target.value)} required minLength={4} maxLength={300} placeholder="Ej. Firmó el formato en el local" />
+            <span className={ui.hint}>Regístrala solo si el cliente ya la dio. Queda guardada con la fecha y tu usuario.</span>
+          </label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button type="submit" className={ui.btn} disabled={isPending}>
+              Guardar autorización
+            </button>
+            <button type="button" className={ui.btnGhost} onClick={() => setRecording(null)}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 

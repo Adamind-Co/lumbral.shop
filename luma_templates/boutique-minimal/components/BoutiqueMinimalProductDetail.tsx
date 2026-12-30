@@ -33,6 +33,7 @@ import { CartDrawer } from "@/components/public/CartDrawer";
 import { BoutiqueSidebar } from "./BoutiqueIslands";
 import { ViewportMotionGrid } from "../../shared/ViewportMotion";
 import { BoutiqueMotionDisclosure, useBoutiquePhotoMotion } from "./BoutiqueMotion";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./BoutiqueMinimalProductDetail.module.css";
 
 function getRecIcon(type: ProductRecommendationType) {
@@ -60,6 +61,7 @@ export function BoutiqueMinimalProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const tplParams = resolveStoredTemplateParams("boutique-minimal", landing.themeConfig);
   const theme = getTemplateById("boutique-minimal").themes?.find((item) => item.id === tplParams.palette)
     ?? getTemplateById("boutique-minimal").themes?.[0];
@@ -574,7 +576,7 @@ export function BoutiqueMinimalProductDetail({
         setCart={setCart}
         brandColor={primaryColor}
         buttonTextColor="#FFFFFF"
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

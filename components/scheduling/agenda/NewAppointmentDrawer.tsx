@@ -18,12 +18,15 @@ import type { CustomerDTO } from "@/lib/modules/customers/customer.repository";
 import type { AppointmentView, ResourceSummary, ServiceOption } from "@/lib/modules/scheduling/domain/scheduling.types";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
 import { Drawer } from "../Drawer";
+import { PhoneField, type PhoneValue } from "../PhoneField";
+import { DEFAULT_PHONE_COUNTRY, fullPhone, isCompletePhone, readPhoneInput } from "@/lib/phone/countries";
 import ui from "../scheduling.module.css";
 import styles from "./agenda.module.css";
 
 interface Props {
   timeZone: string;
   today: DateKey;
+  now: Date;
   resources: ResourceSummary[];
   services: ServiceOption[];
   subjectLabel: string | null;
@@ -48,6 +51,7 @@ function initials(name: string) {
 export function NewAppointmentDrawer({
   timeZone,
   today,
+  now,
   resources,
   services,
   subjectLabel,
@@ -64,7 +68,7 @@ export function NewAppointmentDrawer({
   const [customer, setCustomer] = useState<CustomerDTO | null>(null);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [newPhone, setNewPhone] = useState("");
+  const [newPhone, setNewPhone] = useState<PhoneValue>({ country: DEFAULT_PHONE_COUNTRY, national: "" });
   const [newSubject, setNewSubject] = useState("");
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Selection[]>([]);
@@ -156,8 +160,8 @@ export function NewAppointmentDrawer({
       : null
     : startsAt;
 
-  const hasCustomer = Boolean(customer) || (creating && newName.trim().length >= 2 && newPhone.replace(/\D/g, "").length >= 10);
-  const canSubmit = hasCustomer && selected.length > 0 && Boolean(effectiveStart) && !isPending;
+  const hasCustomer = Boolean(customer) || (creating && newName.trim().length >= 2 && isCompletePhone(newPhone.country, newPhone.national));
+  const canSubmit = day >= today && hasCustomer && selected.length > 0 && Boolean(effectiveStart) && !isPending;
 
   const submit = () => {
     if (!canSubmit || !effectiveStart) return;
@@ -166,7 +170,7 @@ export function NewAppointmentDrawer({
         customerId: customer?.id ?? null,
         newCustomer: customer
           ? null
-          : { name: newName, phone: newPhone, subjectName: subjectLabel ? newSubject : null },
+          : { name: newName, phone: fullPhone(newPhone.country, newPhone.national), subjectName: subjectLabel ? newSubject : null },
         subjectId: customer ? subjectId : null,
         services: selected,
         startsAt: effectiveStart,
@@ -182,8 +186,10 @@ export function NewAppointmentDrawer({
     });
   };
 
-  const firstDay = initialDay < today ? initialDay : today;
-  const dayOptions = Array.from({ length: 21 }, (_, i) => addDays(firstDay, i));
+  const dayOptions = Array.from({ length: 21 }, (_, i) => addDays(today, i));
+  // Booked from a week further ahead: keep the chosen day visible
+  if (day > dayOptions[dayOptions.length - 1]) dayOptions.push(day);
+  const startsInPast = Boolean(effectiveStart) && new Date(effectiveStart!).getTime() < now.getTime();
 
   return (
     <Drawer
@@ -253,17 +259,7 @@ export function NewAppointmentDrawer({
                 <span className={ui.label}>Nombre</span>
                 <input className={ui.input} value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="off" />
               </label>
-              <label className={ui.field}>
-                <span className={ui.label}>Celular</span>
-                <input
-                  className={ui.input}
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  inputMode="tel"
-                  placeholder="300 123 4567"
-                  autoComplete="off"
-                />
-              </label>
+              <PhoneField label="Celular" value={newPhone} onChange={setNewPhone} autoComplete="off" />
             </div>
             {subjectLabel && (
               <label className={ui.field}>
@@ -330,7 +326,7 @@ export function NewAppointmentDrawer({
                 style={{ alignSelf: "flex-start" }}
                 onClick={() => {
                   setCreating(true);
-                  if (/^\+?[\d\s-]{7,}$/.test(query.trim())) setNewPhone(query.trim());
+                  if (/^\+?[\d\s-]{7,}$/.test(query.trim())) setNewPhone(readPhoneInput(query.trim(), DEFAULT_PHONE_COUNTRY));
                   else setNewName(query.trim());
                 }}
               >
@@ -456,7 +452,9 @@ export function NewAppointmentDrawer({
           <label className={ui.field}>
             <span className={ui.label}>Hora de inicio</span>
             <input className={ui.input} type="time" step={300} value={manualTime} onChange={(e) => setManualTime(e.target.value)} />
-            <span className={ui.hint}>Puedes agendar fuera del horario; no se permite cruzar otra cita.</span>
+            <span className={ui.hint}>{startsInPast
+                ? "Esa hora ya pasó. Úsala solo para registrar una cita que ya llegó."
+                : "Puedes agendar fuera del horario; no se permite cruzar otra cita."}</span>
           </label>
         ) : selected.length === 0 ? (
           <p className={ui.hint}>Elige un servicio para ver las horas libres.</p>

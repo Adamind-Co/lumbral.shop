@@ -101,7 +101,7 @@ export async function deleteItemsBatchAction(
   const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(itemIds) || itemIds.length === 0) {
-    return { success: true, message: "Sin elementos por desmontar" };
+    return { success: true, message: "No hay productos por quitar" };
   }
 
   try {
@@ -111,11 +111,11 @@ export async function deleteItemsBatchAction(
     revalidatePath("/dashboard/inicio");
     return {
       success: true,
-      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto desmontado" : "productos desmontados"}`,
+      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto quitado" : "productos quitados"}`,
     };
   } catch (error) {
     console.error("deleteItemsBatchAction error:", error);
-    return { success: false, message: "No se pudieron desmontar los productos." };
+    return { success: false, message: "No se pudieron quitar los productos." };
   }
 }
 

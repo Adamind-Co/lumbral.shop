@@ -1,6 +1,7 @@
 import { withTenant } from "@/lib/db/rls";
 import { normalizeWhatsAppPhone } from "@/lib/storefront/core/whatsapp-message";
 import type { Prisma } from "../../../generated/prisma/client";
+import { POLICY_VERSION, type ConsentPurpose, type ConsentSource } from "./domain/consent";
 import { sanitizeSubjectAttributes, subjectProfileByKind } from "./domain/subject-profiles";
 
 export class CustomerDomainError extends Error {
@@ -31,6 +32,10 @@ export interface CustomerDTO {
   whatsappOptIn: boolean;
   source: string;
   createdAt: string;
+  /** When the customer authorized data processing for appointments; null = not yet */
+  dataConsentAt: string | null;
+  /** Optional authorization to be told when it is time to come back */
+  followUpConsentAt: string | null;
   subjects: SubjectDTO[];
 }
 
@@ -148,6 +153,8 @@ const CUSTOMER_SELECT = {
   whatsappOptIn: true,
   source: true,
   createdAt: true,
+  dataConsentAt: true,
+  followUpConsentAt: true,
   subjects: { where: { isActive: true }, select: SUBJECT_SELECT, orderBy: { createdAt: "asc" as const } },
 } as const;
 
@@ -165,8 +172,44 @@ function toCustomerDTO(row: CustomerRow): CustomerDTO {
     whatsappOptIn: row.whatsappOptIn,
     source: row.source,
     createdAt: row.createdAt.toISOString(),
+    dataConsentAt: row.dataConsentAt?.toISOString() ?? null,
+    followUpConsentAt: row.followUpConsentAt?.toISOString() ?? null,
     subjects: row.subjects.map(toSubjectDTO),
   };
+}
+
+export interface ConsentInput {
+  purpose: ConsentPurpose;
+  granted: boolean;
+  text: string;
+  source: ConsentSource;
+  note?: string | null;
+  actorUserId?: string | null;
+}
+
+/** Appends the proof and updates the customer's current state. Withdrawing SERVICE withdraws FOLLOW_UP too. */
+async function writeConsent(tx: Prisma.TransactionClient, tenantId: string, customerId: string, input: ConsentInput) {
+  const row = (purpose: ConsentPurpose) => ({
+    tenantId,
+    customerId,
+    purpose,
+    granted: input.granted,
+    policyVersion: POLICY_VERSION,
+    textSnapshot: input.text,
+    source: input.source,
+    note: cleanText(input.note, 300),
+    actorUserId: input.actorUserId ?? null,
+  });
+  const at = input.granted ? new Date() : null;
+  const withdrawAll = input.purpose === "SERVICE" && !input.granted;
+  await tx.consentRecord.createMany({ data: withdrawAll ? [row("SERVICE"), row("FOLLOW_UP")] : [row(input.purpose)] });
+  await tx.customer.updateMany({
+    where: { id: customerId, tenantId },
+    data:
+      input.purpose === "SERVICE"
+        ? { dataConsentAt: at, dataConsentVersion: at ? POLICY_VERSION : null, ...(withdrawAll ? { followUpConsentAt: null } : {}) }
+        : { followUpConsentAt: at },
+  });
 }
 
 function searchWhere(tenantId: string, query?: string): Prisma.CustomerWhereInput {
@@ -273,9 +316,15 @@ export const customerRepository = {
     });
   },
 
-  async create(tenantId: string, input: CustomerInput, source = "INTERNAL"): Promise<CustomerDTO> {
+  /** Pass `tx` to save the customer only if the rest of that transaction succeeds. */
+  async create(
+    tenantId: string,
+    input: CustomerInput,
+    source = "INTERNAL",
+    tx?: Prisma.TransactionClient
+  ): Promise<CustomerDTO> {
     const data = validateCustomerInput(input);
-    return withTenant(tenantId, async (tx) => {
+    const run = async (tx: Prisma.TransactionClient) => {
       const existing = await tx.customer.findUnique({
         where: { tenantId_phone: { tenantId, phone: data.phone } },
         select: { id: true, deletedAt: true },
@@ -291,7 +340,8 @@ export const customerRepository = {
           })
         : await tx.customer.create({ data: { ...data, tenantId, source }, select: CUSTOMER_SELECT });
       return toCustomerDTO(row);
-    });
+    };
+    return tx ? run(tx) : withTenant(tenantId, run);
   },
 
   async update(tenantId: string, id: string, input: CustomerInput): Promise<CustomerDTO> {
@@ -316,9 +366,14 @@ export const customerRepository = {
     );
   },
 
-  async addSubject(tenantId: string, customerId: string, input: SubjectInput): Promise<SubjectDTO> {
+  async addSubject(
+    tenantId: string,
+    customerId: string,
+    input: SubjectInput,
+    tx?: Prisma.TransactionClient
+  ): Promise<SubjectDTO> {
     const data = validateSubjectInput(input);
-    return withTenant(tenantId, async (tx) => {
+    const run = async (tx: Prisma.TransactionClient) => {
       const owner = await tx.customer.findFirst({
         where: { id: customerId, tenantId, deletedAt: null },
         select: { id: true },
@@ -329,7 +384,8 @@ export const customerRepository = {
         select: SUBJECT_SELECT,
       });
       return toSubjectDTO(row);
-    });
+    };
+    return tx ? run(tx) : withTenant(tenantId, run);
   },
 
   async updateSubject(tenantId: string, subjectId: string, input: SubjectInput): Promise<SubjectDTO> {
@@ -349,22 +405,43 @@ export const customerRepository = {
    */
   async findOrCreateForBooking(
     tenantId: string,
-    input: { name: string; phone: string; subjectName?: string | null; subjectKind?: string | null }
+    input: {
+      /** Only needed the first time; a known customer keeps the store's name */
+      name?: string | null;
+      phone: string;
+      subjectName?: string | null;
+      subjectKind?: string | null;
+      /** Texts of the authorizations accepted in this booking */
+      consent?: { service?: string | null; followUp?: string | null };
+    }
   ): Promise<{ customerId: string; subjectId: string | null }> {
-    const data = validateCustomerInput({ name: input.name, phone: input.phone });
+    const phone = normalizeCustomerPhone(input.phone);
     const subjectName = input.subjectName?.trim().slice(0, 80) || null;
     return withTenant(tenantId, async (tx) => {
       let customer = await tx.customer.findUnique({
-        where: { tenantId_phone: { tenantId, phone: data.phone } },
-        select: { id: true, deletedAt: true },
+        where: { tenantId_phone: { tenantId, phone } },
+        select: { id: true, deletedAt: true, dataConsentAt: true, followUpConsentAt: true },
       });
+      // No authorization, no record: checked here so no caller can skip it
+      if (!customer?.dataConsentAt && !input.consent?.service) {
+        throw new CustomerDomainError("Para reservar necesitamos tu autorización para tratar tus datos");
+      }
       if (!customer) {
+        // They chose on the form whether to receive WhatsApp messages
+        const data = validateCustomerInput({ name: input.name ?? "", phone, whatsappOptIn: Boolean(input.consent?.followUp) });
         customer = await tx.customer.create({
           data: { ...data, tenantId, source: "PUBLIC_BOOKING" },
-          select: { id: true, deletedAt: true },
+          select: { id: true, deletedAt: true, dataConsentAt: true, followUpConsentAt: true },
         });
       } else if (customer.deletedAt) {
         await tx.customer.update({ where: { id: customer.id }, data: { deletedAt: null } });
+      }
+      if (!customer.dataConsentAt && input.consent?.service) {
+        await writeConsent(tx, tenantId, customer.id, { purpose: "SERVICE", granted: true, text: input.consent.service, source: "PUBLIC_BOOKING" });
+      }
+      if (!customer.followUpConsentAt && input.consent?.followUp) {
+        await writeConsent(tx, tenantId, customer.id, { purpose: "FOLLOW_UP", granted: true, text: input.consent.followUp, source: "PUBLIC_BOOKING" });
+        await tx.customer.update({ where: { id: customer.id }, data: { whatsappOptIn: true } });
       }
       if (!subjectName) return { customerId: customer.id, subjectId: null };
       const existing = await tx.customerSubject.findFirst({
@@ -377,6 +454,64 @@ export const customerRepository = {
         select: { id: true },
       });
       return { customerId: customer.id, subjectId: created.id };
+    });
+  },
+
+  /**
+   * Public booking greeting. Anyone can type a phone number, so names are returned only
+   * for customers who authorized it, and never more than first name and pet names.
+   */
+  async greetByPhone(
+    tenantId: string,
+    phone: string
+  ): Promise<{ status: "NEW" } | { status: "UNCONFIRMED" } | { status: "KNOWN"; firstName: string; subjects: string[]; followUp: boolean; whatsapp: boolean }> {
+    const row = await withTenant(tenantId, (tx) =>
+      tx.customer.findUnique({
+        where: { tenantId_phone: { tenantId, phone: normalizeCustomerPhone(phone) } },
+        select: {
+          name: true,
+          deletedAt: true,
+          dataConsentAt: true,
+          followUpConsentAt: true,
+          whatsappOptIn: true,
+          subjects: { where: { isActive: true }, select: { name: true }, orderBy: { createdAt: "asc" }, take: 12 },
+        },
+      })
+    );
+    if (!row || row.deletedAt) return { status: "NEW" };
+    if (!row.dataConsentAt) return { status: "UNCONFIRMED" };
+    return {
+      status: "KNOWN",
+      firstName: row.name.trim().split(/\s+/)[0],
+      subjects: row.subjects.map((s) => s.name),
+      followUp: Boolean(row.followUpConsentAt),
+      whatsapp: row.whatsappOptIn,
+    };
+  },
+
+  async recordConsent(tenantId: string, customerId: string, input: ConsentInput): Promise<void> {
+    await withTenant(tenantId, async (tx) => {
+      const owner = await tx.customer.findFirst({
+        where: { id: customerId, tenantId, deletedAt: null },
+        select: { dataConsentAt: true },
+      });
+      if (!owner) throw new CustomerDomainError("Cliente no encontrado");
+      if (input.purpose === "FOLLOW_UP" && input.granted && !owner.dataConsentAt) {
+        throw new CustomerDomainError("Registra primero la autorización para gestionar sus citas");
+      }
+      await writeConsent(tx, tenantId, customerId, input);
+    });
+  },
+
+  async addToWaitlist(
+    tenantId: string,
+    input: { customerId: string; subjectName: string | null; productId: string; serviceName: string; date: string }
+  ): Promise<void> {
+    await withTenant(tenantId, async (tx) => {
+      const same = await tx.waitlistEntry.count({
+        where: { tenantId, customerId: input.customerId, date: input.date, productId: input.productId, status: "WAITING" },
+      });
+      if (!same) await tx.waitlistEntry.create({ data: { tenantId, ...input } });
     });
   },
 

@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Medios de Pago — Configuraciones | Luma",
+  title: "Medios de Pago — Configuraciones | Lumbral",
 };
 
 export default async function TiendaConfigPagosPage() {

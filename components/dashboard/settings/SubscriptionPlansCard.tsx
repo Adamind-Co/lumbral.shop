@@ -96,7 +96,7 @@ export function SubscriptionPlansCard({
           <h2 className={styles.cardTitle} style={{ margin: 0 }}>
             {displayTitle}
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: "14px", fontWeight: 700, color: "#0B3B2E" }}>
+          <p style={{ margin: "4px 0 0", fontSize: "14px", fontWeight: 700, color: "#0F172A" }}>
             {displayPrice}
             {hasNegotiatedPrice && (
               <span
@@ -150,20 +150,20 @@ export function SubscriptionPlansCard({
         }}
       >
         <div style={{ fontSize: "15px", fontWeight: 700, color: "#0F172A" }}>
-          Incluido en tu tienda Lumbral:
+          Tu plan incluye
         </div>
         <ul className={styles.planFeatures} style={{ margin: 0 }}>
           <li style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <CheckCircle2 size={16} color="#0B3B2E" /> Artículos y categorías ilimitadas en tu catálogo
+            <CheckCircle2 size={16} color="#16A34A" /> Artículos y categorías ilimitadas en tu catálogo
           </li>
           <li style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <CheckCircle2 size={16} color="#0B3B2E" /> Plantillas profesionales y personalización visual
+            <CheckCircle2 size={16} color="#16A34A" /> Plantillas profesionales y personalización visual
           </li>
           <li style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <CheckCircle2 size={16} color="#0B3B2E" /> Carrito directo a WhatsApp sin comisiones por venta
+            <CheckCircle2 size={16} color="#16A34A" /> Carrito directo a WhatsApp sin comisiones por venta
           </li>
           <li style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <CheckCircle2 size={16} color="#0B3B2E" /> Enlace público y código QR descargable
+            <CheckCircle2 size={16} color="#16A34A" /> Enlace público y código QR descargable
           </li>
         </ul>
 
@@ -174,7 +174,7 @@ export function SubscriptionPlansCard({
           style={{ display: "inline-block", marginTop: "8px", textDecoration: "none", maxWidth: "280px" }}
         >
           <Button type="button" variant="primary" size="sm" fullWidth icon={<MessageCircle size={15} />}>
-            {isDemo ? "Pasar a Plan Emprendedor" : "Renovar / Soporte Lumbral"}
+            {isDemo ? "Pasar a Plan Emprendedor" : "Renovar por WhatsApp"}
           </Button>
         </a>
       </div>

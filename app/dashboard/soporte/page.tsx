@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Soporte y Ayuda | Luma",
+  title: "Soporte y ayuda | Lumbral",
 };
 
 export default async function DashboardSoportePage() {
@@ -26,7 +26,7 @@ export default async function DashboardSoportePage() {
       <div className={styles.header}>
         <div className={styles.headerTop}>
           <div>
-            <h1 className={styles.title}>Soporte y Ayuda</h1>
+            <h1 className={styles.title}>Soporte y ayuda</h1>
             <p className={styles.subtitle}>
               ¿Necesitas ayuda con tu tienda? Envíanos un mensaje y revisa el estado de tus solicitudes.
             </p>

@@ -7,6 +7,7 @@ import { setAppointmentStatusAction } from "@/app/actions/scheduling";
 import { formatDateKeyLong, formatTimeLabel, toDateKey } from "@/lib/time/zoned";
 import type { AppointmentView } from "@/lib/modules/scheduling/domain/scheduling.types";
 import { Drawer } from "../Drawer";
+import { willNotify, type CustomerNotices } from "./customer-notice";
 import ui from "../scheduling.module.css";
 import styles from "./agenda.module.css";
 
@@ -14,13 +15,15 @@ interface Props {
   pending: AppointmentView[];
   timeZone: string;
   canManage: boolean;
+  now: Date;
+  notices: CustomerNotices;
   onClose: () => void;
   onOpen: (appointment: AppointmentView) => void;
   onConfirmed: (appointment: AppointmentView) => void;
 }
 
 /** Requests waiting for approval, confirmable in one tap. */
-export function PendingDrawer({ pending, timeZone, canManage, onClose, onOpen, onConfirmed }: Props) {
+export function PendingDrawer({ pending, timeZone, canManage, now, notices, onClose, onOpen, onConfirmed }: Props) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const confirm = async (appointment: AppointmentView) => {
@@ -29,7 +32,11 @@ export function PendingDrawer({ pending, timeZone, canManage, onClose, onOpen, o
     setBusyId(null);
     if (res.success) {
       onConfirmed(res.data);
-      toast.success(`Cita de ${appointment.subject?.name ?? appointment.customer.name} confirmada`);
+      toast.success(`Cita de ${appointment.subject?.name ?? appointment.customer.name} confirmada`, {
+        description: willNotify(res.data, "confirm", notices, now)
+          ? "Se le avisará al cliente por WhatsApp."
+          : "No se le avisará al cliente.",
+      });
     } else {
       toast.error(res.message);
     }
@@ -43,6 +50,14 @@ export function PendingDrawer({ pending, timeZone, canManage, onClose, onOpen, o
           No hay solicitudes pendientes.
         </div>
       ) : (
+        <>
+        {canManage && (
+          <p className={styles.noticeHint}>
+            {notices.confirm
+              ? "Al confirmar, el cliente recibe un aviso por WhatsApp."
+              : "Al confirmar no se le avisa al cliente. Abre la cita para escribirle."}
+          </p>
+        )}
         <ul className={styles.pendingList}>
           {pending.map((a) => {
             const start = new Date(a.startsAt);
@@ -50,11 +65,14 @@ export function PendingDrawer({ pending, timeZone, canManage, onClose, onOpen, o
               <li key={a.id} className={styles.pendingItem}>
                 <button type="button" className={styles.pendingMain} onClick={() => onOpen(a)}>
                   <span className={styles.pendingWhen}>
-                    <span style={{ textTransform: "capitalize" }}>{formatDateKeyLong(toDateKey(start, timeZone))}</span>
+                    <span className={ui.sentence}>{formatDateKeyLong(toDateKey(start, timeZone))}</span>
                     <span className={ui.num}>{formatTimeLabel(start, timeZone)}</span>
                   </span>
                   <span className={ui.listTitle}>{a.subject ? `${a.subject.name} · ${a.customer.name}` : a.customer.name}</span>
                   <span className={ui.listMeta}>{a.items.map((i) => i.name).join(", ") || "Sin servicio"}</span>
+                  {canManage && notices.confirm && !willNotify(a, "confirm", notices, now) && (
+                    <span className={ui.listMeta}>A este cliente no se le avisará</span>
+                  )}
                 </button>
                 {canManage && (
                   <button
@@ -72,6 +90,7 @@ export function PendingDrawer({ pending, timeZone, canManage, onClose, onOpen, o
             );
           })}
         </ul>
+        </>
       )}
     </Drawer>
   );

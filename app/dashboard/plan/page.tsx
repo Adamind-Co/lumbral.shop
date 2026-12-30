@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Mi Plan | Lumbral",
+  title: "Mi plan | Lumbral",
 };
 
 export default async function DashboardPlanPage() {
@@ -27,7 +27,7 @@ export default async function DashboardPlanPage() {
       <div className={styles.header}>
         <div className={styles.headerTop}>
           <div>
-            <h1 className={styles.title}>Mi Plan</h1>
+            <h1 className={styles.title}>Mi plan</h1>
             <p className={styles.subtitle}>
               Consulta la vigencia de tu suscripción y activa o renueva tu plan con nuestro equipo.
             </p>

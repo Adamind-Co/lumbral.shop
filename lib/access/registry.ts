@@ -49,6 +49,12 @@ export const MODULES = {
     defaultEnabled: false,
     core: false,
   },
+  followup: {
+    label: "Seguimiento de clientes",
+    description: "Sugerencias para recuperar clientes, lista de espera y métricas de retorno.",
+    defaultEnabled: false,
+    core: false,
+  },
   whatsapp: {
     label: "Recordatorios por WhatsApp",
     description: "Recordatorios automáticos de citas al cliente y resumen diario al negocio.",
@@ -66,6 +72,7 @@ export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 /** Modules that depend on another module being enabled. */
 export const MODULE_DEPENDENCIES: Partial<Record<ModuleKey, ModuleKey[]>> = {
   scheduling: ["customers"],
+  followup: ["scheduling"],
   whatsapp: ["scheduling"],
 };
 
@@ -83,6 +90,8 @@ export const PERMISSIONS = {
   "scheduling.view": { module: "scheduling", label: "Ver la agenda" },
   "scheduling.manage": { module: "scheduling", label: "Crear, mover y cancelar citas" },
   "scheduling.settings": { module: "scheduling", label: "Configurar disponibilidad y reserva en línea" },
+  "followup.view": { module: "followup", label: "Ver seguimiento de clientes" },
+  "followup.manage": { module: "followup", label: "Contactar clientes y configurar el seguimiento" },
   "whatsapp.settings": { module: "whatsapp", label: "Configurar WhatsApp y recordatorios" },
   "team.manage": { module: "store", label: "Gestionar miembros y roles" },
   "billing.view": { module: "store", label: "Ver plan y facturación" },
@@ -121,6 +130,8 @@ export const SYSTEM_ROLE_PRESETS = {
       "customers.manage",
       "scheduling.view",
       "scheduling.manage",
+      "followup.view",
+      "followup.manage",
       "support.use",
     ] satisfies Permission[],
   },
@@ -139,6 +150,7 @@ export const ROUTE_PERMISSIONS: ReadonlyArray<{ prefix: string; permission: Perm
   { prefix: "/dashboard/tienda/configuraciones", permission: "store.settings" },
   { prefix: "/dashboard/tienda/equipo", permission: "team.manage" },
   { prefix: "/dashboard/clientes", permission: "customers.view" },
+  { prefix: "/dashboard/seguimiento", permission: "followup.view" },
   { prefix: "/dashboard/agenda/configuracion", permission: "scheduling.settings" },
   { prefix: "/dashboard/agenda", permission: "scheduling.view" },
   { prefix: "/dashboard/plan", permission: "billing.view" },

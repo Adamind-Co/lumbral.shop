@@ -6,7 +6,7 @@
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   user-select: none;
 }
 
@@ -61,7 +61,7 @@
   opacity: 0.5;
   cursor: not-allowed;
   background: #F8FAFC;
-  color: #94A3B8;
+  color: #64748B;
   border-color: #E2E8F0;
 }
 
@@ -72,17 +72,17 @@
   padding: 8px 16px;
   border-radius: 8px;
   border: none;
-  background: #2563EB;
+  background: var(--primary-600);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
   transition: all 150ms ease;
 }
 
 .saveBtn:hover {
-  background: #1D4ED8;
+  background: var(--primary-700);
 }
 
 .saveBtn:disabled {
@@ -149,7 +149,7 @@
 }
 
 .dayLabelClosed {
-  color: #94A3B8;
+  color: #64748B;
 }
 
 .dayHeaderTop {
@@ -197,7 +197,7 @@
 }
 
 .switch input:checked + .slider {
-  background-color: #2563EB;
+  background-color: var(--primary-600);
 }
 
 .switch input:checked + .slider:before {
@@ -210,8 +210,9 @@
   border: none;
   color: #64748B;
   cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 4px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,8 +252,6 @@
   font-size: 11px;
   font-weight: 700;
   color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   padding: 4px 6px;
 }
 
@@ -274,8 +273,8 @@
 }
 
 .copyOption:hover {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--primary-50);
+  color: var(--primary-600);
 }
 
 /* ── Calendar Body & Hours Grid ── */
@@ -306,7 +305,7 @@
   right: 6px;
   font-size: 10px;
   font-weight: 500;
-  color: #94A3B8;
+  color: #64748B;
   line-height: 1;
 }
 
@@ -358,7 +357,7 @@
   transform: translate(-50%, -50%);
   font-size: 11px;
   font-weight: 600;
-  color: #94A3B8;
+  color: #64748B;
   background: rgba(255, 255, 255, 0.8);
   padding: 3px 8px;
   border-radius: 4px;
@@ -371,11 +370,11 @@
   position: absolute;
   left: 3px;
   right: 3px;
-  background: #2563EB;
+  background: var(--primary-600);
   border-radius: 6px;
   color: #FFFFFF;
   padding: 2px 4px;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -389,7 +388,7 @@
 
 .timeBlock:active {
   cursor: grabbing;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
 }
 
 .timeBlockDragging {
@@ -441,10 +440,10 @@
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.35);
   color: #FFFFFF;
   border: none;
   display: flex;

@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore 
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
-import { getAgendaRangeAction, rescheduleAppointmentAction, setAppointmentStatusAction } from "@/app/actions/scheduling";
+import { useNow } from "@/hooks/useNow";
+import { isPastDay, needsClosing, PAST_DAY_MESSAGE } from "@/lib/modules/scheduling/domain/appointment.rules";
+import { getAgendaRangeAction, rescheduleAppointmentAction, undoCancellationAction } from "@/app/actions/scheduling";
 import {
   addDays,
   formatDateKeyLong,
@@ -25,6 +27,7 @@ import {
   type ServiceOption,
   type WeeklyWindow,
 } from "@/lib/modules/scheduling/domain/scheduling.types";
+import { visibleHours } from "@/lib/modules/scheduling/domain/visible-hours";
 import { SchedulingShell, ThemeToggle } from "../SchedulingShell";
 import ui from "../scheduling.module.css";
 import styles from "./agenda.module.css";
@@ -32,11 +35,11 @@ import { TimeGrid, dayHeader, type GridBlock, type GridColumn } from "./TimeGrid
 import { NewAppointmentDrawer } from "./NewAppointmentDrawer";
 import { AppointmentDrawer } from "./AppointmentDrawer";
 import { PendingDrawer } from "./PendingDrawer";
+import { isUpcoming, openCustomerWhatsApp, willNotify, type CustomerNotices } from "./customer-notice";
 
 export interface AgendaInitialData {
   storeName: string;
   timeZone: string;
-  today: DateKey;
   resources: ResourceSummary[];
   services: ServiceOption[];
   windowsByResource: Record<string, WeeklyWindow[]>;
@@ -45,6 +48,8 @@ export interface AgendaInitialData {
   canSettings: boolean;
   canCreateCustomers: boolean;
   publicUrl: string | null;
+  /** Status changes that message the customer automatically */
+  customerNotices: CustomerNotices;
   initialFrom: DateKey;
   initialTo: DateKey;
   appointments: AppointmentView[];
@@ -53,7 +58,20 @@ export interface AgendaInitialData {
   blocks: GridBlock[];
   startHour: number;
   endHour: number;
+  /** What a link from another screen asked to show on arrival */
+  open?: AgendaOpenRequest;
 }
+
+export interface AgendaOpenRequest {
+  appointmentId?: string;
+  view?: "pending" | "list" | "new";
+}
+
+/** The cancellation notice waits longer than this on the server */
+const UNDO_CANCEL_MS = 8_000;
+const UNDO_MOVE_MS = 10_000;
+/** Away from the drawer's buttons, which sit at the bottom right */
+const TOAST_POSITION = "top-center" as const;
 
 type View = "day" | "week" | "list";
 
@@ -81,25 +99,41 @@ export function AgendaClient(props: AgendaInitialData) {
 }
 
 function AgendaInner(props: AgendaInitialData) {
-  const { timeZone, today, resources, canManage } = props;
+  const { timeZone, resources, canManage, open } = props;
+  // "Today" comes from the live clock, not from when the page was loaded
+  const now = useNow();
+  const today = toDateKey(now, timeZone);
   const isMobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
-  const [chosenView, setView] = useState<View | null>(null);
+  const [chosenView, setView] = useState<View | null>(open?.view === "list" ? "list" : null);
   const view: View = chosenView ?? (isMobile ? "list" : resources.length > 1 ? "day" : "week");
   const [anchor, setAnchor] = useState<DateKey>(today);
   const [appointments, setAppointments] = useState<AppointmentView[]>(props.appointments);
   const [blocks, setBlocks] = useState<GridBlock[]>(props.blocks);
   const [loaded, setLoaded] = useState<{ from: DateKey; to: DateKey }>({ from: props.initialFrom, to: props.initialTo });
-  const [selected, setSelected] = useState<AppointmentView | null>(null);
+  const [selected, setSelected] = useState<AppointmentView | null>(
+    () => (open?.appointmentId && props.appointments.find((a) => a.id === open.appointmentId)) || null
+  );
+  const [movedId, setMovedId] = useState<string | null>(null);
   const [pending, setPending] = useState<AppointmentView[]>(props.pending);
-  const [showPending, setShowPending] = useState(false);
+  const [showPending, setShowPending] = useState(open?.view === "pending" && props.pending.length > 0);
   const [failedKey, setFailedKey] = useState<string | null>(null);
-  const [creating, setCreating] = useState<{ day: DateKey; time: string | null; resourceId: string | null } | null>(null);
-  const [now, setNow] = useState(() => new Date());
+  const [creating, setCreating] = useState<{ day: DateKey; time: string | null; resourceId: string | null } | null>(
+    open?.view === "new" && canManage ? { day: today, time: null, resourceId: null } : null
+  );
+  const [knownToday, setKnownToday] = useState<DateKey>(today);
 
+  // The link's request is served once: reloading or coming back must not reopen it
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
+    if (open) window.history.replaceState(null, "", window.location.pathname);
+  }, [open]);
+
+  // Midnight passed with the agenda open: follow the new day and reload the data
+  if (today !== knownToday) {
+    setKnownToday(today);
+    if (anchor === knownToday) setAnchor(today);
+    setLoaded({ from: "", to: "" });
+    setFailedKey(null);
+  }
 
   const range = useMemo(() => rangeFor(view, anchor), [view, anchor]);
 
@@ -201,21 +235,60 @@ function AgendaInner(props: AgendaInitialData) {
     );
   }, [appointments, range, timeZone]);
 
+  const hours = useMemo(
+    () => visibleHours(visible, timeZone, { startHour: props.startHour, endHour: props.endHour }),
+    [visible, timeZone, props.startHour, props.endHour]
+  );
+
+  // Requests whose time is over can no longer be approved in advance
+  const livePending = pending.filter((a) => new Date(a.endsAt).getTime() > now.getTime());
+  const toCloseCount = visible.filter((a) => needsClosing(a, now)).length;
   const activeCount = visible.filter((a) => a.status === "PENDING" || a.status === "CONFIRMED").length;
 
-  const onCancelled = (appointment: AppointmentView) => {
+  const messageContext = { storeName: props.storeName, timeZone };
+
+  const onCancelled = (previous: AppointmentView, appointment: AppointmentView) => {
     upsert(appointment);
     setSelected(null);
+    const notified = willNotify(appointment, "cancel", props.customerNotices, now);
+    const canTell = !notified && isUpcoming(appointment, now);
     toast("Cita cancelada", {
-      action: {
-        label: "Deshacer",
-        onClick: async () => {
-          const res = await setAppointmentStatusAction(appointment.id, "CONFIRMED");
-          if (res.success) upsert(res.data);
-          else toast.error(res.message);
-        },
-      },
+      position: TOAST_POSITION,
+      duration: UNDO_CANCEL_MS,
+      description: notified
+        ? "Se le avisará al cliente por WhatsApp en unos segundos."
+        : canTell
+          ? "No se le avisó al cliente."
+          : undefined,
+      cancel: canTell
+        ? { label: "Avisar", onClick: () => openCustomerWhatsApp(appointment, "cancelled", messageContext) }
+        : undefined,
+      action: { label: "Deshacer", onClick: () => undoCancel(previous) },
     });
+  };
+
+  const undoCancel = async (previous: AppointmentView) => {
+    const res = await undoCancellationAction(previous.id, previous.status);
+    if (!res.success) {
+      toast.error(res.message);
+      return;
+    }
+    const { appointment, customerNotified } = res.data;
+    upsert(appointment);
+    if (customerNotified) {
+      toast.warning("La cita volvió a la agenda, pero el cliente ya recibió el aviso de cancelación.", {
+        position: TOAST_POSITION,
+        duration: Infinity,
+        action: {
+          label: "Escribirle",
+          onClick: () => openCustomerWhatsApp(appointment, "appointment", messageContext),
+        },
+      });
+    } else {
+      toast.success(appointment.status === "PENDING" ? "La solicitud sigue por confirmar" : "La cita sigue en pie", {
+        position: TOAST_POSITION,
+      });
+    }
   };
 
   const upsert = (appointment: AppointmentView) => {
@@ -235,6 +308,11 @@ function AgendaInner(props: AgendaInitialData) {
 
   const onMove = async (appt: AppointmentView, startsAt: Date, endsAt: Date, resourceId: string | null) => {
     const previous = appt;
+    const sameDay = toDateKey(new Date(appt.startsAt), timeZone) === toDateKey(startsAt, timeZone);
+    if (!sameDay && isPastDay(startsAt, now, timeZone)) {
+      toast.error(PAST_DAY_MESSAGE);
+      return;
+    }
     upsert({ ...appt, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(), resourceId: resourceId ?? appt.resourceId });
     const res = await rescheduleAppointmentAction({
       id: appt.id,
@@ -244,11 +322,48 @@ function AgendaInner(props: AgendaInitialData) {
     });
     if (res.success) {
       upsert(res.data);
-      toast.success(`Movida a las ${formatTimeLabel(startsAt, timeZone)}`);
+      announceMove(previous, res.data);
     } else {
       upsert(previous);
       toast.error(res.message);
     }
+  };
+
+  const announceMove = (previous: AppointmentView, moved: AppointmentView) => {
+    const from = new Date(previous.startsAt);
+    const to = new Date(moved.startsAt);
+    const sameDay = toDateKey(from, timeZone) === toDateKey(to, timeZone);
+    const newTime = from.getTime() !== to.getTime();
+    const canTell = newTime && isUpcoming(moved, now);
+    const time = formatTimeLabel(to, timeZone);
+    toast.success(
+      !newTime ? "Cita actualizada" : sameDay ? `Movida a las ${time}` : `Movida al ${formatDateKeyLong(toDateKey(to, timeZone))}, ${time}`,
+      {
+        position: TOAST_POSITION,
+        duration: UNDO_MOVE_MS,
+        description: canTell ? "No se le avisó al cliente." : undefined,
+        cancel: canTell ? { label: "Avisar", onClick: () => openCustomerWhatsApp(moved, "moved", messageContext) } : undefined,
+        // The server does not accept moves to another past day
+        action:
+          sameDay || !isPastDay(from, now, timeZone) ? { label: "Deshacer", onClick: () => undoMove(previous) } : undefined,
+      }
+    );
+  };
+
+  const undoMove = async (previous: AppointmentView) => {
+    const res = await rescheduleAppointmentAction({
+      id: previous.id,
+      startsAt: previous.startsAt,
+      endsAt: previous.endsAt,
+      resourceId: previous.resourceId,
+    });
+    if (!res.success) {
+      toast.error(res.message);
+      return;
+    }
+    upsert(res.data);
+    setSelected((current) => (current?.id === res.data.id ? res.data : current));
+    toast.success("La cita volvió a su lugar", { position: TOAST_POSITION });
   };
 
   return (
@@ -264,11 +379,12 @@ function AgendaInner(props: AgendaInitialData) {
                   ? "Sin citas este día"
                   : "Sin citas esta semana"
                 : `${activeCount} cita${activeCount === 1 ? "" : "s"} ${view === "day" ? "este día" : "esta semana"}`}
+            {!loading && toCloseCount > 0 && ` · ${toCloseCount} por cerrar`}
           </p>
-          {pending.length > 0 && (
+          {livePending.length > 0 && (
             <button type="button" className={styles.pendingChip} onClick={() => setShowPending(true)}>
               <span className={styles.pendingDot} aria-hidden="true" />
-              {pending.length} por confirmar
+              {livePending.length} por confirmar
             </button>
           )}
         </div>
@@ -349,11 +465,14 @@ function AgendaInner(props: AgendaInitialData) {
           </div>
         ) : (
           <AgendaList
+            key={range.from}
+            startToday={isMobile && open?.view !== "list"}
             days={range.days}
             appointments={visible}
             resources={resources}
             timeZone={timeZone}
             today={today}
+            now={now}
             onSelect={setSelected}
           />
         )
@@ -365,8 +484,8 @@ function AgendaInner(props: AgendaInitialData) {
             blocks={loading ? [] : blocks}
             resources={resources}
             timeZone={timeZone}
-            startHour={props.startHour}
-            endHour={props.endHour}
+            startHour={hours.startHour}
+            endHour={hours.endHour}
             openWindows={openWindows}
             canManage={canManage && !loading}
             now={now}
@@ -389,9 +508,11 @@ function AgendaInner(props: AgendaInitialData) {
 
       {showPending && (
         <PendingDrawer
-          pending={pending}
+          pending={livePending}
           timeZone={timeZone}
           canManage={canManage}
+          now={now}
+          notices={props.customerNotices}
           onClose={() => setShowPending(false)}
           onOpen={(appointment) => {
             setShowPending(false);
@@ -399,7 +520,7 @@ function AgendaInner(props: AgendaInitialData) {
           }}
           onConfirmed={(appointment) => {
             upsert(appointment);
-            if (pending.length <= 1) setShowPending(false);
+            if (livePending.length <= 1) setShowPending(false);
           }}
         />
       )}
@@ -408,6 +529,7 @@ function AgendaInner(props: AgendaInitialData) {
         <NewAppointmentDrawer
           timeZone={timeZone}
           today={today}
+          now={now}
           resources={resources}
           services={props.services}
           subjectLabel={props.subjectLabel}
@@ -430,12 +552,19 @@ function AgendaInner(props: AgendaInitialData) {
           appointment={selected}
           resources={resources}
           timeZone={timeZone}
+          now={now}
           storeName={props.storeName}
           subjectLabel={props.subjectLabel}
           canManage={canManage}
-          onClose={() => setSelected(null)}
+          notices={props.customerNotices}
+          justMoved={movedId === selected.id}
+          onClose={() => {
+            setSelected(null);
+            setMovedId(null);
+          }}
           onChanged={(appointment) => {
-            if (appointment.status === "CANCELLED") return onCancelled(appointment);
+            if (appointment.status === "CANCELLED") return onCancelled(selected, appointment);
+            if (appointment.startsAt !== selected.startsAt) setMovedId(appointment.id);
             upsert(appointment);
             setSelected(appointment);
           }}
@@ -446,18 +575,23 @@ function AgendaInner(props: AgendaInitialData) {
 }
 
 function AgendaList({
+  startToday,
   days,
   appointments,
   resources,
   timeZone,
   today,
+  now,
   onSelect,
 }: {
+  /** Phones open on today; earlier days of the week wait behind a button */
+  startToday: boolean;
   days: DateKey[];
   appointments: AppointmentView[];
   resources: ResourceSummary[];
   timeZone: string;
   today: DateKey;
+  now: Date;
   onSelect: (a: AppointmentView) => void;
 }) {
   const colorOf = new Map(resources.map((r) => [r.id, r.color]));
@@ -467,7 +601,10 @@ function AgendaList({
       .filter((a) => toDateKey(new Date(a.startsAt), timeZone) === day)
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
   }));
+  const [showEarlier, setShowEarlier] = useState(false);
   const total = byDay.reduce((n, d) => n + d.items.length, 0);
+  const earlier = startToday && days.includes(today) ? byDay.filter((d) => d.day < today).reduce((n, d) => n + d.items.length, 0) : 0;
+  const hideEarlier = earlier > 0 && !showEarlier;
 
   if (total === 0) {
     return (
@@ -482,13 +619,24 @@ function AgendaList({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {hideEarlier && (
+        <button type="button" className={ui.btn} onClick={() => setShowEarlier(true)}>
+          Ver días anteriores ({earlier} cita{earlier === 1 ? "" : "s"})
+        </button>
+      )}
+      {hideEarlier && earlier === total && (
+        <div className={ui.card}>
+          <div className={ui.empty}>No hay más citas esta semana.</div>
+        </div>
+      )}
       {byDay
-        .filter((d) => d.items.length > 0)
+        .filter((d) => d.items.length > 0 && !(hideEarlier && d.day < today))
         .map(({ day, items }) => (
           <section key={day} className={styles.listDay} aria-label={formatDateKeyLong(day)}>
             <h2 className={styles.listDayTitle}>
               {formatDateKeyLong(day)}
               {day === today && <span className={ui.badge}>Hoy</span>}
+              {day < today && <span className={ui.badge}>Ya pasó</span>}
             </h2>
             <div className={ui.list}>
               {items.map((a) => (
@@ -501,7 +649,11 @@ function AgendaList({
                     </span>
                     <span className={ui.listMeta}>{a.items.map((i) => i.name).join(", ") || "Sin servicio"}</span>
                   </span>
-                  <span className={ui[`badge${a.status}`]}>{APPOINTMENT_STATUS_LABELS[a.status]}</span>
+                  {needsClosing(a, now) ? (
+                    <span className={ui.badgePENDING}>Por cerrar</span>
+                  ) : (
+                    <span className={ui[`badge${a.status}`]}>{APPOINTMENT_STATUS_LABELS[a.status]}</span>
+                  )}
                 </button>
               ))}
             </div>

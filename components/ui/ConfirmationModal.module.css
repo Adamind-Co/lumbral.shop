@@ -33,9 +33,9 @@
 }
 
 .iconCircle--primary {
-  background-color: #E6F4EA;
+  background-color: var(--primary-50);
   border: 1px solid #B7E4C7;
-  color: #0B3B2E;
+  color: var(--primary-600);
 }
 
 .textGroup {

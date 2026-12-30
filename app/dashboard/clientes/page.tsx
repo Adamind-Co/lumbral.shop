@@ -9,7 +9,7 @@ import { resolveSubjectLabel } from "@/lib/modules/scheduling/agenda-data";
 import { resolveTimeZone } from "@/lib/time/zoned";
 import { CustomersClient } from "@/components/scheduling/customers/CustomersClient";
 
-export const metadata: Metadata = { title: "Clientes | Luma" };
+export const metadata: Metadata = { title: "Clientes | Lumbral" };
 
 export default async function DashboardClientesPage({
   searchParams,

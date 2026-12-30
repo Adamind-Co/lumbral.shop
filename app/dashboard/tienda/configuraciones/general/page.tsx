@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "General — Configuraciones | Luma",
+  title: "General — Configuraciones | Lumbral",
 };
 
 export default async function TiendaConfigGeneralPage() {

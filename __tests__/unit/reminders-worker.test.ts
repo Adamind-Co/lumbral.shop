@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/db/rls", () => ({ withPlatformAdmin: vi.fn() }));
-
 import { claimDecision, MAX_ATTEMPTS } from "@/workers/reminders/reminders.job";
 import { maskPhone } from "@/lib/modules/whatsapp/gateway";
 import { WahaGateway } from "@/lib/modules/whatsapp/waha.gateway";

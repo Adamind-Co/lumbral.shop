@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resolvePublicBooking } from "@/lib/modules/scheduling/public-booking";
 import { schedulingRepository } from "@/lib/modules/scheduling/scheduling.repository";
-import { toDateKey } from "@/lib/time/zoned";
 import { PublicBookingClient } from "@/components/scheduling/public/PublicBookingClient";
 
 export const dynamic = "force-dynamic";
@@ -61,12 +60,12 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
       brandColor={/^#[0-9a-fA-F]{6}$/.test(ctx.tenant.brandColor) ? ctx.tenant.brandColor : "#4F46E5"}
       whatsappNumber={ctx.tenant.whatsappNumber}
       timeZone={ctx.timeZone}
-      today={toDateKey(new Date(), ctx.timeZone)}
       maxAdvanceDays={ctx.settings.maxAdvanceDays}
       publicNote={ctx.settings.publicNote}
       confirmation={ctx.settings.publicConfirmation}
       services={services}
       subjectLabel={ctx.subjectProfile?.label ?? null}
+      acceptsWaitlist={ctx.acceptsWaitlist}
       initialServiceId={requested && services.some((s) => s.productId === requested) ? requested : null}
     />
   );

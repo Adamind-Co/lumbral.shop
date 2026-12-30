@@ -47,7 +47,7 @@ export function TenantModulesCard({ tenantId }: { tenantId: string }) {
       {enabled === null ? (
         <div className={styles.infoRows}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Cargando…
+            <Loader2 size={14} className={styles.spinner} aria-hidden="true" /> Cargando…
           </span>
         </div>
       ) : (

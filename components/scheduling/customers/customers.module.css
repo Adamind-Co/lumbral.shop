@@ -27,3 +27,11 @@
     width: auto;
   }
 }
+
+.consentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}

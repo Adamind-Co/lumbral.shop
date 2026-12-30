@@ -130,8 +130,8 @@ export function PetStoreFooter({
           <div className={styles.footerCol}>
             <h3 className={styles.footerColTitle}>Horarios</h3>
             <PetHoursDisclosure
-              isOpen={statusSummary.isOpen}
-              statusLabel={statusSummary.label}
+              tenant={tenant}
+              initialStatus={statusSummary}
               groupedHours={groupedHours}
               motionLevel={motionLevel}
             />

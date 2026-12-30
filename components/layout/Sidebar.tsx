@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   CalendarDays,
   Users,
+  HeartHandshake,
   LayoutTemplate,
   Package,
   Warehouse,
@@ -44,6 +45,7 @@ const primaryNavItems: NavItem[] = [
   { href: "/dashboard/inicio", label: "Inicio", icon: <LayoutDashboard size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/agenda", label: "Agenda", icon: <CalendarDays size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/clientes", label: "Clientes", icon: <Users size={19} strokeWidth={1.8} /> },
+  { href: "/dashboard/seguimiento", label: "Seguimiento", icon: <HeartHandshake size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/productos", label: "Productos", icon: <Package size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/inventario", label: "Inventario", icon: <Warehouse size={19} strokeWidth={1.8} /> },
   { href: "/dashboard/catalogo", label: "Catálogo", icon: <BookOpen size={19} strokeWidth={1.8} /> },
@@ -72,6 +74,35 @@ interface SidebarProps {
   access?: AccessContext | null;
 }
 
+const COLLAPSED_KEY = "lumbral-sidebar-collapsed";
+const collapsedListeners = new Set<() => void>();
+let collapsedMemory = false; // Private mode: keep the choice for this visit
+
+function subscribeCollapsed(listener: () => void) {
+  collapsedListeners.add(listener);
+  return () => {
+    collapsedListeners.delete(listener);
+  };
+}
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return collapsedMemory;
+  }
+}
+
+function writeCollapsed(next: boolean) {
+  collapsedMemory = next;
+  try {
+    window.localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+  } catch {
+    // collapsedMemory already has it
+  }
+  collapsedListeners.forEach((listener) => listener());
+}
+
 function getBusinessInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "N";
@@ -96,7 +127,7 @@ export function Sidebar({
   const showSupport = allowed("/dashboard/soporte");
   const pathname = usePathname();
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [isLoggingOut, startLogout] = useTransition();
 
@@ -242,14 +273,14 @@ export function Sidebar({
             return link;
           })}
 
-          {/* Collapsible "Mi Tienda" group (Shopify Admin style) */}
+          {/* Collapsible "Mi tienda" group (Shopify Admin style) */}
           {!showStoreGroup ? null : collapsed ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link
                   href={storeEntryHref}
                   className={`${styles.navItem} ${isInsideStore ? styles["navItem--active"] : ""}`}
-                  aria-label="Mi Tienda"
+                  aria-label="Mi tienda"
                 >
                   <span className={styles.navIcon}>
                     <Store size={19} strokeWidth={1.8} />
@@ -257,7 +288,7 @@ export function Sidebar({
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right" sideOffset={12}>
-                Mi Tienda
+                Mi tienda
               </TooltipContent>
             </Tooltip>
           ) : (
@@ -273,7 +304,7 @@ export function Sidebar({
                 <span className={styles.navIcon}>
                   <Store size={19} strokeWidth={1.8} />
                 </span>
-                <span className={styles.navLabel}>Mi Tienda</span>
+                <span className={styles.navLabel}>Mi tienda</span>
                 <span className={`${styles.groupChevron} ${storeOpen ? styles["groupChevron--open"] : ""}`}>
                   <ChevronDown size={15} strokeWidth={2} />
                 </span>
@@ -337,7 +368,7 @@ export function Sidebar({
                 }`}
               >
                 <CreditCard size={16} strokeWidth={1.8} />
-                Mi Plan
+                Mi plan
               </Link>
               )}
               {showSupport && (
@@ -348,7 +379,7 @@ export function Sidebar({
                 }`}
               >
                 <LifeBuoy size={16} strokeWidth={1.8} />
-                Soporte y Ayuda
+                Soporte y ayuda
               </Link>
               )}
               <Link
@@ -377,7 +408,7 @@ export function Sidebar({
                 <TooltipTrigger asChild>
                   <Link
                     href="/dashboard/plan"
-                    aria-label="Mi Plan"
+                    aria-label="Mi plan"
                     className={styles.viewMenu}
                     style={{ justifyContent: "center" }}
                   >
@@ -385,7 +416,7 @@ export function Sidebar({
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={12}>
-                  Mi Plan
+                  Mi plan
                 </TooltipContent>
               </Tooltip>
               )}
@@ -396,7 +427,7 @@ export function Sidebar({
                 <TooltipTrigger asChild>
                   <Link
                     href="/dashboard/soporte"
-                    aria-label="Soporte y Ayuda"
+                    aria-label="Soporte y ayuda"
                     className={styles.viewMenu}
                     style={{ justifyContent: "center" }}
                   >
@@ -404,7 +435,7 @@ export function Sidebar({
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={12}>
-                  Soporte y Ayuda
+                  Soporte y ayuda
                 </TooltipContent>
               </Tooltip>
 
@@ -427,6 +458,24 @@ export function Sidebar({
                   Ver mi tienda
                 </TooltipContent>
               </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={isLoggingOut}
+                    onClick={() => startLogout(() => logoutAction())}
+                    aria-label="Cerrar sesión"
+                    className={styles.logoutBtn}
+                    style={{ justifyContent: "center" }}
+                  >
+                    <LogOut size={15} strokeWidth={1.8} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={12}>
+                  Cerrar sesión
+                </TooltipContent>
+              </Tooltip>
             </div>
           )}
 
@@ -435,7 +484,7 @@ export function Sidebar({
               <button
                 type="button"
                 className={styles.collapseBtn}
-                onClick={() => setCollapsed(!collapsed)}
+                onClick={() => writeCollapsed(!collapsed)}
                 aria-label={collapsed ? "Expandir menú lateral" : "Contraer menú lateral"}
               >
                 <span className={collapsed ? styles.rotated : ""}>

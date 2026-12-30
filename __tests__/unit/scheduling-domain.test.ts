@@ -7,10 +7,11 @@ import {
   isWithinWindows,
   normalizeWindows,
 } from "@/lib/modules/scheduling/domain/slots";
-import { canTransition, isOverlapError } from "@/lib/modules/scheduling/domain/appointment.rules";
+import { renderAppointmentMessage } from "@/lib/modules/scheduling/domain/message-templates";
+import { canCloseOn, canTransition, isOverlapError, isPastDay, needsClosing } from "@/lib/modules/scheduling/domain/appointment.rules";
 import {
   buildBusinessDigestMessage,
-  buildCustomerReminderMessage,
+  isCustomerReminderDue,
   planReminders,
 } from "@/lib/modules/scheduling/domain/reminders";
 import {
@@ -149,20 +150,17 @@ describe("appointment rules", () => {
 });
 
 describe("reminder planning", () => {
-  const settings = { timeZone: TZ, reminderHour: 8, customerReminder: "DAY_BEFORE" as const, businessDigest: "NEXT_DAY" as const };
+  const settings = { timeZone: TZ, reminderHour: 8, businessDigest: "NEXT_DAY" as const };
 
   it("does nothing outside the configured local hour", () => {
     const plan = planReminders({ ...settings, now: at("2026-12-21", "07:59") });
-    expect(plan.isReminderHour).toBe(false);
-    expect(plan.customerWindow).toBeNull();
     expect(plan.digestWindow).toBeNull();
   });
 
   it("targets tomorrow at the local reminder hour", () => {
     const plan = planReminders({ ...settings, now: at("2026-12-21", "08:20") });
-    expect(plan.customerWindow?.from).toBe("2026-12-22");
-    expect(plan.customerWindow?.start.toISOString()).toBe("2026-12-22T05:00:00.000Z");
     expect(plan.digestWindow?.from).toBe("2026-12-22");
+    expect(plan.digestWindow?.start.toISOString()).toBe("2026-12-22T05:00:00.000Z");
   });
 
   it("sends the weekly digest only on Mondays", () => {
@@ -180,7 +178,14 @@ describe("reminder planning", () => {
       services: ["Baño", "Corte de uñas"],
       status: "CONFIRMED",
     };
-    const msg = buildCustomerReminderMessage({ storeName: "Puerto Peludos", timeZone: TZ, appointment });
+    const msg = renderAppointmentMessage("REMINDER", {}, {
+      ...appointment,
+      storeName: "Puerto Peludos",
+      storeAddress: null,
+      timeZone: TZ,
+      isPending: false,
+      manageUrl: null,
+    });
     expect(msg).toContain("Hola Laura");
     expect(msg).toContain("Toby");
     expect(msg).toContain("martes, 22 de diciembre");
@@ -192,6 +197,67 @@ describe("reminder planning", () => {
     });
     expect(digest).toContain("1 cita(s)");
     expect(digest).toContain("Toby (Laura Gómez)");
+  });
+});
+
+describe("customer reminder timing", () => {
+  type When = [day: string, time: string];
+  /** First hourly run (minute 5) that would send the reminder, "MM-DD HH:mm" local; null = never */
+  const firstRun = (booked: When, start: When, mode: "DAY_BEFORE" | "SAME_DAY" | "NONE" = "DAY_BEFORE") => {
+    const createdAt = at(...booked);
+    const startsAt = at(...start);
+    let run = at(booked[0], `${booked[1].slice(0, 2)}:05`).getTime();
+    for (; run < startsAt.getTime(); run += 3_600_000) {
+      const now = new Date(run);
+      if (now > createdAt && isCustomerReminderDue({ startsAt, createdAt, now, timeZone: TZ, mode })) {
+        return new Date(run - 5 * 3_600_000).toISOString().slice(5, 16).replace("T", " ");
+      }
+    }
+    return null;
+  };
+
+  it.each<[string, When, When, string | null]>([
+    ["booked days ahead: 24 h before", ["2026-12-20", "10:00"], ["2026-12-29", "12:30"], "12-28 12:05"],
+    ["booked today for today: 2 h before", ["2026-12-28", "10:00"], ["2026-12-28", "20:00"], "12-28 18:05"],
+    ["booked tonight for tomorrow: 2 h before", ["2026-12-28", "20:08"], ["2026-12-29", "12:30"], "12-29 10:05"],
+    ["2 h before is at night: 7:00", ["2026-12-28", "15:00"], ["2026-12-29", "08:30"], "12-29 07:05"],
+    ["7:00 is too late: the evening before", ["2026-12-28", "15:00"], ["2026-12-29", "07:30"], "12-28 20:05"],
+    ["24 h before is late at night: 20:00", ["2026-12-20", "10:00"], ["2026-12-29", "22:00"], "12-28 20:05"],
+    ["booked less than 2 h ahead: none", ["2026-12-28", "10:30"], ["2026-12-28", "12:00"], null],
+  ])("%s", (_name, booked, start, expected) => {
+    expect(firstRun(booked, start)).toBe(expected);
+  });
+
+  it("follows the store's choice", () => {
+    expect(firstRun(["2026-12-20", "10:00"], ["2026-12-29", "12:30"], "SAME_DAY")).toBe("12-29 10:05");
+    expect(firstRun(["2026-12-20", "10:00"], ["2026-12-29", "12:30"], "NONE")).toBeNull();
+  });
+
+  it("stays due after a missed run, but not at night nor right before the appointment", () => {
+    const base = { startsAt: at("2026-12-29", "12:30"), createdAt: at("2026-12-20", "10:00"), timeZone: TZ, mode: "DAY_BEFORE" as const };
+    expect(isCustomerReminderDue({ ...base, now: at("2026-12-28", "17:05") })).toBe(true);
+    expect(isCustomerReminderDue({ ...base, now: at("2026-12-29", "01:05") })).toBe(false);
+    expect(isCustomerReminderDue({ ...base, now: at("2026-12-29", "09:05") })).toBe(true);
+    expect(isCustomerReminderDue({ ...base, now: at("2026-12-29", "12:05") })).toBe(false);
+  });
+});
+
+describe("past appointments", () => {
+  it("changes day at local midnight, not at UTC midnight", () => {
+    // 23:30 in Bogotá is already the next day in UTC
+    const lateNight = at("2026-12-21", "23:30");
+    expect(isPastDay(at("2026-12-21", "08:00"), lateNight, TZ)).toBe(false);
+    expect(isPastDay(at("2026-12-21", "08:00"), at("2026-12-22", "00:00"), TZ)).toBe(true);
+  });
+  it("lets the team close an appointment from its own day on", () => {
+    expect(canCloseOn("COMPLETED", at("2026-12-21", "10:00"), NOW, TZ)).toBe(true);
+    expect(canCloseOn("NO_SHOW", at("2026-12-22", "10:00"), NOW, TZ)).toBe(false);
+    expect(canCloseOn("CONFIRMED", at("2026-12-22", "10:00"), NOW, TZ)).toBe(true);
+  });
+  it("flags confirmed appointments whose time is over", () => {
+    const endsAt = at("2026-12-21", "06:00").toISOString();
+    expect(needsClosing({ status: "CONFIRMED", endsAt }, NOW)).toBe(true);
+    expect(needsClosing({ status: "COMPLETED", endsAt }, NOW)).toBe(false);
   });
 });
 

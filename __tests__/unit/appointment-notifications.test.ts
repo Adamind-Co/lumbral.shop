@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 const state = vi.hoisted(() => ({
   modules: [{ moduleKey: "scheduling", enabled: true }, { moduleKey: "customers", enabled: true }, { moduleKey: "whatsapp", enabled: true }],
-  settings: { notifyOnRequest: true, notifyOnConfirm: true, notifyOnCancel: false, bookingMode: "PUBLIC" } as Record<string, unknown>,
+  settings: { notifyOnRequest: true, notifyOnConfirm: true, notifyOnCancel: false, bookingMode: "PUBLIC", messageTemplates: {} } as Record<string, unknown>,
   appointment: null as Record<string, unknown> | null,
   logs: new Map<string, Record<string, unknown>>(),
 }));
@@ -30,7 +30,7 @@ vi.mock("@/lib/db/rls", () => ({
 }));
 
 import { notifyAppointmentEvent } from "@/lib/modules/scheduling/notifications";
-import { buildAppointmentEventMessage } from "@/lib/modules/scheduling/domain/messages";
+import { renderAppointmentMessage } from "@/lib/modules/scheduling/domain/message-templates";
 import { LoggingGateway } from "@/lib/modules/whatsapp/gateway";
 import { whatsappGatewayFromEnv } from "@/lib/modules/whatsapp/factory";
 
@@ -52,7 +52,7 @@ function appointment(status: string, optIn = true) {
 
 beforeEach(() => {
   state.logs.clear();
-  state.settings = { notifyOnRequest: true, notifyOnConfirm: true, notifyOnCancel: false, bookingMode: "PUBLIC" };
+  state.settings = { notifyOnRequest: true, notifyOnConfirm: true, notifyOnCancel: false, bookingMode: "PUBLIC", messageTemplates: {} };
   state.modules = [{ moduleKey: "scheduling", enabled: true }, { moduleKey: "customers", enabled: true }, { moduleKey: "whatsapp", enabled: true }];
 });
 
@@ -66,27 +66,58 @@ describe("notifyAppointmentEvent", () => {
     expect(gw.sent[0].text).toContain("Toby");
   });
 
-  it("sends the confirmation as a calendar event with the cancel link", async () => {
+  it("sends the confirmation message first and then the calendar event", async () => {
     state.appointment = appointment("CONFIRMED");
     const gw = new LoggingGateway();
+    const text = vi.spyOn(gw, "sendText");
+    const calendar = vi.spyOn(gw, "sendEvent");
     await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("sent");
-    expect(gw.sent).toHaveLength(0);
+    expect(text.mock.invocationCallOrder[0]).toBeLessThan(calendar.mock.invocationCallOrder[0]);
+    expect(gw.sent).toHaveLength(1);
+    expect(gw.sent[0].text).toContain("está confirmada");
+    expect(gw.sent[0].text).toContain("/cita/tok_abcdefghijklmnop");
     const { event } = gw.events[0];
     expect(event.name).toBe("Baño de Toby · Puerto Peludos");
     expect(event.startsAt).toEqual(future);
     expect(event.locationName).toContain("Calle 10");
-    expect(event.description).toContain("está confirmada");
-    expect(event.description).toContain("/cita/tok_abcdefghijklmnop");
+    expect(event.description).toContain("calendario");
   });
 
-  it("falls back to text when the provider rejects the event", async () => {
+  it("still counts as sent when the provider rejects the event", async () => {
     state.appointment = appointment("CONFIRMED");
     const gw = new LoggingGateway();
     gw.sendEvent = async () => {
       throw new Error("WAHA 422: not supported");
     };
     await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("sent");
-    expect(gw.sent[0].text).toContain("está confirmada");
+    expect(gw.sent).toHaveLength(1);
+    expect([...state.logs.values()][0].status).toBe("SENT");
+  });
+
+  it("does not send the event when the confirmation message fails", async () => {
+    state.appointment = appointment("CONFIRMED");
+    const gw = new LoggingGateway();
+    gw.sendText = async () => {
+      throw new Error("WAHA 503");
+    };
+    await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("failed");
+    expect(gw.events).toHaveLength(0);
+  });
+
+  it("uses the store's own text in the confirmation", async () => {
+    state.appointment = appointment("CONFIRMED");
+    state.settings.messageTemplates = { CONFIRMED: "¡{{mascota.nombre}} ya tiene cita en {{tienda.nombre}}!" };
+    const gw = new LoggingGateway();
+    await notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw);
+    expect(gw.sent[0].text).toBe("¡Toby ya tiene cita en Puerto Peludos!");
+  });
+
+  it("stays silent when an appointment that already happened is cancelled", async () => {
+    state.settings.notifyOnCancel = true;
+    state.appointment = { ...appointment("CANCELLED"), startsAt: new Date(Date.now() - 86400_000) };
+    const gw = new LoggingGateway();
+    await expect(notifyAppointmentEvent("t1", "a1", "CANCELLED", gw)).resolves.toBe("skipped");
+    expect(gw.sent).toHaveLength(0);
   });
 
   it("never sends the same event twice", async () => {
@@ -94,6 +125,7 @@ describe("notifyAppointmentEvent", () => {
     const gw = new LoggingGateway();
     await notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw);
     await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED", gw)).resolves.toBe("skipped");
+    expect(gw.sent).toHaveLength(1);
     expect(gw.events).toHaveLength(1);
   });
 
@@ -121,11 +153,35 @@ describe("notifyAppointmentEvent", () => {
   });
 });
 
+describe("store session", () => {
+  const sessionsUsed = async (whatsappSession: string | null) => {
+    vi.stubEnv("WAHA_URL", "http://waha:3000");
+    vi.stubEnv("WAHA_SESSION", "general");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const appt = appointment("CONFIRMED");
+    state.appointment = { ...appt, tenant: { ...appt.tenant, whatsappSession } };
+    await expect(notifyAppointmentEvent("t1", "a1", "CONFIRMED")).resolves.toBe("sent");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    const [text, event] = fetchMock.mock.calls;
+    return [JSON.parse(String(text[1].body)).session, event[0]];
+  };
+
+  it("sends both messages from the store's own session", async () => {
+    expect(await sessionsUsed("puerto_peludos")).toEqual(["puerto_peludos", "http://waha:3000/api/puerto_peludos/events"]);
+  });
+  it("uses the platform session when the store has none", async () => {
+    expect(await sessionsUsed(null)).toEqual(["general", "http://waha:3000/api/general/events"]);
+  });
+});
+
 describe("messages and gateway config", () => {
   it("builds a short cancellation message", () => {
-    const text = buildAppointmentEventMessage({
-      event: "CANCELLED",
+    const text = renderAppointmentMessage("CANCELLED", {}, {
       storeName: "Puerto Peludos",
+      storeAddress: null,
+      isPending: false,
       timeZone: "America/Bogota",
       customerName: "Laura Gómez",
       subjectName: null,
@@ -139,7 +195,7 @@ describe("messages and gateway config", () => {
   });
 
   it("builds the WAHA gateway only when WAHA_URL is set", () => {
-    expect(whatsappGatewayFromEnv({} as NodeJS.ProcessEnv)).toBeNull();
-    expect(whatsappGatewayFromEnv({ WAHA_URL: "http://waha:3000", WAHA_SESSION: "adamind_test" } as unknown as NodeJS.ProcessEnv)?.name).toBe("waha");
+    expect(whatsappGatewayFromEnv(null, {} as NodeJS.ProcessEnv)).toBeNull();
+    expect(whatsappGatewayFromEnv(null, { WAHA_URL: "http://waha:3000", WAHA_SESSION: "adamind_test" } as unknown as NodeJS.ProcessEnv)?.name).toBe("waha");
   });
 });

@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Enlace y Redes — Configuraciones | Luma",
+  title: "Enlace y Redes — Configuraciones | Lumbral",
 };
 
 /** The exact image chat apps get today (same builder the public /[slug] page uses) */

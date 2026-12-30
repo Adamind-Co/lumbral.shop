@@ -5,23 +5,26 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ChevronDown } from "lucide-react";
 import type { MotionLevel } from "@/lib/types/landing";
+import type { StoreStatusSummary } from "../../shared/storeStatus";
+import { useStoreStatus, type StoreHours } from "../../shared/useStoreStatus";
 import styles from "./PetMarketTemplate.module.css";
 
 gsap.registerPlugin(useGSAP);
 
 interface PetHoursDisclosureProps {
-  isOpen: boolean;
-  statusLabel: string;
+  tenant: StoreHours;
+  initialStatus: StoreStatusSummary;
   groupedHours: string[];
   motionLevel?: MotionLevel;
 }
 
 export function PetHoursDisclosure({
-  isOpen,
-  statusLabel,
+  tenant,
+  initialStatus,
   groupedHours,
   motionLevel = "subtle",
 }: PetHoursDisclosureProps) {
+  const { isOpen, label: statusLabel } = useStoreStatus(tenant, initialStatus);
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
   const containerRef = useRef<HTMLDivElement>(null);

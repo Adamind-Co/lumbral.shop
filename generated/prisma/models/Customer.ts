@@ -37,6 +37,9 @@ export type CustomerMinAggregateOutputType = {
   whatsappOptIn: boolean | null
   source: string | null
   deletedAt: Date | null
+  dataConsentAt: Date | null
+  dataConsentVersion: string | null
+  followUpConsentAt: Date | null
 }
 
 export type CustomerMaxAggregateOutputType = {
@@ -52,6 +55,9 @@ export type CustomerMaxAggregateOutputType = {
   whatsappOptIn: boolean | null
   source: string | null
   deletedAt: Date | null
+  dataConsentAt: Date | null
+  dataConsentVersion: string | null
+  followUpConsentAt: Date | null
 }
 
 export type CustomerCountAggregateOutputType = {
@@ -68,6 +74,9 @@ export type CustomerCountAggregateOutputType = {
   whatsappOptIn: number
   source: number
   deletedAt: number
+  dataConsentAt: number
+  dataConsentVersion: number
+  followUpConsentAt: number
   _all: number
 }
 
@@ -85,6 +94,9 @@ export type CustomerMinAggregateInputType = {
   whatsappOptIn?: true
   source?: true
   deletedAt?: true
+  dataConsentAt?: true
+  dataConsentVersion?: true
+  followUpConsentAt?: true
 }
 
 export type CustomerMaxAggregateInputType = {
@@ -100,6 +112,9 @@ export type CustomerMaxAggregateInputType = {
   whatsappOptIn?: true
   source?: true
   deletedAt?: true
+  dataConsentAt?: true
+  dataConsentVersion?: true
+  followUpConsentAt?: true
 }
 
 export type CustomerCountAggregateInputType = {
@@ -116,6 +131,9 @@ export type CustomerCountAggregateInputType = {
   whatsappOptIn?: true
   source?: true
   deletedAt?: true
+  dataConsentAt?: true
+  dataConsentVersion?: true
+  followUpConsentAt?: true
   _all?: true
 }
 
@@ -205,6 +223,9 @@ export type CustomerGroupByOutputType = {
   whatsappOptIn: boolean
   source: string
   deletedAt: Date | null
+  dataConsentAt: Date | null
+  dataConsentVersion: string | null
+  followUpConsentAt: Date | null
   _count: CustomerCountAggregateOutputType | null
   _min: CustomerMinAggregateOutputType | null
   _max: CustomerMaxAggregateOutputType | null
@@ -242,9 +263,15 @@ export type CustomerWhereInput = {
   whatsappOptIn?: Prisma.BoolFilter<"Customer"> | boolean
   source?: Prisma.StringFilter<"Customer"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentVersion?: Prisma.StringNullableFilter<"Customer"> | string | null
+  followUpConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   subjects?: Prisma.CustomerSubjectListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  consents?: Prisma.ConsentRecordListRelationFilter
+  followUpActions?: Prisma.FollowUpActionListRelationFilter
+  waitlist?: Prisma.WaitlistEntryListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -261,9 +288,15 @@ export type CustomerOrderByWithRelationInput = {
   whatsappOptIn?: Prisma.SortOrder
   source?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataConsentVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   subjects?: Prisma.CustomerSubjectOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  consents?: Prisma.ConsentRecordOrderByRelationAggregateInput
+  followUpActions?: Prisma.FollowUpActionOrderByRelationAggregateInput
+  waitlist?: Prisma.WaitlistEntryOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -284,9 +317,15 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   whatsappOptIn?: Prisma.BoolFilter<"Customer"> | boolean
   source?: Prisma.StringFilter<"Customer"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentVersion?: Prisma.StringNullableFilter<"Customer"> | string | null
+  followUpConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   subjects?: Prisma.CustomerSubjectListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  consents?: Prisma.ConsentRecordListRelationFilter
+  followUpActions?: Prisma.FollowUpActionListRelationFilter
+  waitlist?: Prisma.WaitlistEntryListRelationFilter
 }, "id" | "tenantId_phone">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -303,6 +342,9 @@ export type CustomerOrderByWithAggregationInput = {
   whatsappOptIn?: Prisma.SortOrder
   source?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataConsentVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CustomerCountOrderByAggregateInput
   _max?: Prisma.CustomerMaxOrderByAggregateInput
   _min?: Prisma.CustomerMinOrderByAggregateInput
@@ -325,6 +367,9 @@ export type CustomerScalarWhereWithAggregatesInput = {
   whatsappOptIn?: Prisma.BoolWithAggregatesFilter<"Customer"> | boolean
   source?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
+  dataConsentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
+  dataConsentVersion?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
+  followUpConsentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
 }
 
 export type CustomerCreateInput = {
@@ -340,9 +385,15 @@ export type CustomerCreateInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
   subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -359,8 +410,14 @@ export type CustomerUncheckedCreateInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -376,9 +433,15 @@ export type CustomerUpdateInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
   subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -395,8 +458,14 @@ export type CustomerUncheckedUpdateInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -413,6 +482,9 @@ export type CustomerCreateManyInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
 }
 
 export type CustomerUpdateManyMutationInput = {
@@ -428,6 +500,9 @@ export type CustomerUpdateManyMutationInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CustomerUncheckedUpdateManyInput = {
@@ -444,6 +519,9 @@ export type CustomerUncheckedUpdateManyInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CustomerListRelationFilter = {
@@ -475,6 +553,9 @@ export type CustomerCountOrderByAggregateInput = {
   whatsappOptIn?: Prisma.SortOrder
   source?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  dataConsentAt?: Prisma.SortOrder
+  dataConsentVersion?: Prisma.SortOrder
+  followUpConsentAt?: Prisma.SortOrder
 }
 
 export type CustomerMaxOrderByAggregateInput = {
@@ -490,6 +571,9 @@ export type CustomerMaxOrderByAggregateInput = {
   whatsappOptIn?: Prisma.SortOrder
   source?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  dataConsentAt?: Prisma.SortOrder
+  dataConsentVersion?: Prisma.SortOrder
+  followUpConsentAt?: Prisma.SortOrder
 }
 
 export type CustomerMinOrderByAggregateInput = {
@@ -505,6 +589,9 @@ export type CustomerMinOrderByAggregateInput = {
   whatsappOptIn?: Prisma.SortOrder
   source?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  dataConsentAt?: Prisma.SortOrder
+  dataConsentVersion?: Prisma.SortOrder
+  followUpConsentAt?: Prisma.SortOrder
 }
 
 export type CustomerScalarRelationFilter = {
@@ -591,6 +678,48 @@ export type CustomerUpdateOneRequiredWithoutAppointmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.CustomerUpdateWithoutAppointmentsInput>, Prisma.CustomerUncheckedUpdateWithoutAppointmentsInput>
 }
 
+export type CustomerCreateNestedOneWithoutConsentsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutConsentsInput, Prisma.CustomerUncheckedCreateWithoutConsentsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutConsentsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutConsentsInput, Prisma.CustomerUncheckedCreateWithoutConsentsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutConsentsInput
+  upsert?: Prisma.CustomerUpsertWithoutConsentsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutConsentsInput, Prisma.CustomerUpdateWithoutConsentsInput>, Prisma.CustomerUncheckedUpdateWithoutConsentsInput>
+}
+
+export type CustomerCreateNestedOneWithoutFollowUpActionsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedCreateWithoutFollowUpActionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutFollowUpActionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutFollowUpActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedCreateWithoutFollowUpActionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutFollowUpActionsInput
+  upsert?: Prisma.CustomerUpsertWithoutFollowUpActionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutFollowUpActionsInput, Prisma.CustomerUpdateWithoutFollowUpActionsInput>, Prisma.CustomerUncheckedUpdateWithoutFollowUpActionsInput>
+}
+
+export type CustomerCreateNestedOneWithoutWaitlistInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutWaitlistInput, Prisma.CustomerUncheckedCreateWithoutWaitlistInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutWaitlistInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutWaitlistNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutWaitlistInput, Prisma.CustomerUncheckedCreateWithoutWaitlistInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutWaitlistInput
+  upsert?: Prisma.CustomerUpsertWithoutWaitlistInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutWaitlistInput, Prisma.CustomerUpdateWithoutWaitlistInput>, Prisma.CustomerUncheckedUpdateWithoutWaitlistInput>
+}
+
 export type CustomerCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
@@ -604,8 +733,14 @@ export type CustomerCreateWithoutTenantInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutTenantInput = {
@@ -621,8 +756,14 @@ export type CustomerUncheckedCreateWithoutTenantInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutTenantInput = {
@@ -668,6 +809,9 @@ export type CustomerScalarWhereInput = {
   whatsappOptIn?: Prisma.BoolFilter<"Customer"> | boolean
   source?: Prisma.StringFilter<"Customer"> | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  dataConsentVersion?: Prisma.StringNullableFilter<"Customer"> | string | null
+  followUpConsentAt?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
 }
 
 export type CustomerCreateWithoutSubjectsInput = {
@@ -683,8 +827,14 @@ export type CustomerCreateWithoutSubjectsInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutSubjectsInput = {
@@ -701,7 +851,13 @@ export type CustomerUncheckedCreateWithoutSubjectsInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutSubjectsInput = {
@@ -733,8 +889,14 @@ export type CustomerUpdateWithoutSubjectsInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutSubjectsInput = {
@@ -751,7 +913,13 @@ export type CustomerUncheckedUpdateWithoutSubjectsInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutAppointmentsInput = {
@@ -767,8 +935,14 @@ export type CustomerCreateWithoutAppointmentsInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
   subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutAppointmentsInput = {
@@ -785,7 +959,13 @@ export type CustomerUncheckedCreateWithoutAppointmentsInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutAppointmentsInput = {
@@ -817,8 +997,14 @@ export type CustomerUpdateWithoutAppointmentsInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
   subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutAppointmentsInput = {
@@ -835,7 +1021,337 @@ export type CustomerUncheckedUpdateWithoutAppointmentsInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutConsentsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
+  subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutConsentsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutConsentsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutConsentsInput, Prisma.CustomerUncheckedCreateWithoutConsentsInput>
+}
+
+export type CustomerUpsertWithoutConsentsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutConsentsInput, Prisma.CustomerUncheckedUpdateWithoutConsentsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutConsentsInput, Prisma.CustomerUncheckedCreateWithoutConsentsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutConsentsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutConsentsInput, Prisma.CustomerUncheckedUpdateWithoutConsentsInput>
+}
+
+export type CustomerUpdateWithoutConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
+  subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutConsentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutFollowUpActionsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
+  subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutFollowUpActionsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  waitlist?: Prisma.WaitlistEntryUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutFollowUpActionsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedCreateWithoutFollowUpActionsInput>
+}
+
+export type CustomerUpsertWithoutFollowUpActionsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedUpdateWithoutFollowUpActionsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedCreateWithoutFollowUpActionsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutFollowUpActionsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutFollowUpActionsInput, Prisma.CustomerUncheckedUpdateWithoutFollowUpActionsInput>
+}
+
+export type CustomerUpdateWithoutFollowUpActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
+  subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutFollowUpActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutWaitlistInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  tenant: Prisma.TenantCreateNestedOneWithoutCustomersInput
+  subjects?: Prisma.CustomerSubjectCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutWaitlistInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  name: string
+  phone: string
+  email?: string | null
+  documentId?: string | null
+  notes?: string | null
+  tags?: Prisma.CustomerCreatetagsInput | string[]
+  whatsappOptIn?: boolean
+  source?: string
+  deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedCreateNestedManyWithoutCustomerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
+  consents?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutCustomerInput
+  followUpActions?: Prisma.FollowUpActionUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutWaitlistInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutWaitlistInput, Prisma.CustomerUncheckedCreateWithoutWaitlistInput>
+}
+
+export type CustomerUpsertWithoutWaitlistInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutWaitlistInput, Prisma.CustomerUncheckedUpdateWithoutWaitlistInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutWaitlistInput, Prisma.CustomerUncheckedCreateWithoutWaitlistInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutWaitlistInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutWaitlistInput, Prisma.CustomerUncheckedUpdateWithoutWaitlistInput>
+}
+
+export type CustomerUpdateWithoutWaitlistInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutCustomersNestedInput
+  subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutWaitlistInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.CustomerUpdatetagsInput | string[]
+  whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyTenantInput = {
@@ -851,6 +1367,9 @@ export type CustomerCreateManyTenantInput = {
   whatsappOptIn?: boolean
   source?: string
   deletedAt?: Date | string | null
+  dataConsentAt?: Date | string | null
+  dataConsentVersion?: string | null
+  followUpConsentAt?: Date | string | null
 }
 
 export type CustomerUpdateWithoutTenantInput = {
@@ -866,8 +1385,14 @@ export type CustomerUpdateWithoutTenantInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subjects?: Prisma.CustomerSubjectUpdateManyWithoutCustomerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutTenantInput = {
@@ -883,8 +1408,14 @@ export type CustomerUncheckedUpdateWithoutTenantInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subjects?: Prisma.CustomerSubjectUncheckedUpdateManyWithoutCustomerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
+  consents?: Prisma.ConsentRecordUncheckedUpdateManyWithoutCustomerNestedInput
+  followUpActions?: Prisma.FollowUpActionUncheckedUpdateManyWithoutCustomerNestedInput
+  waitlist?: Prisma.WaitlistEntryUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateManyWithoutTenantInput = {
@@ -900,6 +1431,9 @@ export type CustomerUncheckedUpdateManyWithoutTenantInput = {
   whatsappOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   source?: Prisma.StringFieldUpdateOperationsInput | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dataConsentVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -910,11 +1444,17 @@ export type CustomerUncheckedUpdateManyWithoutTenantInput = {
 export type CustomerCountOutputType = {
   subjects: number
   appointments: number
+  consents: number
+  followUpActions: number
+  waitlist: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subjects?: boolean | CustomerCountOutputTypeCountSubjectsArgs
   appointments?: boolean | CustomerCountOutputTypeCountAppointmentsArgs
+  consents?: boolean | CustomerCountOutputTypeCountConsentsArgs
+  followUpActions?: boolean | CustomerCountOutputTypeCountFollowUpActionsArgs
+  waitlist?: boolean | CustomerCountOutputTypeCountWaitlistArgs
 }
 
 /**
@@ -941,6 +1481,27 @@ export type CustomerCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime
   where?: Prisma.AppointmentWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConsentRecordWhereInput
+}
+
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountFollowUpActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpActionWhereInput
+}
+
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountWaitlistArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WaitlistEntryWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -956,9 +1517,15 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   whatsappOptIn?: boolean
   source?: boolean
   deletedAt?: boolean
+  dataConsentAt?: boolean
+  dataConsentVersion?: boolean
+  followUpConsentAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   subjects?: boolean | Prisma.Customer$subjectsArgs<ExtArgs>
   appointments?: boolean | Prisma.Customer$appointmentsArgs<ExtArgs>
+  consents?: boolean | Prisma.Customer$consentsArgs<ExtArgs>
+  followUpActions?: boolean | Prisma.Customer$followUpActionsArgs<ExtArgs>
+  waitlist?: boolean | Prisma.Customer$waitlistArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -976,6 +1543,9 @@ export type CustomerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   whatsappOptIn?: boolean
   source?: boolean
   deletedAt?: boolean
+  dataConsentAt?: boolean
+  dataConsentVersion?: boolean
+  followUpConsentAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -993,6 +1563,9 @@ export type CustomerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   whatsappOptIn?: boolean
   source?: boolean
   deletedAt?: boolean
+  dataConsentAt?: boolean
+  dataConsentVersion?: boolean
+  followUpConsentAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -1010,13 +1583,19 @@ export type CustomerSelectScalar = {
   whatsappOptIn?: boolean
   source?: boolean
   deletedAt?: boolean
+  dataConsentAt?: boolean
+  dataConsentVersion?: boolean
+  followUpConsentAt?: boolean
 }
 
-export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "name" | "phone" | "email" | "documentId" | "notes" | "tags" | "whatsappOptIn" | "source" | "deletedAt", ExtArgs["result"]["customer"]>
+export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "tenantId" | "name" | "phone" | "email" | "documentId" | "notes" | "tags" | "whatsappOptIn" | "source" | "deletedAt" | "dataConsentAt" | "dataConsentVersion" | "followUpConsentAt", ExtArgs["result"]["customer"]>
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   subjects?: boolean | Prisma.Customer$subjectsArgs<ExtArgs>
   appointments?: boolean | Prisma.Customer$appointmentsArgs<ExtArgs>
+  consents?: boolean | Prisma.Customer$consentsArgs<ExtArgs>
+  followUpActions?: boolean | Prisma.Customer$followUpActionsArgs<ExtArgs>
+  waitlist?: boolean | Prisma.Customer$waitlistArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1032,6 +1611,9 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     tenant: Prisma.$TenantPayload<ExtArgs>
     subjects: Prisma.$CustomerSubjectPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    consents: Prisma.$ConsentRecordPayload<ExtArgs>[]
+    followUpActions: Prisma.$FollowUpActionPayload<ExtArgs>[]
+    waitlist: Prisma.$WaitlistEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1053,6 +1635,16 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     whatsappOptIn: boolean
     source: string
     deletedAt: Date | null
+    /**
+     * Current state of the authorizations (Ley 1581). ConsentRecord keeps the full history.
+     * Data processing to manage appointments; null = not authorized yet
+     */
+    dataConsentAt: Date | null
+    dataConsentVersion: string | null
+    /**
+     * Optional and separate: "it's time to come back" notices; null = not authorized
+     */
+    followUpConsentAt: Date | null
   }, ExtArgs["result"]["customer"]>
   composites: {}
 }
@@ -1450,6 +2042,9 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subjects<T extends Prisma.Customer$subjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$subjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerSubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Customer$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  consents<T extends Prisma.Customer$consentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$consentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUpActions<T extends Prisma.Customer$followUpActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$followUpActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waitlist<T extends Prisma.Customer$waitlistArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$waitlistArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1492,6 +2087,9 @@ export interface CustomerFieldRefs {
   readonly whatsappOptIn: Prisma.FieldRef<"Customer", 'Boolean'>
   readonly source: Prisma.FieldRef<"Customer", 'String'>
   readonly deletedAt: Prisma.FieldRef<"Customer", 'DateTime'>
+  readonly dataConsentAt: Prisma.FieldRef<"Customer", 'DateTime'>
+  readonly dataConsentVersion: Prisma.FieldRef<"Customer", 'String'>
+  readonly followUpConsentAt: Prisma.FieldRef<"Customer", 'DateTime'>
 }
     
 
@@ -1938,6 +2536,78 @@ export type Customer$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Customer.consents
+ */
+export type Customer$consentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConsentRecord
+   */
+  select?: Prisma.ConsentRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConsentRecord
+   */
+  omit?: Prisma.ConsentRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsentRecordInclude<ExtArgs> | null
+  where?: Prisma.ConsentRecordWhereInput
+  orderBy?: Prisma.ConsentRecordOrderByWithRelationInput | Prisma.ConsentRecordOrderByWithRelationInput[]
+  cursor?: Prisma.ConsentRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConsentRecordScalarFieldEnum | Prisma.ConsentRecordScalarFieldEnum[]
+}
+
+/**
+ * Customer.followUpActions
+ */
+export type Customer$followUpActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUpAction
+   */
+  select?: Prisma.FollowUpActionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUpAction
+   */
+  omit?: Prisma.FollowUpActionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpActionInclude<ExtArgs> | null
+  where?: Prisma.FollowUpActionWhereInput
+  orderBy?: Prisma.FollowUpActionOrderByWithRelationInput | Prisma.FollowUpActionOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpActionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpActionScalarFieldEnum | Prisma.FollowUpActionScalarFieldEnum[]
+}
+
+/**
+ * Customer.waitlist
+ */
+export type Customer$waitlistArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WaitlistEntry
+   */
+  select?: Prisma.WaitlistEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WaitlistEntry
+   */
+  omit?: Prisma.WaitlistEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WaitlistEntryInclude<ExtArgs> | null
+  where?: Prisma.WaitlistEntryWhereInput
+  orderBy?: Prisma.WaitlistEntryOrderByWithRelationInput | Prisma.WaitlistEntryOrderByWithRelationInput[]
+  cursor?: Prisma.WaitlistEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WaitlistEntryScalarFieldEnum | Prisma.WaitlistEntryScalarFieldEnum[]
 }
 
 /**

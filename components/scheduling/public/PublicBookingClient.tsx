@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, Check, Clock, MessageCircle } from "lucide-react";
-import { createPublicBookingAction, getPublicSlotsAction } from "@/app/actions/public-booking";
+import { ArrowLeft, BellRing, CalendarCheck, Check, Clock, MessageCircle } from "lucide-react";
+import { useNow } from "@/hooks/useNow";
+import { createPublicBookingAction, getPublicSlotsAction, joinWaitlistAction } from "@/app/actions/public-booking";
 import {
   addDays,
   formatDateKeyLong,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/time/zoned";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
 import type { ServiceOption } from "@/lib/modules/scheduling/domain/scheduling.types";
+import { BookingIdentityStep, type BookingIdentity } from "./BookingIdentityStep";
 import ui from "../scheduling.module.css";
 import styles from "./public-booking.module.css";
 
@@ -26,21 +28,22 @@ interface Props {
   brandColor: string;
   whatsappNumber: string | null;
   timeZone: string;
-  today: DateKey;
   maxAdvanceDays: number;
   publicNote: string | null;
   confirmation: "INSTANT" | "REQUEST";
   services: ServiceOption[];
   subjectLabel: string | null;
   initialServiceId: string | null;
+  acceptsWaitlist: boolean;
 }
 
-type Step = "service" | "time" | "details" | "done";
+type Step = "identity" | "service" | "time" | "details" | "done";
 
 const STEPS: { id: Exclude<Step, "done">; label: string }[] = [
+  { id: "identity", label: "Tú" },
   { id: "service", label: "Servicio" },
   { id: "time", label: "Día y hora" },
-  { id: "details", label: "Tus datos" },
+  { id: "details", label: "Confirmar" },
 ];
 
 function readableOn(hex: string): string {
@@ -55,9 +58,11 @@ function readableOn(hex: string): string {
 }
 
 export function PublicBookingClient(props: Props) {
-  const { slug, timeZone, today, services, subjectLabel } = props;
+  const { slug, timeZone, services, subjectLabel } = props;
+  const now = useNow();
+  const today = toDateKey(now, timeZone);
   const initialService = services.find((s) => s.productId === props.initialServiceId) ?? null;
-  const [step, setStep] = useState<Step>(initialService ? "time" : "service");
+  const [step, setStep] = useState<Step>("identity");
   const [serviceId, setServiceId] = useState<string | null>(initialService?.productId ?? null);
   const [variantId, setVariantId] = useState<string | null>(initialService?.variants[0]?.id ?? null);
   const [windowStart, setWindowStart] = useState<DateKey>(today);
@@ -65,9 +70,9 @@ export function PublicBookingClient(props: Props) {
   const [slotError, setSlotError] = useState<string | null>(null);
   const [day, setDay] = useState<DateKey | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [subjectName, setSubjectName] = useState("");
+  const [identity, setIdentity] = useState<BookingIdentity | null>(null);
+  const [waitDay, setWaitDay] = useState<DateKey | "">("");
+  const [waitSaved, setWaitSaved] = useState<DateKey | null>(null);
   const [notes, setNotes] = useState("");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +85,16 @@ export function PublicBookingClient(props: Props) {
   const price = variant?.price ?? service?.price ?? 0;
   const lastDay = addDays(today, props.maxAdvanceDays);
   const WINDOW = 14;
+
+  // The page stayed open past midnight: yesterday is no longer bookable
+  if (windowStart < today) {
+    setWindowStart(today);
+    setDays(null);
+    if (day && day < today) {
+      setDay(null);
+      setSlot(null);
+    }
+  }
 
   useEffect(() => {
     if (!serviceId || step !== "time") return;
@@ -105,7 +120,10 @@ export function PublicBookingClient(props: Props) {
     };
   }, [slug, serviceId, variantId, windowStart, step, lastDay]);
 
-  const daySlots = useMemo(() => days?.find((d) => d.date === day)?.slots ?? [], [days, day]);
+  const daySlots = useMemo(
+    () => (days?.find((d) => d.date === day)?.slots ?? []).filter((s) => new Date(s).getTime() > now.getTime()),
+    [days, day, now]
+  );
   const groups = useMemo(() => {
     const morning: string[] = [];
     const afternoon: string[] = [];
@@ -133,15 +151,13 @@ export function PublicBookingClient(props: Props) {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!serviceId || !slot) return;
+    if (!serviceId || !slot || !identity) return;
     setError(null);
     startTransition(async () => {
       const res = await createPublicBookingAction(slug, {
         services: [{ productId: serviceId, variantId }],
         startsAt: slot,
-        name,
-        phone,
-        subjectName: subjectLabel ? subjectName : null,
+        ...identity,
         notes,
         website,
       });
@@ -159,6 +175,17 @@ export function PublicBookingClient(props: Props) {
     });
   };
 
+  const joinWaitlist = () => {
+    if (!serviceId || !waitDay || !identity) return;
+    setError(null);
+    startTransition(async () => {
+      const res = await joinWaitlistAction(slug, { ...identity, productId: serviceId, date: waitDay, website });
+      if (res.success) setWaitSaved(waitDay);
+      else setError(res.message);
+    });
+  };
+  const fullDays = (days ?? []).filter((d) => d.slots.length === 0 && d.date <= lastDay);
+
   const brandStyle = {
     ["--sc-primary" as string]: props.brandColor,
     ["--sc-primary-hover" as string]: props.brandColor,
@@ -172,8 +199,9 @@ export function PublicBookingClient(props: Props) {
       <span className={ui.num}>
         <Clock size={14} aria-hidden="true" /> {duration} min · {formatCOP(price)}
       </span>
+      {identity?.subjectName && <span>Para {identity.subjectName}</span>}
       {slot && (
-        <span style={{ textTransform: "capitalize" }}>
+        <span className={ui.sentence}>
           <CalendarCheck size={14} aria-hidden="true" /> {formatDateKeyLong(toDateKey(new Date(slot), timeZone))},{" "}
           {formatTimeLabel(new Date(slot), timeZone)}
         </span>
@@ -182,7 +210,7 @@ export function PublicBookingClient(props: Props) {
   );
 
   return (
-    <div className={ui.root} data-theme="light" style={brandStyle}>
+    <div className={ui.root} data-theme="light" style={brandStyle} data-clarity-mask="true">
       <main className={styles.shell}>
         <header className={styles.brand}>
           {props.logoUrl ? (
@@ -214,14 +242,31 @@ export function PublicBookingClient(props: Props) {
                     <span className={styles.stepNum} aria-hidden="true">
                       {i < current ? <Check size={12} strokeWidth={3} /> : i + 1}
                     </span>
-                    {st.label}
+                    <span className={styles.stepLabel}>{st.label}</span>
                   </li>
                 );
               })}
             </ol>
           )}
+          {/* Stays mounted so going back keeps what was typed */}
+          <div hidden={step !== "identity"}>
+            <BookingIdentityStep
+              slug={slug}
+              storeName={props.storeName}
+              subjectLabel={subjectLabel}
+              onContinue={(next) => {
+                setIdentity(next);
+                setError(null);
+                setStep(serviceId ? "time" : "service");
+              }}
+            />
+          </div>
+
           {step === "service" && (
             <section className={ui.section} aria-labelledby="pb-service">
+              <button type="button" className={ui.btnGhost} style={{ alignSelf: "flex-start" }} onClick={() => setStep("identity")}>
+                <ArrowLeft size={16} aria-hidden="true" /> Tus datos
+              </button>
               <h2 id="pb-service" className={styles.stepTitle}>
                 ¿Qué servicio necesitas?
               </h2>
@@ -345,6 +390,33 @@ export function PublicBookingClient(props: Props) {
                   </div>
                 ))
               )}
+              {props.acceptsWaitlist && fullDays.length > 0 && !slot && (
+                <div className={styles.waitlist}>
+                  {waitSaved ? (
+                    <p role="status">
+                      <Check size={16} aria-hidden="true" /> Listo. Si se libera un cupo el {formatDateKeyLong(waitSaved)}, {props.storeName} te
+                      escribirá por WhatsApp.
+                    </p>
+                  ) : (
+                    <>
+                      <label className={ui.field}>
+                        <span className={ui.label}>¿El día que quieres no tiene horas libres?</span>
+                        <select className={ui.select} value={waitDay} onChange={(e) => setWaitDay(e.target.value)}>
+                          <option value="">Elige el día</option>
+                          {fullDays.map((d) => (
+                            <option key={d.date} value={d.date}>
+                              {formatDateKeyLong(d.date)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button type="button" className={ui.btn} disabled={!waitDay || isPending} onClick={joinWaitlist}>
+                        <BellRing size={16} aria-hidden="true" /> {isPending ? "Guardando…" : "Avísame si se libera un cupo"}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               {error && <p className={styles.error}>{error}</p>}
               <div className={styles.stickyAction}>
                 <button type="button" className={ui.btnPrimary} disabled={!slot} onClick={() => setStep("details")}>
@@ -361,30 +433,10 @@ export function PublicBookingClient(props: Props) {
               </button>
               {summary}
               <h2 id="pb-details" className={styles.stepTitle}>
-                Tus datos
+                Revisa tu cita
               </h2>
-              <label className={ui.field}>
-                <span className={ui.label}>Nombre</span>
-                <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="name" />
-              </label>
-              <label className={ui.field}>
-                <span className={ui.label}>Celular (WhatsApp)</span>
-                <input
-                  className={ui.input}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="300 123 4567"
-                />
-                <span className={ui.hint}>Te enviaremos la confirmación y un recordatorio.</span>
-              </label>
-              {subjectLabel && (
-                <label className={ui.field}>
-                  <span className={ui.label}>Nombre de tu {subjectLabel.toLowerCase()}</span>
-                  <input className={ui.input} value={subjectName} onChange={(e) => setSubjectName(e.target.value)} required maxLength={80} />
-                </label>
+              {identity?.receivesWhatsApp && (
+                <p className={ui.hint}>Te escribiremos al +{identity.phone} con la confirmación y un recordatorio.</p>
               )}
               <label className={ui.field}>
                 <span className={ui.label}>Comentarios (opcional)</span>
@@ -415,8 +467,8 @@ export function PublicBookingClient(props: Props) {
               <h2 className={styles.stepTitle}>{result.status === "PENDING" ? "¡Solicitud enviada!" : "¡Cita confirmada!"}</h2>
               <p className={ui.subtitle} style={{ textAlign: "center" }}>
                 {result.status === "PENDING"
-                  ? `${props.storeName} revisará tu solicitud y te confirmará por WhatsApp.`
-                  : "Te esperamos. Te recordaremos tu cita por WhatsApp."}
+                  ? `${props.storeName} revisará tu solicitud. ${identity?.receivesWhatsApp ? "Te confirmará por WhatsApp." : "Consulta la respuesta en el enlace de tu cita."}`
+                  : `Te esperamos. ${identity?.receivesWhatsApp ? "Te recordaremos tu cita por WhatsApp." : "Guarda el enlace de tu cita para consultarla."}`}
               </p>
               {summary}
               <div className={styles.doneActions}>
@@ -426,9 +478,10 @@ export function PublicBookingClient(props: Props) {
                   </a>
                 )}
                 {result.token && (
-                  <Link className={ui.btnGhost} href={`/${slug}/cita/${result.token}`}>
+                  // Full page load: analytics already running here must not see the private address
+                  <a className={ui.btnGhost} href={`/${slug}/cita/${result.token}`}>
                     Ver o cancelar mi cita
-                  </Link>
+                  </a>
                 )}
               </div>
             </section>

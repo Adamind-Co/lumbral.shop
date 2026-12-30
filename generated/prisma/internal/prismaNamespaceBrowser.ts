@@ -96,6 +96,9 @@ export const ModelName = {
   AvailabilityRule: 'AvailabilityRule',
   AvailabilityBlock: 'AvailabilityBlock',
   SchedulingSettings: 'SchedulingSettings',
+  ConsentRecord: 'ConsentRecord',
+  FollowUpAction: 'FollowUpAction',
+  WaitlistEntry: 'WaitlistEntry',
   NotificationLog: 'NotificationLog'
 } as const
 
@@ -152,6 +155,7 @@ export const TenantScalarFieldEnum = {
   allowTakeout: 'allowTakeout',
   allowDelivery: 'allowDelivery',
   allowWhatsAppOrdering: 'allowWhatsAppOrdering',
+  whatsappSession: 'whatsappSession',
   whatsappNumber: 'whatsappNumber',
   instagramUrl: 'instagramUrl',
   facebookUrl: 'facebookUrl',
@@ -750,7 +754,10 @@ export const CustomerScalarFieldEnum = {
   tags: 'tags',
   whatsappOptIn: 'whatsappOptIn',
   source: 'source',
-  deletedAt: 'deletedAt'
+  deletedAt: 'deletedAt',
+  dataConsentAt: 'dataConsentAt',
+  dataConsentVersion: 'dataConsentVersion',
+  followUpConsentAt: 'followUpConsentAt'
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -799,7 +806,8 @@ export const ServiceProfileScalarFieldEnum = {
   bufferAfterMin: 'bufferAfterMin',
   bookableOnline: 'bookableOnline',
   resourceIds: 'resourceIds',
-  variantDurationsJson: 'variantDurationsJson'
+  variantDurationsJson: 'variantDurationsJson',
+  followUpDays: 'followUpDays'
 } as const
 
 export type ServiceProfileScalarFieldEnum = (typeof ServiceProfileScalarFieldEnum)[keyof typeof ServiceProfileScalarFieldEnum]
@@ -891,10 +899,63 @@ export const SchedulingSettingsScalarFieldEnum = {
   subjectKind: 'subjectKind',
   notifyOnRequest: 'notifyOnRequest',
   notifyOnConfirm: 'notifyOnConfirm',
-  notifyOnCancel: 'notifyOnCancel'
+  notifyOnCancel: 'notifyOnCancel',
+  messageTemplates: 'messageTemplates',
+  followUpDefaultDays: 'followUpDefaultDays',
+  inactiveAfterDays: 'inactiveAfterDays',
+  reviewUrl: 'reviewUrl'
 } as const
 
 export type SchedulingSettingsScalarFieldEnum = (typeof SchedulingSettingsScalarFieldEnum)[keyof typeof SchedulingSettingsScalarFieldEnum]
+
+
+export const ConsentRecordScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  purpose: 'purpose',
+  granted: 'granted',
+  policyVersion: 'policyVersion',
+  textSnapshot: 'textSnapshot',
+  source: 'source',
+  note: 'note',
+  actorUserId: 'actorUserId'
+} as const
+
+export type ConsentRecordScalarFieldEnum = (typeof ConsentRecordScalarFieldEnum)[keyof typeof ConsentRecordScalarFieldEnum]
+
+
+export const FollowUpActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  key: 'key',
+  kind: 'kind',
+  status: 'status',
+  subjectName: 'subjectName',
+  snoozeUntil: 'snoozeUntil',
+  actorUserId: 'actorUserId'
+} as const
+
+export type FollowUpActionScalarFieldEnum = (typeof FollowUpActionScalarFieldEnum)[keyof typeof FollowUpActionScalarFieldEnum]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  subjectName: 'subjectName',
+  productId: 'productId',
+  serviceName: 'serviceName',
+  date: 'date',
+  status: 'status'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
 
 
 export const NotificationLogScalarFieldEnum = {

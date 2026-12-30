@@ -99,13 +99,12 @@ export function InventoryReferenceDrawer({
     totalAvailable <= product.minStockAlert;
 
   return (
-    <div className={styles.backdrop} onClick={onClose}>
+    <div className={styles.backdrop}>
       <aside
         className={styles.drawer}
         role="dialog"
         aria-modal="true"
         aria-label={`Detalle de inventario: ${product.name}`}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.header}>
           <div className={styles.headerIdentity}>
@@ -243,7 +242,7 @@ export function InventoryReferenceDrawer({
                                 )}
                               </div>
                             ) : (
-                              <span style={{ color: "#94a3b8" }}>Sin lote</span>
+                              <span style={{ color: "#64748b" }}>Sin lote</span>
                             )}
                           </td>
                           <td style={{ fontWeight: 700 }}>{b.qtyAvailable}</td>
@@ -291,9 +290,9 @@ export function InventoryReferenceDrawer({
             </div>
           </div>
 
-          {/* Historial de esta referencia */}
+          {/* Historial de este producto */}
           <div className={styles.section}>
-            <h3 className={styles.sectionTitle}>Últimos movimientos de esta referencia</h3>
+            <h3 className={styles.sectionTitle}>Últimos movimientos de este producto</h3>
             <div className={styles.tableBox}>
               {productMovements.length === 0 ? (
                 <div className={styles.emptyInline}>

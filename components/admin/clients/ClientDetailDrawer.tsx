@@ -51,6 +51,7 @@ import {
 } from "@/app/actions/platform-admin-accounts";
 import { toast } from "sonner";
 import { TenantModulesCard } from "./TenantModulesCard";
+import { TenantWhatsAppCard } from "./TenantWhatsAppCard";
 import { TenantRolesCard } from "./TenantRolesCard";
 import styles from "./ClientDetailDrawer.module.css";
 
@@ -247,8 +248,8 @@ export function ClientDetailDrawer({
   };
 
   return (
-    <div className={styles.drawerOverlay} onClick={onClose}>
-      <div className={styles.drawerPanel} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.drawerOverlay}>
+      <div className={styles.drawerPanel}>
         {/* Header */}
         <div className={styles.drawerHeader}>
           <div className={styles.topRow}>
@@ -442,6 +443,7 @@ export function ClientDetailDrawer({
               </div>
 
               <TenantModulesCard key={tenant.id} tenantId={tenant.id} />
+              <TenantWhatsAppCard key={`whatsapp-${tenant.id}`} tenantId={tenant.id} />
 
               {tenant.slug !== "luma-platform" && (
                 <div className={styles.dangerBox}>

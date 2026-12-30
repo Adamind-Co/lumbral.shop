@@ -232,13 +232,12 @@ export function InventorySettingsDrawer({
   };
 
   return (
-    <div className={modalStyles.backdrop} onClick={onClose}>
+    <div className={modalStyles.backdrop}>
       <div
         className={modalStyles.modal}
         role="dialog"
         aria-modal="true"
         aria-label="Configurar inventario"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className={modalStyles.header}>
           <div>

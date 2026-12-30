@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Contacto y Ubicación — Configuraciones | Luma",
+  title: "Contacto y Ubicación — Configuraciones | Lumbral",
 };
 
 export default async function TiendaConfigContactoPage() {

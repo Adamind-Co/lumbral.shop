@@ -23,6 +23,7 @@ import type {
 import { SchedulingShell } from "../SchedulingShell";
 import ui from "../scheduling.module.css";
 import styles from "./settings.module.css";
+import { firstTemplateError, MessageTemplatesEditor } from "./MessageTemplatesEditor";
 import { WeeklyHoursEditor } from "./WeeklyHoursEditor";
 
 export interface AgendaSettingsProps {
@@ -38,6 +39,10 @@ export interface AgendaSettingsProps {
   publicUrl: string;
   whatsappEnabled: boolean;
   storeWhatsapp: string | null;
+  storeName: string;
+  storeAddress: string | null;
+  /** The store keeps files of what it serves (pets) */
+  hasSubject: boolean;
 }
 
 type Tab = "booking" | "hours" | "team" | "services" | "blocks" | "reminders";
@@ -524,7 +529,7 @@ function BlocksSection({ blocks, resources, timeZone, today }: AgendaSettingsPro
             {blocks.map((b) => (
               <div key={b.id} className={styles.blockRow}>
                 <div className={ui.listMain}>
-                  <span className={ui.listTitle} style={{ textTransform: "capitalize" }}>
+                  <span className={`${ui.listTitle} ${ui.sentence}`}>
                     {describe(b)}
                   </span>
                   <span className={ui.listMeta}>
@@ -728,7 +733,18 @@ function ResourceEditor({ resource, onDone }: { resource: ResourceSummary | null
 
 // ─── Reminders ───────────────────────────────────────────────────────────────
 
-function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }: AgendaSettingsProps & DirtyProps) {
+function RemindersSection({
+  settings,
+  whatsappEnabled,
+  storeWhatsapp,
+  storeName,
+  storeAddress,
+  hasSubject,
+  publicUrl,
+  timeZone,
+  today,
+  onDirty,
+}: AgendaSettingsProps & DirtyProps) {
   const { draft, set, dirty, discard, commit } = useDraft(
     {
       notifyOnRequest: settings.notifyOnRequest,
@@ -738,6 +754,7 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
       digest: settings.businessDigest,
       hour: settings.reminderHour,
       digestPhone: settings.digestPhone ?? "",
+      messageTemplates: settings.messageTemplates,
     },
     onDirty
   );
@@ -771,7 +788,8 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
           <span>
             Cuando confirmas su cita
             <span className={ui.hint} style={{ display: "block" }}>
-              También al reservar, si las citas en línea se confirman solas.
+              Recibe el mensaje y, enseguida, un evento para añadir la cita a su calendario. También al reservar, si las
+              citas en línea se confirman solas.
             </span>
           </span>
         </label>
@@ -783,8 +801,8 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
 
       <div className={ui.card}>
         <div>
-          <h2 className={ui.cardTitle}>Recordatorios diarios</h2>
-          <p className={ui.subtitle}>Se envían una vez al día, a la hora que elijas (hora de Colombia).</p>
+          <h2 className={ui.cardTitle}>Recordatorios</h2>
+          <p className={ui.subtitle}>Cada cliente recibe uno solo por cita, siempre entre las 7:00 a. m. y las 9:00 p. m.</p>
         </div>
         <div className={ui.row}>
           <label className={ui.field}>
@@ -794,8 +812,8 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
               value={draft.customerReminder}
               onChange={(e) => set("customerReminder", e.target.value as typeof draft.customerReminder)}
             >
-              <option value="DAY_BEFORE">El día anterior a su cita</option>
-              <option value="SAME_DAY">El mismo día de la cita</option>
+              <option value="DAY_BEFORE">24 horas antes de su cita</option>
+              <option value="SAME_DAY">2 horas antes de su cita</option>
               <option value="NONE">No enviar</option>
             </select>
           </label>
@@ -811,7 +829,7 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
         </div>
         <div className={ui.row}>
           <label className={ui.field}>
-            <span className={ui.label}>Hora de envío</span>
+            <span className={ui.label}>Hora del resumen</span>
             <select className={ui.select} value={draft.hour} onChange={(e) => set("hour", Number(e.target.value))}>
               {Array.from({ length: 17 }, (_, i) => i + 5).map((h) => (
                 <option key={h} value={h}>
@@ -831,14 +849,34 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
             />
           </label>
         </div>
-        <p className={ui.hint}>Solo reciben mensajes los clientes que aceptaron WhatsApp en su ficha.</p>
+        <p className={ui.hint}>
+          {draft.customerReminder === "DAY_BEFORE" &&
+            "Si reserva con menos de 24 horas de anticipación, se le recuerda 2 horas antes. "}
+          Solo reciben mensajes los clientes que aceptaron WhatsApp en su ficha.
+        </p>
       </div>
+
+      <MessageTemplatesEditor
+        value={draft.messageTemplates}
+        onChange={(templates) => set("messageTemplates", templates)}
+        storeName={storeName}
+        storeAddress={storeAddress}
+        hasSubject={hasSubject}
+        sampleManageUrl={settings.bookingMode === "PUBLIC" ? publicUrl.replace(/\/agendar$/, "/cita/a1b2c3") : null}
+        timeZone={timeZone}
+        today={today}
+      />
 
       <SaveBar
         dirty={dirty}
         pending={isPending}
         onDiscard={discard}
-        onSave={() =>
+        onSave={() => {
+          const templateProblem = firstTemplateError(draft.messageTemplates);
+          if (templateProblem) {
+            toast.error(templateProblem);
+            return;
+          }
           save(
             () =>
               saveSchedulingSettingsAction({
@@ -849,11 +887,12 @@ function RemindersSection({ settings, whatsappEnabled, storeWhatsapp, onDirty }:
                 businessDigest: draft.digest,
                 reminderHour: draft.hour,
                 digestPhone: draft.digestPhone.trim() || null,
+                messageTemplates: draft.messageTemplates,
               }),
             "Cambios guardados",
             commit
-          )
-        }
+          );
+        }}
       />
     </div>
   );

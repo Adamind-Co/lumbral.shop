@@ -71,7 +71,7 @@ export async function createMasterProductAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `Producto "${product.name}" creado en tu maestro (${product.internalCode}).`,
+      message: `Producto "${product.name}" creado (${product.internalCode}).`,
       product,
     };
   } catch (error) {
@@ -172,14 +172,14 @@ export async function publishProductToCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `"${product.name}" montado en tu catálogo.`,
+      message: `"${product.name}" publicado en tu tienda.`,
       product,
     };
   } catch (error) {
     console.error("publishProductToCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudo montar el producto al catálogo."),
+      message: formatActionError(error, "No se pudo publicar el producto."),
     };
   }
 }
@@ -190,7 +190,7 @@ export async function publishBatchToCatalogAction(
   const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(items) || items.length === 0) {
-    return { success: false, message: "Selecciona al menos un producto del maestro." };
+    return { success: false, message: "Selecciona al menos un producto." };
   }
 
   try {
@@ -198,14 +198,14 @@ export async function publishBatchToCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug);
     return {
       success: true,
-      message: `${published.length} ${published.length === 1 ? "producto montado" : "productos montados"} en tu catálogo.`,
+      message: `${published.length} ${published.length === 1 ? "producto publicado" : "productos publicados"} en tu tienda.`,
       count: published.length,
     };
   } catch (error) {
     console.error("publishBatchToCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudieron montar los productos al catálogo."),
+      message: formatActionError(error, "No se pudieron publicar los productos."),
     };
   }
 }
@@ -217,7 +217,7 @@ export async function unpublishProductFromCatalogAction(
   const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim() || !catalogId?.trim()) {
-    return { success: false, message: "Datos inválidos para desmontar del catálogo." };
+    return { success: false, message: "Datos inválidos para quitar el producto." };
   }
 
   try {
@@ -229,13 +229,13 @@ export async function unpublishProductFromCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: "Producto desmontado del catálogo (sigue en tu maestro).",
+      message: "Producto quitado de tu tienda. Sigue guardado en Productos.",
     };
   } catch (error) {
     console.error("unpublishProductFromCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudo desmontar del catálogo."),
+      message: formatActionError(error, "No se pudo quitar el producto de tu tienda."),
     };
   }
 }
@@ -254,14 +254,14 @@ export async function unpublishBatchFromCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto desmontado" : "productos desmontados"} del catálogo.`,
+      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto quitado" : "productos quitados"} de tu tienda.`,
       count: res.deletedCount,
     };
   } catch (error) {
     console.error("unpublishBatchFromCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudieron desmontar los productos."),
+      message: formatActionError(error, "No se pudieron quitar los productos."),
     };
   }
 }

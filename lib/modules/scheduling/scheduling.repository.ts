@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { withTenant } from "@/lib/db/rls";
 import { SchedulingDomainError } from "./domain/appointment.rules";
+import { parseMessageTemplates } from "./domain/message-templates";
 import type { Prisma } from "../../../generated/prisma/client";
 import {
   ACTIVE_STATUSES,
@@ -33,7 +34,7 @@ const APPOINTMENT_SELECT = {
   customerNotes: true,
   internalNotes: true,
   totalPrice: true,
-  customer: { select: { id: true, name: true, phone: true } },
+  customer: { select: { id: true, name: true, phone: true, whatsappOptIn: true } },
   subject: { select: { id: true, name: true, kind: true } },
   items: {
     select: { name: true, durationMin: true, unitPrice: true, quantity: true, productId: true },
@@ -78,6 +79,7 @@ function toSettings(row: Record<string, unknown> | null): SchedulingSettingsData
     notifyOnRequest: pick("notifyOnRequest"),
     notifyOnConfirm: pick("notifyOnConfirm"),
     notifyOnCancel: pick("notifyOnCancel"),
+    messageTemplates: parseMessageTemplates(row.messageTemplates),
   };
 }
 
@@ -95,6 +97,8 @@ export interface CreateAppointmentRow {
   createdByUserId: string | null;
   items: { productId: string | null; variantId: string | null; name: string; durationMin: number; unitPrice: number }[];
 }
+
+export type RegisterCustomer = (tx: Tx) => Promise<{ customerId: string; subjectId: string | null }>;
 
 export const schedulingRepository = {
   // ─── Settings ──────────────────────────────────────────────────────────────
@@ -186,6 +190,8 @@ export const schedulingRepository = {
             slug: true,
             businessCategory: true,
             whatsappNumber: true,
+            address: true,
+            city: true,
             landingConfig: { select: { templateId: true } },
           },
         }),
@@ -435,6 +441,17 @@ export const schedulingRepository = {
     return tx ? run(tx) : withTenant(tenantId, run);
   },
 
+  /** Registers the customer and books in one transaction: if the slot is taken, neither is saved. */
+  async createAppointmentWithCustomer(
+    tenantId: string,
+    data: Omit<CreateAppointmentRow, "customerId" | "subjectId">,
+    register: RegisterCustomer
+  ): Promise<AppointmentView> {
+    return withTenant(tenantId, async (tx) =>
+      schedulingRepository.createAppointment(tenantId, { ...data, ...(await register(tx)) }, tx)
+    );
+  },
+
   async updateAppointment(
     tenantId: string,
     id: string,
@@ -474,6 +491,29 @@ export const schedulingRepository = {
       tx.appointment.findFirst({ where: { tenantId, publicToken: token }, select: APPOINTMENT_SELECT })
     );
     return row ? toAppointmentView(row) : null;
+  },
+
+  async getCancelledAt(tenantId: string, id: string): Promise<Date | null> {
+    const row = await withTenant(tenantId, (tx) =>
+      tx.appointment.findFirst({ where: { id, tenantId }, select: { cancelledAt: true } })
+    );
+    return row?.cancelledAt ?? null;
+  },
+
+  /** The customer was already told about a cancellation made at `since`. */
+  async wasCancellationAnnounced(tenantId: string, id: string, since: Date): Promise<boolean> {
+    const count = await withTenant(tenantId, (tx) =>
+      tx.notificationLog.count({
+        where: {
+          tenantId,
+          appointmentId: id,
+          kind: "APPOINTMENT_CANCELLED",
+          status: { in: ["PENDING", "SENT"] },
+          createdAt: { gte: since },
+        },
+      })
+    );
+    return count > 0;
   },
 
   async getAppointmentStatus(tenantId: string, id: string): Promise<AppointmentStatus | null> {

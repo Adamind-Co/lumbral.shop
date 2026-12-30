@@ -7,7 +7,8 @@ import { normalizeWhatsAppPhone } from "@/lib/storefront/core/whatsapp-message";
 import { resolveTimeZone } from "@/lib/time/zoned";
 import { maskPhone, WhatsAppSendError, type WhatsAppGateway } from "@/lib/modules/whatsapp/gateway";
 import { whatsappGatewayFromEnv } from "@/lib/modules/whatsapp/factory";
-import { buildAppointmentEventMessage, buildConfirmedCalendarEvent, EVENT_RULES, type AppointmentEvent } from "./domain/messages";
+import { buildConfirmedCalendarEvent, EVENT_RULES, type AppointmentEvent } from "./domain/messages";
+import { renderAppointmentMessage, type AppointmentMessageData } from "./domain/message-templates";
 import { schedulingRepository } from "./scheduling.repository";
 
 export type NotifyResult = "sent" | "skipped" | "failed";
@@ -21,10 +22,10 @@ export async function notifyAppointmentEvent(
   tenantId: string,
   appointmentId: string,
   event: AppointmentEvent,
-  gateway: WhatsAppGateway | null = whatsappGatewayFromEnv()
+  /** Tests only; by default the gateway uses the store's own session */
+  gatewayOverride?: WhatsAppGateway | null
 ): Promise<NotifyResult> {
   try {
-    if (!gateway) return "skipped";
     const rule = EVENT_RULES[event];
     const [rows, settings] = await Promise.all([
       accessRepository.findAccessRows(tenantId, null),
@@ -45,16 +46,20 @@ export async function notifyAppointmentEvent(
           customer: { select: { name: true, phone: true, whatsappOptIn: true, deletedAt: true } },
           subject: { select: { name: true } },
           items: { select: { name: true }, orderBy: { id: "asc" } },
-          tenant: { select: { name: true, slug: true, timezone: true, address: true, city: true } },
+          tenant: { select: { name: true, slug: true, timezone: true, address: true, city: true, whatsappSession: true } },
         },
       })
     );
     // The status may have changed again before this ran (e.g. confirmed then cancelled)
     if (!appt || appt.status !== rule.status) return "skipped";
     if (!appt.customer.whatsappOptIn || appt.customer.deletedAt) return "skipped";
-    if (event !== "CANCELLED" && appt.startsAt.getTime() < Date.now()) return "skipped";
+    // Nothing to announce about an appointment that already happened
+    if (appt.startsAt.getTime() < Date.now()) return "skipped";
     const phone = normalizeWhatsAppPhone(appt.customer.phone);
     if (!phone) return "skipped";
+
+    const gateway = gatewayOverride === undefined ? whatsappGatewayFromEnv(appt.tenant.whatsappSession) : gatewayOverride;
+    if (!gateway) return "skipped";
 
     // One message per event and state change; a later re-confirmation sends again
     const dedupeKey = `${event.toLowerCase()}:${appointmentId}:${appt.updatedAt.getTime()}`;
@@ -68,34 +73,24 @@ export async function notifyAppointmentEvent(
     });
     if (!claimed) return "skipped";
 
-    const base = {
+    const data: AppointmentMessageData = {
       storeName: appt.tenant.name,
+      storeAddress: [appt.tenant.address, appt.tenant.city].filter(Boolean).join(", ") || null,
       timeZone: resolveTimeZone(appt.tenant.timezone),
       customerName: appt.customer.name,
       subjectName: appt.subject?.name ?? null,
       services: appt.items.map((i) => i.name),
       startsAt: appt.startsAt,
+      isPending: appt.status === "PENDING",
       manageUrl: settings.bookingMode === "PUBLIC" ? `${buildCatalogFullUrl(appt.tenant.slug)}/cita/${appt.publicToken}` : null,
     };
-    const text = buildAppointmentEventMessage({ event, ...base });
-    const address = [appt.tenant.address, appt.tenant.city].filter(Boolean).join(", ") || null;
+    const text = renderAppointmentMessage(event, settings.messageTemplates, data);
 
     try {
-      // Confirmations go as a WhatsApp calendar event; plain text if the provider refuses it
-      let sentAsEvent = false;
-      if (event === "CONFIRMED" && gateway.sendEvent) {
-        try {
-          await gateway.sendEvent(phone, buildConfirmedCalendarEvent({ ...base, endsAt: appt.endsAt, address }));
-          sentAsEvent = true;
-        } catch (error) {
-          console.warn(`[whatsapp] evento de calendario falló, se envía texto: ${(error as Error).message}`);
-        }
-      }
-      if (!sentAsEvent) await gateway.sendText(phone, text);
+      await gateway.sendText(phone, text);
       await withTenant(tenantId, (tx) =>
         tx.notificationLog.update({ where: { dedupeKey }, data: { status: "SENT", sentAt: new Date() } })
       );
-      return "sent";
     } catch (error) {
       const retryable = error instanceof WhatsAppSendError ? error.retryable : true;
       await withTenant(tenantId, (tx) =>
@@ -107,6 +102,17 @@ export async function notifyAppointmentEvent(
       console.error(`[whatsapp] ${event} → ${maskPhone(phone)} falló: ${(error as Error).message}`);
       return "failed";
     }
+
+    // After the confirmation text, a calendar event the customer can add as a reminder.
+    // It is an extra: if the provider refuses it, the customer already has the confirmation.
+    if (event === "CONFIRMED" && gateway.sendEvent) {
+      try {
+        await gateway.sendEvent(phone, buildConfirmedCalendarEvent({ ...data, endsAt: appt.endsAt }));
+      } catch (error) {
+        console.warn(`[whatsapp] evento de calendario → ${maskPhone(phone)} falló: ${(error as Error).message}`);
+      }
+    }
+    return "sent";
   } catch (error) {
     console.error(`[whatsapp] ${event} ${appointmentId}:`, error);
     return "failed";

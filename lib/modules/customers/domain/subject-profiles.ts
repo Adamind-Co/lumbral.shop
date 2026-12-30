@@ -63,6 +63,8 @@ export const PET_PROFILE: SubjectProfile = {
     },
     { key: "weightKg", label: "Peso (kg)", type: "number", min: 0, max: 150 },
     { key: "birthDate", label: "Nacimiento", type: "date" },
+    { key: "nextVaccineDate", label: "Próxima vacuna", type: "date" },
+    { key: "nextDewormingDate", label: "Próxima desparasitación", type: "date" },
     { key: "coat", label: "Pelaje", type: "text", maxLength: 60, placeholder: "Ej. Largo, rizado" },
     { key: "allergies", label: "Alergias o cuidados", type: "textarea", maxLength: 300 },
     { key: "behavior", label: "Comportamiento", type: "textarea", maxLength: 300, placeholder: "Ej. Nervioso con el secador" },
@@ -82,6 +84,18 @@ export function subjectProfileFor(businessCategory: string | null | undefined): 
   const key = businessCategory.trim().toUpperCase();
   if (key in PROFILES_BY_CATEGORY) return PROFILES_BY_CATEGORY[key];
   return key.includes("PET") || key.includes("MASCOT") || key.includes("VET") ? PET_PROFILE : null;
+}
+
+/** Date fields the follow-up panel warns about. */
+const CARE_DATE_KEYS = ["nextVaccineDate", "nextDewormingDate"];
+
+export function careDates(kind: string, attributes: unknown): { label: string; date: string }[] {
+  const profile = subjectProfileByKind(kind);
+  if (!profile || !attributes || typeof attributes !== "object") return [];
+  return profile.fields
+    .filter((f) => CARE_DATE_KEYS.includes(f.key))
+    .map((f) => ({ label: f.label, date: String((attributes as Record<string, unknown>)[f.key] ?? "") }))
+    .filter((c) => /^\d{4}-\d{2}-\d{2}$/.test(c.date));
 }
 
 export function subjectProfileByKind(kind: string): SubjectProfile | null {

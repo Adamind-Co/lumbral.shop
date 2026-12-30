@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Nuevo Producto — Catálogo | Luma",
+  title: "Nuevo Producto — Catálogo | Lumbral",
 };
 
 export default async function DashboardNewProductPage() {

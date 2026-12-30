@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Diseño de Tienda — Luma",
+  title: "Diseño de Tienda — Lumbral",
 };
 
 function resolveInitialTab(rawTab?: string): EditorTab {

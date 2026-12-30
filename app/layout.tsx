@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { UmamiScripts } from "@/components/analytics/umami-scripts";
+import { ClarityAnalytics } from "@/components/analytics/clarity";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { getEnv } from "@/lib/config/env";
 import "./globals.css";
 
 const inter = Inter({
@@ -127,6 +130,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { analytics } = getEnv();
   return (
     <html
       lang="es"
@@ -137,6 +141,8 @@ export default function RootLayout({
       <body>
         {children}
         <UmamiScripts />
+        {analytics.clarityEnabled && analytics.clarityProjectId && <ClarityAnalytics projectId={analytics.clarityProjectId} />}
+        {analytics.gtmEnabled && <GoogleTagManager homeIds={analytics.gtmHomeIds} storeIds={analytics.gtmStoreIds} />}
       </body>
     </html>
   );

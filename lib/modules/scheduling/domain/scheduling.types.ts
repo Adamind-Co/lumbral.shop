@@ -1,3 +1,5 @@
+import type { MessageTemplates } from "./message-templates";
+
 export const APPOINTMENT_STATUSES = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 
@@ -32,6 +34,7 @@ export interface SchedulingSettingsData {
   notifyOnRequest: boolean;
   notifyOnConfirm: boolean;
   notifyOnCancel: boolean;
+  messageTemplates: MessageTemplates;
 }
 
 export const DEFAULT_SCHEDULING_SETTINGS: SchedulingSettingsData = {
@@ -48,6 +51,7 @@ export const DEFAULT_SCHEDULING_SETTINGS: SchedulingSettingsData = {
   notifyOnRequest: true,
   notifyOnConfirm: true,
   notifyOnCancel: false,
+  messageTemplates: {},
 };
 
 /** Weekly window in local wall-clock time. */
@@ -117,7 +121,7 @@ export interface AppointmentView {
   status: AppointmentStatus;
   source: AppointmentSource;
   resourceId: string;
-  customer: { id: string; name: string; phone: string };
+  customer: { id: string; name: string; phone: string; whatsappOptIn: boolean };
   subject: { id: string; name: string; kind: string } | null;
   items: { name: string; durationMin: number; unitPrice: number; quantity: number; productId: string | null }[];
   customerNotes: string | null;

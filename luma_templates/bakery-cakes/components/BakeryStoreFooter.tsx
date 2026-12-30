@@ -117,6 +117,7 @@ export function BakeryStoreFooter({
             )}
 
             <BakeryHoursDisclosure
+              tenant={tenant}
               groupedHours={groupedHours}
               statusSummary={statusSummary}
             />
