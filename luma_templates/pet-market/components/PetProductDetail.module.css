@@ -629,6 +629,35 @@
   color: var(--pt-ink-2, #415249);
 }
 
+.bookingLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--pt-accent, #1f6b45);
+  color: var(--pt-accent-fg, #ffffff);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: filter 140ms ease-out, transform 80ms ease-out;
+}
+
+.bookingLink:hover {
+  filter: brightness(1.06);
+}
+
+.bookingLink:active {
+  transform: scale(0.97);
+}
+
+.bookingLink:focus-visible {
+  outline: 2px solid var(--pt-accent, #1f6b45);
+  outline-offset: 2px;
+}
+
 .whatsappSecondaryBtn {
   min-height: 46px;
   padding: 0 18px;

@@ -26,6 +26,7 @@ import { petPaletteToCssVars } from "../utils/palettes";
 import { PetCartDrawer } from "./PetCartDrawer";
 import { PetProductCard } from "./PetProductCard";
 import { PetStoreFooter } from "./PetStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./PetProductDetail.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -36,6 +37,7 @@ export function PetProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const router = useRouter();
   const config = resolvePetParams(
     landing.themeConfig.templateParams,
@@ -480,7 +482,22 @@ export function PetProductDetail({
               </div>
             )}
 
-            {isService && item.isAvailable && (
+            {isService && item.isAvailable && tenant.onlineBookingUrl && (
+              <div className={styles.slotBox}>
+                <p className={styles.slotTitle}>Reserva tu hora en línea</p>
+                <p className={styles.slotNote}>
+                  Elige el día y la hora que te queden bien entre los horarios libres de {tenant.name}.
+                </p>
+                <a
+                  className={styles.bookingLink}
+                  href={`${tenant.onlineBookingUrl}?servicio=${encodeURIComponent(item.id)}`}
+                >
+                  Ver horarios disponibles
+                </a>
+              </div>
+            )}
+
+            {isService && item.isAvailable && !tenant.onlineBookingUrl && (
               <fieldset className={styles.slotBox}>
                 <legend className={styles.slotTitle}>¿Cuándo te queda bien? (opcional)</legend>
                 <div className={styles.slotFields}>
@@ -644,7 +661,7 @@ export function PetProductDetail({
         setCart={setCart}
         brandColor={config.palette.accent}
         buttonTextColor={config.palette.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

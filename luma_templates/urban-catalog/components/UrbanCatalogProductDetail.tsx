@@ -29,6 +29,7 @@ import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { LumaSocialDock } from "../../shared/LumaSocialDock";
 import { UrbanCartDrawer } from "./UrbanCartDrawer";
 import { UrbanStoreFooter } from "./UrbanStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./UrbanCatalogProductDetail.module.css";
 
 /**
@@ -43,6 +44,7 @@ export function UrbanCatalogProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const router = useRouter();
   const primaryColor = "#111111";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
@@ -804,7 +806,7 @@ export function UrbanCatalogProductDetail({
         cart={cart}
         setCart={setCart}
         brandColor={primaryColor}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={tenant.allowWhatsAppOrdering}

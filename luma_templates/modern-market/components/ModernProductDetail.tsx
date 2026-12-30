@@ -21,6 +21,7 @@ import { modernMarketCssVars, resolveModernMarketParams } from "../utils/config"
 import { ModernCartDrawer } from "./ModernCartDrawer";
 import { ModernProductCard } from "./ModernProductCard";
 import { ModernStoreFooter } from "./ModernStoreFooter";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./ModernProductDetail.module.css";
 
 export function ModernProductDetail({
@@ -29,6 +30,7 @@ export function ModernProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const config = resolveModernMarketParams(
     landing.themeConfig.templateParams,
     landing.themeConfig,
@@ -348,7 +350,7 @@ export function ModernProductDetail({
         setCart={setCart}
         brandColor={config.accentColor}
         buttonTextColor={config.accentForeground}
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

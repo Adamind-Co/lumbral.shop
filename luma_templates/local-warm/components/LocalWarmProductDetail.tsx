@@ -26,6 +26,7 @@ import { LumaBrandMark } from "../../shared/LumaBrandMark";
 import { LumaStoreFooter } from "../../shared/LumaStoreFooter";
 import { LumaSocialDock } from "../../shared/LumaSocialDock";
 import { CartDrawer } from "@/components/public/CartDrawer";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./LocalWarmProductDetail.module.css";
 
 function getRecIcon(type: ProductRecommendationType) {
@@ -53,6 +54,7 @@ export function LocalWarmProductDetail({
   item,
   relatedItems,
 }: LumaProductDetailProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const primaryColor = landing.themeConfig.primaryColor || tenant.brandColor || "#0D9488";
   const motionLevel = landing.themeConfig.motionLevel ?? "subtle";
 
@@ -226,7 +228,7 @@ export function LocalWarmProductDetail({
           <div className={styles.infoCol}>
             <div className={styles.statusPillRow}>
               <span className={styles.storeStatus}>
-                {tenant.isStoreOpen ? "● Disponible hoy" : "● Pedido programado"}
+                {isStoreOpen ? "● Disponible hoy" : "● Pedido programado"}
               </span>
               <button
                 type="button"
@@ -494,7 +496,7 @@ export function LocalWarmProductDetail({
         setCart={setCart}
         brandColor={primaryColor}
         buttonTextColor="#FFFFFF"
-        isStoreOpen={tenant.isStoreOpen}
+        isStoreOpen={isStoreOpen}
         allowTakeout={tenant.allowTakeout}
         allowDelivery={tenant.allowDelivery}
         allowWhatsAppOrdering={true}

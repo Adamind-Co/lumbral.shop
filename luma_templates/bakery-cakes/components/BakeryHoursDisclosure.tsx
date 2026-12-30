@@ -3,17 +3,21 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { BakeryStoreStatusSummary } from "../utils/bakery-mapping";
+import { useStoreStatus, type StoreHours } from "../../shared/useStoreStatus";
 import styles from "./BakeryCatalogTemplate.module.css";
 
 interface BakeryHoursDisclosureProps {
+  tenant: StoreHours;
   groupedHours: string[];
   statusSummary: BakeryStoreStatusSummary;
 }
 
 export function BakeryHoursDisclosure({
+  tenant,
   groupedHours,
-  statusSummary,
+  statusSummary: initialStatus,
 }: BakeryHoursDisclosureProps) {
+  const statusSummary = useStoreStatus(tenant, initialStatus);
   const [expanded, setExpanded] = useState(false);
 
   return (

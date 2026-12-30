@@ -19,6 +19,8 @@
     "admin:manage": "tsx -r dotenv/config scripts/manage-superadmin.ts",
     "ops:bootstrap": "tsx -r dotenv/config scripts/bootstrap-prod.ts",
     "ops:check-env": "tsx -r dotenv/config scripts/check-prod-env.ts",
+    "worker:reminders": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local workers/reminders/run.ts",
+    "worker:reminders:build": "node workers/reminders/build.mjs",
     "postinstall": "prisma generate"
   },
   "prisma": {
@@ -27,6 +29,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1181.0",
     "@gsap/react": "^2.1.2",
+    "@microsoft/clarity": "^1.0.2",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "@radix-ui/react-avatar": "^1.2.6",

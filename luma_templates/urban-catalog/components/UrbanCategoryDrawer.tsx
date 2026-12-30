@@ -19,6 +19,7 @@ import {
 import type { LumaCatalogCategory, LumaTenantContext } from "../../contracts";
 import { formatBusinessHoursList } from "../utils/formatHours";
 import { UrbanHoursDisclosure } from "./UrbanHoursDisclosure";
+import { useIsStoreOpen } from "../../shared/useStoreStatus";
 import styles from "./UrbanCatalogTemplate.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -46,6 +47,7 @@ export function UrbanCategoryDrawer({
   motionLevel = "subtle",
   isPreview = false,
 }: UrbanCategoryDrawerProps) {
+  const isStoreOpen = useIsStoreOpen(tenant);
   const [open, setOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [expandedCatIds, setExpandedCatIds] = useState<Record<string, boolean>>({});
@@ -226,10 +228,10 @@ export function UrbanCategoryDrawer({
                   <span
                     className={styles.drawerStatusDot}
                     style={{
-                      background: tenant.isStoreOpen ? "#16A34A" : "#64748B",
+                      background: isStoreOpen ? "#16A34A" : "#64748B",
                     }}
                   >
-                    {tenant.isStoreOpen ? "Abierto" : "Cerrado"}
+                    {isStoreOpen ? "Abierto" : "Cerrado"}
                   </span>
                 </div>
                 <button

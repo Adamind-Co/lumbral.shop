@@ -43,7 +43,7 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
         // User cancelled or Web Share unavailable; fallback to WhatsApp
       }
     }
-    const waText = encodeURIComponent(`Mira nuestra página y catálogo en Luma: ${url}`);
+    const waText = encodeURIComponent(`Mira nuestra tienda: ${url}`);
     window.open(`https://wa.me/?text=${waText}`, "_blank");
   };
 
@@ -86,12 +86,11 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
         display: "flex",
         flexDirection: "column",
         gap: "14px",
-        marginTop: "12px",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#64748B" }}>
             Tu enlace público
           </div>
           <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#0F172A", marginTop: "2px", wordBreak: "break-all" }}>
@@ -108,8 +107,8 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
             gap: "6px",
             padding: "8px 12px",
             borderRadius: "10px",
-            background: "#EFF6FF",
-            color: "#1D4ED8",
+            background: "#EEF2FF",
+            color: "#4338CA",
             fontSize: "0.8125rem",
             fontWeight: 600,
             textDecoration: "none",
@@ -170,6 +169,8 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
         <button
           type="button"
           onClick={handleToggleQr}
+          aria-label="Código QR"
+          aria-expanded={showQr}
           style={{
             display: "flex",
             alignItems: "center",
@@ -178,16 +179,16 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
             minHeight: "44px",
             padding: "10px 8px",
             borderRadius: "10px",
-            border: showQr ? "1px solid #2563EB" : "1px solid #E2E8F0",
-            background: showQr ? "#EFF6FF" : "#F8FAFC",
-            color: showQr ? "#1D4ED8" : "#0F172A",
+            border: showQr ? "1px solid #4F46E5" : "1px solid #E2E8F0",
+            background: showQr ? "#EEF2FF" : "#F8FAFC",
+            color: showQr ? "#4338CA" : "#0F172A",
             fontSize: "0.8125rem",
             fontWeight: 600,
             cursor: "pointer",
           }}
         >
           <QrCode size={16} />
-          Código QR
+          QR
         </button>
       </div>
 
@@ -234,7 +235,7 @@ export function SharePageCard({ slug, businessName }: SharePageCardProps) {
               gap: "6px",
               padding: "9px 14px",
               borderRadius: "10px",
-              background: "#0F172A",
+              background: "#4F46E5",
               color: "#FFFFFF",
               border: "none",
               fontSize: "0.8125rem",

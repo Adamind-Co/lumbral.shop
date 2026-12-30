@@ -7,6 +7,7 @@ import { isSuperAdmin } from "@/lib/admin-auth";
 import { getCachedDashboardTenant } from "@/lib/tenant-guard";
 import { isTenantSubscriptionLockedOut } from "@/lib/storefront/storefront-data";
 import { getFallbackPlanLimits, getPlanLimits, type PlanKey, type PlanRecord } from "@/lib/types";
+import { getAccessContext } from "@/lib/access/server";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileDashboardNav } from "@/components/layout/MobileDashboardNav";
 import { DashboardCreditsFooter } from "@/components/layout/DashboardCreditsFooter";
@@ -52,9 +53,10 @@ export default async function DashboardLayout({
     !isSuperAdmin(session) &&
     (!tenant.isActive || isTenantSubscriptionLockedOut(tenant));
   const isStoreActive = !isLockedOut && tenant.isActive;
+  const access = await getAccessContext(session);
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-clarity-mask="true">
       {/* Desktop Sidebar (hidden on mobile via CSS) */}
       <div className={styles.sidebarSlot}>
         <Sidebar
@@ -62,6 +64,7 @@ export default async function DashboardLayout({
           restaurantSlug={tenant.slug}
           logoUrl={tenant.logoUrl ?? null}
           isStoreActive={isStoreActive}
+          access={access}
         />
       </div>
 
@@ -111,7 +114,7 @@ export default async function DashboardLayout({
 
       {/* Mobile bottom navigation (hidden on desktop via CSS) */}
       <div className={styles.mobileNav}>
-        <MobileDashboardNav plan={planKey} limits={limits} />
+        <MobileDashboardNav plan={planKey} limits={limits} access={access} />
       </div>
 
       {/* Sonner toast notifications */}
@@ -121,9 +124,9 @@ export default async function DashboardLayout({
           style: {
             fontFamily: "var(--font-display)",
             fontSize: "0.875rem",
-            border: "1.5px solid #DBEAFE",
+            border: "1.5px solid #E0E7FF",
             borderRadius: "12px",
-            boxShadow: "0 4px 20px rgba(30,58,138,0.14)",
+            boxShadow: "0 4px 20px rgba(79, 70, 229,0.14)",
           },
         }}
         richColors

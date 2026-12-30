@@ -26,17 +26,24 @@ interface Props {
 
 const CATEGORY_LABELS: Record<string, string> = {
   GENERAL: "General",
-  TECHNICAL: "Soporte Técnico",
-  BILLING: "Facturación & Pagos",
-  FEATURE_REQUEST: "Solicitud de Función",
-  ONBOARDING: "Configuración & Ayuda",
+  TECHNICAL: "Algo no funciona",
+  BILLING: "Pagos y suscripción",
+  FEATURE_REQUEST: "Sugerencia",
+  ONBOARDING: "Ayuda para configurar",
+};
+
+const PRIORITY_LABELS: Record<string, string> = {
+  LOW: "Baja",
+  MEDIUM: "Media",
+  HIGH: "Alta",
+  URGENT: "Urgente",
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  OPEN: "Abierto (En espera)",
-  IN_PROGRESS: "En Atención",
-  RESOLVED: "Resuelto",
-  CLOSED: "Cerrado",
+  OPEN: "Recibida",
+  IN_PROGRESS: "En revisión",
+  RESOLVED: "Resuelta",
+  CLOSED: "Cerrada",
 };
 
 export function SupportTicketsClient({ initialTickets, restaurantName }: Props) {
@@ -56,7 +63,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
-      toast.error("Por favor completa el título y la descripción del ticket");
+      toast.error("Por favor completa el asunto y la descripción");
       return;
     }
 
@@ -78,7 +85,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
       setCategory("TECHNICAL");
       setPriority("MEDIUM");
     } else {
-      toast.error(res.message || "Error al enviar el ticket");
+      toast.error(res.message || "No se pudo enviar la solicitud. Inténtalo otra vez.");
     }
   };
 
@@ -87,9 +94,9 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
       {/* Header Card */}
       <div className={styles.headerCard}>
         <div className={styles.headerTitleGroup}>
-          <h2 className={styles.title}>Centro de Soporte & Reporte de Novedades</h2>
+          <h2 className={styles.title}>Tus solicitudes</h2>
           <p className={styles.subtitle}>
-            Canal directo para resolver dudas técnicas, consultar sobre tu facturación o reportar incidencias de {restaurantName}.
+            Escríbenos una duda o un problema de {restaurantName} y te respondemos aquí.
           </p>
         </div>
 
@@ -100,7 +107,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
             icon={isCreating ? <X size={14} /> : <Plus size={14} />}
             onClick={() => setIsCreating(!isCreating)}
           >
-            {isCreating ? "Cancelar" : "Nuevo Ticket / Novedad"}
+            {isCreating ? "Cancelar" : "Nueva solicitud"}
           </Button>
         </div>
       </div>
@@ -108,14 +115,14 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
       {/* Ticket Creation Form */}
       {isCreating && (
         <form onSubmit={handleSubmit} className={styles.formCard}>
-          <h3 className={styles.formTitle}>Registrar Solicitud o Incidencia</h3>
+          <h3 className={styles.formTitle}>¿En qué te ayudamos?</h3>
 
           <div className={styles.formGroup}>
-            <label className={styles.label}>Título del Caso o Novedad</label>
-            <input
+            <label htmlFor="support-title" className={styles.label}>Asunto</label>
+            <input id="support-title"
               type="text"
               className={styles.input}
-              placeholder="Ej: Duda con catálogo o pedidos por WhatsApp / Solicitud de factura"
+              placeholder="Ej. No me llegan los pedidos por WhatsApp"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -124,41 +131,41 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
 
           <div className={styles.formGrid}>
             <div className={styles.formGroup}>
-              <label className={styles.label}>Categoría</label>
-              <select
+              <label htmlFor="support-topic" className={styles.label}>Tema</label>
+              <select id="support-topic"
                 className={styles.select}
                 value={category}
                 onChange={(e) => setCategory(e.target.value as any)}
               >
-                <option value="TECHNICAL">Soporte Técnico / Catálogo / WhatsApp</option>
-                <option value="BILLING">Facturación / Suscripción / Pagos</option>
-                <option value="FEATURE_REQUEST">Solicitud de Nueva Función</option>
-                <option value="ONBOARDING">Configuración Inicial / Ayuda</option>
-                <option value="GENERAL">Consulta General</option>
+                <option value="TECHNICAL">Algo no funciona</option>
+                <option value="BILLING">Pagos y suscripción</option>
+                <option value="FEATURE_REQUEST">Sugerir una mejora</option>
+                <option value="ONBOARDING">Ayuda para configurar mi tienda</option>
+                <option value="GENERAL">Otra pregunta</option>
               </select>
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Urgencia Operativa</label>
-              <select
+              <label htmlFor="support-priority" className={styles.label}>¿Qué tan urgente es?</label>
+              <select id="support-priority"
                 className={styles.select}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
               >
-                <option value="LOW">Baja — Consulta general sin impacto operativo</option>
-                <option value="MEDIUM">Media — Requiere atención en el transcurso del día</option>
-                <option value="HIGH">Alta — Afecta la recepción de pedidos</option>
-                <option value="URGENT">Urgente — Catálogo caído / Bloqueo crítico</option>
+                <option value="LOW">Baja: puede esperar</option>
+                <option value="MEDIUM">Media: durante el día</option>
+                <option value="HIGH">Alta: afecta mis pedidos</option>
+                <option value="URGENT">Urgente: mi tienda no funciona</option>
               </select>
             </div>
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.label}>Descripción Detallada</label>
-            <textarea
+            <label htmlFor="support-detail" className={styles.label}>Cuéntanos qué pasó</label>
+            <textarea id="support-detail"
               className={styles.textarea}
               rows={4}
-              placeholder="Describe lo ocurrido con el mayor detalle posible (dispositivo, qué intentabas hacer, mensaje de error)..."
+              placeholder="Qué intentabas hacer, qué viste en pantalla y desde qué dispositivo."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
@@ -182,7 +189,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
               icon={<Send size={13} />}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Enviando..." : "Enviar a Soporte"}
+              {isSubmitting ? "Enviando..." : "Enviar solicitud"}
             </Button>
           </div>
         </form>
@@ -192,9 +199,9 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
       {tickets.length === 0 ? (
         <div className={styles.emptyCard}>
           <LifeBuoy size={32} color="#94A3B8" />
-          <h4 className={styles.emptyTitle}>No tienes tickets o novedades registradas</h4>
+          <h4 className={styles.emptyTitle}>Aún no has enviado solicitudes</h4>
           <p className={styles.emptyText}>
-            Si presentas cualquier novedad con tu catálogo, productos, WhatsApp o suscripción, crea un ticket con el botón superior para que nuestro equipo lo revise de inmediato.
+            Si algo no funciona o tienes una duda, escríbenos y verás la respuesta en esta página.
           </p>
           <Button
             size="sm"
@@ -202,7 +209,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
             icon={<Plus size={14} />}
             onClick={() => setIsCreating(true)}
           >
-            Registrar Primer Ticket
+            Enviar mi primera solicitud
           </Button>
         </div>
       ) : (
@@ -213,8 +220,8 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
                 <div className={styles.ticketTitleGroup}>
                   <h4 className={styles.ticketTitle}>{t.title}</h4>
                   <div className={styles.ticketMeta}>
-                    <span>Radicado el {formatDateTime(t.createdAt)}</span>
-                    {t.authorName && <span>• Por: {t.authorName}</span>}
+                    <span>Enviada el {formatDateTime(t.createdAt)}</span>
+                    {t.authorName && <span>· {t.authorName}</span>}
                   </div>
                 </div>
 
@@ -223,7 +230,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
                     {CATEGORY_LABELS[t.category] || t.category}
                   </span>
                   <span className={`${styles.badge} ${styles[`badge--${t.priority}`]}`}>
-                    {t.priority}
+                    {PRIORITY_LABELS[t.priority] || t.priority}
                   </span>
                   <span className={`${styles.badge} ${styles[`badge--${t.status}`]}`}>
                     {STATUS_LABELS[t.status] || t.status}
@@ -236,7 +243,7 @@ export function SupportTicketsClient({ initialTickets, restaurantName }: Props) 
               {t.notes && (
                 <div className={styles.adminNoteBox}>
                   <span className={styles.adminNoteHeader}>
-                    <ShieldCheck size={12} /> Respuesta del Equipo de Soporte Lumbral:
+                    <ShieldCheck size={12} /> Respuesta de Lumbral
                   </span>
                   <span>{t.notes}</span>
                 </div>

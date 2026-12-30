@@ -25,6 +25,8 @@ export const tenantRepository = {
       tx.tenant.findUnique({
         where: { slug },
         include: TENANT_INCLUDE,
+        // Internal: storefront pages never need the WAHA session name
+        omit: { whatsappSession: true },
       })
     );
   },

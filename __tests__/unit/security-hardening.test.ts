@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
+vi.mock("@/lib/repositories/access.repository", () => ({
+  accessRepository: {
+    findAccessRows: vi.fn().mockResolvedValue({ overrides: [], role: null }),
+  },
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
@@ -148,6 +154,11 @@ describe("Security Hardening Regression Suite", () => {
       expect(await uploadImageAction(fd, "../tenant-b")).toHaveProperty("error");
       expect(await uploadImageAction(fd, "random-folder")).toHaveProperty("error");
       expect(await uploadImageAction(fd, "payment-methods")).toHaveProperty("error");
+
+      // "share" (link preview image) is allowed: it gets past the folder check to image validation
+      expect(await uploadImageAction(fd, "share")).toEqual({
+        error: "El archivo no es una imagen válida o está dañado.",
+      });
 
       const svgFd = new FormData();
       svgFd.set("file", new File(["<svg/>"], "xss.svg", { type: "image/svg+xml" }));

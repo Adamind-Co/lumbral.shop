@@ -3,7 +3,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 20px;
 }
 
 /* ── Page Header ────────────────────────────────────────────── */
@@ -28,9 +28,9 @@
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: #EFF6FF;
-  color: #1D4ED8;
-  border: 1.5px solid #BFDBFE;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border: 1.5px solid var(--primary-200);
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
@@ -40,14 +40,14 @@
 }
 
 .publicMenuButton:hover {
-  background: #DBEAFE;
-  color: #1E40AF;
-  border-color: #93C5FD;
+  background: var(--primary-100);
+  color: var(--primary-800);
+  border-color: var(--primary-300);
 }
 
 .title {
-  font-family: 'Inter', sans-serif;
-  font-size: 28px;
+  font-family: var(--font-family);
+  font-size: 24px;
   font-weight: 700;
   color: #0F172A;
   letter-spacing: -0.02em;
@@ -64,7 +64,7 @@
 .subpageContent {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 20px;
 }
 
 /* ── Card ─────────────────────────────────────────────────── */
@@ -78,7 +78,7 @@
 .cardTitle {
   font-size: 16px;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   color: #0F172A;
   margin-bottom: 16px;
 }
@@ -109,12 +109,12 @@
 
 .slugUrl {
   padding: 12px 16px;
-  background: #EFF6FF;
-  border: 1px solid #DBEAFE;
+  background: var(--primary-50);
+  border: 1px solid var(--primary-100);
   border-radius: 6px;
   font-size: 14px;
 }
-.slugUrl code { color: #1D4ED8; }
+.slugUrl code { color: var(--primary-700); }
 .slugUrl strong { color: #172554; }
 
 .slugHint {
@@ -154,12 +154,12 @@
 }
 
 .planCard--featured {
-  border-color: #2563EB;
+  border-color: var(--primary-600);
 }
 
 .planCard--active {
-  border-color: #2563EB;
-  background: #EFF6FF;
+  border-color: var(--primary-600);
+  background: var(--primary-50);
 }
 
 .activeBadge {
@@ -168,38 +168,36 @@
   right: 16px;
   font-size: 10px;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0.05em;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #2563EB;
+  background: var(--primary-600);
   color: #FFFFFF;
-  text-transform: uppercase;
 }
 
 .popularTag {
   display: inline-block;
   font-size: 10px;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0.05em;
   padding: 2px 6px;
   border-radius: 4px;
   background: #0F766E;
   color: #FFFFFF;
-  text-transform: uppercase;
   width: fit-content;
 }
 
 .planName {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 18px;
   font-weight: 600;
   color: #0F172A;
 }
 
 .planPrice {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 24px;
   font-weight: 700;
   color: #0F172A;
@@ -224,10 +222,4 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-}
-.planFeatures li::before {
-  content: '✓';
-  color: #2563EB;
-  font-weight: 600;
-  flex-shrink: 0;
 }

@@ -5,12 +5,14 @@ import { supportTicketRepository } from "@/lib/repositories/support-ticket.repos
 import { SupportTicketsClient } from "@/components/dashboard/settings/SupportTicketsClient";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Soporte y Ayuda | Luma",
+  title: "Soporte y ayuda | Lumbral",
 };
 
 export default async function DashboardSoportePage() {
+  await requirePagePermission("support.use");
   const session = await getSession();
   if (!session) redirect("/login");
 
@@ -24,7 +26,7 @@ export default async function DashboardSoportePage() {
       <div className={styles.header}>
         <div className={styles.headerTop}>
           <div>
-            <h1 className={styles.title}>Soporte y Ayuda</h1>
+            <h1 className={styles.title}>Soporte y ayuda</h1>
             <p className={styles.subtitle}>
               ¿Necesitas ayuda con tu tienda? Envíanos un mensaje y revisa el estado de tus solicitudes.
             </p>

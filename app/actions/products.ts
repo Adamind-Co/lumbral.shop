@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { revalidateMenuCache } from "@/lib/cache";
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { sanitizeSafeUrl } from "@/lib/storefront/core/landing-schema";
 import { productService } from "@/lib/modules/products/application/product.service";
 import {
@@ -55,7 +55,7 @@ function formatActionError(error: unknown, fallback: string): string {
 export async function createMasterProductAction(
   input: CreateMasterProductInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -71,7 +71,7 @@ export async function createMasterProductAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `Producto "${product.name}" creado en tu maestro (${product.internalCode}).`,
+      message: `Producto "${product.name}" creado (${product.internalCode}).`,
       product,
     };
   } catch (error) {
@@ -87,7 +87,7 @@ export async function updateMasterProductAction(
   productId: string,
   input: UpdateMasterProductInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim()) return { success: false, message: "Producto inválido." };
 
@@ -125,7 +125,7 @@ export async function toggleArchiveProductAction(
   productId: string,
   nextStatus: ProductStatus
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim()) return { success: false, message: "Producto inválido." };
 
@@ -157,7 +157,7 @@ export async function publishProductToCatalogAction(
   productId: string,
   input: PublishToCatalogInput
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim() || !input.categoryId?.trim()) {
     return { success: false, message: "Selecciona un producto y una categoría válida." };
@@ -172,14 +172,14 @@ export async function publishProductToCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `"${product.name}" montado en tu catálogo.`,
+      message: `"${product.name}" publicado en tu tienda.`,
       product,
     };
   } catch (error) {
     console.error("publishProductToCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudo montar el producto al catálogo."),
+      message: formatActionError(error, "No se pudo publicar el producto."),
     };
   }
 }
@@ -187,10 +187,10 @@ export async function publishProductToCatalogAction(
 export async function publishBatchToCatalogAction(
   items: Array<{ productId: string; input: PublishToCatalogInput }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(items) || items.length === 0) {
-    return { success: false, message: "Selecciona al menos un producto del maestro." };
+    return { success: false, message: "Selecciona al menos un producto." };
   }
 
   try {
@@ -198,14 +198,14 @@ export async function publishBatchToCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug);
     return {
       success: true,
-      message: `${published.length} ${published.length === 1 ? "producto montado" : "productos montados"} en tu catálogo.`,
+      message: `${published.length} ${published.length === 1 ? "producto publicado" : "productos publicados"} en tu tienda.`,
       count: published.length,
     };
   } catch (error) {
     console.error("publishBatchToCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudieron montar los productos al catálogo."),
+      message: formatActionError(error, "No se pudieron publicar los productos."),
     };
   }
 }
@@ -214,10 +214,10 @@ export async function unpublishProductFromCatalogAction(
   productId: string,
   catalogId: string
 ): Promise<ProductActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!productId?.trim() || !catalogId?.trim()) {
-    return { success: false, message: "Datos inválidos para desmontar del catálogo." };
+    return { success: false, message: "Datos inválidos para quitar el producto." };
   }
 
   try {
@@ -229,13 +229,13 @@ export async function unpublishProductFromCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: "Producto desmontado del catálogo (sigue en tu maestro).",
+      message: "Producto quitado de tu tienda. Sigue guardado en Productos.",
     };
   } catch (error) {
     console.error("unpublishProductFromCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudo desmontar del catálogo."),
+      message: formatActionError(error, "No se pudo quitar el producto de tu tienda."),
     };
   }
 }
@@ -243,7 +243,7 @@ export async function unpublishProductFromCatalogAction(
 export async function unpublishBatchFromCatalogAction(
   links: Array<{ productId: string; catalogId: string }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(links) || links.length === 0) {
     return { success: true, message: "Sin cambios pendientes.", count: 0 };
@@ -254,14 +254,14 @@ export async function unpublishBatchFromCatalogAction(
     revalidateProductViews(guard.session.tenantId, guard.tenant.slug, { skipProductsPage: true });
     return {
       success: true,
-      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto desmontado" : "productos desmontados"} del catálogo.`,
+      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto quitado" : "productos quitados"} de tu tienda.`,
       count: res.deletedCount,
     };
   } catch (error) {
     console.error("unpublishBatchFromCatalogAction error:", error);
     return {
       success: false,
-      message: formatActionError(error, "No se pudieron desmontar los productos."),
+      message: formatActionError(error, "No se pudieron quitar los productos."),
     };
   }
 }
@@ -269,7 +269,7 @@ export async function unpublishBatchFromCatalogAction(
 export async function setStatusBatchProductsAction(
   updates: Array<{ productId: string; status: ProductStatus }>
 ): Promise<{ success: boolean; message: string; count?: number }> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("products.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(updates) || updates.length === 0) {
     return { success: true, message: "Sin cambios pendientes.", count: 0 };

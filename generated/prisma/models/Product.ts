@@ -412,6 +412,8 @@ export type ProductWhereInput = {
   variants?: Prisma.ProductVariantListRelationFilter
   catalogItems?: Prisma.CatalogItemListRelationFilter
   optionGroups?: Prisma.ProductOptionGroupListRelationFilter
+  serviceProfile?: Prisma.XOR<Prisma.ServiceProfileNullableScalarRelationFilter, Prisma.ServiceProfileWhereInput> | null
+  appointmentItems?: Prisma.AppointmentItemListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -446,6 +448,8 @@ export type ProductOrderByWithRelationInput = {
   variants?: Prisma.ProductVariantOrderByRelationAggregateInput
   catalogItems?: Prisma.CatalogItemOrderByRelationAggregateInput
   optionGroups?: Prisma.ProductOptionGroupOrderByRelationAggregateInput
+  serviceProfile?: Prisma.ServiceProfileOrderByWithRelationInput
+  appointmentItems?: Prisma.AppointmentItemOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -484,6 +488,8 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   variants?: Prisma.ProductVariantListRelationFilter
   catalogItems?: Prisma.CatalogItemListRelationFilter
   optionGroups?: Prisma.ProductOptionGroupListRelationFilter
+  serviceProfile?: Prisma.XOR<Prisma.ServiceProfileNullableScalarRelationFilter, Prisma.ServiceProfileWhereInput> | null
+  appointmentItems?: Prisma.AppointmentItemListRelationFilter
 }, "id" | "tenantId_internalCode">
 
 export type ProductOrderByWithAggregationInput = {
@@ -585,6 +591,8 @@ export type ProductCreateInput = {
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -618,6 +626,8 @@ export type ProductUncheckedCreateInput = {
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -651,6 +661,8 @@ export type ProductUpdateInput = {
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -684,6 +696,8 @@ export type ProductUncheckedUpdateInput = {
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -901,6 +915,11 @@ export type ProductScalarRelationFilter = {
   isNot?: Prisma.ProductWhereInput
 }
 
+export type ProductNullableScalarRelationFilter = {
+  is?: Prisma.ProductWhereInput | null
+  isNot?: Prisma.ProductWhereInput | null
+}
+
 export type ProductCreateNestedManyWithoutTenantInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutTenantInput, Prisma.ProductUncheckedCreateWithoutTenantInput> | Prisma.ProductCreateWithoutTenantInput[] | Prisma.ProductUncheckedCreateWithoutTenantInput[]
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutTenantInput | Prisma.ProductCreateOrConnectWithoutTenantInput[]
@@ -1001,6 +1020,36 @@ export type ProductUpdateOneRequiredWithoutOptionGroupsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutOptionGroupsInput, Prisma.ProductUpdateWithoutOptionGroupsInput>, Prisma.ProductUncheckedUpdateWithoutOptionGroupsInput>
 }
 
+export type ProductCreateNestedOneWithoutServiceProfileInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutServiceProfileInput, Prisma.ProductUncheckedCreateWithoutServiceProfileInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutServiceProfileInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutServiceProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutServiceProfileInput, Prisma.ProductUncheckedCreateWithoutServiceProfileInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutServiceProfileInput
+  upsert?: Prisma.ProductUpsertWithoutServiceProfileInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutServiceProfileInput, Prisma.ProductUpdateWithoutServiceProfileInput>, Prisma.ProductUncheckedUpdateWithoutServiceProfileInput>
+}
+
+export type ProductCreateNestedOneWithoutAppointmentItemsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutAppointmentItemsInput, Prisma.ProductUncheckedCreateWithoutAppointmentItemsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutAppointmentItemsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneWithoutAppointmentItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutAppointmentItemsInput, Prisma.ProductUncheckedCreateWithoutAppointmentItemsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutAppointmentItemsInput
+  upsert?: Prisma.ProductUpsertWithoutAppointmentItemsInput
+  disconnect?: Prisma.ProductWhereInput | boolean
+  delete?: Prisma.ProductWhereInput | boolean
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutAppointmentItemsInput, Prisma.ProductUpdateWithoutAppointmentItemsInput>, Prisma.ProductUncheckedUpdateWithoutAppointmentItemsInput>
+}
+
 export type ProductCreateWithoutTenantInput = {
   id?: string
   createdAt?: Date | string
@@ -1031,6 +1080,8 @@ export type ProductCreateWithoutTenantInput = {
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutTenantInput = {
@@ -1063,6 +1114,8 @@ export type ProductUncheckedCreateWithoutTenantInput = {
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutTenantInput = {
@@ -1154,6 +1207,8 @@ export type ProductCreateWithoutVariantsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutProductsInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutVariantsInput = {
@@ -1186,6 +1241,8 @@ export type ProductUncheckedCreateWithoutVariantsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutVariantsInput = {
@@ -1234,6 +1291,8 @@ export type ProductUpdateWithoutVariantsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutProductsNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutVariantsInput = {
@@ -1266,6 +1325,8 @@ export type ProductUncheckedUpdateWithoutVariantsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutCatalogItemsInput = {
@@ -1298,6 +1359,8 @@ export type ProductCreateWithoutCatalogItemsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutProductsInput
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCatalogItemsInput = {
@@ -1330,6 +1393,8 @@ export type ProductUncheckedCreateWithoutCatalogItemsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCatalogItemsInput = {
@@ -1378,6 +1443,8 @@ export type ProductUpdateWithoutCatalogItemsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutProductsNestedInput
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCatalogItemsInput = {
@@ -1410,6 +1477,8 @@ export type ProductUncheckedUpdateWithoutCatalogItemsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutOptionGroupsInput = {
@@ -1442,6 +1511,8 @@ export type ProductCreateWithoutOptionGroupsInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutProductsInput
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutOptionGroupsInput = {
@@ -1474,6 +1545,8 @@ export type ProductUncheckedCreateWithoutOptionGroupsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutOptionGroupsInput = {
@@ -1522,6 +1595,8 @@ export type ProductUpdateWithoutOptionGroupsInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutProductsNestedInput
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutOptionGroupsInput = {
@@ -1554,6 +1629,312 @@ export type ProductUncheckedUpdateWithoutOptionGroupsInput = {
   detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutServiceProfileInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  internalCode: string
+  barcode?: string | null
+  name: string
+  shortDescription?: string | null
+  description?: string | null
+  brand?: string | null
+  productType?: string
+  unitOfMeasure?: string
+  trackInventory?: boolean
+  trackLots?: boolean
+  unitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  deletedAt?: Date | string | null
+  stockOnHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Date | string | null
+  imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  tenant: Prisma.TenantCreateNestedOneWithoutProductsInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
+  optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutServiceProfileInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  internalCode: string
+  barcode?: string | null
+  name: string
+  shortDescription?: string | null
+  description?: string | null
+  brand?: string | null
+  productType?: string
+  unitOfMeasure?: string
+  trackInventory?: boolean
+  trackLots?: boolean
+  unitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  deletedAt?: Date | string | null
+  stockOnHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Date | string | null
+  imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
+  optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutServiceProfileInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutServiceProfileInput, Prisma.ProductUncheckedCreateWithoutServiceProfileInput>
+}
+
+export type ProductUpsertWithoutServiceProfileInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutServiceProfileInput, Prisma.ProductUncheckedUpdateWithoutServiceProfileInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutServiceProfileInput, Prisma.ProductUncheckedCreateWithoutServiceProfileInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutServiceProfileInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutServiceProfileInput, Prisma.ProductUncheckedUpdateWithoutServiceProfileInput>
+}
+
+export type ProductUpdateWithoutServiceProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  internalCode?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
+  unitOfMeasure?: Prisma.StringFieldUpdateOperationsInput | string
+  trackInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trackLots?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stockOnHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutProductsNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
+  optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutServiceProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  internalCode?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
+  unitOfMeasure?: Prisma.StringFieldUpdateOperationsInput | string
+  trackInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trackLots?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stockOnHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
+  optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutAppointmentItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  internalCode: string
+  barcode?: string | null
+  name: string
+  shortDescription?: string | null
+  description?: string | null
+  brand?: string | null
+  productType?: string
+  unitOfMeasure?: string
+  trackInventory?: boolean
+  trackLots?: boolean
+  unitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  deletedAt?: Date | string | null
+  stockOnHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Date | string | null
+  imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  tenant: Prisma.TenantCreateNestedOneWithoutProductsInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
+  catalogItems?: Prisma.CatalogItemCreateNestedManyWithoutProductInput
+  optionGroups?: Prisma.ProductOptionGroupCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileCreateNestedOneWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutAppointmentItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenantId: string
+  internalCode: string
+  barcode?: string | null
+  name: string
+  shortDescription?: string | null
+  description?: string | null
+  brand?: string | null
+  productType?: string
+  unitOfMeasure?: string
+  trackInventory?: boolean
+  trackLots?: boolean
+  unitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  deletedAt?: Date | string | null
+  stockOnHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Date | string | null
+  imageUrl?: string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
+  catalogItems?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutProductInput
+  optionGroups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutProductInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedCreateNestedOneWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutAppointmentItemsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutAppointmentItemsInput, Prisma.ProductUncheckedCreateWithoutAppointmentItemsInput>
+}
+
+export type ProductUpsertWithoutAppointmentItemsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutAppointmentItemsInput, Prisma.ProductUncheckedUpdateWithoutAppointmentItemsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutAppointmentItemsInput, Prisma.ProductUncheckedCreateWithoutAppointmentItemsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutAppointmentItemsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutAppointmentItemsInput, Prisma.ProductUncheckedUpdateWithoutAppointmentItemsInput>
+}
+
+export type ProductUpdateWithoutAppointmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  internalCode?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
+  unitOfMeasure?: Prisma.StringFieldUpdateOperationsInput | string
+  trackInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trackLots?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stockOnHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutProductsNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
+  catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
+  optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutAppointmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  internalCode?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productType?: Prisma.StringFieldUpdateOperationsInput | string
+  unitOfMeasure?: Prisma.StringFieldUpdateOperationsInput | string
+  trackInventory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trackLots?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taxRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minStockAlert?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stockOnHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockReserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockAvailable?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  stockSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagesJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  detailsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
+  catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
+  optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
 }
 
 export type ProductCreateManyTenantInput = {
@@ -1615,6 +1996,8 @@ export type ProductUpdateWithoutTenantInput = {
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutTenantInput = {
@@ -1647,6 +2030,8 @@ export type ProductUncheckedUpdateWithoutTenantInput = {
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   catalogItems?: Prisma.CatalogItemUncheckedUpdateManyWithoutProductNestedInput
   optionGroups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutProductNestedInput
+  serviceProfile?: Prisma.ServiceProfileUncheckedUpdateOneWithoutProductNestedInput
+  appointmentItems?: Prisma.AppointmentItemUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutTenantInput = {
@@ -1687,12 +2072,14 @@ export type ProductCountOutputType = {
   variants: number
   catalogItems: number
   optionGroups: number
+  appointmentItems: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   variants?: boolean | ProductCountOutputTypeCountVariantsArgs
   catalogItems?: boolean | ProductCountOutputTypeCountCatalogItemsArgs
   optionGroups?: boolean | ProductCountOutputTypeCountOptionGroupsArgs
+  appointmentItems?: boolean | ProductCountOutputTypeCountAppointmentItemsArgs
 }
 
 /**
@@ -1724,6 +2111,13 @@ export type ProductCountOutputTypeCountCatalogItemsArgs<ExtArgs extends runtime.
  */
 export type ProductCountOutputTypeCountOptionGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProductOptionGroupWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountAppointmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentItemWhereInput
 }
 
 
@@ -1759,6 +2153,8 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   variants?: boolean | Prisma.Product$variantsArgs<ExtArgs>
   catalogItems?: boolean | Prisma.Product$catalogItemsArgs<ExtArgs>
   optionGroups?: boolean | Prisma.Product$optionGroupsArgs<ExtArgs>
+  serviceProfile?: boolean | Prisma.Product$serviceProfileArgs<ExtArgs>
+  appointmentItems?: boolean | Prisma.Product$appointmentItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1860,6 +2256,8 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   variants?: boolean | Prisma.Product$variantsArgs<ExtArgs>
   catalogItems?: boolean | Prisma.Product$catalogItemsArgs<ExtArgs>
   optionGroups?: boolean | Prisma.Product$optionGroupsArgs<ExtArgs>
+  serviceProfile?: boolean | Prisma.Product$serviceProfileArgs<ExtArgs>
+  appointmentItems?: boolean | Prisma.Product$appointmentItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1876,6 +2274,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     variants: Prisma.$ProductVariantPayload<ExtArgs>[]
     catalogItems: Prisma.$CatalogItemPayload<ExtArgs>[]
     optionGroups: Prisma.$ProductOptionGroupPayload<ExtArgs>[]
+    serviceProfile: Prisma.$ServiceProfilePayload<ExtArgs> | null
+    appointmentItems: Prisma.$AppointmentItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2303,6 +2703,8 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   variants<T extends Prisma.Product$variantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$variantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   catalogItems<T extends Prisma.Product$catalogItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$catalogItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CatalogItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   optionGroups<T extends Prisma.Product$optionGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$optionGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOptionGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serviceProfile<T extends Prisma.Product$serviceProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$serviceProfileArgs<ExtArgs>>): Prisma.Prisma__ServiceProfileClient<runtime.Types.Result.GetResult<Prisma.$ServiceProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  appointmentItems<T extends Prisma.Product$appointmentItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$appointmentItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2829,6 +3231,49 @@ export type Product$optionGroupsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ProductOptionGroupScalarFieldEnum | Prisma.ProductOptionGroupScalarFieldEnum[]
+}
+
+/**
+ * Product.serviceProfile
+ */
+export type Product$serviceProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceProfile
+   */
+  select?: Prisma.ServiceProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceProfile
+   */
+  omit?: Prisma.ServiceProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceProfileInclude<ExtArgs> | null
+  where?: Prisma.ServiceProfileWhereInput
+}
+
+/**
+ * Product.appointmentItems
+ */
+export type Product$appointmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppointmentItem
+   */
+  select?: Prisma.AppointmentItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppointmentItem
+   */
+  omit?: Prisma.AppointmentItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentItemInclude<ExtArgs> | null
+  where?: Prisma.AppointmentItemWhereInput
+  orderBy?: Prisma.AppointmentItemOrderByWithRelationInput | Prisma.AppointmentItemOrderByWithRelationInput[]
+  cursor?: Prisma.AppointmentItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppointmentItemScalarFieldEnum | Prisma.AppointmentItemScalarFieldEnum[]
 }
 
 /**

@@ -18,12 +18,12 @@ const SETTINGS_TABS = [
   },
   {
     href: "/dashboard/tienda/configuraciones/contacto",
-    label: "Contacto",
+    label: "Contacto y ubicación",
     icon: Phone,
   },
   {
     href: "/dashboard/tienda/configuraciones/enlace",
-    label: "Enlace",
+    label: "Enlace y redes",
     icon: Globe,
   },
   {
@@ -33,7 +33,7 @@ const SETTINGS_TABS = [
   },
   {
     href: "/dashboard/tienda/configuraciones/pagos",
-    label: "Pagos",
+    label: "Medios de pago",
     icon: Wallet,
   },
 ];

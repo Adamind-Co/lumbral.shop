@@ -24,6 +24,7 @@ const getCachedPrismaUserSession = (userId: string) =>
             isBlocked: true,
             tenantId: true,
             role: true,
+            tenantRoleId: true,
             tenant: {
               select: {
                 id: true,
@@ -61,6 +62,7 @@ const getCachedPrismaUserSession = (userId: string) =>
         email: prismaUser.email,
         emailVerified: Boolean(prismaUser.emailVerified),
         tenantId: prismaUser.tenantId ?? "",
+        tenantRoleId: prismaUser.tenantRoleId ?? null,
         role: normalizedRole as SessionPayload["role"],
         plan: planKey as SessionPayload["plan"],
         planId,

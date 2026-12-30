@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import {
+  getCachedOnlineBookingEnabled,
   getCachedPublicLanding,
   getCachedPublicMenu,
   getCachedTenantBySlug,
@@ -103,6 +104,10 @@ export function isTenantSubscriptionLockedOut(tenant: {
   return Boolean(calc.isLockedOut);
 }
 
+function withBookingUrl(context: LumaTenantContext, enabled: boolean): LumaTenantContext {
+  return enabled ? { ...context, onlineBookingUrl: `/${context.slug}/agendar` } : context;
+}
+
 export type StorefrontLookupResult =
   | { status: "active"; data: StorefrontPageData }
   | { status: "paused"; storeName: string }
@@ -138,14 +143,15 @@ export const getStorefrontLookup = cache(
       return { status: "paused", storeName: tenant.name };
     }
 
-    const [menu, landing] = await Promise.all([
+    const [menu, landing, bookingEnabled] = await Promise.all([
       getCachedPublicMenu(tenant.id),
       getCachedPublicLanding(tenant.id),
+      getCachedOnlineBookingEnabled(tenant.id),
     ]);
 
     const fullCategories = buildCatalogCategoriesFromMenu(menu);
     const categories = projectLightCategories(fullCategories);
-    const tenantContext = buildLumaTenantContext(tenant);
+    const tenantContext = withBookingUrl(buildLumaTenantContext(tenant), bookingEnabled);
     const resolvedLanding = await resolveStorefrontLanding(tenant, landing);
 
     return {
@@ -182,9 +188,10 @@ export const getStorefrontProductLookup = cache(
       return { status: "paused", storeName: tenant.name };
     }
 
-    const [menu, landing] = await Promise.all([
+    const [menu, landing, bookingEnabled] = await Promise.all([
       getCachedPublicMenu(tenant.id),
       getCachedPublicLanding(tenant.id),
+      getCachedOnlineBookingEnabled(tenant.id),
     ]);
 
     const categories = buildCatalogCategoriesFromMenu(menu);
@@ -208,7 +215,7 @@ export const getStorefrontProductLookup = cache(
     return {
       status: "active",
       data: {
-        tenant: buildLumaTenantContext(tenant),
+        tenant: withBookingUrl(buildLumaTenantContext(tenant), bookingEnabled),
         landing: resolvedLanding,
         item: matched,
         relatedItems,

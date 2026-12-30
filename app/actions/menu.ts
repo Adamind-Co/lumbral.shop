@@ -1,6 +1,6 @@
 "use server";
 
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { menuRepository, RepoModifierGroup } from "@/lib/repositories/menu.repository";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { revalidateMenuCache } from "@/lib/cache";
@@ -35,7 +35,7 @@ async function triggerMenuRevalidation(tenantId: string, slug?: string) {
 }
 
 export async function createDefaultMenuAction(): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   try {
@@ -52,7 +52,7 @@ export async function createDefaultMenuAction(): Promise<MenuActionResult> {
 export async function toggleAvailabilityAction(
   itemId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!itemId?.trim()) return { success: false, message: "Item inválido" };
 
@@ -75,7 +75,7 @@ export async function toggleAvailabilityAction(
 export async function setAvailabilityBatchAction(
   updates: Array<{ itemId: string; isAvailable: boolean }>
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(updates) || updates.length === 0) {
     return { success: true, message: "Sin cambios pendientes" };
@@ -98,10 +98,10 @@ export async function setAvailabilityBatchAction(
 export async function deleteItemsBatchAction(
   itemIds: string[]
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!Array.isArray(itemIds) || itemIds.length === 0) {
-    return { success: true, message: "Sin elementos por desmontar" };
+    return { success: true, message: "No hay productos por quitar" };
   }
 
   try {
@@ -111,11 +111,11 @@ export async function deleteItemsBatchAction(
     revalidatePath("/dashboard/inicio");
     return {
       success: true,
-      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto desmontado" : "productos desmontados"}`,
+      message: `${res.deletedCount} ${res.deletedCount === 1 ? "producto quitado" : "productos quitados"}`,
     };
   } catch (error) {
     console.error("deleteItemsBatchAction error:", error);
-    return { success: false, message: "No se pudieron desmontar los productos." };
+    return { success: false, message: "No se pudieron quitar los productos." };
   }
 }
 
@@ -124,7 +124,7 @@ export async function addCategoryAction(
   parentId?: string | null,
   description?: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!name?.trim()) return { success: false, message: "Nombre de categoría requerido" };
   if (name.trim().length > 100) {
@@ -161,7 +161,7 @@ export async function updateCategoryAction(
   name: string,
   description?: string | null
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!categoryId?.trim() || !name?.trim()) {
     return { success: false, message: "Datos de categoría inválidos" };
@@ -195,7 +195,7 @@ export async function updateCategoryCoverAction(
   categoryId: string,
   imageUrl: string | null
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!categoryId?.trim()) return { success: false, message: "Categoría inválida" };
 
@@ -232,7 +232,7 @@ export async function updateCategoryCoverAction(
 export async function deleteCategoryAction(
   categoryId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!categoryId?.trim()) return { success: false, message: "Categoría inválida" };
 
@@ -265,7 +265,7 @@ export async function addItemAction(data: {
   details?: ProductDetailsConfig | null;
   modifierGroups?: RepoModifierGroup[];
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   if (!data.categoryId?.trim() || !data.name?.trim()) {
@@ -328,7 +328,7 @@ export async function updateItemAction(data: {
   isAvailable?: boolean;
   modifierGroups?: RepoModifierGroup[];
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
 
   if (!data.itemId?.trim() || !data.name?.trim()) {
@@ -382,7 +382,7 @@ export async function updateItemAction(data: {
 export async function deleteItemAction(
   itemId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!itemId?.trim()) return { success: false, message: "Artículo inválido" };
 
@@ -411,7 +411,7 @@ export async function createModifierGroupAction(data: {
   minSelections?: number;
   maxSelections?: number;
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!data.menuItemId?.trim() || !data.name?.trim()) {
     return { success: false, message: "Nombre de grupo requerido" };
@@ -445,7 +445,7 @@ export async function updateModifierGroupAction(data: {
   minSelections: number;
   maxSelections: number;
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!data.groupId?.trim() || !data.name?.trim()) {
     return { success: false, message: "Nombre requerido" };
@@ -475,7 +475,7 @@ export async function updateModifierGroupAction(data: {
 export async function deleteModifierGroupAction(
   groupId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!groupId?.trim()) return { success: false, message: "Grupo inválido" };
 
@@ -500,7 +500,7 @@ export async function createModifierOptionAction(data: {
   name: string;
   priceExtra?: number;
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!data.groupId?.trim() || !data.name?.trim()) {
     return { success: false, message: "Nombre de opción requerido" };
@@ -537,7 +537,7 @@ export async function updateModifierOptionAction(data: {
   priceExtra: number;
   isAvailable: boolean;
 }): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!data.optionId?.trim() || !data.name?.trim()) {
     return { success: false, message: "Nombre de opción requerido" };
@@ -569,7 +569,7 @@ export async function updateModifierOptionAction(data: {
 export async function deleteModifierOptionAction(
   optionId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!optionId?.trim()) return { success: false, message: "Opción inválida" };
 
@@ -592,7 +592,7 @@ export async function deleteModifierOptionAction(
 export async function saveReusableModifierGroupAction(
   group: RepoModifierGroup
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!group.name?.trim()) {
     return { success: false, message: "El nombre del grupo reutilizable es obligatorio" };
@@ -621,7 +621,7 @@ export async function saveReusableModifierGroupAction(
 export async function deleteReusableModifierGroupAction(
   groupId: string
 ): Promise<MenuActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("catalog.manage");
   if (!guard.ok) return { success: false, message: guard.error };
   if (!groupId?.trim()) return { success: false, message: "Grupo inválido" };
 

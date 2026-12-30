@@ -25,6 +25,7 @@ import { UrbanCategoryDrawer } from "./UrbanCategoryDrawer";
 import { UrbanCategoryStrip } from "./UrbanCategoryStrip";
 import { UrbanCatalogMotionGrid } from "./UrbanCatalogMotion";
 import { UrbanStoreFooter } from "./UrbanStoreFooter";
+import { StoreOpenText } from "../../shared/islands/StoreOpenText";
 import styles from "./UrbanCatalogTemplate.module.css";
 
 /**
@@ -82,7 +83,7 @@ export function UrbanCatalogTemplate({
         <div className={styles.announcementBar}>
           <span className={styles.announcementText}>{announcementText}</span>
           <span className={styles.announcementStatus}>
-            {tenant.isStoreOpen ? "ABIERTO" : "CERRADO"}
+            <StoreOpenText tenant={tenant} open="ABIERTO" closed="CERRADO" />
           </span>
         </div>
       )}

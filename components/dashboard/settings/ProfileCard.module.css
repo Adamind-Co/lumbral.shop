@@ -2,16 +2,16 @@
 
 .card {
   background: #FFFFFF;
-  border: 1.5px solid #DBEAFE;
+  border: 1.5px solid var(--primary-100);
   border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: 0 1px 4px rgba(30,58,138,0.07);
+  box-shadow: 0 1px 4px rgba(79, 70, 229,0.07);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .cardEditing {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.12), 0 4px 20px rgba(37,99,235,0.10);
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229,0.12), 0 4px 20px rgba(79, 70, 229,0.10);
 }
 
 /* ── Card header & Logo Avatar ────────────────────────────────────────── */
@@ -41,8 +41,8 @@
 .logoAvatarPlaceholder {
   width: 100%;
   height: 100%;
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--primary-50);
+  color: var(--primary-600);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,16 +55,16 @@
   font-size: 1rem;
   font-weight: 700;
   font-family: var(--font-display);
-  color: #1E3A8A;
+  color: var(--primary-900);
   margin-bottom: 0.25rem;
 }
 
 .cardHint {
   font-size: 0.75rem;
-  color: #94A3B8;
+  color: #64748B;
   font-family: var(--font-body);
 }
-.cardHint strong { color: #2563EB; font-weight: 600; }
+.cardHint strong { color: var(--primary-600); font-weight: 600; }
 
 /* ── Action buttons ───────────────────────────────────────── */
 .editBtn {
@@ -72,22 +72,22 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.875rem;
-  background: #EFF6FF;
-  border: 1.5px solid #BFDBFE;
+  background: var(--primary-50);
+  border: 1.5px solid var(--primary-200);
   border-radius: 8px;
   font-family: var(--font-display);
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #2563EB;
+  color: var(--primary-600);
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
   flex-shrink: 0;
 }
 .editBtn:hover {
-  background: #DBEAFE;
-  border-color: #93C5FD;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.14);
+  background: var(--primary-100);
+  border-color: var(--primary-300);
+  box-shadow: 0 2px 8px rgba(79, 70, 229,0.14);
 }
 
 .cancelBtn {
@@ -134,8 +134,6 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .hiddenFileInput { display: none; }
@@ -151,24 +149,24 @@
   justify-content: center;
   gap: 0.375rem;
   padding: 1.25rem;
-  border: 2px dashed #BFDBFE;
+  border: 2px dashed var(--primary-200);
   border-radius: 10px;
   background: #F8FAFC;
   cursor: pointer;
   transition: all 0.15s;
 }
 .logoUploadDropzone:hover {
-  border-color: #2563EB;
-  background: #EFF6FF;
+  border-color: var(--primary-600);
+  background: var(--primary-50);
 }
 .logoUploadDropzone span {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1E3A8A;
+  color: var(--primary-900);
 }
 .logoUploadDropzone small {
   font-size: 0.75rem;
-  color: #94A3B8;
+  color: #64748B;
 }
 
 .uploadSpinText {
@@ -176,7 +174,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  color: #2563EB;
+  color: var(--primary-600);
 }
 
 .logoPreviewContent {
@@ -184,9 +182,9 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem;
-  border: 1.5px solid #DBEAFE;
+  border: 1.5px solid var(--primary-100);
   border-radius: 10px;
-  background: #EFF6FF;
+  background: var(--primary-50);
 }
 
 .logoPreviewThumb {
@@ -194,7 +192,7 @@
   height: 52px;
   border-radius: 8px;
   object-fit: cover;
-  border: 1px solid #BFDBFE;
+  border: 1px solid var(--primary-200);
 }
 
 .logoPreviewText {
@@ -204,7 +202,7 @@
 }
 .logoPreviewText strong {
   font-size: 0.875rem;
-  color: #1E3A8A;
+  color: var(--primary-900);
 }
 .logoPreviewText span {
   font-size: 0.75rem;
@@ -214,14 +212,14 @@
 .changeLogoBtn {
   padding: 0.375rem 0.75rem;
   background: #FFFFFF;
-  border: 1px solid #BFDBFE;
+  border: 1px solid var(--primary-200);
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #2563EB;
+  color: var(--primary-600);
   cursor: pointer;
 }
-.changeLogoBtn:hover { background: #DBEAFE; }
+.changeLogoBtn:hover { background: var(--primary-100); }
 
 .formRow {
   display: grid;
@@ -237,7 +235,7 @@
   justify-content: flex-end;
   gap: 0.75rem;
   padding-top: 0.5rem;
-  border-top: 1px solid #EFF6FF;
+  border-top: 1px solid var(--primary-50);
   margin-top: 0.25rem;
 }
 
@@ -264,8 +262,8 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.5rem 1.25rem;
-  background: #2563EB;
-  border: 1.5px solid #1D4ED8;
+  background: var(--primary-600);
+  border: 1.5px solid var(--primary-700);
   border-radius: 9px;
   font-family: var(--font-display);
   font-size: 0.875rem;
@@ -273,11 +271,11 @@
   color: #FFFFFF;
   cursor: pointer;
   transition: all 0.15s;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  box-shadow: 0 2px 8px rgba(79, 70, 229,0.25);
 }
 .saveBtn:hover:not(:disabled) {
-  background: #1D4ED8;
-  box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+  background: var(--primary-700);
+  box-shadow: 0 4px 14px rgba(79, 70, 229,0.35);
 }
 .saveBtn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -309,7 +307,7 @@
   position: relative;
 }
 .readField:hover {
-  background: #EFF6FF;
+  background: var(--primary-50);
 }
 .readField:hover .fieldHintIcon {
   opacity: 1;
@@ -319,9 +317,7 @@
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
-  color: #94A3B8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: #64748B;
   flex-shrink: 0;
   min-width: 130px;
 }
@@ -335,7 +331,7 @@
 }
 
 .fieldHintIcon {
-  color: #93C5FD;
+  color: var(--primary-300);
   opacity: 0;
   transition: opacity 0.15s;
   flex-shrink: 0;

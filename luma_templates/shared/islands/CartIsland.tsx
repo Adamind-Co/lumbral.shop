@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ShoppingBag } from "lucide-react";
 import { reconcileCartWithCatalog, useCartStore } from "@/lib/storefront/core/cart-store";
 import { formatCOP } from "@/lib/storefront/core/whatsapp-message";
-import { isStoreOpenNow } from "@/lib/utils";
+import { useIsStoreOpen } from "../useStoreStatus";
 import type { MotionLevel, TemplateId } from "@/lib/types/landing";
 import type {
   LumaBusinessHour,
@@ -129,12 +129,7 @@ export function CartIsland({
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const totalCartPrice = cart.reduce((acc, item) => acc + item.subtotal, 0);
 
-  const isStoreOpen = useMemo(() => {
-    if (businessHours && businessHours.length > 0) {
-      return isStoreOpenNow(businessHours);
-    }
-    return isStoreOpenFallback;
-  }, [businessHours, isStoreOpenFallback]);
+  const isStoreOpen = useIsStoreOpen({ businessHours: businessHours ?? [], isStoreOpen: isStoreOpenFallback });
 
   if (isPreview) return null;
 

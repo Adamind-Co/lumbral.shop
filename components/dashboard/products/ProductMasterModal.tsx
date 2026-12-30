@@ -397,7 +397,7 @@ export function ProductMasterModal({
               </div>
 
               <div className={styles.section}>
-                <h3 className={styles.sectionTitle}>Precios y Costos Unitarios</h3>
+                <h3 className={styles.sectionTitle}>Precios y costos</h3>
                 <div className={styles.grid3}>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="pm-cost">
@@ -458,7 +458,7 @@ export function ProductMasterModal({
               </div>
 
               <div className={styles.section}>
-                <h3 className={styles.sectionTitle}>Presentaciones / Variantes</h3>
+                <h3 className={styles.sectionTitle}>Presentaciones</h3>
                 <label className={styles.toggleRow}>
                   <div>
                     <div className={styles.toggleLabel}>Tiene varias tallas, colores o tamaños</div>
@@ -573,7 +573,7 @@ export function ProductMasterModal({
               </div>
 
               <div className={styles.section}>
-                <h3 className={styles.sectionTitle}>Imagen y Descripción Detallada</h3>
+                <h3 className={styles.sectionTitle}>Imagen y descripción</h3>
                 <div className={styles.imageRow}>
                   {imageUrl ? (
                     <img src={imageUrl} alt={name || "Producto"} className={styles.imagePreview} />

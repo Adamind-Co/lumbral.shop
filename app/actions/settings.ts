@@ -1,7 +1,7 @@
 "use server";
 
 import { getSession, deleteSession } from "@/lib/session";
-import { requireActiveTenantSession } from "@/lib/tenant-guard";
+import { requireTenantPermission } from "@/lib/access/server";
 import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { type PlanKey } from "@/lib/types";
 import { revalidateTenantCache, revalidateTenantMetaCache, revalidateMenuCache } from "@/lib/cache";
@@ -46,7 +46,7 @@ export async function changePlanAction(_planKey: PlanKey): Promise<SettingsActio
 export async function updateLocalDataAction(
   formData: FormData
 ): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   const name = formData.get("name") as string;
@@ -77,7 +77,7 @@ export async function updateLocalDataAction(
 export async function updateCommercialProfileAction(
   formData: FormData
 ): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   const logoCheck = sanitizeOptionalExternalUrl(formData.get("logoUrl") as string, "logotipo");
@@ -125,7 +125,7 @@ export async function logoutAction(): Promise<void> {
 export async function updateBusinessHoursAction(
   hours: Array<{ dayOfWeek: number; openTime: string; closeTime: string }>
 ): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   if (!Array.isArray(hours) || hours.length > 21) {
@@ -173,7 +173,7 @@ export async function updateStoreGeneralAction(input: {
   description: string;
   logoUrl: string;
 }): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   if (!input.name?.trim()) {
@@ -201,7 +201,7 @@ export async function updateStoreContactAction(input: {
   allowDelivery: boolean;
   allowTakeout: boolean;
 }): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   await tenantRepository.updateSettings(guard.session.tenantId, {
@@ -223,7 +223,7 @@ export async function updateStoreLinksAction(input: {
   tiktokUrl: string;
   websiteUrl: string;
 }): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   const igCheck = sanitizeOptionalExternalUrl(input.instagramUrl, "Instagram");
@@ -254,7 +254,7 @@ export async function updateStoreLinksAction(input: {
  * Only images uploaded to our own storage are accepted: the OG proxy refuses other hosts anyway.
  */
 export async function updateShareImageAction(rawUrl: string): Promise<SettingsActionResult> {
-  const guard = await requireActiveTenantSession();
+  const guard = await requireTenantPermission("store.settings");
   if (!guard.ok) return { success: false, message: guard.error };
 
   const trimmed = rawUrl?.trim() ?? "";

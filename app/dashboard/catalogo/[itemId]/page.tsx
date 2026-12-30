@@ -5,9 +5,10 @@ import { ProductEditorPage } from "@/components/dashboard/menu/ProductEditorPage
 import { landingRepository } from "@/lib/repositories/landing.repository";
 import { resolveProductImageFrame } from "@/lib/catalog/product-image-aspect";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Editar Producto — Catálogo | Luma",
+  title: "Editar Producto — Catálogo | Lumbral",
 };
 
 export default async function DashboardEditProductPage({
@@ -15,6 +16,7 @@ export default async function DashboardEditProductPage({
 }: {
   params: Promise<{ itemId: string }>;
 }) {
+  await requirePagePermission("catalog.manage");
   const session = await getSession();
   if (!session) redirect("/login");
 

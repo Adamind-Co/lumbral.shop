@@ -9,9 +9,10 @@ import { buildStorefrontMetadata } from "@/lib/storefront/metadata";
 import { buildCatalogFullUrl } from "@/lib/config/catalog-url";
 import styles from "@/app/(dashboard)/configuraciones/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = {
-  title: "Enlace y Redes — Configuraciones | Luma",
+  title: "Enlace y Redes — Configuraciones | Lumbral",
 };
 
 /** The exact image chat apps get today (same builder the public /[slug] page uses) */
@@ -25,6 +26,7 @@ function firstOgImageUrl(meta: Metadata | null): string | null {
 }
 
 export default async function TiendaConfigEnlacePage() {
+  await requirePagePermission("store.settings");
   const session = await getSession();
   if (!session) redirect("/login");
 

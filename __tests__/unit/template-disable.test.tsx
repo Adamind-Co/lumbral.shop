@@ -2,6 +2,12 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
+vi.mock("@/lib/repositories/access.repository", () => ({
+  accessRepository: {
+    findAccessRows: vi.fn().mockResolvedValue({ overrides: [], role: null }),
+  },
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),

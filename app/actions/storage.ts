@@ -20,6 +20,7 @@ const TENANT_UPLOAD_FOLDERS = new Set([
   "logos",
   "logo",
   "cover",
+  "share",
 ]);
 
 export interface MediaAssetItem {

@@ -104,6 +104,16 @@
   font-size: 14px;
 }
 
+.searchWrapper:focus-within {
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.toggleSwitch input:focus-visible + .slider {
+  outline: 2px solid var(--primary-600);
+  outline-offset: 2px;
+}
+
 .categoryChips {
   display: flex;
   align-items: center;
@@ -308,7 +318,7 @@
   aspect-ratio: 4 / 3;
   border-radius: 8px;
   background: #f1f5f9;
-  color: #94a3b8;
+  color: #64748b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -401,7 +411,7 @@
 }
 
 .toggleSwitch input:checked + .slider {
-  background-color: #2563eb;
+  background-color: var(--primary-600);
 }
 
 .toggleSwitch input:checked + .slider:before {
@@ -475,7 +485,6 @@
   text-align: center;
   padding: 40px !important;
   color: #64748b;
-  font-style: italic;
 }
 
 .emptyState {
@@ -542,8 +551,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--primary-100);
+  color: var(--primary-700);
 }
 
 .quotaPillFull {
@@ -563,7 +572,7 @@
 .quotaBarFill {
   height: 100%;
   border-radius: 999px;
-  background: #2563eb;
+  background: var(--primary-600);
   transition: width 0.25s ease;
 }
 

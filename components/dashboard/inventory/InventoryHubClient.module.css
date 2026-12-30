@@ -42,7 +42,7 @@
   padding: 0 16px;
   border-radius: 10px;
   border: none;
-  background-color: #0f172a;
+  background-color: var(--primary-600);
   color: #ffffff;
   font-weight: 600;
   font-size: 0.85rem;
@@ -51,7 +51,7 @@
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background-color: #1e293b;
+  background-color: var(--primary-700);
 }
 
 .primaryBtn:focus-visible,
@@ -59,7 +59,7 @@
 .tabBtn:focus-visible,
 .filterChip:focus-visible,
 .kpiCardButton:focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid var(--primary-600);
   outline-offset: 2px;
 }
 
@@ -176,14 +176,14 @@
 }
 
 .tabBtnActive {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #ffffff;
+  background: var(--primary-50);
+  border-color: var(--primary-200);
+  color: var(--primary-700);
 }
 
 .tabBtnActive:hover {
-  background: #1e293b;
-  color: #ffffff;
+  background: var(--primary-100);
+  color: var(--primary-700);
 }
 
 .badgeCount {
@@ -241,13 +241,13 @@
 }
 
 .filterChipActive {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #ffffff;
+  background: var(--primary-50);
+  border-color: var(--primary-200);
+  color: var(--primary-700);
 }
 
 .filterChipActive:hover {
-  color: #ffffff;
+  color: var(--primary-700);
 }
 
 .searchInput {
@@ -261,7 +261,7 @@
 }
 
 .searchInput:focus {
-  outline: 2px solid #0f172a;
+  outline: 2px solid var(--primary-600);
   outline-offset: -1px;
   background: #ffffff;
 }
@@ -304,8 +304,6 @@
   text-align: left;
   font-size: 0.74rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: #475569;
   padding: 11px 16px;
   border-bottom: 1px solid #e2e8f0;
@@ -440,8 +438,23 @@
 }
 
 @media (max-width: 900px) {
-  .kpiGrid,
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .alertGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .tabBtn,
+  .filterChip,
+  .searchInput {
+    min-height: 40px;
+  }
+
+  .searchInput {
+    width: 100%;
   }
 }

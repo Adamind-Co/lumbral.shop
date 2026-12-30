@@ -55,6 +55,8 @@ export const ModelName = {
   Tenant: 'Tenant',
   TenantSlugHistory: 'TenantSlugHistory',
   LandingConfig: 'LandingConfig',
+  TenantModule: 'TenantModule',
+  TenantRole: 'TenantRole',
   User: 'User',
   Session: 'Session',
   Account: 'Account',
@@ -84,7 +86,20 @@ export const ModelName = {
   InventoryCountSession: 'InventoryCountSession',
   InventoryCountLine: 'InventoryCountLine',
   InventoryAlertRule: 'InventoryAlertRule',
-  OutboxEvent: 'OutboxEvent'
+  OutboxEvent: 'OutboxEvent',
+  Customer: 'Customer',
+  CustomerSubject: 'CustomerSubject',
+  Resource: 'Resource',
+  ServiceProfile: 'ServiceProfile',
+  Appointment: 'Appointment',
+  AppointmentItem: 'AppointmentItem',
+  AvailabilityRule: 'AvailabilityRule',
+  AvailabilityBlock: 'AvailabilityBlock',
+  SchedulingSettings: 'SchedulingSettings',
+  ConsentRecord: 'ConsentRecord',
+  FollowUpAction: 'FollowUpAction',
+  WaitlistEntry: 'WaitlistEntry',
+  NotificationLog: 'NotificationLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -140,6 +155,7 @@ export const TenantScalarFieldEnum = {
   allowTakeout: 'allowTakeout',
   allowDelivery: 'allowDelivery',
   allowWhatsAppOrdering: 'allowWhatsAppOrdering',
+  whatsappSession: 'whatsappSession',
   whatsappNumber: 'whatsappNumber',
   instagramUrl: 'instagramUrl',
   facebookUrl: 'facebookUrl',
@@ -181,6 +197,33 @@ export const LandingConfigScalarFieldEnum = {
 export type LandingConfigScalarFieldEnum = (typeof LandingConfigScalarFieldEnum)[keyof typeof LandingConfigScalarFieldEnum]
 
 
+export const TenantModuleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  moduleKey: 'moduleKey',
+  enabled: 'enabled',
+  configJson: 'configJson'
+} as const
+
+export type TenantModuleScalarFieldEnum = (typeof TenantModuleScalarFieldEnum)[keyof typeof TenantModuleScalarFieldEnum]
+
+
+export const TenantRoleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  systemKey: 'systemKey',
+  name: 'name',
+  description: 'description',
+  permissions: 'permissions'
+} as const
+
+export type TenantRoleScalarFieldEnum = (typeof TenantRoleScalarFieldEnum)[keyof typeof TenantRoleScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -191,6 +234,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   tenantId: 'tenantId',
   role: 'role',
+  tenantRoleId: 'tenantRoleId',
   isBlocked: 'isBlocked',
   blockedAt: 'blockedAt',
   blockedReason: 'blockedReason',
@@ -695,6 +739,242 @@ export const OutboxEventScalarFieldEnum = {
 } as const
 
 export type OutboxEventScalarFieldEnum = (typeof OutboxEventScalarFieldEnum)[keyof typeof OutboxEventScalarFieldEnum]
+
+
+export const CustomerScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  documentId: 'documentId',
+  notes: 'notes',
+  tags: 'tags',
+  whatsappOptIn: 'whatsappOptIn',
+  source: 'source',
+  deletedAt: 'deletedAt',
+  dataConsentAt: 'dataConsentAt',
+  dataConsentVersion: 'dataConsentVersion',
+  followUpConsentAt: 'followUpConsentAt'
+} as const
+
+export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerSubjectScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  kind: 'kind',
+  name: 'name',
+  attributesJson: 'attributesJson',
+  notes: 'notes',
+  photoUrl: 'photoUrl',
+  isActive: 'isActive'
+} as const
+
+export type CustomerSubjectScalarFieldEnum = (typeof CustomerSubjectScalarFieldEnum)[keyof typeof CustomerSubjectScalarFieldEnum]
+
+
+export const ResourceScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  name: 'name',
+  kind: 'kind',
+  color: 'color',
+  userId: 'userId',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder'
+} as const
+
+export type ResourceScalarFieldEnum = (typeof ResourceScalarFieldEnum)[keyof typeof ResourceScalarFieldEnum]
+
+
+export const ServiceProfileScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  productId: 'productId',
+  durationMin: 'durationMin',
+  bufferAfterMin: 'bufferAfterMin',
+  bookableOnline: 'bookableOnline',
+  resourceIds: 'resourceIds',
+  variantDurationsJson: 'variantDurationsJson',
+  followUpDays: 'followUpDays'
+} as const
+
+export type ServiceProfileScalarFieldEnum = (typeof ServiceProfileScalarFieldEnum)[keyof typeof ServiceProfileScalarFieldEnum]
+
+
+export const AppointmentScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  subjectId: 'subjectId',
+  resourceId: 'resourceId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  status: 'status',
+  source: 'source',
+  customerNotes: 'customerNotes',
+  internalNotes: 'internalNotes',
+  totalPrice: 'totalPrice',
+  publicToken: 'publicToken',
+  createdByUserId: 'createdByUserId',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason'
+} as const
+
+export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const AppointmentItemScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  appointmentId: 'appointmentId',
+  productId: 'productId',
+  variantId: 'variantId',
+  name: 'name',
+  durationMin: 'durationMin',
+  unitPrice: 'unitPrice',
+  quantity: 'quantity'
+} as const
+
+export type AppointmentItemScalarFieldEnum = (typeof AppointmentItemScalarFieldEnum)[keyof typeof AppointmentItemScalarFieldEnum]
+
+
+export const AvailabilityRuleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  resourceId: 'resourceId',
+  dayOfWeek: 'dayOfWeek',
+  startTime: 'startTime',
+  endTime: 'endTime'
+} as const
+
+export type AvailabilityRuleScalarFieldEnum = (typeof AvailabilityRuleScalarFieldEnum)[keyof typeof AvailabilityRuleScalarFieldEnum]
+
+
+export const AvailabilityBlockScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  resourceId: 'resourceId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  reason: 'reason'
+} as const
+
+export type AvailabilityBlockScalarFieldEnum = (typeof AvailabilityBlockScalarFieldEnum)[keyof typeof AvailabilityBlockScalarFieldEnum]
+
+
+export const SchedulingSettingsScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  bookingMode: 'bookingMode',
+  publicConfirmation: 'publicConfirmation',
+  slotStepMin: 'slotStepMin',
+  minNoticeMinutes: 'minNoticeMinutes',
+  maxAdvanceDays: 'maxAdvanceDays',
+  publicNote: 'publicNote',
+  customerReminder: 'customerReminder',
+  businessDigest: 'businessDigest',
+  reminderHour: 'reminderHour',
+  digestPhone: 'digestPhone',
+  subjectKind: 'subjectKind',
+  notifyOnRequest: 'notifyOnRequest',
+  notifyOnConfirm: 'notifyOnConfirm',
+  notifyOnCancel: 'notifyOnCancel',
+  messageTemplates: 'messageTemplates',
+  followUpDefaultDays: 'followUpDefaultDays',
+  inactiveAfterDays: 'inactiveAfterDays',
+  reviewUrl: 'reviewUrl'
+} as const
+
+export type SchedulingSettingsScalarFieldEnum = (typeof SchedulingSettingsScalarFieldEnum)[keyof typeof SchedulingSettingsScalarFieldEnum]
+
+
+export const ConsentRecordScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  purpose: 'purpose',
+  granted: 'granted',
+  policyVersion: 'policyVersion',
+  textSnapshot: 'textSnapshot',
+  source: 'source',
+  note: 'note',
+  actorUserId: 'actorUserId'
+} as const
+
+export type ConsentRecordScalarFieldEnum = (typeof ConsentRecordScalarFieldEnum)[keyof typeof ConsentRecordScalarFieldEnum]
+
+
+export const FollowUpActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  key: 'key',
+  kind: 'kind',
+  status: 'status',
+  subjectName: 'subjectName',
+  snoozeUntil: 'snoozeUntil',
+  actorUserId: 'actorUserId'
+} as const
+
+export type FollowUpActionScalarFieldEnum = (typeof FollowUpActionScalarFieldEnum)[keyof typeof FollowUpActionScalarFieldEnum]
+
+
+export const WaitlistEntryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  customerId: 'customerId',
+  subjectName: 'subjectName',
+  productId: 'productId',
+  serviceName: 'serviceName',
+  date: 'date',
+  status: 'status'
+} as const
+
+export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
+
+
+export const NotificationLogScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  tenantId: 'tenantId',
+  channel: 'channel',
+  kind: 'kind',
+  dedupeKey: 'dedupeKey',
+  appointmentId: 'appointmentId',
+  recipient: 'recipient',
+  status: 'status',
+  attempts: 'attempts',
+  error: 'error',
+  sentAt: 'sentAt'
+} as const
+
+export type NotificationLogScalarFieldEnum = (typeof NotificationLogScalarFieldEnum)[keyof typeof NotificationLogScalarFieldEnum]
 
 
 export const SortOrder = {

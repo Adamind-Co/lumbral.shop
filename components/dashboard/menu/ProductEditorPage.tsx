@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useTransition } from "react";
 import Link from "next/link";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -308,6 +309,27 @@ export function ProductEditorPage({
   const [showGuides, setShowGuides] = useState<boolean>(
     (initialItem?.details?.recommendations?.length ?? 0) > 0
   );
+
+  // ── Unsaved changes: warn before leaving ─────────────────────
+  const draftKey = JSON.stringify([
+    name, description, rootCategoryId, subcategoryId, isAvailable, regularPrice, discountDraft,
+    modifierGroups, recommendations, isService,
+    galleryItems.map((item) => (item.kind === "remote" ? item.url : item.previewUrl)),
+  ]);
+  const [initialDraftKey] = useState(draftKey);
+  const isDirty = draftKey !== initialDraftKey;
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+  const guardLeave = (event: { preventDefault: () => void }) => {
+    if (!isDirty) return;
+    event.preventDefault();
+    setConfirmLeave(true);
+  };
 
   // ── Gallery Handlers (Deferred Upload + Cloud Deduplication) ─
   async function uploadFileToCatalog(file: File): Promise<string | null> {
@@ -686,7 +708,7 @@ export function ProductEditorPage({
       {/* ── Sticky Top Bar (Shopify-style) ──────────────────────── */}
       <header className={styles.topBar}>
         <div className={styles.topBarLeft}>
-          <Link href="/dashboard/catalogo" className={styles.backLink}>
+          <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.backLink}>
             <ArrowLeft size={18} />
             <span>Catálogo</span>
           </Link>
@@ -696,7 +718,7 @@ export function ProductEditorPage({
         </div>
 
         <div className={styles.topBarActions}>
-          <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
+          <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.secondaryBtn}>
             Cancelar
           </Link>
           <button type="submit" disabled={isPending} className={styles.primaryBtn}>
@@ -1399,7 +1421,7 @@ export function ProductEditorPage({
 
       {/* ── Mobile Bottom Sticky Save Bar ───────────────────────── */}
       <div className={styles.mobileBottomBar}>
-        <Link href="/dashboard/catalogo" className={styles.secondaryBtn}>
+        <Link href="/dashboard/catalogo" onNavigate={guardLeave} className={styles.secondaryBtn}>
           Cancelar
         </Link>
         <button type="submit" disabled={isPending} className={styles.primaryBtn}>
@@ -1431,6 +1453,16 @@ export function ProductEditorPage({
         folder="all"
         onSelectLocalFiles={handleLocalFilesSelected}
         onSelectCloudUrls={handleCloudUrlsSelected}
+      />
+      <ConfirmationModal
+        isOpen={confirmLeave}
+        onClose={() => setConfirmLeave(false)}
+        onConfirm={() => router.push("/dashboard/catalogo")}
+        title="¿Salir sin guardar?"
+        message="Los cambios que hiciste en este producto se perderán."
+        confirmText="Salir sin guardar"
+        cancelText="Seguir editando"
+        variant="danger"
       />
     </form>
   );

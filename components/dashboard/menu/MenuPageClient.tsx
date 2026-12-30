@@ -13,6 +13,7 @@ import {
   Bookmark,
   ChevronRight,
   Loader2,
+  ImageOff,
   PackagePlus,
 } from "lucide-react";
 import {
@@ -32,6 +33,7 @@ import { computeProductPricing } from "@/lib/pricing/discount-engine";
 import type { ProductDetailsConfig, ProductDiscountConfig } from "@/lib/types/product";
 import styles from "@/app/(dashboard)/catalogo/page.module.css";
 
+import stack from "@/components/dashboard/stackedTable.module.css";
 import { ManageCategoriesModal } from "./ManageCategoriesModal";
 import { ManageReusableGroupsModal } from "./ManageReusableGroupsModal";
 import { MountFromMasterModal } from "./MountFromMasterModal";
@@ -146,7 +148,7 @@ export function MenuPageClient({
       return { ok: res.success, error: res.message };
     },
     onBatchError: (msg) => {
-      toast.error(`No se pudieron desmontar algunos productos: ${msg}`);
+      toast.error(`No se pudieron quitar algunos productos: ${msg}`);
     },
   });
 
@@ -328,7 +330,7 @@ export function MenuPageClient({
 
     deleteBatch.enqueue({
       key: target.id,
-      label: `Desmontar · ${target.name}`,
+      label: `Quitar de la tienda · ${target.name}`,
       payload: target.id,
       applyOptimistic: () => {
         setOptimisticDeletedIds((prev) =>
@@ -375,13 +377,12 @@ export function MenuPageClient({
   if (!initialMenu) {
     return (
       <div className={styles.emptyState}>
-        <p>Aún no has activado el catálogo para tu página Luma.</p>
+        <p>Aún no has activado el catálogo para tu tienda.</p>
         <Button
           onClick={handleCreateDefaultCatalog}
           disabled={isCreatingCatalog}
-          style={{ backgroundColor: "#4F46E5", borderColor: "#4F46E5" }}
         >
-          {isCreatingCatalog ? "Activando..." : "Crear mi Catálogo"}
+          {isCreatingCatalog ? "Activando..." : "Crear mi catálogo"}
         </Button>
       </div>
     );
@@ -391,7 +392,7 @@ export function MenuPageClient({
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Catálogo de Productos</h1>
+          <h1 className={styles.title}>Catálogo</h1>
           <p className={styles.subtitle}>
             {allItems.length === 0
               ? "Agrega productos, fotos y precios para tu tienda."
@@ -405,12 +406,12 @@ export function MenuPageClient({
             type="button"
             className={styles.manageCatsBtn}
             onClick={() => setIsMountModalOpen(true)}
-            title="Montar artículos ya creados en tu Maestro de Productos"
+            title="Publica productos que ya creaste en la sección Productos"
             style={{ minHeight: 44, padding: "0 14px", fontWeight: 600 }}
           >
             <PackagePlus size={16} />
             <span>
-              Montar del maestro
+              Agregar existentes
               {unmountedMasterProducts.length > 0 ? ` (${unmountedMasterProducts.length})` : ""}
             </span>
           </button>
@@ -431,7 +432,8 @@ export function MenuPageClient({
           <div className={styles.searchWrapper}>
             <Search size={17} color="#94a3b8" />
             <Input
-              placeholder="Buscar productos por nombre..."
+              aria-label="Buscar productos por nombre"
+              placeholder="Buscar por nombre"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={styles.searchInput}
@@ -443,7 +445,7 @@ export function MenuPageClient({
               type="button"
               className={styles.manageCatsBtn}
               onClick={() => setIsCategoryModalOpen(true)}
-              title="Gestionar Categorías y Subcategorías"
+              title="Gestionar categorías y subcategorías"
             >
               <Settings size={14} /> Categorías
             </button>
@@ -451,7 +453,7 @@ export function MenuPageClient({
               type="button"
               className={styles.manageCatsBtn}
               onClick={() => setIsReusableModalOpen(true)}
-              title="Gestionar Opciones Reutilizables"
+              title="Gestionar opciones reutilizables"
             >
               <Bookmark size={14} /> Opciones ({reusableGroups.length})
             </button>
@@ -529,7 +531,7 @@ export function MenuPageClient({
       </div>
 
       <div className={styles.tableContainer}>
-        <table className={styles.table}>
+        <table className={`${styles.table} ${stack.table}`}>
           <thead>
             <tr>
               <th>Producto</th>
@@ -542,12 +544,12 @@ export function MenuPageClient({
           <tbody>
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={5} className={styles.emptyTable}>No se encontraron productos.</td>
+                <td colSpan={5} data-wide className={styles.emptyTable}>{allItems.length === 0 ? "Tu catálogo está vacío. Agrega tu primer producto con «Nuevo producto»." : "Ningún producto coincide con tu búsqueda."}</td>
               </tr>
             ) : (
               filteredItems.map(item => (
                 <tr key={item.id}>
-                  <td>
+                  <td data-wide>
                     <div className={styles.itemInfo}>
                       {item.imageUrl ? (
                         <>
@@ -555,7 +557,9 @@ export function MenuPageClient({
                           <img src={item.imageUrl} alt={item.name} className={styles.itemImage} />
                         </>
                       ) : (
-                        <div className={styles.itemImagePlaceholder}>Producto</div>
+                        <div className={styles.itemImagePlaceholder} aria-hidden="true">
+                          <ImageOff size={18} strokeWidth={1.8} />
+                        </div>
                       )}
                       <div className={styles.itemTexts}>
                         <span className={styles.itemName}>{item.name}</span>
@@ -581,7 +585,7 @@ export function MenuPageClient({
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Categoría">
                     <div className={styles.catCell}>
                       <span className={styles.catBadge}>{item.categoryName}</span>
                       {item.subcategoryName && (
@@ -592,7 +596,7 @@ export function MenuPageClient({
                       )}
                     </div>
                   </td>
-                  <td className={styles.itemPrice}>
+                  <td data-label="Precio" className={styles.itemPrice}>
                     {(() => {
                       const pricing = computeProductPricing({
                         price: item.price,
@@ -611,7 +615,7 @@ export function MenuPageClient({
                       );
                     })()}
                   </td>
-                  <td>
+                  <td data-label="Estado">
                     <label className={styles.toggleSwitch}>
                       <input 
                         type="checkbox" 
@@ -629,7 +633,7 @@ export function MenuPageClient({
                       )}
                     </label>
                   </td>
-                  <td>
+                  <td data-wide>
                     <div className={styles.actionsBox}>
                       <Link
                         href={`/dashboard/catalogo/${item.id}`}
@@ -643,9 +647,9 @@ export function MenuPageClient({
                         type="button"
                         className={styles.actionBtnDanger}
                         onClick={() => setItemToDelete({ id: item.id, name: item.name })}
-                        title="Desmontar del catálogo (conserva el producto maestro)"
+                        title="Quitar de la tienda (el producto no se borra)"
                       >
-                        <Trash2 size={16} /> Desmontar
+                        <Trash2 size={16} /> Quitar
                       </button>
                     </div>
                   </td>
@@ -689,13 +693,13 @@ export function MenuPageClient({
         isOpen={Boolean(itemToDelete)}
         onClose={() => setItemToDelete(null)}
         onConfirm={confirmDeleteItem}
-        title="¿Desmontar del catálogo?"
+        title="¿Quitar de tu tienda?"
         message={
           itemToDelete
-            ? `«${itemToDelete.name}» dejará de mostrarse en tu tienda pública, pero seguirá guardado en tu Maestro de Productos y su historial de inventario.`
+            ? `«${itemToDelete.name}» dejará de verse en tu tienda. No se borra: sigue en Productos con su inventario y puedes publicarlo otra vez.`
             : ""
         }
-        confirmText="Desmontar"
+        confirmText="Quitar de la tienda"
         cancelText="Cancelar"
         variant="danger"
       />

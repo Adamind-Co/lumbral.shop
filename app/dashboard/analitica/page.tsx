@@ -5,10 +5,12 @@ import { tenantRepository } from "@/lib/repositories/tenant.repository";
 import { Package, CheckCircle2, AlertCircle, FolderTree } from "lucide-react";
 import styles from "@/app/(dashboard)/analytics/page.module.css";
 import type { Metadata } from "next";
+import { requirePagePermission } from "@/lib/access/server";
 
 export const metadata: Metadata = { title: "Analítica | Lumbral" };
 
 export default async function DashboardAnaliticaPage() {
+  await requirePagePermission("dashboard.view");
   const session = await getSession();
   if (!session) redirect("/login");
 
